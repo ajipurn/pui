@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 const componentsDir = "src/components/pui";
-const componentRoots = ["", "blocks", "screens"];
+const componentRoots = ["", "blocks", "screens", "primitives"];
 
 // An entry is every folder under a root whose `<folder>/<folder>.tsx` exists.
 // `path` is relative to componentsDir, without extension.
