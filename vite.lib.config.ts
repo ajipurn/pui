@@ -72,6 +72,11 @@ export default defineConfig({
       fileName: (_format, name) => `${name}.js`,
     },
     cssCodeSplit: true,
-    rollupOptions: { external: [/^react(-dom)?(\/.*)?$/] },
+    rollupOptions: {
+      external: [/^react(-dom)?(\/.*)?$/],
+      // Code shared by entries (the primitives' internals) goes in a subfolder, so every .js file at the top
+      // of dist stays an import path.
+      output: { chunkFileNames: "chunks/[name]-[hash].js" },
+    },
   },
 });
