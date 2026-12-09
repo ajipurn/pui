@@ -1,0 +1,200 @@
+.demo {
+  --am-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --am-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --am-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --am-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --am-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
+  --am-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --am-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --am-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(521.625px, 100%);
+  padding: 24px 16px;
+  color: var(--am-fg);
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .demo {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .demo {
+  color-scheme: light;
+}
+
+.card {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+  max-width: 560px;
+  padding: 8px;
+  border: 1px solid var(--am-edge);
+  border-radius: 20px;
+  background: var(--am-surface);
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  height: 208px;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 12px 12px;
+  color: var(--am-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Every caption sits in one cell; the hidden sizers hold the width of the longest. */
+.line {
+  display: grid;
+  min-width: 0;
+}
+
+.lineSizer,
+.lineText {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.lineSizer {
+  visibility: hidden;
+}
+
+.lineText {
+  text-overflow: ellipsis;
+}
+
+.lineText[data-entering] {
+  animation: rise 150ms var(--am-ease) backwards;
+}
+
+.lineText[data-leaving] {
+  animation: leave 100ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 4px 0;
+  border-top: 1px solid var(--am-divider);
+}
+
+.button {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--am-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 150ms var(--am-ease),
+    background 150ms var(--am-ease),
+    border-color 150ms var(--am-ease),
+    transform 150ms var(--am-ease);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--am-hover);
+    color: var(--am-fg);
+  }
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--am-ring);
+  outline-offset: 2px;
+}
+
+.labelSlot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.labelPhase {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.labelPhase[data-entering] {
+  animation: rise 150ms var(--am-ease) backwards;
+}
+
+.labelPhase[data-leaving] {
+  position: absolute;
+  left: 0;
+  animation: leave 90ms ease-out forwards;
+}
+
+/* The Play label needs room; below 460px of card it steps aside. */
+.playText {
+  display: none;
+}
+
+@container (min-width: 460px) {
+  .playText {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lineText[data-entering],
+  .lineText[data-leaving],
+  .labelPhase[data-entering] {
+    animation: none;
+  }
+
+  .button {
+    transition: none;
+  }
+}

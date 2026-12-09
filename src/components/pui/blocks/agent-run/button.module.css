@@ -1,0 +1,105 @@
+/* Colors come from the card's tokens (--ar-*), set on the agent run root. */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm {
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.button svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.primary {
+  border-color: var(--ar-accent);
+  background: var(--ar-accent);
+  color: var(--ar-on-accent);
+}
+
+.secondary {
+  border-color: var(--ar-border);
+  background: var(--ar-surface);
+  color: var(--ar-fg);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ar-fg-2);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    opacity: 0.91;
+    box-shadow: 0 1px 2px var(--ar-shadow);
+  }
+
+  .secondary:hover:not(:disabled) {
+    background: var(--ar-muted);
+    box-shadow: 0 1px 2px var(--ar-shadow);
+  }
+
+  .ghost:hover:not(:disabled) {
+    background: var(--ar-muted);
+    color: var(--ar-fg);
+  }
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--ar-ring);
+  outline-offset: 2px;
+}
+
+.button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.labelSlot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  transition: opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.labelContent {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.labelPhase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}

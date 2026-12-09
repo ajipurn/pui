@@ -1,0 +1,297 @@
+/* The docs preview inbox around the BlackHole: a panel with a head, the list, and an undo toast below. */
+.demo {
+  --fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
+  --border-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
+  --control-on: light-dark(oklch(0.23 0 0), oklch(0.93 0 0));
+  --control-glyph: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  --ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: min(480px, 100%);
+  margin-inline: auto;
+  padding: 24px 0;
+  color: var(--fg);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .demo {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .demo {
+  color-scheme: light;
+}
+
+.panel {
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 8px 12px 8px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  color: var(--fg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.list {
+  box-sizing: border-box;
+  min-height: 312px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.item {
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms var(--ease);
+}
+
+.row[data-on] {
+  background: var(--surface-muted);
+}
+
+.row:disabled {
+  cursor: default;
+}
+
+.row:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--control-glyph);
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease);
+}
+
+.row[data-on] .check {
+  border-color: var(--control-on);
+  background: var(--control-on);
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.text {
+  display: grid;
+  flex: 1 1 0%;
+  min-width: 0;
+  gap: 1px;
+}
+
+.name,
+.subject {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.subject {
+  color: var(--secondary);
+}
+
+.time {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 0.8125rem;
+  box-shadow: var(--shadow);
+}
+
+/* Buttons, as the site's small secondary and ghost buttons. */
+.button {
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 150ms var(--ease),
+    background 150ms var(--ease),
+    border-color 150ms var(--ease),
+    opacity 150ms var(--ease),
+    box-shadow 150ms var(--ease);
+}
+
+.secondary {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.secondary:disabled {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ghost {
+  border-color: transparent;
+  background: none;
+  color: var(--secondary);
+}
+
+.ghost:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ghost:active:not(:disabled),
+.secondary:active:not(:disabled) {
+  background: var(--surface-muted);
+  color: var(--fg);
+}
+
+.label {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+}
+
+.labelPhase {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.labelPhase svg {
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--surface-muted);
+  }
+
+  .secondary:hover:not(:disabled) {
+    background: var(--surface-muted);
+    box-shadow: var(--shadow);
+  }
+
+  .ghost:hover:not(:disabled) {
+    background: var(--surface-muted);
+    color: var(--fg);
+  }
+}
+
+@media (max-width: 400px) {
+  .time {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
+/* A toast leaving and the next one arriving share the slot. */
+.status > * {
+  grid-area: 1 / 1;
+}

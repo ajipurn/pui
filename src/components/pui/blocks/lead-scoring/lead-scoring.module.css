@@ -1,0 +1,612 @@
+.root {
+  /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
+  --ls-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --ls-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --ls-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --ls-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --ls-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --ls-fill: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --ls-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
+  --ls-bar: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
+  --ls-strong: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
+  --ls-good: light-dark(oklch(0.55 0.12 68), oklch(0.83 0.12 78));
+  --ls-bad: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --ls-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --ls-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  max-width: 640px;
+  overflow: clip;
+  border: 1px solid var(--ls-edge);
+  border-radius: 20px;
+  background: var(--ls-surface);
+  color: var(--ls-fg);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 20px;
+  letter-spacing: -0.15px;
+  container-type: inline-size;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Theme classes on an ancestor win over the page's color-scheme (shadcn / next-themes style). */
+:global(:is(.dark, [data-theme="dark"])) .root {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .root {
+  color-scheme: light;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+/* Header */
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 16px 20px;
+}
+
+.headText {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ls-muted);
+}
+
+.metaMark {
+  display: block;
+  flex: none;
+}
+
+.metaText {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* One slot, one line: swapped text never changes the slot's size. */
+.swap {
+  display: block;
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.headActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.iconButton {
+  width: 32px;
+  padding: 0;
+}
+
+/* List */
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ls-divider);
+  background: var(--ls-surface);
+  list-style: none;
+}
+
+/* Rows carry the surface so a row gliding past another covers it. */
+.item {
+  position: relative;
+  background: var(--ls-surface);
+}
+
+.item + .item {
+  border-top: 1px solid var(--ls-divider);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 36px 16px;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 12px 16px 12px 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 100ms var(--ls-ease);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: color-mix(in oklab, var(--ls-fg) 3%, transparent);
+  }
+
+  .row:hover .chevron {
+    color: var(--ls-fg);
+  }
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--ls-ring);
+  outline-offset: -2px;
+}
+
+.row:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.mark > svg {
+  display: block;
+}
+
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--ls-fill);
+  color: var(--ls-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.role {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ls-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.when {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  min-width: 64px;
+  color: var(--ls-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.synced {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--ls-secondary);
+}
+
+.synced > svg {
+  flex: none;
+  align-self: center;
+}
+
+.reason {
+  display: grid;
+  min-width: 0;
+  color: var(--ls-secondary);
+}
+
+/* Score ring */
+
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+.ringSvg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.ringSvg circle {
+  fill: none;
+  stroke-width: 3px;
+}
+
+.ringTrack {
+  stroke: color-mix(in oklab, var(--ls-fg) 9%, transparent);
+}
+
+.ringArc {
+  stroke: var(--ls-muted);
+  stroke-linecap: round;
+  transition:
+    stroke 150ms var(--ls-ease),
+    opacity 150ms var(--ls-ease);
+}
+
+.ring[data-band="strong"] .ringArc {
+  stroke: var(--ls-strong);
+}
+
+.ring[data-band="good"] .ringArc {
+  stroke: var(--ls-good);
+}
+
+.ring[data-scoring] .ringArc,
+.ring[data-scoring] .ringValue {
+  opacity: 0;
+}
+
+.ringSpin {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 18px 18px;
+  animation: ring-spin 0.9s linear infinite paused;
+  transition: opacity 150ms var(--ls-ease);
+}
+
+.ring[data-scoring] .ringSpin {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.root[data-offscreen] .ringSpin {
+  animation-play-state: paused;
+}
+
+.ringSpinner {
+  stroke: var(--ls-muted);
+  stroke-linecap: round;
+  stroke-dasharray: 18px 100px;
+}
+
+@keyframes ring-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.ringValue {
+  position: relative;
+  display: block;
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+  transition: opacity 150ms var(--ls-ease);
+}
+
+.chevron {
+  display: block;
+  color: var(--ls-muted);
+  transition:
+    transform 200ms var(--ls-ease),
+    color 100ms var(--ls-ease);
+}
+
+.row[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+/* Details */
+
+.panel {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+
+.panel[data-open] {
+  opacity: 1;
+  animation: panel-in 120ms ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.panelInner {
+  display: grid;
+  gap: 16px;
+  padding: 4px 16px 16px 52px;
+}
+
+.signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  border-radius: 9999px;
+  background: var(--ls-fill);
+  color: var(--ls-secondary);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.chip > svg {
+  flex: none;
+  color: var(--ls-muted);
+}
+
+.factors {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.factor {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 12px;
+}
+
+.factorLabel {
+  overflow: hidden;
+  color: var(--ls-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--ls-fg) 8%, transparent);
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ls-bar);
+  transform-origin: 0 50%;
+}
+
+.factorValue {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ls-divider);
+}
+
+.status {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--ls-muted);
+}
+
+.statusDone,
+.statusError {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ls-secondary);
+}
+
+.statusDone > svg,
+.statusError > svg {
+  flex: none;
+}
+
+.statusDone > svg {
+  color: var(--ls-strong);
+}
+
+.statusError > svg {
+  color: var(--ls-bad);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The picker matches the button's 32px; its 30px options overhang the bottom edge by a pixel, as in the original. */
+.picker {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--ls-edge);
+  border-radius: 14px;
+}
+
+.pickerOption {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 100ms var(--ls-ease);
+}
+
+.pickerOption > svg {
+  display: block;
+  opacity: 0.55;
+  filter: grayscale(1);
+  transition:
+    filter 100ms var(--ls-ease),
+    opacity 100ms var(--ls-ease);
+}
+
+@media (hover: hover) {
+  .pickerOption:hover > svg {
+    opacity: 0.8;
+  }
+}
+
+.pickerOption[aria-checked="true"] {
+  background: color-mix(in oklab, var(--ls-fg) 8%, transparent);
+}
+
+.pickerOption[aria-checked="true"] > svg {
+  opacity: 1;
+  filter: none;
+}
+
+.pickerOption:focus-visible {
+  outline: 2px solid var(--ls-ring);
+  outline-offset: 2px;
+}
+
+.pickerOption:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Narrow cards: the job title leaves the row, details start at the card edge, the push button fills the row. */
+@container (max-width: 459.98px) {
+  .jobTitle {
+    display: none;
+  }
+
+  .panelInner {
+    padding-left: 20px;
+  }
+
+  .factor {
+    grid-template-columns: 100px minmax(0, 1fr) 28px;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions > button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .ringArc,
+  .ringValue,
+  .ringSpin,
+  .chevron,
+  .panel,
+  .pickerOption,
+  .pickerOption > svg {
+    transition: none;
+  }
+
+  .panel[data-open] {
+    animation: none;
+  }
+
+  .ringSpin,
+  .ring[data-scoring] .ringSpin {
+    animation: none;
+  }
+}

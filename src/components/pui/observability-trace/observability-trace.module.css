@@ -1,0 +1,499 @@
+.root {
+  /* Colours follow the inherited color-scheme. Pass `accent` (or set --ot-accent) to recolour the story. */
+  --ot-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
+  --ot-accent-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --ot-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --ot-bg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --ot-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --ot-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --ot-sunken: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --ot-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --ot-border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
+  --ot-border-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
+  --ot-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --ot-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --ot-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --ot-bar: light-dark(
+    color-mix(in oklab, oklch(0.59 0 0) 34%, oklch(1 0 0)),
+    color-mix(in oklab, oklch(0.64 0 0) 46%, oklch(0.215 0 0))
+  );
+  --ot-edge-seen: light-dark(oklch(0.82 0 0), color-mix(in oklab, oklch(0.64 0 0) 45%, oklch(0.4 0 0)));
+  --ot-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --ot-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ot-fast: 150ms;
+  --ot-standard: 200ms;
+  --ot-considered: 360ms;
+  --ot-spring: 440ms;
+  --ot-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ot-ease-spring: linear(
+    0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168,
+    0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857,
+    0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1
+  );
+
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  container-type: inline-size;
+  color: var(--ot-fg);
+  font-family: var(--ot-font);
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .root {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .root {
+  color-scheme: light;
+}
+
+.frame {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ot-border);
+  border-radius: 22px;
+  background: var(--ot-surface);
+}
+
+/* Header */
+.header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 48px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--ot-border-subtle);
+}
+
+.title {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.live {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ot-border-strong);
+  transition: background-color var(--ot-standard) var(--ot-ease);
+}
+
+.live[data-on="1"] {
+  background: var(--ot-accent);
+}
+
+.name,
+.meta {
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-family: var(--ot-mono);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.meta {
+  color: var(--ot-muted);
+  letter-spacing: -0.01em;
+}
+
+.count {
+  flex: 0 0 auto;
+  min-width: 4.5em;
+  color: var(--ot-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@container (width < 640px) {
+  .header {
+    height: 44px;
+    padding: 0 14px;
+  }
+}
+
+@container (width < 420px) {
+  .meta {
+    display: none;
+  }
+}
+
+/* Stage */
+.stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.root:not([data-ready]) .stage {
+  aspect-ratio: 920 / 262;
+}
+
+@container (width < 640px) {
+  .root:not([data-ready]) .stage[data-map] {
+    aspect-ratio: 390 / 400;
+  }
+}
+
+.stage > * {
+  opacity: 0;
+  transition: opacity var(--ot-considered) var(--ot-ease);
+}
+
+.root[data-ready] .stage > * {
+  opacity: 1;
+}
+
+.root[data-ready] .stage > .row {
+  transition: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.divider,
+.grid {
+  stroke: var(--ot-border-subtle);
+  stroke-width: 1;
+}
+
+.grid {
+  stroke-dasharray: 2 3;
+}
+
+.tick,
+.dur {
+  fill: var(--ot-muted);
+  font-family: var(--ot-font);
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.band {
+  fill: var(--ot-sunken);
+  opacity: 0;
+  transition: opacity var(--ot-fast) var(--ot-ease);
+}
+
+.band[data-on] {
+  opacity: 1;
+}
+
+.elbow {
+  fill: none;
+  stroke: var(--ot-border-strong);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.bar {
+  fill: var(--ot-bar);
+}
+
+.barOn {
+  fill: var(--ot-accent);
+}
+
+.barBad {
+  fill: var(--ot-danger);
+}
+
+.slowChip rect {
+  fill: color-mix(in oklab, var(--ot-accent) 12%, var(--ot-raised));
+  stroke: color-mix(in oklab, var(--ot-accent) 45%, var(--ot-border));
+  stroke-width: 1;
+}
+
+.slowChip text,
+.errorChip text {
+  font-family: var(--ot-font);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.slowChip text {
+  fill: color-mix(in oklab, var(--ot-accent) 82%, var(--ot-fg));
+}
+
+.slowChip[data-inside] rect {
+  fill: var(--ot-accent);
+  stroke: none;
+}
+
+.slowChip[data-inside] text {
+  fill: var(--ot-accent-fg);
+}
+
+.errorChip rect {
+  fill: color-mix(in oklab, var(--ot-danger) 10%, var(--ot-raised));
+  stroke: color-mix(in oklab, var(--ot-danger) 40%, var(--ot-border));
+  stroke-width: 1;
+}
+
+.errorChip text,
+.errorDot {
+  fill: var(--ot-danger);
+}
+
+.head {
+  stroke: var(--ot-accent);
+  stroke-width: 1.25;
+  stroke-opacity: 0.7;
+}
+
+.root[data-layout="narrow"] .head {
+  stroke-opacity: 0.4;
+}
+
+.headCap {
+  fill: var(--ot-accent);
+}
+
+/* Span rows (HTML over the SVG, so names truncate and take the pointer) */
+.row {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  cursor: default;
+  will-change: transform, opacity;
+}
+
+.root[data-layout="narrow"] .row {
+  align-items: flex-start;
+  padding-top: 4px;
+  box-sizing: border-box;
+}
+
+.rowLabel {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+.rowDot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ot-border-strong);
+  transition:
+    background-color var(--ot-standard) var(--ot-ease),
+    transform var(--ot-spring) var(--ot-ease-spring);
+}
+
+.row[data-live="1"] .rowDot {
+  background: var(--ot-accent);
+  transform: scale(1.2);
+}
+
+.rowName {
+  overflow: hidden;
+  color: var(--ot-secondary);
+  font-family: var(--ot-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--ot-fast) var(--ot-ease);
+}
+
+.row[data-live="1"] .rowName,
+.row[data-on] .rowName {
+  color: var(--ot-fg);
+}
+
+/* Service map */
+.edge {
+  fill: none;
+  stroke: var(--ot-border);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  transition: stroke var(--ot-standard) var(--ot-ease);
+}
+
+.edge[data-seen="1"] {
+  stroke: var(--ot-edge-seen);
+  stroke-dasharray: none;
+}
+
+.edge[data-on] {
+  stroke: color-mix(in oklab, var(--ot-accent) 70%, var(--ot-border-strong));
+  stroke-dasharray: none;
+}
+
+.edgeOn {
+  fill: none;
+  stroke: var(--ot-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.packet {
+  fill: var(--ot-accent);
+}
+
+.node {
+  transition: filter var(--ot-fast) var(--ot-ease);
+}
+
+.disc {
+  fill: var(--ot-raised);
+  stroke: var(--ot-border-strong);
+  stroke-width: 1.25;
+  transition: stroke var(--ot-fast) var(--ot-ease);
+}
+
+.node[data-on] .disc {
+  stroke: color-mix(in oklab, var(--ot-accent) 70%, var(--ot-border-strong));
+}
+
+.discOn {
+  fill: color-mix(in oklab, var(--ot-accent) 12%, var(--ot-raised));
+  stroke: var(--ot-accent);
+  stroke-width: 1.5;
+}
+
+.core,
+.markInk {
+  fill: var(--ot-secondary);
+}
+
+.markNode {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--ot-secondary);
+}
+
+.markNode > svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.75;
+}
+
+.nodeLabel {
+  fill: var(--ot-secondary);
+  font-family: var(--ot-font);
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
+  transition: fill var(--ot-fast) var(--ot-ease);
+}
+
+.node[data-on] .nodeLabel {
+  fill: var(--ot-fg);
+}
+
+.nodeBad {
+  fill: var(--ot-danger);
+}
+
+.nodeBadRing {
+  fill: var(--ot-surface);
+}
+
+/* Hover targets and tags */
+.hit {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  cursor: default;
+}
+
+.hit[data-on] {
+  z-index: 3;
+}
+
+.tag {
+  --tx: -50%;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 3;
+  max-width: 16rem;
+  padding: 3px 0.5rem;
+  border-radius: 9999px;
+  color: var(--ot-bg);
+  background: var(--ot-fg);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(var(--tx)) scale(0.96);
+  transition:
+    opacity var(--ot-fast) var(--ot-ease),
+    transform var(--ot-fast) var(--ot-ease);
+}
+
+.hit[data-align="end"] .tag {
+  --tx: 0%;
+  right: 0;
+  left: auto;
+}
+
+.hit[data-align="start"] .tag {
+  --tx: 0%;
+  left: 0;
+}
+
+.hit[data-on] .tag {
+  opacity: 1;
+  transform: translate(var(--tx), -4px);
+  transition:
+    opacity var(--ot-standard) var(--ot-ease),
+    transform var(--ot-spring) var(--ot-ease-spring);
+}
+
+.figcaption {
+  margin-top: 1rem;
+  color: var(--ot-secondary);
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .disc,
+  .edge,
+  .live,
+  .nodeLabel,
+  .rowDot,
+  .rowName,
+  .stage > *,
+  .tag {
+    transition-duration: 100ms;
+  }
+}

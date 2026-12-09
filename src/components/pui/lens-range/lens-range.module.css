@@ -1,0 +1,305 @@
+.root {
+  /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
+  --lr-inset: 14px;
+  --lr-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --lr-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --lr-tick: light-dark(oklch(0.86 0 0), oklch(0.4 0 0));
+  --lr-track: light-dark(oklch(0.895 0 0), oklch(0.33 0 0));
+  --lr-stop: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --lr-accent: light-dark(oklch(0.23 0 0), oklch(0.93 0 0));
+  --lr-fill: light-dark(var(--lr-accent), color-mix(in oklch, var(--lr-accent) 50%, var(--lr-track)));
+  --lr-bubble: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --lr-bubble-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --lr-knob: light-dark(oklch(1 0 0), oklch(0.97 0 0));
+  --lr-knob-edge: light-dark(oklch(0 0 0 / 0.07), oklch(0 0 0 / 0.3));
+  --lr-knob-shadow: light-dark(oklch(0 0 0 / 0.14), oklch(0 0 0 / 0.35));
+  --lr-knob-glow: light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.2));
+  --lr-knob-ring: light-dark(oklch(0.38 0 0), oklch(0.62 0 0));
+  --lr-ring: light-dark(oklch(0.15 0 0 / 0.35), oklch(0.96 0 0 / 0.45));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--lr-fg);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Theme classes on an ancestor win over the page's color-scheme (shadcn / next-themes style). */
+:global(:is(.dark, [data-theme="dark"])) .root {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .root {
+  color-scheme: light;
+}
+
+.root[data-disabled] {
+  opacity: 0.5;
+}
+
+.root[data-disabled] .scale {
+  pointer-events: none;
+}
+
+.label {
+  padding: 0 4px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* Bubbles: every piece sits at the scale's origin and is placed by transform. */
+.bubbles {
+  position: relative;
+  height: 36px;
+  margin-top: 8px;
+  pointer-events: none;
+}
+
+.bubbles > * {
+  position: absolute;
+  top: 0;
+  left: var(--lr-inset);
+}
+
+.cap,
+.mid,
+.bridge {
+  height: 28px;
+  background: var(--lr-bubble);
+}
+
+.cap {
+  width: 28px;
+  border-radius: 50%;
+}
+
+.mid,
+.bridge {
+  width: 100px;
+  transform-origin: 0 50%;
+}
+
+.mid {
+  transform: scaleX(0);
+}
+
+.bridge {
+  transform: scale(0, 0);
+}
+
+.tail {
+  top: 27px;
+  width: 10px;
+  height: 6px;
+  margin-left: -5px;
+  background: var(--lr-bubble);
+  clip-path: path("M0 0 H10 L6.3 5.1 Q5 6.6 3.7 5.1 Z");
+  transform-origin: 50% 100%;
+}
+
+.text {
+  height: 28px;
+  color: var(--lr-bubble-fg);
+  font-weight: 500;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
+/* Scale */
+.scale {
+  position: relative;
+  height: 68px;
+  margin-top: 6px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.ticks {
+  position: absolute;
+  top: 0;
+  right: var(--lr-inset);
+  left: var(--lr-inset);
+  height: 40px;
+  pointer-events: none;
+}
+
+.tick {
+  position: absolute;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--lr-tick);
+  transform-origin: 50% 100%;
+}
+
+.tickOn {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lr-accent);
+  opacity: 0;
+}
+
+.track {
+  position: absolute;
+  top: 53px;
+  right: var(--lr-inset);
+  left: var(--lr-inset);
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--lr-track);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lr-fill);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.stop {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--lr-stop);
+  transition: background-color 160ms ease;
+}
+
+.stop[data-held] {
+  background: var(--lr-accent);
+}
+
+.knobs {
+  position: absolute;
+  inset: 0 var(--lr-inset);
+  pointer-events: none;
+}
+
+/* 44px hit area around a 22px face, centred on the track. */
+.knob {
+  position: absolute;
+  top: 32px;
+  left: -22px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  outline: none;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.knob[data-active] {
+  cursor: grabbing;
+}
+
+.knobFace {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lr-knob);
+  box-shadow:
+    0 0 0 0.5px var(--lr-knob-edge),
+    0 1px 2px var(--lr-knob-shadow),
+    0 2px 6px var(--lr-knob-glow);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    transform 220ms cubic-bezier(0.3, 0.7, 0.4, 1),
+    box-shadow 220ms ease,
+    outline-color 160ms ease;
+}
+
+.knob[data-active] .knobFace {
+  transform: scale(1.2);
+  box-shadow:
+    inset 0 0 0 2px var(--lr-knob-ring),
+    0 1px 2px var(--lr-knob-shadow),
+    0 4px 10px var(--lr-knob-glow);
+}
+
+.knob:focus-visible:not([data-pointer]) .knobFace {
+  outline-color: var(--lr-ring);
+}
+
+/* Presets */
+.presets {
+  position: relative;
+  height: 22px;
+  margin: 8px var(--lr-inset) 0;
+}
+
+.preset {
+  position: absolute;
+  top: 0;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--lr-muted);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: color 160ms ease;
+}
+
+.preset:hover {
+  color: var(--lr-fg);
+}
+
+.preset:focus-visible {
+  outline: 2px solid var(--lr-ring);
+  outline-offset: 1px;
+}
+
+.presetInner {
+  position: relative;
+  display: inline-block;
+}
+
+.presetDot {
+  position: absolute;
+  top: 50%;
+  left: -8px;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--lr-accent);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.preset[data-held] .presetDot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knobFace,
+  .presetDot,
+  .stop,
+  .preset {
+    transition: none;
+  }
+}

@@ -1,0 +1,876 @@
+/* Sub-parts of the knowledge base: buttons, switches, sliders, the model select, the settings popover,
+   the Add source menu and the small text motions. Colours come from tokens.module.css. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.iconButton:focus-visible,
+.trigger:focus-visible,
+.accentButton:focus-visible,
+.selectTrigger:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid var(--kb-ring);
+  outline-offset: 2px;
+}
+
+:is(.iconButton, .trigger, .accentButton, .selectTrigger, .copy, .switch, .thumb):focus:not(:focus-visible) {
+  outline: none;
+}
+
+.iconButton svg,
+.trigger svg,
+.menu svg,
+.listbox svg,
+.selectTrigger svg,
+.copy svg {
+  display: block;
+  flex: none;
+  stroke-width: 1.75;
+}
+
+/* Header buttons */
+.iconButton {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--kb-border);
+  border-radius: 14px;
+  background: var(--kb-surface);
+  color: var(--kb-secondary);
+  cursor: pointer;
+  transition:
+    background-color 100ms var(--kb-ease),
+    border-color 150ms var(--kb-ease),
+    color 150ms var(--kb-ease);
+}
+
+.iconButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+.badgeDot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: light-dark(oklch(0.55 0.12 68), oklch(0.76 0.13 72));
+  box-shadow: 0 0 0 2px var(--kb-surface);
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--kb-border);
+  border-radius: 14px;
+  background: var(--kb-surface);
+  color: var(--kb-fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 100ms var(--kb-ease),
+    border-color 150ms var(--kb-ease),
+    box-shadow 150ms var(--kb-ease);
+}
+
+.triggerIcon {
+  display: flex;
+  flex: none;
+  color: var(--kb-secondary);
+}
+
+.triggerIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.triggerLabel {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.labelMeasure {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.labelText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.triggerChevron {
+  width: 15px;
+  height: 15px;
+  color: var(--kb-muted);
+  transition:
+    transform 440ms var(--kb-smooth),
+    color 150ms var(--kb-ease);
+}
+
+.trigger[aria-expanded="true"] .triggerChevron {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  .iconButton:hover,
+  .trigger:hover {
+    border-color: var(--kb-strong);
+    background: var(--kb-fill);
+    color: var(--kb-fg);
+  }
+
+  .trigger:hover {
+    box-shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  }
+}
+
+.iconButton[aria-expanded="true"],
+.trigger[aria-expanded="true"] {
+  border-color: var(--kb-strong);
+  background: var(--kb-fill);
+  color: var(--kb-fg);
+}
+
+.accentButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--kb-accent);
+  color: var(--kb-on-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--kb-ease),
+    opacity 150ms var(--kb-ease),
+    transform 100ms var(--kb-ease);
+}
+
+.accentButton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.accentButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .accentButton:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--kb-accent) 88%, var(--kb-fg));
+  }
+}
+
+/* Layers portalled to the page */
+.layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+}
+
+.settings,
+.menu,
+.listbox {
+  position: fixed;
+  border: 1px solid var(--kb-border);
+  background: var(--kb-raised);
+  box-shadow: var(--kb-layer-shadow);
+  color: var(--kb-fg);
+  outline: none;
+  transform-origin: var(--kb-origin, 100% 0%);
+  animation: kbLayerIn 200ms var(--kb-ease);
+}
+
+@keyframes kbLayerIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.settings {
+  width: 336px;
+  max-width: calc(100vw - 16px);
+  padding: 16px 16px 18px;
+  border-radius: 20px;
+}
+
+.settingsTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.settingsGroup {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Slider */
+.slider {
+  display: grid;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.sliderHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sliderLabel {
+  font-weight: 500;
+}
+
+.readout {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--kb-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.column {
+  position: relative;
+  display: inline-block;
+}
+
+.sizer {
+  visibility: hidden;
+}
+
+.glyph {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 440ms var(--kb-smooth),
+    opacity 200ms var(--kb-ease),
+    visibility 200ms;
+}
+
+.glyph[data-on] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.suffix {
+  white-space: pre;
+}
+
+.control {
+  position: relative;
+  height: 40px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.track {
+  position: absolute;
+  top: 20px;
+  right: 11px;
+  left: 11px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  background: var(--kb-track);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--kb-slider-fill);
+}
+
+.thumbs {
+  position: absolute;
+  inset: 0 11px;
+}
+
+.thumb {
+  position: absolute;
+  top: 20px;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 9999px;
+  background: var(--kb-slider-knob);
+  box-shadow: var(--kb-knob-shadow);
+  cursor: grab;
+  transition: box-shadow 150ms var(--kb-ease);
+}
+
+.thumb::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--kb-ring);
+  outline-offset: 2px;
+}
+
+.bubble {
+  position: absolute;
+  top: -27px;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in oklab, var(--kb-fg) 86%, var(--kb-surface));
+  border-radius: 9999px;
+  background: var(--kb-fg);
+  box-shadow:
+    0 6px 18px light-dark(oklch(0 0 0 / 0.065), oklch(0 0 0 / 0.22)),
+    0 1px 3px light-dark(oklch(0 0 0 / 0.035), transparent);
+  color: var(--kb-on-accent);
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.96);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 150ms var(--kb-ease),
+    transform 150ms var(--kb-ease);
+}
+
+.bubble[data-visible] {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+/* Switches */
+.toggles {
+  display: grid;
+  gap: 2px;
+  margin-top: 16px;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.toggleText {
+  display: grid;
+  gap: 1px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.toggleHint {
+  color: var(--kb-muted);
+  font-size: 12px;
+}
+
+.switch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.switchTrack {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--kb-track);
+  isolation: isolate;
+  transition: background-color 150ms var(--kb-ease);
+}
+
+.switchTrack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--kb-on);
+  opacity: 0;
+  transition: opacity 200ms var(--kb-ease);
+}
+
+.switchThumb {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--kb-slider-knob);
+  box-shadow: var(--kb-knob-shadow);
+  transition:
+    transform 440ms var(--kb-smooth),
+    background-color 200ms var(--kb-ease);
+}
+
+.switch[aria-checked="true"] .switchTrack::before {
+  opacity: 1;
+}
+
+.switch[aria-checked="true"] .switchThumb {
+  background: var(--kb-knob);
+  transform: translateX(18px);
+}
+
+.switch:focus-visible .switchTrack {
+  outline: 2px solid var(--kb-ring);
+  outline-offset: 2px;
+}
+
+/* Model select */
+.field {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.field > label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.selectTrigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--kb-border);
+  border-radius: 14px;
+  background: var(--kb-surface);
+  color: var(--kb-fg);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms var(--kb-ease);
+}
+
+@media (hover: hover) {
+  .selectTrigger:hover {
+    border-color: var(--kb-strong);
+  }
+}
+
+.selectValue {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.selectValue > span {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectChevron {
+  display: flex;
+  flex: none;
+  color: var(--kb-muted);
+  transition: transform 440ms var(--kb-smooth);
+}
+
+.selectChevron svg {
+  width: 16px;
+  height: 16px;
+}
+
+.selectTrigger[aria-expanded="true"] .selectChevron {
+  transform: rotate(180deg);
+}
+
+.listbox {
+  max-height: 320px;
+  padding: 8px 6px;
+  overflow-y: auto;
+  border-radius: 16px;
+  transform-origin: var(--kb-origin, 0% 0%);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 34px 0 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+}
+
+.option[data-highlighted] {
+  background: var(--kb-fill);
+}
+
+.optionCheck {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  display: flex;
+  margin-top: -8px;
+  color: var(--kb-fg);
+}
+
+.optionCheck svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Re-index prompt */
+.collapse {
+  overflow: hidden;
+}
+
+.reindex {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--kb-border);
+  border-radius: 14px;
+  color: var(--kb-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.reindex p {
+  margin: 0;
+}
+
+.reindex .accentButton {
+  justify-self: start;
+}
+
+/* Add source menu */
+.menu {
+  min-width: 192px;
+  padding: 5px;
+  border-radius: 20px;
+}
+
+.menuHighlight {
+  position: absolute;
+  top: 0;
+  right: 5px;
+  left: 5px;
+  height: 36px;
+  border-radius: 14px;
+  background: var(--kb-fill);
+  pointer-events: none;
+  transition:
+    transform 260ms var(--kb-smooth),
+    height 260ms var(--kb-smooth),
+    opacity 150ms var(--kb-ease);
+}
+
+.menuItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  animation: kbItemIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+  transition: color 150ms var(--kb-ease);
+}
+
+@keyframes kbItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+.menuItem[data-disabled] {
+  color: var(--kb-muted);
+  cursor: default;
+}
+
+.menuIcon {
+  display: flex;
+  color: var(--kb-secondary);
+}
+
+.menuIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.menuItem[data-disabled] .menuIcon {
+  opacity: 0.6;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--kb-divider);
+}
+
+/* Crossfading slot */
+.swap {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.swapItem {
+  min-width: 0;
+}
+
+.swapIn {
+  animation: kbSwapIn 180ms var(--kb-ease) both;
+}
+
+.swapOut {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  animation: kbSwapOut 110ms ease-out forwards;
+}
+
+@keyframes kbSwapIn {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+@keyframes kbSwapOut {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Working label */
+.shimmer {
+  --ts-highlight: currentColor;
+  --ts-base: color-mix(in oklab, currentColor 12%, oklch(59% 0 0));
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.shimmerLabel {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(90deg, var(--ts-base), var(--ts-base));
+}
+
+.shimmer[data-state="idle"] .shimmerLabel {
+  background-image: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Copy button */
+.copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--kb-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--kb-ease),
+    border-color 150ms var(--kb-ease),
+    color 150ms var(--kb-ease);
+}
+
+@media (hover: hover) {
+  .copy:hover {
+    background: var(--kb-hover);
+    color: var(--kb-fg);
+  }
+}
+
+.copyGlyph {
+  display: grid;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.copyGlyph[data-state="copied"] {
+  color: var(--kb-success);
+}
+
+.copyLayer {
+  display: grid;
+  grid-area: 1 / 1;
+  animation: kbPop 220ms var(--kb-ease);
+}
+
+.copyLayer svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes kbPop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.copyLabel {
+  display: grid;
+}
+
+.copySizer,
+.copyWord {
+  grid-area: 1 / 1;
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+.copySizer {
+  visibility: hidden;
+}
+
+.copyWord {
+  animation: kbSwapIn 180ms var(--kb-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings,
+  .menu,
+  .listbox,
+  .menuItem,
+  .swapIn,
+  .copyLayer,
+  .copyWord {
+    animation: none;
+  }
+
+  .swapOut {
+    display: none;
+  }
+
+  .glyph,
+  .switchThumb,
+  .triggerChevron,
+  .selectChevron,
+  .menuHighlight,
+  .bubble {
+    transition: none;
+  }
+}

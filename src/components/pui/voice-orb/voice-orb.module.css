@@ -1,0 +1,204 @@
+/* Tokens shared by the orb, transcript and controls. Colours follow the inherited color-scheme. */
+.orb,
+.transcript,
+.controls {
+  --vo-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --vo-bg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --vo-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --vo-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --vo-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --vo-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --vo-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --vo-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --vo-shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  --vo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vo-leading: 1.4;
+}
+
+:global(:is(.dark, [data-theme="dark"])) :is(.orb, .transcript, .controls) {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) :is(.orb, .transcript, .controls) {
+  color-scheme: light;
+}
+
+/*
+ * The canvas maps its colour tokens onto plain colour properties so the renderer can read them resolved:
+ * `color` is the body tint, `caret-color` the optional second tint, `outline-color` tells the theme.
+ */
+.orb {
+  display: block;
+  flex: 0 0 auto;
+  color: var(--voice-orb-tint, var(--accent, light-dark(oklch(0.33 0 0), oklch(0.8 0 0))));
+  caret-color: var(--voice-orb-tint-2, transparent);
+  outline-color: light-dark(#000, #fff);
+}
+
+/* Transcript */
+.transcript {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 30rem;
+  height: calc(2em * var(--vo-leading));
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-height: var(--vo-leading);
+  letter-spacing: -0.01em;
+  text-align: center;
+  mask-image: linear-gradient(transparent, black 40%);
+}
+
+.line {
+  margin: 0;
+  color: var(--vo-fg);
+  text-wrap: balance;
+}
+
+.line[data-speaker="user"] {
+  color: var(--vo-secondary);
+}
+
+.line[data-speaker="system"] {
+  color: var(--vo-muted);
+  font-size: 0.8125rem;
+}
+
+.line[data-exiting] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.word {
+  display: inline-block;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Controls */
+.controls {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  box-sizing: content-box;
+  height: calc(2.75rem - 2px);
+  overflow: hidden;
+  border: 1px solid var(--vo-border);
+  border-radius: 9999px;
+  background: var(--vo-raised);
+  box-shadow: var(--vo-shadow);
+  letter-spacing: -0.01em;
+}
+
+.idle,
+.live {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 100%;
+}
+
+.live {
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.idle[data-exiting],
+.live[data-exiting] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: max-content;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 20px 0 16px;
+  border: 0;
+  background: none;
+  color: var(--vo-fg);
+  font: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.end,
+.round {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  color: var(--vo-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms var(--vo-ease),
+    color 150ms var(--vo-ease),
+    transform 100ms var(--vo-ease);
+}
+
+.round[aria-pressed="true"] {
+  background: var(--vo-fg);
+  color: var(--vo-bg);
+}
+
+.end {
+  background: color-mix(in oklab, var(--vo-danger) 12%, transparent);
+  color: var(--vo-danger);
+}
+
+.end:active,
+.round:active {
+  transform: scale(0.96);
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+}
+
+.clock {
+  min-width: 4.5ch;
+  padding: 0 8px;
+  color: var(--vo-secondary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .round:not([aria-pressed="true"]):hover,
+  .start:hover {
+    background: var(--vo-hover);
+  }
+
+  .end:hover {
+    background: color-mix(in oklab, var(--vo-danger) 18%, transparent);
+  }
+}

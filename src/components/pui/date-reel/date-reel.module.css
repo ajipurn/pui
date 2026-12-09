@@ -1,0 +1,417 @@
+.root {
+  /* Colours follow the inherited color-scheme. --dr-accent tints the focused reel's lens entry and the chosen pick. */
+  --dr-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --dr-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --dr-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --dr-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --dr-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --dr-rule: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
+  --dr-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
+  --dr-on-accent: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --dr-accent-hover: light-dark(oklch(0.24 0 0), oklch(0.91 0 0));
+  --dr-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --dr-lens: light-dark(oklab(0.978 0 0 / 0.92), oklab(0.24 0 0 / 0.88));
+  --dr-lens-shadow:
+    inset 0 0 0 1px var(--dr-border),
+    inset 0 1px 0 light-dark(oklab(1 0 0 / 0.7), oklab(0.96 0 0 / 0.06)),
+    0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  --dr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dr-spring: linear(0, 0.0213 2.78%, 0.0739 5.56%, 0.1443 8.33%, 0.2235 11.11%, 0.305 13.89%, 0.3849 16.67%, 0.4606 19.44%, 0.5305 22.22%, 0.594 25%, 0.6508 27.78%, 0.7011 30.56%, 0.7452 33.33%, 0.7836 36.11%, 0.8168 38.89%, 0.8454 41.67%, 0.8699 44.44%, 0.8907 47.22%, 0.9084 50%, 0.9234 52.78%, 0.9361 55.56%, 0.9467 58.33%, 0.9557 61.11%, 0.9632 63.89%, 0.9694 66.67%, 0.9747 69.44%, 0.979 72.22%, 0.9826 75%, 0.9857 77.78%, 0.9882 80.56%, 0.9902 83.33%, 0.992 86.11%, 0.9934 88.89%, 0.9946 91.67%, 0.9955 94.44%, 0.9963 97.22%, 1);
+  --dr-row: 42px;
+
+  position: relative;
+  border: 1px solid var(--dr-border);
+  border-radius: 24px;
+  background: var(--dr-surface);
+  color: var(--dr-fg);
+  container-type: inline-size;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .root {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .root {
+  color-scheme: light;
+}
+
+.body {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.header {
+  display: grid;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.title {
+  margin: 0;
+  color: var(--dr-secondary);
+  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.summary {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.headline,
+.detail {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headline {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.detail {
+  color: var(--dr-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* The drum: 5.6 rows tall, fading out at the top and bottom. */
+.stage {
+  position: relative;
+  height: calc(var(--dr-row) * 5.6);
+  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+}
+
+.lens {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: var(--dr-row);
+  border-radius: 8px;
+  background: var(--dr-lens);
+  box-shadow: var(--dr-lens-shadow);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.reels {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 100%;
+}
+
+.reel {
+  --dr-pad: 12px;
+
+  position: relative;
+  padding: 0 var(--dr-pad);
+  font-size: 20px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  cursor: grab;
+  touch-action: pan-x;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reel[data-dragging] {
+  cursor: grabbing;
+}
+
+.reel:focus-visible {
+  outline: 2px solid var(--dr-ring);
+  outline-offset: 2px;
+}
+
+.reel:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Every entry shape stacked in one cell: the reel is as wide as its widest entry. */
+.sizer {
+  display: grid;
+  height: var(--dr-row);
+  font-weight: 500;
+  line-height: var(--dr-row);
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.sizer > span {
+  grid-area: 1 / 1;
+}
+
+.drum,
+.window {
+  position: absolute;
+  right: var(--dr-pad);
+  left: var(--dr-pad);
+  pointer-events: none;
+  transition: opacity 360ms var(--dr-ease) calc(var(--dr-i) * 70ms);
+}
+
+.drum {
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+}
+
+/* A second copy of the entries, clipped to the lens, draws the selected entry crisp. */
+.window {
+  top: 50%;
+  z-index: 2;
+  height: var(--dr-row);
+  overflow: hidden;
+  transform: translateY(-50%);
+}
+
+.root[data-intro] :is(.drum, .window) {
+  opacity: 0;
+}
+
+.item,
+.lensItem {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: var(--dr-row);
+  margin-top: calc(var(--dr-row) / -2);
+  line-height: var(--dr-row);
+  white-space: nowrap;
+  will-change: transform, opacity;
+  transition: color 150ms var(--dr-ease);
+}
+
+.item {
+  color: var(--dr-secondary);
+}
+
+.lensItem {
+  font-weight: 500;
+}
+
+.reel[data-align="end"] :is(.item, .lensItem) {
+  text-align: right;
+  transform-origin: right center;
+}
+
+.reel[data-align="start"] :is(.item, .lensItem) {
+  text-align: left;
+  transform-origin: left center;
+}
+
+.reel:focus .lensItem {
+  color: var(--dr-accent);
+}
+
+:is(.item, .lensItem)[data-dim] {
+  color: color-mix(in oklab, var(--dr-secondary) 45%, transparent);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--dr-rule);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preset {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--dr-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--dr-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--dr-ease),
+    border-color 150ms var(--dr-ease),
+    color 150ms var(--dr-ease),
+    transform 440ms var(--dr-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .preset:hover {
+    background: var(--dr-hover);
+    color: var(--dr-fg);
+  }
+}
+
+.preset[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--dr-accent) 38%, transparent);
+  background: color-mix(in oklab, var(--dr-accent) 10%, transparent);
+  color: var(--dr-accent);
+}
+
+.preset:active {
+  transform: scale(0.97);
+}
+
+.confirm {
+  display: grid;
+  height: 32px;
+  margin-left: auto;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--dr-accent);
+  color: var(--dr-on-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--dr-ease),
+    transform 440ms var(--dr-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .confirm:hover {
+    background: var(--dr-accent-hover);
+  }
+}
+
+.confirm:active:not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+.confirm[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* Every label sits in one cell, so the button keeps the width of its widest state. */
+.confirmStack {
+  display: grid;
+  place-items: center;
+}
+
+.confirmStack > span {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 150ms var(--dr-ease),
+    transform 440ms var(--dr-spring);
+}
+
+.confirmStack > span[data-show] {
+  opacity: 1;
+  transform: none;
+}
+
+.spin {
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+:is(.preset, .confirm):focus-visible {
+  outline: 2px solid var(--dr-ring);
+  outline-offset: 2px;
+}
+
+:is(.preset, .confirm):focus:not(:focus-visible) {
+  outline: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Below about 480px the quick picks fill their row and the confirm button moves under them, full width. */
+@container (max-width: 480px) {
+  .presets {
+    width: 100%;
+  }
+
+  .preset {
+    flex: 1 1 auto;
+  }
+
+  .confirm {
+    width: 100%;
+    height: 40px;
+    margin-left: 0;
+  }
+}
+
+/* Phones: smaller rows and type, same proportions. */
+@container (max-width: 416px) {
+  .body {
+    padding: 16px;
+  }
+
+  .stage {
+    --dr-row: 36px;
+  }
+
+  .reel {
+    --dr-pad: 8px;
+
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drum,
+  .window,
+  .confirmStack > span,
+  .preset,
+  .confirm {
+    transition: none;
+  }
+
+  .spin {
+    animation-duration: 1600ms;
+  }
+}

@@ -1,0 +1,17 @@
+.swap {
+  position: relative;
+}
+
+.exit {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}

@@ -1,0 +1,75 @@
+/* The docs preview card around the orb: status, orb button, transcript, controls and a note. */
+.demo {
+  --demo-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --demo-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --demo-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --demo-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  padding: 24px 20px 20px;
+  border: 1px solid var(--demo-border);
+  border-radius: 24px;
+  background: var(--demo-surface);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .demo {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .demo {
+  color-scheme: light;
+}
+
+.status {
+  position: relative;
+  display: grid;
+  height: calc(1em * 1.4);
+  margin: 0;
+  color: var(--demo-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.statusText {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.orb {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.orb:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.orb:disabled {
+  cursor: default;
+}
+
+.note {
+  max-width: 26rem;
+  min-height: calc(2em * 1.4);
+  margin: 0;
+  color: var(--demo-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}

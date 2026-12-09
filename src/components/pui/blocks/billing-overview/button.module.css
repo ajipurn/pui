@@ -1,0 +1,176 @@
+/* Colours come from the block's tokens (--bo-*), set on the billing overview root. */
+.button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm {
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.button svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.primary {
+  border-color: var(--bo-accent);
+  background: var(--bo-accent);
+  color: var(--bo-on-accent);
+}
+
+.secondary {
+  border-color: var(--bo-border);
+  background: var(--bo-surface);
+  color: var(--bo-fg);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--bo-fg-2);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled, [aria-busy="true"]) {
+    box-shadow: 0 1px 2px var(--bo-shadow);
+  }
+
+  .secondary:hover:not(:disabled, [aria-busy="true"]) {
+    background: var(--bo-fill);
+    box-shadow: 0 1px 2px var(--bo-shadow);
+  }
+
+  .ghost:hover:not(:disabled, [aria-busy="true"]) {
+    background: var(--bo-fill);
+    color: var(--bo-fg);
+  }
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--bo-ring);
+  outline-offset: 2px;
+}
+
+.button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+.primary:disabled {
+  opacity: 0.52;
+}
+
+.secondary:disabled {
+  background: var(--bo-fill);
+  color: var(--bo-muted);
+}
+
+.ghost:disabled {
+  color: var(--bo-muted);
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.labelSlot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  transition: opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.loadingLabel {
+  opacity: 0;
+}
+
+.labelContent {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.labelPhase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fading {
+  position: absolute;
+  inset: 0;
+}
+
+.loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: loaderIn 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes loaderIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .labelSlot {
+    transition: none;
+  }
+
+  .loader {
+    animation: none;
+  }
+
+  .spinner {
+    animation-duration: 2s;
+  }
+}

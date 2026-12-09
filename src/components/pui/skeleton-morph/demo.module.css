@@ -1,0 +1,262 @@
+/* The docs preview around Skeleton morph: a profile card and a payouts card that reload together. */
+.demo {
+  --sd-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --sd-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --sd-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --sd-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --sd-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --sd-surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --sd-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
+  --sd-accent-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --sd-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --sd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 500px;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 32px 16px;
+  color: var(--sd-fg);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .demo {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .demo {
+  color-scheme: light;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 288px), 1fr));
+  gap: 16px;
+  width: min(100%, 640px);
+  align-items: start;
+}
+
+.card {
+  padding: 20px;
+  border: 1px solid var(--sd-border);
+  border-radius: 20px;
+  background: var(--sd-surface);
+}
+
+.card > div > div {
+  display: grid;
+  gap: 16px;
+}
+
+.list > li > :last-child {
+  margin-left: auto;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.avatar {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.role {
+  margin: 0;
+  color: var(--sd-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.full {
+  width: 100%;
+}
+
+.bio {
+  margin: 0;
+  color: var(--sd-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stats {
+  margin: 0;
+  color: var(--sd-muted);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.stats span {
+  color: var(--sd-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.follow {
+  display: inline-grid;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sd-accent);
+  color: var(--sd-accent-fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: inherit;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--sd-ease),
+    background-color 150ms var(--sd-ease),
+    color 150ms var(--sd-ease);
+}
+
+.followLabel {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 150ms var(--sd-ease);
+}
+
+.followLabel[data-active] {
+  opacity: 1;
+}
+
+.follow:active {
+  transform: scale(0.97);
+}
+
+.follow[data-on] {
+  background: var(--sd-surface-muted);
+  color: var(--sd-fg);
+}
+
+.title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rowText {
+  display: grid;
+  flex: 1 1 0%;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowName {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.rowNote {
+  margin: 0;
+  color: var(--sd-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.rowNote[data-scheduled] {
+  color: var(--sd-accent);
+}
+
+.amount {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.reload {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--sd-border);
+  border-radius: 14px;
+  background: var(--sd-surface);
+  color: var(--sd-fg);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--sd-ease),
+    opacity 150ms var(--sd-ease);
+}
+
+.reload:active {
+  transform: scale(0.97);
+}
+
+.reload:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.follow:focus-visible,
+.reload:focus-visible {
+  outline: 2px solid var(--sd-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .follow,
+  .followLabel,
+  .reload {
+    transition-duration: 100ms;
+  }
+}

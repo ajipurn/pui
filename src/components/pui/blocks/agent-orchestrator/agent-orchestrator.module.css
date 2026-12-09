@@ -1,0 +1,1071 @@
+.root {
+  /* Colours follow the inherited color-scheme. */
+  --ao-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --ao-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --ao-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --ao-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --ao-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --ao-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
+  --ao-subtle: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --ao-line: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
+  --ao-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --ao-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
+  --ao-on-primary: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --ao-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  --ao-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --ao-claude: rgb(217 119 87);
+  --ao-series-1: light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250));
+  --ao-series-2: light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316));
+  --ao-series-3: light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65));
+  --ao-series-4: light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160));
+  --ao-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--ao-border);
+  border-radius: 20px;
+  background: var(--ao-surface);
+  color: var(--ao-fg);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .root {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .root {
+  color-scheme: light;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+.srOnly {
+  position: absolute;
+  margin: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header */
+
+.header {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--ao-border);
+}
+
+.goal {
+  margin: 0;
+  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.limit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.limitLabel {
+  color: var(--ao-secondary);
+  white-space: nowrap;
+}
+
+.run {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--ao-fg);
+  border-radius: 14px;
+  background: var(--ao-fg);
+  color: var(--ao-on-primary);
+  box-shadow: 0 1px 2px var(--ao-shadow);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 0.15s var(--ao-ease),
+    background 0.15s var(--ao-ease),
+    border-color 0.15s var(--ao-ease),
+    opacity 0.15s var(--ao-ease),
+    box-shadow 0.15s var(--ao-ease);
+}
+
+.run[data-variant="secondary"] {
+  border-color: var(--ao-border);
+  background: var(--ao-subtle);
+  color: var(--ao-fg);
+}
+
+@media (hover: hover) {
+  .run:hover {
+    opacity: 0.91;
+  }
+
+  .run[data-variant="secondary"]:hover {
+    opacity: 1;
+    background: color-mix(in oklab, var(--ao-subtle), var(--ao-fg) 4%);
+  }
+}
+
+.run:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid var(--ao-ring);
+  outline-offset: 2px;
+}
+
+.run:focus:not(:focus-visible),
+.copy:focus:not(:focus-visible),
+.laneButton:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.labelSlot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.labelContent {
+  display: grid;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.labelPhase {
+  display: flex;
+  grid-area: 1 / 1;
+  justify-self: center;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.labelPhase svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+/* Flow */
+
+.flow {
+  --ao-layout: stack;
+
+  position: relative;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px 20px 22px;
+}
+
+.swapBox {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.swapBox > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.node {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nodeRow {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  min-height: 20px;
+}
+
+.nodeMark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.nodeMark svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.nodeMark [data-mark="claude"],
+.laneMark [data-mark="claude"] {
+  color: var(--ao-claude);
+}
+
+.nodeName {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nodeRole {
+  margin-left: 8px;
+  color: var(--ao-muted);
+  font-weight: 400;
+}
+
+.nodeStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ao-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.statusInner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.nodeTime {
+  min-width: 30px;
+  color: var(--ao-muted);
+  text-align: right;
+}
+
+.activityIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+
+.activityIcon svg,
+.logIcon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.nodeBody {
+  min-width: 0;
+  padding-left: 32px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ao-muted);
+}
+
+.hintInner {
+  display: block;
+}
+
+.plan {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planItem {
+  list-style: none;
+}
+
+.planInner {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  padding: 2px 0;
+  color: var(--ao-secondary);
+}
+
+.planDot {
+  width: 6px;
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--lane);
+}
+
+.planText {
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+.chunk {
+  animation: ao-chunk 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ao-chunk {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Lanes */
+
+.lanes {
+  display: grid;
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+  padding-left: 32px;
+}
+
+@container (width > 720px) {
+  .root:not([data-stack]) .flow {
+    --ao-layout: wide;
+
+    gap: 40px;
+  }
+
+  .root:not([data-stack]) .lanes {
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    padding-left: 0;
+  }
+}
+
+.lane {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--ao-border);
+  border-radius: 16px;
+  background: var(--ao-surface);
+  transition: border-color 0.15s var(--ao-ease);
+}
+
+.lane[data-phase="error"] {
+  border-color: color-mix(in oklab, var(--ao-danger) 45%, var(--ao-border));
+}
+
+.laneButton {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 14px 10px;
+  border: 0;
+  border-radius: 15px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ao-ease);
+}
+
+@media (hover: hover) {
+  .laneButton:hover {
+    background: color-mix(in oklab, var(--ao-subtle) 60%, transparent);
+  }
+}
+
+.laneButton[aria-expanded="true"] {
+  border-radius: 15px 15px 0 0;
+}
+
+.laneButton:focus-visible {
+  outline: 2px solid var(--ao-ring);
+  outline-offset: -2px;
+}
+
+.laneHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ao-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.laneMark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+
+.laneMark svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.laneModel {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.laneTime {
+  flex: 0 0 auto;
+  color: var(--ao-muted);
+  transition: opacity 0.15s var(--ao-ease);
+}
+
+.laneTime[data-hidden],
+.laneMetrics[data-hidden] {
+  opacity: 0;
+}
+
+.laneTitle {
+  display: block;
+  min-width: 0;
+  margin-top: 1px;
+  color: var(--ao-fg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  transition: color 0.15s var(--ao-ease);
+}
+
+.laneTitle[data-muted] {
+  color: var(--ao-muted);
+  font-weight: 400;
+}
+
+.lane:is([data-phase="planned"], [data-phase="queued"]) .laneTitle {
+  color: var(--ao-secondary);
+}
+
+.laneTitleText {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ao-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.activityLabel {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.output {
+  display: block;
+  min-width: 0;
+  color: var(--ao-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.output[data-tone="muted"] {
+  color: var(--ao-muted);
+}
+
+.output[data-tone="danger"] {
+  color: color-mix(in oklab, var(--ao-danger) 82%, var(--ao-fg));
+}
+
+.clip {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ticker {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker[data-shifted] {
+  mask-image: linear-gradient(90deg, transparent, #000 20px);
+}
+
+.tickerText {
+  display: inline-block;
+  transition: transform 0.32s var(--ao-ease);
+}
+
+.tickerText[data-still] {
+  transition: none;
+}
+
+.ticker[data-settled] .tickerText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: none;
+}
+
+.laneFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 1px;
+  color: var(--ao-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.laneMetrics {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  transition: opacity 0.15s var(--ao-ease);
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--ao-muted);
+}
+
+.chevron {
+  display: block;
+  flex: 0 0 auto;
+  transition: transform 0.2s var(--ao-ease);
+}
+
+.laneButton[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+/* Transcript */
+
+.collapse {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.transcript {
+  margin: 0 14px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--ao-border);
+}
+
+.logEmpty {
+  margin: 0;
+  color: var(--ao-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.log {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logRow {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: start;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.logIcon {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 18px;
+  color: var(--ao-secondary);
+}
+
+.logMain {
+  display: grid;
+  min-width: 0;
+}
+
+.logTitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.logTarget {
+  color: var(--ao-muted);
+}
+
+.logDetail {
+  color: var(--ao-secondary);
+  text-wrap: pretty;
+}
+
+.logRow[data-tone="danger"] .logDetail {
+  color: color-mix(in oklab, var(--ao-danger) 82%, var(--ao-fg));
+}
+
+.logTime {
+  color: var(--ao-muted);
+}
+
+/* Summary */
+
+.totalsWrap {
+  overflow: hidden;
+}
+
+.summaryBox {
+  display: block;
+}
+
+.summaryText {
+  display: grid;
+  gap: 6px;
+  text-wrap: pretty;
+}
+
+.summaryText p {
+  margin: 0;
+}
+
+.summaryText ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 18px;
+}
+
+.summaryText li::marker {
+  color: var(--ao-muted);
+}
+
+.totals {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ao-border);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.stats > div {
+  display: grid;
+  gap: 2px;
+}
+
+.stats dt {
+  color: var(--ao-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.speedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in oklab, var(--ao-success) 80%, var(--ao-fg));
+}
+
+.speed svg {
+  display: block;
+  flex: 0 0 auto;
+  color: var(--ao-success);
+}
+
+.copy {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--ao-secondary);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: inherit;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.15s var(--ao-ease),
+    border-color 0.15s var(--ao-ease),
+    color 0.15s var(--ao-ease);
+}
+
+@media (hover: hover) {
+  .copy:hover {
+    background: var(--ao-subtle);
+    color: var(--ao-fg);
+  }
+}
+
+.copyGlyph {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+.copyGlyph .swapBox,
+.copyLayer {
+  display: grid;
+  place-items: center;
+}
+
+.copyGlyph svg {
+  display: block;
+}
+
+.copy[data-copy-state="copied"] .copyGlyph {
+  color: var(--ao-success);
+}
+
+.copy[data-copy-state="failed"] .copyGlyph {
+  color: var(--ao-danger);
+}
+
+.copyLabel {
+  display: grid;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.copyLabel > * {
+  grid-area: 1 / 1;
+}
+
+.copySizer {
+  padding: 2px 0;
+  visibility: hidden;
+}
+
+.copyWord {
+  display: block;
+  padding: 2px 0;
+}
+
+/* Connectors */
+
+.wires {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.trunk {
+  fill: none;
+  stroke: var(--ao-strong);
+  stroke-width: 1;
+}
+
+.branch {
+  fill: none;
+  stroke: var(--ao-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  transition: stroke 0.2s var(--ao-ease);
+}
+
+.branch[data-on] {
+  stroke: color-mix(in oklab, var(--wire) 72%, var(--ao-strong));
+  stroke-dasharray: none;
+}
+
+.port {
+  fill: var(--ao-surface);
+  stroke: var(--ao-strong);
+  stroke-width: 1.5;
+  transition:
+    fill 0.15s var(--ao-ease),
+    stroke 0.15s var(--ao-ease);
+}
+
+.port[data-on] {
+  fill: var(--wire);
+  stroke: var(--wire);
+}
+
+.pulse {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Glyphs */
+
+.gIdle {
+  fill: none;
+  stroke: var(--ao-strong);
+  stroke-width: 1.5;
+}
+
+.gTrack {
+  fill: none;
+  stroke: var(--ao-border);
+  stroke-width: 1.5;
+}
+
+.gArc {
+  fill: none;
+  stroke: var(--ao-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.spin {
+  transform-origin: center;
+  animation: ao-spin 800ms linear infinite;
+}
+
+@keyframes ao-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gDone {
+  fill: var(--ao-success);
+}
+
+.gError {
+  fill: var(--ao-danger);
+}
+
+.gInk {
+  fill: none;
+  stroke: var(--ao-surface);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gInkDot {
+  fill: var(--ao-surface);
+}
+
+.gQueued {
+  fill: none;
+  stroke: var(--ao-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 2.45 2.45;
+}
+
+.gHands {
+  fill: none;
+  stroke: var(--ao-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gStop {
+  fill: var(--ao-muted);
+}
+
+/* Shimmer */
+
+.shimmer {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.shimmerStage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+.shimmerLabel {
+  --ts-highlight: var(--ao-secondary);
+  --ts-base: color-mix(in oklab, var(--ts-highlight) 12%, var(--ao-muted));
+
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  color: transparent;
+  text-overflow: ellipsis;
+  vertical-align: top;
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--ts-base) 0%,
+      color-mix(in oklab, var(--ts-highlight) 50%, var(--ts-base)) 25%,
+      color-mix(in oklab, var(--ts-highlight) 90%, var(--ts-base)) 40%,
+      var(--ts-highlight) 50%,
+      color-mix(in oklab, var(--ts-highlight) 90%, var(--ts-base)) 60%,
+      color-mix(in oklab, var(--ts-highlight) 50%, var(--ts-base)) 75%,
+      var(--ts-base) 100%
+    ),
+    linear-gradient(var(--ts-base), var(--ts-base));
+  background-repeat: no-repeat;
+  background-position:
+    -4.4em 0,
+    0 0;
+  background-size:
+    4.4em 100%,
+    100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ao-sweep 2.1s linear infinite;
+}
+
+@keyframes ao-sweep {
+  0% {
+    background-position:
+      -4.4em 0,
+      0 0;
+  }
+  86%,
+  100% {
+    background-position:
+      calc(100% + 4.4em) 0,
+      0 0;
+  }
+}
+
+/* Narrow cards */
+
+@container (width < 440px) {
+  .header {
+    padding-inline: 16px;
+  }
+
+  .flow {
+    padding-inline: 16px;
+  }
+
+  .limitLabel,
+  .nodeTime,
+  .nodeRole {
+    display: none;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chunk,
+  .spin,
+  .shimmerLabel {
+    animation: none;
+  }
+
+  .lane,
+  .laneButton,
+  .laneTime,
+  .laneMetrics,
+  .laneTitle,
+  .tickerText,
+  .chevron,
+  .branch,
+  .port,
+  .run,
+  .copy {
+    transition: none;
+  }
+}

@@ -1,0 +1,135 @@
+/* Colors come from the card's tokens (--es-*), set on the eval suite root. */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm {
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.button svg {
+  display: block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+.secondary {
+  border-color: var(--es-border);
+  background: var(--es-surface);
+  color: var(--es-fg);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--es-fg-2);
+}
+
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) {
+    background: var(--es-muted);
+    box-shadow: 0 1px 2px var(--es-shadow);
+  }
+
+  .ghost:hover:not(:disabled) {
+    background: var(--es-muted);
+    color: var(--es-fg);
+  }
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--es-ring);
+  outline-offset: 2px;
+}
+
+.button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.button:disabled {
+  background: var(--es-muted);
+  color: var(--es-fg-3);
+  cursor: not-allowed;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.labelSlot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  transition: opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.loadingLabel {
+  opacity: 0;
+}
+
+.labelContent {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.labelPhase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.loader {
+  position: absolute;
+  inset: 50%;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+}
+
+.spinner {
+  border: 1px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.1s;
+  }
+}

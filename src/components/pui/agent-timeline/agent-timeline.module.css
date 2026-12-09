@@ -1,0 +1,833 @@
+.root {
+  /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. Override --series-1…4 to recolour agents. */
+  --at-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --at-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --at-surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --at-surface-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --at-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --at-border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
+  --at-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --at-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --at-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
+  --at-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --at-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --at-series-1: var(--series-1, light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250)));
+  --at-series-2: var(--series-2, light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316)));
+  --at-series-3: var(--series-3, light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65)));
+  --at-series-4: var(--series-4, light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160)));
+  --at-shadow-resting: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  --at-shadow-floating: 0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34)), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
+  --at-shine: light-dark(oklab(1 0 0 / 0.62), oklab(0.96 0 0 / 0.22));
+  --at-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --at-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --at-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --label-w: 176px;
+  --edge: 20px;
+
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--at-border);
+  border-radius: 24px;
+  background: var(--at-surface);
+  color: var(--at-fg);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  container-type: inline-size;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .root {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .root {
+  color-scheme: light;
+}
+
+.inner {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 0;
+}
+
+/* Header */
+.header {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 var(--edge);
+}
+
+.title {
+  margin: 0;
+  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.status {
+  display: grid;
+  min-width: 0;
+  color: var(--at-secondary);
+}
+
+.layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 100ms var(--at-ease),
+    visibility 0s linear 100ms;
+}
+
+.layer[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 150ms var(--at-ease-enter),
+    visibility 0s;
+}
+
+.word {
+  display: inline-grid;
+  min-width: 0;
+  min-height: 0;
+  vertical-align: top;
+}
+
+.wordItem {
+  grid-area: 1 / 1;
+  color: var(--at-fg);
+  opacity: 0;
+  transition: opacity 100ms var(--at-ease);
+}
+
+.wordItem[data-on] {
+  opacity: 1;
+  transition: opacity 150ms var(--at-ease-enter);
+}
+
+.sep {
+  color: var(--at-muted);
+}
+
+.part {
+  color: var(--at-fg);
+  white-space: nowrap;
+}
+
+.count {
+  display: inline-grid;
+  min-width: 0;
+  min-height: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.countSizer,
+.countValue {
+  grid-area: 1 / 1;
+}
+
+.countSizer {
+  visibility: hidden;
+}
+
+.countValue {
+  justify-self: end;
+}
+
+.unit {
+  color: var(--at-secondary);
+}
+
+.doneIcon {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  color: var(--at-success);
+  vertical-align: -3px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Chart */
+.scroller {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.labels {
+  position: sticky;
+  left: 0;
+  z-index: 6;
+  min-width: 0;
+  padding: var(--pad) 12px var(--axis-h) var(--edge);
+  background: var(--at-surface);
+  transition: box-shadow 150ms var(--at-ease);
+}
+
+.scroller[data-scrolled] .labels {
+  box-shadow: 1px 0 0 var(--at-border);
+}
+
+.label {
+  display: grid;
+  grid-template-areas: "dot name" ". model";
+  grid-template-columns: 8px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
+  height: var(--row);
+  min-width: 0;
+  min-height: 0;
+}
+
+.dot {
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.label .dot {
+  grid-area: dot;
+}
+
+.labelText {
+  display: contents;
+}
+
+.name {
+  grid-area: name;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model {
+  grid-area: model;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--at-muted);
+  font-size: 12px;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--at-secondary);
+}
+
+.mark svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.modelName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  min-width: calc(300px + 12px + var(--edge));
+  padding: 0 var(--edge) 0 12px;
+}
+
+.plot {
+  position: relative;
+  min-width: 0;
+  height: calc(var(--rows-h) + var(--axis-h));
+}
+
+.grid {
+  position: absolute;
+  inset: 0 0 var(--axis-h);
+  pointer-events: none;
+}
+
+.gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--at-border-subtle);
+}
+
+.links,
+.ports {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.links {
+  z-index: 1;
+}
+
+.ports {
+  z-index: 3;
+}
+
+/* A handoff elbow: dispatches drop from the source and turn into the target, results run along and rise. */
+.link {
+  position: absolute;
+  border: 0 solid var(--c);
+  transition: opacity 150ms var(--at-ease);
+}
+
+.link[data-shape="out"] {
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-bottom-left-radius: 7px;
+}
+
+.link[data-shape="in"] {
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-bottom-right-radius: 7px;
+}
+
+.link[data-draw][data-dir="down"] {
+  animation: draw-down 360ms var(--at-ease) backwards;
+}
+
+.link[data-draw][data-dir="up"] {
+  animation: draw-up 360ms var(--at-ease) backwards;
+}
+
+@keyframes draw-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes draw-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.port {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1.5px var(--at-surface);
+  transition: opacity 150ms var(--at-ease);
+}
+
+.port[data-draw] {
+  animation: port-in 150ms var(--at-ease-enter) var(--delay) backwards;
+}
+
+@keyframes port-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.plot[data-path] .link:not([data-hot]),
+.plot[data-path] .port:not([data-hot]) {
+  opacity: 0.16;
+}
+
+.row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: var(--row);
+  pointer-events: none;
+}
+
+/* Spans read the clock from --now, so they grow every frame without React. */
+.span {
+  --tint: light-dark(color-mix(in oklab, var(--c) 24%, var(--at-surface)), color-mix(in oklab, var(--c) 34%, var(--at-surface)));
+  --tint-hover: light-dark(color-mix(in oklab, var(--c) 34%, var(--at-surface)), color-mix(in oklab, var(--c) 44%, var(--at-surface)));
+  --edge-color: var(--c);
+
+  position: absolute;
+  top: calc((var(--row) - var(--bar)) / 2);
+  left: calc(var(--s) / var(--axis) * 100% + 0.75px);
+  display: grid;
+  place-items: center;
+  width: max(0px, calc(min(var(--now) - var(--s), var(--d)) / var(--axis) * 100% - 1.5px));
+  height: var(--bar);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 5px;
+  background: var(--tint);
+  color: var(--at-surface);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 150ms var(--at-ease),
+    background-color 150ms var(--at-ease),
+    box-shadow 150ms var(--at-ease),
+    border-radius 150ms var(--at-ease);
+}
+
+.span[data-kind="tool"] {
+  --edge-color: color-mix(in oklab, var(--c) 70%, var(--at-fg));
+  background: var(--c);
+}
+
+.span[data-kind="waiting"] {
+  background-color: color-mix(in oklab, var(--c) 5%, var(--at-surface));
+  background-image: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--c) 30%, transparent) 0 1px, transparent 1px 5px);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 24%, transparent);
+}
+
+.span[data-failed] {
+  background: color-mix(in oklab, var(--at-danger) 14%, var(--at-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--at-danger) 55%, transparent);
+  color: var(--at-danger);
+}
+
+.span[data-state="active"] {
+  border-radius: 5px 1.5px 1.5px 5px;
+  box-shadow: inset -2px 0 0 var(--edge-color);
+}
+
+.span[data-state="active"][data-kind="waiting"] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--c) 24%, transparent),
+    inset -2px 0 0 var(--edge-color);
+}
+
+.span[data-state="active"]:not([data-kind="waiting"])::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--at-shine), transparent) no-repeat;
+  background-size: 28px 100%;
+  animation: shine 1.5s var(--at-ease-in-out) infinite;
+  content: "";
+}
+
+@keyframes shine {
+  0% {
+    background-position-x: -28px;
+  }
+  70%,
+  100% {
+    background-position-x: calc(100% + 28px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .span[data-kind="thinking"]:hover {
+    background: var(--tint-hover);
+  }
+
+  .span[data-kind="tool"]:not([data-failed]):hover {
+    background: color-mix(in oklab, var(--c) 86%, var(--at-fg));
+  }
+}
+
+.span[data-dim] {
+  opacity: 0.28;
+}
+
+.span:focus-visible {
+  outline: 2px solid var(--at-ring);
+  outline-offset: 2px;
+}
+
+.span:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.spanIcon {
+  display: block;
+  width: 11px;
+  height: 11px;
+  animation: appear 150ms var(--at-ease-enter);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: var(--axis-h);
+  left: calc(var(--now) / var(--axis) * 100%);
+  z-index: 4;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--at-fg);
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 200ms var(--at-ease);
+}
+
+.playhead[data-settled] {
+  opacity: 0;
+}
+
+.axis {
+  position: absolute;
+  top: var(--rows-h);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  border-top: 1px solid var(--at-border);
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.tick {
+  position: absolute;
+  top: 9px;
+  color: var(--at-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.knob {
+  position: absolute;
+  top: -1px;
+  left: calc(var(--now) / var(--axis) * 100%);
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--at-fg);
+  box-shadow: 0 0 0 2px var(--at-surface);
+  transition: transform 150ms var(--at-ease);
+}
+
+.axis:hover .knob,
+.knob:focus-visible {
+  transform: scale(1.3);
+}
+
+.knob:focus-visible {
+  outline: 2px solid var(--at-ring);
+  outline-offset: 2px;
+}
+
+.knob:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  min-width: 0;
+  padding: 0 var(--edge);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.glyph {
+  display: grid;
+  width: 16px;
+  height: 16px;
+}
+
+.glyph svg {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  transition: opacity 100ms var(--at-ease);
+}
+
+.glyphPlay {
+  transform: translateX(0.5px);
+}
+
+.glyphPause,
+.glyph[data-playing] .glyphPlay {
+  opacity: 0;
+}
+
+.glyph[data-playing] .glyphPause {
+  opacity: 1;
+  transition-duration: 150ms;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  color: var(--at-secondary);
+  font-size: 12px;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.swatch {
+  display: block;
+  width: 14px;
+  height: 8px;
+  border-radius: 3px;
+}
+
+.swatch[data-kind="thinking"] {
+  background: color-mix(in oklab, var(--at-secondary) 28%, var(--at-surface));
+}
+
+.swatch[data-kind="tool"] {
+  background: var(--at-secondary);
+}
+
+.swatch[data-kind="waiting"] {
+  background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--at-secondary) 40%, transparent) 0 1px, transparent 1px 4px);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--at-secondary) 30%, transparent);
+}
+
+.legendIcon,
+.legendFailed {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+.legendIcon {
+  color: var(--at-muted);
+}
+
+.legendFailed {
+  color: var(--at-danger);
+}
+
+/* Span card */
+.cardLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: min(280px, calc(100% - 16px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 100ms var(--at-ease),
+    visibility 0s linear 100ms;
+}
+
+.cardLayer[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 150ms var(--at-ease-enter),
+    visibility 0s;
+}
+
+.card {
+  position: relative;
+  box-sizing: content-box;
+  overflow: hidden;
+  border: 1px solid var(--at-border);
+  border-radius: 14px;
+  background: var(--at-surface-raised);
+  box-shadow: var(--at-shadow-floating);
+}
+
+.cardBody {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  animation: card-in 150ms var(--at-ease-enter);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.cardBody p {
+  margin: 0;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.cardAgent {
+  flex: none;
+  font-weight: 500;
+}
+
+.cardLabel {
+  overflow-wrap: break-word;
+}
+
+.cardModel {
+  overflow: hidden;
+  color: var(--at-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 2px !important;
+  color: var(--at-secondary);
+  font-size: 12px;
+}
+
+.cardTool {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cardMeta .sep {
+  color: var(--at-muted);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.cardNote,
+.cardFailed {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 2px !important;
+  color: var(--at-secondary);
+  font-size: 12px;
+}
+
+.cardFailed {
+  color: var(--at-danger);
+}
+
+.cardNote svg,
+.cardFailed svg {
+  display: block;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 1.5px;
+}
+
+/* Narrow: the label column keeps the dot and name; the model moves into the span card. */
+@container (max-width: 519.98px) {
+  .header,
+  .footer {
+    --edge: 16px;
+  }
+
+  .labels,
+  .track {
+    --edge: 16px;
+  }
+
+  .body {
+    --label-w: 132px;
+  }
+
+  .model {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer[data-on],
+  .wordItem,
+  .wordItem[data-on],
+  .glyph svg,
+  .cardLayer,
+  .cardLayer[data-open] {
+    transition: none;
+  }
+
+  .link[data-draw],
+  .port[data-draw],
+  .spanIcon,
+  .cardBody,
+  .span[data-state="active"]::after {
+    animation: none;
+  }
+
+  .span[data-state="active"]::after {
+    content: none;
+  }
+}

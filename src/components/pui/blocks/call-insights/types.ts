@@ -1,0 +1,51 @@
+import type { ReactNode } from "react";
+
+export type CallSide = "internal" | "external";
+export type MomentType = "pricing" | "competitor" | "objection";
+export type DealRisk = "low" | "medium" | "high";
+
+export interface CallDetails {
+  title: string;
+  company: string;
+  /** 20px mark drawn in currentColor. */
+  logo?: ReactNode;
+  platform?: string;
+  /** 14px platform mark. */
+  platformMark?: ReactNode;
+  date: string;
+  /** Length of the call in seconds. */
+  duration: number;
+}
+
+export interface CallSpeaker {
+  id: string;
+  name: string;
+  title?: string;
+  /** Image URL. Initials are drawn without one. */
+  avatar?: string;
+  side: CallSide;
+  /** Talk time on any scale; shares are normalised to 100. */
+  talk: number;
+}
+
+export interface CallMoment {
+  id: string;
+  type: MomentType;
+  /** Seconds into the call. */
+  at: number;
+  speakerId: string;
+  quote: string;
+  /** Clip length in seconds. */
+  clip: number;
+}
+
+export interface CallNextStep {
+  id: string;
+  label: string;
+  /** A speaker id. */
+  ownerId: string;
+  due: string;
+  done?: boolean;
+  /** Whether the open step keeps the deal at risk. Defaults to true. */
+  risk?: boolean;
+}

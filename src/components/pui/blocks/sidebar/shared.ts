@@ -1,0 +1,68 @@
+import { useLayoutEffect, useRef, type RefObject } from "react";
+
+/** True when a key press belongs to a text field, a menu, or a dialog, so shortcuts stay out of the way. */
+export function isTypingTarget(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  if (!el || !el.closest) return false;
+  if (el.isContentEditable) return true;
+  if (el.closest("input, textarea, select")) return true;
+  return !!el.closest('[role="menu"], [role="menubar"], [role="listbox"], [role="dialog"]');
+}
+
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+/**
+ * Opens and closes a block by height. The first render and reduced motion snap; later changes
+ * animate from the current height, so a toggle mid-flight reverses smoothly.
+ */
+export function useHeightToggle(
+  ref: RefObject<HTMLElement | null>,
+  open: boolean,
+  reduced: boolean,
+  duration = 420,
+  /** Called once the block has fully opened or closed. */
+  onSettled?: (open: boolean) => void,
+) {
+  const first = useRef(true);
+  const anim = useRef<Animation | null>(null);
+  const settled = useRef(onSettled);
+  settled.current = onSettled;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // A closed block stays in the DOM for the next open, but inert: out of the tab order and the accessibility tree.
+    el.inert = !open;
+    const settle = () => {
+      el.style.height = open ? "auto" : "0px";
+      el.style.opacity = open ? "1" : "0";
+      el.style.overflow = open ? "visible" : "hidden";
+      settled.current?.(open);
+    };
+    if (first.current || reduced) {
+      first.current = false;
+      anim.current?.cancel();
+      settle();
+      return;
+    }
+    const from = el.getBoundingClientRect().height;
+    const fromOpacity = getComputedStyle(el).opacity;
+    anim.current?.cancel();
+    el.style.height = "auto";
+    const to = open ? el.scrollHeight : 0;
+    el.style.overflow = "hidden";
+    el.style.height = `${to}px`;
+    el.style.opacity = open ? "1" : "0";
+    const a = el.animate(
+      [
+        { height: `${from}px`, opacity: fromOpacity },
+        { height: `${to}px`, opacity: open ? 1 : 0 },
+      ],
+      { duration, easing: EASE },
+    );
+    anim.current = a;
+    a.onfinish = () => {
+      anim.current = null;
+      settle();
+    };
+  }, [open, reduced, duration, ref]);
+}

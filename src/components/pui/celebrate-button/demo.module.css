@@ -1,0 +1,9 @@
+/* The docs preview: a 500px stage at the preview width with the button centred and room for the confetti. */
+.demo {
+  display: grid;
+  place-items: center;
+  width: min(521.625px, 100%);
+  min-height: 500px;
+  padding: 32px 16px;
+  overflow: hidden;
+}

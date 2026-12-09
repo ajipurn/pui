@@ -1,0 +1,36 @@
+.badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.neutral {
+  background: light-dark(oklab(0.946 0 0), oklab(0.2816 0 0));
+  color: light-dark(oklab(0.4104 0 0), oklab(0.7814 0 0));
+}
+
+.info {
+  background: light-dark(oklab(0.951 -0.0055 -0.0095), oklab(0.284 -0.0064 -0.0095));
+  color: light-dark(oklab(0.4524 -0.0462 -0.08), oklab(0.8002 -0.0499 -0.074));
+}
+
+.success {
+  background: light-dark(oklab(0.95 -0.0114 0.0037), oklab(0.284 -0.016 0.0052));
+  color: light-dark(oklab(0.444 -0.0959 0.0311), oklab(0.8002 -0.1252 0.0407));
+}
+
+.warning {
+  background: light-dark(oklab(0.955 0.0045 0.0111), oklab(0.2888 0.003 0.0141));
+  color: light-dark(oklab(0.454 0.0342 0.0846), oklab(0.8378 0.0235 0.1103));
+}

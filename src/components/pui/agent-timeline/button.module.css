@@ -1,0 +1,85 @@
+/* Colours come from the agent timeline root tokens. */
+.button {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 150ms var(--at-ease),
+    background 150ms var(--at-ease),
+    border-color 150ms var(--at-ease),
+    opacity 150ms var(--at-ease),
+    box-shadow 150ms var(--at-ease);
+}
+
+.button svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.secondary {
+  color: var(--at-fg);
+  background: var(--at-surface);
+  border-color: var(--at-border);
+}
+
+.ghost {
+  color: var(--at-secondary);
+  background: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover {
+    background: var(--at-surface-muted);
+    box-shadow: var(--at-shadow-resting);
+  }
+
+  .ghost:hover {
+    color: var(--at-fg);
+    background: var(--at-surface-muted);
+  }
+}
+
+.secondary:active,
+.ghost:active {
+  color: var(--at-fg);
+  background: var(--at-surface-muted);
+}
+
+@media (pointer: coarse) {
+  .button::after {
+    position: absolute;
+    inset: -6px;
+    content: "";
+  }
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--at-ring);
+  outline-offset: 2px;
+}
+
+.button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

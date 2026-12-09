@@ -1,0 +1,46 @@
+/* Colors come from the card's tokens (--ar-*), set on the agent run root. */
+.field {
+  display: grid;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--ar-fg);
+  font-weight: 500;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  overflow: clip;
+  border: 1px solid var(--ar-border);
+  border-radius: 14px;
+  outline: none;
+  background: var(--ar-surface);
+  color: var(--ar-fg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  transition:
+    border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.input::placeholder {
+  color: var(--ar-fg-3);
+  opacity: 1;
+}
+
+.input:hover {
+  border-color: color-mix(in oklab, var(--ar-fg) 20%, var(--ar-border));
+}
+
+.input:focus {
+  border-color: var(--ar-fg);
+}

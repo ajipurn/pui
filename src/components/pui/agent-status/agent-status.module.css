@@ -1,0 +1,772 @@
+.root {
+  /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
+  --as-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --as-bg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --as-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  --as-surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --as-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --as-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --as-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --as-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
+  --as-accent-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --as-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
+  --as-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --as-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --as-shadow-resting: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  --as-shadow-floating: 0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.31)), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
+  --as-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --as-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* The morph spring (ω 26.5 rad/s) as an easing curve over 360ms. */
+  --as-morph: linear(0, 0.061, 0.189, 0.335, 0.472, 0.591, 0.688, 0.766, 0.826, 0.872, 0.907, 0.932, 0.951, 0.965, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 0.997, 0.998, 0.998, 0.999, 1);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  height: 40px;
+  max-width: 100%;
+  vertical-align: middle;
+  color: var(--as-fg);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .root {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) .root {
+  color-scheme: light;
+}
+
+.surface {
+  --shimmer-base: color-mix(in oklab, var(--as-fg) 50%, var(--as-surface));
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--as-border);
+  border-radius: 20px;
+  background: var(--as-surface);
+  transition:
+    border-radius 360ms var(--as-ease),
+    box-shadow 200ms var(--as-ease);
+}
+
+.root[data-align="center"] .surface {
+  left: 50%;
+  translate: -50% 0;
+}
+
+.root[data-align="start"] .surface {
+  left: 0;
+}
+
+.root[data-align="end"] .surface {
+  right: 0;
+}
+
+.surface[data-expanded="true"] {
+  z-index: 30;
+  border-radius: 22px;
+  box-shadow: var(--as-shadow-floating);
+}
+
+/* The pill row */
+.row {
+  flex: none;
+}
+
+.head,
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  min-width: 0;
+}
+
+.head {
+  flex: 1 1 auto;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 0 14px 0 7px;
+  border: 0;
+  border-radius: 19px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms var(--as-ease);
+}
+
+.head[data-actions] {
+  padding-right: 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .surface[data-expanded="false"] .head:hover {
+    background: color-mix(in oklab, var(--as-surface-muted) 70%, var(--as-surface));
+  }
+}
+
+.surface[data-expanded="false"] .head:active {
+  background: var(--as-surface-muted);
+}
+
+/* Keyboard focus draws the shared ring, inset on the pill. */
+.head:focus-visible {
+  outline: 2px solid var(--as-ring);
+  outline-offset: -2px;
+}
+
+.head:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* The orb: mark, live ring, dot */
+.orbSpace,
+.orb {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-width: 1.5;
+}
+
+.track {
+  stroke: var(--as-border);
+  opacity: 0;
+  transition: opacity 200ms var(--as-ease);
+}
+
+.spinner {
+  transform-origin: 12px 12px;
+  transform-box: view-box;
+  animation: spin 0.9s linear infinite;
+  animation-play-state: paused;
+}
+
+.arc {
+  stroke: var(--as-fg);
+  stroke-linecap: round;
+  opacity: 0;
+  transition:
+    opacity 200ms var(--as-ease),
+    stroke 200ms var(--as-ease);
+}
+
+/* The closed ring draws itself around a check or cross, and undraws when the pill settles. Its colour holds until it has gone. */
+.closed {
+  stroke: var(--as-success);
+  stroke-linecap: round;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transform: rotate(-90deg);
+  transform-origin: 12px 12px;
+  transform-box: view-box;
+  transition:
+    stroke-dashoffset 260ms var(--as-ease),
+    opacity 100ms var(--as-ease) 160ms,
+    stroke 0s linear 260ms;
+}
+
+.closed[data-on] {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 260ms var(--as-ease),
+    opacity 100ms var(--as-ease),
+    stroke 0s;
+}
+
+.closed[data-tone="cross"] {
+  stroke: var(--as-danger);
+}
+
+.orb[data-state="working"] .spinner {
+  animation-play-state: running;
+}
+
+.orb:is([data-state="working"], [data-state="paused"], [data-state="needs-input"]) .track {
+  opacity: 1;
+}
+
+.orb:is([data-state="working"], [data-state="paused"]) .arc {
+  opacity: 1;
+}
+
+.orb[data-state="paused"] .arc {
+  stroke: var(--as-muted);
+}
+
+.glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.glyph > svg {
+  width: 12px;
+  height: 12px;
+  transition: opacity 200ms var(--as-ease);
+}
+
+.glyph:is([data-glyph="check"], [data-glyph="cross"]) > svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph[data-glyph="check"] {
+  color: var(--as-success);
+}
+
+.glyph[data-glyph="cross"] {
+  color: var(--as-danger);
+}
+
+.orb[data-state="paused"] .glyph[data-glyph="mark"] > svg {
+  opacity: 0.5;
+}
+
+.glyph[data-phase="enter"] {
+  animation:
+    glyph-scale 360ms var(--as-morph) both,
+    fade-in 250ms var(--as-ease) both;
+}
+
+.glyph[data-phase="exit"] {
+  animation: glyph-out 100ms var(--as-ease) both;
+}
+
+/* The check and cross draw themselves as they arrive. */
+.glyph[data-phase="enter"] path[pathLength] {
+  animation: draw 200ms var(--as-ease) 125ms both;
+}
+
+.stopGlyph {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--as-secondary);
+}
+
+.dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--as-accent);
+  box-shadow: 0 0 0 2px var(--as-surface);
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--as-accent);
+  animation: ping 0.9s var(--as-ease) 0.1s 1 both;
+}
+
+.dot[data-phase="enter"] {
+  animation:
+    dot-scale 400ms var(--as-morph) both,
+    fade-in 200ms var(--as-ease) both;
+}
+
+.dot[data-phase="exit"] {
+  animation: glyph-out 120ms var(--as-ease) both;
+}
+
+/* The activity label rolls: the new one rises in from below while the old one leaves upward. */
+.labelSlot {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: 20px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade, 0px)), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade, 0px)), transparent);
+}
+
+.labelUnit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  white-space: nowrap;
+}
+
+.labelUnit[data-phase="enter"] {
+  animation: roll-in 180ms var(--as-ease) both;
+}
+
+.labelUnit[data-phase="exit"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: roll-out 180ms var(--as-ease) both;
+}
+
+.labelIcon {
+  flex: none;
+  color: var(--as-secondary);
+}
+
+.labelText {
+  color: var(--as-fg);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.labelUnit[data-tone="quiet"] .labelText {
+  color: var(--as-secondary);
+}
+
+.labelUnit[data-tone="live"] .labelText,
+.shimmer {
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--shimmer-base) 0, var(--shimmer-base) 38%, var(--as-fg) 50%, var(--shimmer-base) 62%, var(--shimmer-base) 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 2.4s var(--as-ease-in-out) infinite;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.timer {
+  flex: none;
+  margin-left: auto;
+  padding-left: 4px;
+  color: var(--as-muted);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timer[data-phase="enter"] {
+  animation: fade-in 150ms var(--as-ease) both;
+}
+
+.timer[data-phase="exit"] {
+  animation: fade-out 100ms var(--as-ease) both;
+}
+
+/* Inline actions */
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.actions[data-phase="enter"] {
+  animation: fade-in 200ms var(--as-ease) both;
+}
+
+.actions[data-phase="exit"] {
+  animation: fade-out 120ms var(--as-ease) both;
+}
+
+.surface .inlineButton {
+  min-height: 30px;
+  height: 30px;
+  gap: 6px;
+  padding-inline: 12px;
+  border-radius: 15px;
+}
+
+.surface .iconButton {
+  width: 30px;
+  padding: 0;
+}
+
+.surface .accentButton {
+  border-color: var(--as-accent);
+  background: var(--as-accent);
+  color: var(--as-accent-fg);
+}
+
+/* The panel */
+.body {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: var(--panel-w);
+  padding: 6px 12px 12px;
+  opacity: 0;
+  transition: opacity 80ms var(--as-ease);
+}
+
+/* The content fades in a beat after the panel starts to open, and out faster as it closes. */
+.body[data-open="true"] {
+  opacity: 1;
+  animation: fade-in 200ms var(--as-ease) 70ms both;
+}
+
+.root[data-align="center"] .body {
+  margin-left: calc((100% - var(--panel-w)) / 2);
+}
+
+.root[data-align="end"] .body {
+  margin-left: calc(100% - var(--panel-w));
+}
+
+.progress {
+  display: grid;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 2px;
+  color: var(--as-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.agentName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.segments {
+  display: flex;
+  gap: 3px;
+  height: 3px;
+}
+
+.segment {
+  position: relative;
+  flex: 1 1 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--as-border);
+  transition: background-color 200ms var(--as-ease);
+}
+
+.segment:is([data-status="active"], [data-status="waiting"]) {
+  background: color-mix(in oklab, var(--as-accent) 24%, var(--as-border));
+}
+
+.segmentFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--as-accent);
+  transform-origin: left center;
+  transition:
+    transform 360ms var(--as-ease),
+    background-color 200ms var(--as-ease);
+}
+
+.segment[data-status="failed"] .segmentFill {
+  background: var(--as-danger);
+}
+
+.segment[data-status="skipped"] .segmentFill {
+  background: var(--as-muted);
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: start;
+  padding-block: 4px;
+}
+
+.step[data-new] {
+  animation: fade-in 240ms var(--as-ease) both;
+}
+
+.stepIcon {
+  display: grid;
+  height: 20px;
+  place-items: center;
+  color: var(--as-muted);
+}
+
+.stepText {
+  position: relative;
+  min-width: 0;
+  color: var(--as-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.stepLabel {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.stepTime {
+  min-width: 3ch;
+  color: var(--as-muted);
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.step:is([data-status="active"], [data-status="waiting"], [data-status="failed"]) .stepIcon {
+  color: var(--as-fg);
+}
+
+.step[data-status="waiting"] .stepIcon {
+  color: var(--as-accent);
+}
+
+.step[data-status="failed"] .stepIcon {
+  color: var(--as-danger);
+}
+
+.step:is([data-status="waiting"], [data-status="failed"]) .stepText {
+  color: var(--as-fg);
+}
+
+.step[data-status="skipped"] .stepText {
+  color: var(--as-muted);
+}
+
+.empty {
+  margin: 0;
+  padding: 4px 2px 0;
+  color: var(--as-secondary);
+  font-size: 13px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+
+.slot {
+  display: inline-flex;
+}
+
+.footer .open {
+  margin-left: auto;
+}
+
+.footer .openIcon {
+  width: 32px;
+  padding: 0;
+}
+
+/* Hidden measuring row: the pill's natural width without measuring mid-animation. */
+.ghosts {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  box-sizing: border-box;
+  width: max-content;
+  height: 40px;
+  align-items: center;
+  border: 1px solid transparent;
+}
+
+.ghost .head {
+  flex: none;
+  cursor: default;
+}
+
+.ghost .labelSlot {
+  flex: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  72%,
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes ping {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes roll-out {
+  50% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes glyph-scale {
+  from {
+    transform: scale(0.7);
+  }
+}
+
+@keyframes glyph-out {
+  to {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes dot-scale {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion keeps every state, text and focus, and drops the springs, roll, spin, ping and shimmer. */
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .head,
+  .track,
+  .arc,
+  .closed,
+  .glyph > svg,
+  .segment,
+  .segmentFill,
+  .body {
+    transition: none;
+  }
+
+  .spinner,
+  .body[data-open="true"],
+  .step[data-new],
+  [data-phase] {
+    animation: none;
+  }
+
+  .dot::after {
+    display: none;
+  }
+
+  .labelUnit[data-tone="live"] .labelText,
+  .shimmer {
+    animation: none;
+    background: none;
+    color: var(--as-fg);
+  }
+}

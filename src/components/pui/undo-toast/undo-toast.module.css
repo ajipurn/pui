@@ -1,0 +1,450 @@
+.root,
+.toastLayer {
+  /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
+  --ut-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --ut-surface-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --ut-surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --ut-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --ut-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  --ut-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --ut-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
+  --ut-accent-strong: light-dark(oklch(0.24 0 0), oklch(0.91 0 0));
+  --ut-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
+  --ut-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --ut-ring: color-mix(in oklab, var(--ut-accent-strong) 72%, transparent);
+  /* Light and dark floating shadows differ in shape, so each layer fades out in the other scheme. */
+  --ut-shadow-floating:
+    0 20px 48px light-dark(oklch(0 0 0 / 0.105), transparent),
+    0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent),
+    0 22px 55px light-dark(transparent, oklch(0 0 0 / 0.34));
+  --ut-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color: var(--ut-fg);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+:global(:is(.dark, [data-theme="dark"])) :is(.root, .toastLayer) {
+  color-scheme: dark;
+}
+
+:global(:is(.light, [data-theme="light"])) :is(.root, .toastLayer) {
+  color-scheme: light;
+}
+
+.root {
+  position: relative;
+  display: grid;
+  align-content: start;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  overflow: clip;
+}
+
+.rowInner {
+  position: relative;
+  will-change: transform, opacity;
+}
+
+/* The faint accent glow where a row came back. */
+.flash {
+  position: absolute;
+  inset: 1px 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--ut-accent) 11%, transparent);
+  pointer-events: none;
+  animation: flash 1.8s var(--ut-ease) 0.12s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* UndoToastRow */
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  cursor: default;
+  transition: background-color 0.15s var(--ut-ease);
+}
+
+.item:hover,
+.item:focus-within {
+  background: var(--ut-surface-muted);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--ut-ring);
+  outline-offset: 2px;
+}
+
+.leading {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.body {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title,
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item[data-unread] .title {
+  font-weight: 500;
+}
+
+.description {
+  color: var(--ut-secondary);
+}
+
+/* The time and the actions share one cell, so showing the actions never reflows the row. */
+.trailing {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+}
+
+.meta,
+.actions {
+  grid-area: 1 / 1;
+}
+
+.meta {
+  color: var(--ut-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.15s var(--ut-ease);
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition:
+    opacity 0.15s var(--ut-ease),
+    transform 0.2s var(--ut-ease);
+}
+
+.item:is(:hover, :focus-within) .actions {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.item:is(:hover, :focus-within) .meta {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .meta {
+    opacity: 0;
+  }
+}
+
+.rowAction {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ut-secondary);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--ut-ease),
+    color 0.15s var(--ut-ease),
+    transform 0.15s var(--ut-ease);
+}
+
+.rowAction:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--ut-fg) 7%, transparent);
+  color: var(--ut-fg);
+}
+
+.rowAction:active {
+  background: color-mix(in oklab, var(--ut-fg) 11%, transparent);
+  transform: scale(0.96);
+}
+
+.rowAction:focus-visible {
+  outline: 2px solid var(--ut-ring);
+  outline-offset: 2px;
+}
+
+.empty {
+  display: grid;
+}
+
+/* The toast */
+
+.toastLayer {
+  position: absolute;
+  inset: auto 0 12px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.toastLayer[data-placement="viewport"] {
+  position: fixed;
+  z-index: 50;
+}
+
+.toastShell {
+  box-sizing: border-box;
+  width: min(372px, 100%);
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+.toast {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Keeps its height when the Undo button leaves. */
+  min-height: 54px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--ut-border);
+  border-radius: 20px;
+  background: var(--ut-surface-raised);
+  box-shadow: var(--ut-shadow-floating);
+  transform-origin: 50% 100%;
+}
+
+.lead {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.leadFace {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.leadFace[data-lead="done"] {
+  color: var(--ut-success);
+}
+
+.leadFace[data-lead="alert"] {
+  color: var(--ut-danger);
+}
+
+.leadFace[data-lead="spinner"] {
+  color: var(--ut-secondary);
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.countdown {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  rotate: -90deg;
+}
+
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 2px;
+}
+
+.ringTrack {
+  stroke: var(--ut-border);
+}
+
+.ringFill {
+  stroke: var(--ut-accent);
+  stroke-linecap: round;
+}
+
+.seconds {
+  position: relative;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.roll {
+  position: relative;
+  display: inline-grid;
+  vertical-align: bottom;
+}
+
+.rollDigit {
+  grid-area: 1 / 1;
+}
+
+.message {
+  position: relative;
+  display: grid;
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.messageFace {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ut-surface-muted);
+  color: var(--ut-fg);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--ut-ease),
+    color 0.15s var(--ut-ease),
+    scale 0.15s var(--ut-ease);
+}
+
+.undo:hover {
+  background: color-mix(in oklab, var(--ut-surface-muted), var(--ut-fg) 9%);
+}
+
+.undo:active {
+  background: color-mix(in oklab, var(--ut-surface-muted), var(--ut-fg) 14%);
+  scale: 0.97;
+}
+
+.undo:focus-visible {
+  background: color-mix(in oklab, var(--ut-surface-muted), var(--ut-fg) 12%);
+  outline: 2px solid var(--ut-ring);
+  outline-offset: 2px;
+}
+
+.kbd {
+  color: var(--ut-muted);
+  font: inherit;
+  /* The command glyph falls back past Inter; the generic family draws it at the original's width. */
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .kbd {
+    display: none;
+  }
+}
+
+@container (width < 360px) {
+  .kbd {
+    display: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

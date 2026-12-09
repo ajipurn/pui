@@ -1,0 +1,191 @@
+/*
+ * Gooey menu. The root is exactly the trigger; bubbles, icons and labels overflow it on purpose. The liquid follows
+ * the accent: set --goo-color and --goo-ink on the root to change the liquid and its icons.
+ */
+.root {
+  --goo-color: var(--accent, light-dark(oklch(0.33 0 0), oklch(0.8 0 0)));
+  --goo-ink: var(--accent-foreground, light-dark(oklch(1 0 0), oklch(0.19 0 0)));
+  --goo-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  --goo-surface: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --goo-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --goo-shadow: 0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.035);
+
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--goo-size);
+  height: var(--goo-size);
+}
+
+@media (prefers-color-scheme: dark) {
+  .root {
+    --goo-shadow: 0 8px 22px oklch(0 0 0 / 0.22);
+  }
+}
+
+:global(:is(.light, [data-theme="light"])) .root {
+  color-scheme: light;
+  --goo-shadow: 0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.035);
+}
+
+:global(:is(.dark, [data-theme="dark"])) .root {
+  color-scheme: dark;
+  --goo-shadow: 0 8px 22px oklch(0 0 0 / 0.22);
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The liquid layer: centred on the trigger and sized to the menu's reach so the filter never clips. */
+.goo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(2 * (var(--goo-reach) + var(--goo-size)));
+  height: calc(2 * (var(--goo-reach) + var(--goo-size)));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--goo-size);
+  height: var(--goo-size);
+  margin: calc(var(--goo-size) / -2) 0 0 calc(var(--goo-size) / -2);
+  border-radius: 50%;
+  background: var(--goo-color);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.blob[data-item] {
+  width: var(--goo-item);
+  height: var(--goo-item);
+  margin: calc(var(--goo-item) / -2) 0 0 calc(var(--goo-item) / -2);
+}
+
+.menu {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--goo-item);
+  height: var(--goo-item);
+  margin: calc(var(--goo-item) / -2) 0 0 calc(var(--goo-item) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  outline: none;
+  background: none;
+  color: var(--goo-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  translate: 0 -50%;
+  padding: 5px 10px;
+  border: 1px solid var(--goo-edge);
+  border-radius: 10px;
+  background: var(--goo-surface);
+  box-shadow: var(--goo-shadow);
+  color: var(--goo-fg);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.label[data-side="end"] {
+  right: auto;
+  left: calc(100% + 12px);
+}
+
+/* Horizontal menus show one label, above the hovered or focused bubble. */
+.root:is([data-direction="left"], [data-direction="right"]) .label {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0;
+  transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.root:is([data-direction="left"], [data-direction="right"]) .item:is(:hover, :focus-visible) .label {
+  opacity: 1;
+}
+
+.trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--goo-size);
+  height: var(--goo-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  outline: none;
+  background: none;
+  color: var(--goo-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  outline-offset: 2px;
+}
+
+.triggerIcon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+
+.triggerIcon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
