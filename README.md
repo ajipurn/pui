@@ -9,7 +9,7 @@ bun install
 bun run build
 ```
 
-`bun run build` writes `dist/<name>.js`, its CSS file, and `dist/<name>.d.ts` for every component, plus `dist/base.css`.
+`bun run build` writes `dist/<name>.js`, its CSS file, and `dist/<name>.d.ts` for every component, plus `dist/base.css`. Code that several entries share goes in `dist/chunks/`, and the primitives' shared tokens go in `dist/tokens.css`.
 
 `bun run verify:package` packs pui, installs the tarball into a throwaway React app, and checks that every entry typechecks, builds, and brings its CSS into the app's bundle.
 
@@ -46,7 +46,7 @@ Build pui first.
 
 ## Import a component
 
-Every component folder name is an import path. A folder counts when it holds `<folder>/<folder>.tsx`, and folders under `blocks/` and `screens/` count too:
+Every component folder name is an import path. A folder counts when it holds `<folder>/<folder>.tsx`, and folders under `blocks/`, `screens/`, and `primitives/` count too:
 
 ```tsx
 import { AgentTimeline } from "pui/agent-timeline";
@@ -54,6 +54,56 @@ import { AgentRun } from "pui/agent-run";
 ```
 
 Each component loads its own CSS. To browse the components, run `bun run dev` in pui.
+
+## Primitives
+
+Primitives are the basic controls in `src/components/pui/primitives/`. Import them like any component:
+
+```tsx
+import { Button, IconButton } from "pui/button";
+import { SegmentedControl } from "pui/segmented-control";
+```
+
+Importing a primitive loads its CSS and the `--pui-*` tokens, so you import nothing else. Existing components still carry their own copies of these controls and do not read the tokens yet.
+
+### Override a token
+
+The tokens sit in a `:where(:root)` rule, which has zero specificity. Any `:root` rule in the app wins over it:
+
+```css
+:root {
+  --pui-primary: light-dark(oklch(0.5 0.2 260), oklch(0.75 0.15 260));
+  --pui-radius-button: 8px;
+}
+```
+
+Colour tokens use `light-dark()`, so give a light and a dark value. A colour resolves against the `color-scheme` of the element that uses it, as described in [Theming](#theming).
+
+### Tokens
+
+The primitives use these tokens:
+
+| Token | Purpose |
+| --- | --- |
+| `--pui-fg` | Text of secondary buttons, of hovered ghost buttons, and of the selected or hovered segment. |
+| `--pui-fg-secondary` | Text of ghost buttons. |
+| `--pui-fg-muted` | Text of unselected segments and of disabled buttons. |
+| `--pui-surface` | Background of secondary and danger buttons, and of the segmented thumb. |
+| `--pui-surface-sunken` | Background of the segmented track, and the hover and disabled fill of buttons. |
+| `--pui-border` | Border of secondary and danger buttons, of the segmented track, and of the thumb. |
+| `--pui-primary` | Background and border of primary buttons. |
+| `--pui-on-primary` | Text of primary buttons. |
+| `--pui-danger` | Text of danger buttons, and their border on hover. |
+| `--pui-ring` | Focus outline. |
+| `--pui-shadow` | Colour of the shadow under hovered primary and secondary buttons, and under the thumb. |
+| `--pui-control-height` | Height of buttons and segments, 32px. |
+| `--pui-radius-button` | Corner radius of buttons, 12px. |
+| `--pui-radius-track` | Corner radius of the segmented track, 14px. |
+| `--pui-radius-thumb` | Corner radius of the thumb and of each segment, 10px. |
+| `--pui-font-size` | Label size, 13px. |
+| `--pui-font-weight` | Label weight, 500. |
+| `--pui-ease` | Easing of colour, opacity, and label transitions. |
+| `--pui-duration` | Length of colour and opacity transitions, 150ms. |
 
 ## Base styles
 
