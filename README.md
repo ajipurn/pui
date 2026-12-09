@@ -15,7 +15,30 @@ bun run build
 
 ## Install in an app
 
-Build pui first, then pick one way to install it. The app needs `react` and `react-dom` 19.
+The app needs `react` and `react-dom` 19.
+
+### From GitHub
+
+pui lives in the private repo `ajipurn/pui`. Each release is a tag such as `v0.1.0`, whose commit holds the built `dist`. Install a release over SSH:
+
+```sh
+bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.1.0"
+```
+
+The machine needs an SSH key that can read the repo (`ssh -T git@github.com` should greet you). An `https://` or `github:` URL does not work for a private repo, because Bun fetches those through GitHub's tarball API without credentials and gets a 404.
+
+To update an app, install the new tag the same way.
+
+### Release a version
+
+1. Bump `version` in `package.json` and commit it.
+2. Run `bun run release`.
+
+The script builds pui, commits `dist` on top of `HEAD` without moving `main`, tags that commit `v<version>` and pushes the tag. It refuses to run with uncommitted changes or when the tag exists.
+
+### From a local checkout
+
+Build pui first.
 
 - Run `npm pack` in pui. It builds and writes `pui-0.1.0.tgz`. Run `bun add <path-to-tgz>` in the app. The app gets only `dist`.
 - Run `bun add <path-to-pui>` in the app. Bun copies the whole checkout into `node_modules` and installs pui's dev tools into the app as well.
@@ -61,3 +84,4 @@ Components use Geist and Inter. pui does not load fonts, so load them in the app
 - `bun run build:site` builds the gallery into `dist-site/`.
 - `bun run typecheck` typechecks the source and the Vite configs.
 - `bun run verify:package` checks the packed package from a consumer app.
+- `bun run release` tags and pushes a release that apps install from GitHub.
