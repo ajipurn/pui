@@ -14,6 +14,8 @@ function demo<M, K extends keyof M>(load: () => Promise<M>, name: K) {
 }
 
 const DEMOS = {
+  "button": { kind: "primitive", label: "Button", Demo: demo(() => import("./demos/button-demo"), "ButtonDemo") },
+  "segmented-control": { kind: "primitive", label: "Segmented control", Demo: demo(() => import("./demos/segmented-control-demo"), "SegmentedControlDemo") },
   "lens-range": { kind: "component", label: "Lens range", Demo: demo(() => import("./demos/lens-range-demo"), "LensRangeDemo") },
   "sunburst": { kind: "component", label: "Sunburst", Demo: demo(() => import("./demos/sunburst-demo"), "SunburstDemo") },
   "data-grid": { kind: "component", label: "Data grid", Demo: demo(() => import("./demos/data-grid-demo"), "DataGridDemo") },
@@ -62,6 +64,7 @@ const DEMOS = {
 type DemoKey = keyof typeof DEMOS;
 
 const GROUPS = [
+  { label: "Primitives", kind: "primitive" },
   { label: "Components", kind: "component" },
   { label: "Blocks", kind: "block" },
   { label: "Screens", kind: "screen" },
