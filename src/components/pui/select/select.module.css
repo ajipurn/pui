@@ -1,0 +1,41 @@
+/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
+.field { display: grid; gap: var(--pui-space-2); min-width: 0; }
+.field label { font-size: var(--pui-text-sm); font-weight: 500; }
+/* The trigger anchors the floating menu. Radix opens on pointerdown and measures this box, so it never scales: press feedback is color only. */
+.trigger { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--pui-space-3); width: 100%; min-height: var(--pui-control-height-md); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); padding: 0 var(--pui-space-3); background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); text-align: left; cursor: pointer; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .trigger:hover:not([data-disabled]) { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); } }
+.trigger:active:not([data-disabled]), .trigger[data-state="open"] { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); }
+.trigger:focus-visible { border-color: var(--pui-border-strong); }
+.trigger[data-disabled] { opacity: .5; cursor: not-allowed; }
+.valueText { display: grid; flex: 1; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.valueText > span { grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valueText > [data-placeholder] { color: var(--pui-text-muted); }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.chevron { display: inline-flex; flex: 0 0 auto; color: var(--pui-text-muted); transition: transform var(--pui-duration-spring) var(--pui-ease-spring), color var(--pui-duration-fast) var(--pui-ease-standard); }
+.trigger[data-state="open"] .chevron { transform: rotate(180deg); }
+.hint { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+/* Radix holds the animation until the menu is positioned, so it always grows from the trigger edge. */
+.content { --menu-x: 0px; --menu-y: -6px; box-sizing: border-box; z-index: 1000; width: var(--radix-select-trigger-width); min-width: var(--radix-select-trigger-width); max-width: min(24rem, calc(100vw - 20px)); max-height: min(320px, var(--radix-select-content-available-height)); overflow: hidden; border: 1px solid var(--pui-border); border-radius: calc(var(--pui-radius-control) + 2px); padding: 6px; background: var(--pui-surface-raised); color: var(--pui-foreground); box-shadow: var(--pui-shadow-floating); transform-origin: var(--radix-select-content-transform-origin); animation: select-in var(--pui-duration-standard) var(--pui-ease-enter) both; }
+.content[data-side="top"] { --menu-y: 6px; }
+.content[data-side="left"] { --menu-x: 6px; --menu-y: 0px; }
+.content[data-side="right"] { --menu-x: -6px; --menu-y: 0px; }
+.content[data-state="closed"] { animation: select-out var(--pui-duration-instant) var(--pui-ease-standard) both; }
+.viewport { padding: 2px 0; }
+.item { position: relative; display: flex; align-items: center; min-height: 36px; border-radius: calc(var(--pui-radius-control) - 4px); padding: 0 34px 0 11px; color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: default; outline: none; user-select: none; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard), color var(--pui-duration-instant) var(--pui-ease-standard); }
+.item[data-highlighted] { background: var(--pui-surface-muted); }
+.item[data-disabled] { opacity: .45; }
+.indicator { position: absolute; right: 10px; display: inline-flex; align-items: center; color: var(--pui-foreground); animation: indicator-in var(--pui-duration-standard) var(--pui-ease-enter) 40ms both; }
+.scrollButton { display: grid; height: 28px; place-items: center; color: var(--pui-text-muted); }
+@keyframes select-in { from { opacity: 0; transform: translate(var(--menu-x), var(--menu-y)) scale(.97); } }
+@keyframes select-out { to { opacity: 0; transform: translate(calc(var(--menu-x) / 2), calc(var(--menu-y) / 2)) scale(.98); } }
+@keyframes indicator-in { from { opacity: 0; transform: scale(.7); filter: blur(2px); } }
+@media (prefers-reduced-transparency: reduce) { .content { background: var(--pui-surface-raised); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { .trigger, .chevron, .item { transition: none; } .content { animation: select-fade var(--pui-duration-instant) var(--pui-ease-standard) both; } .content[data-state="closed"] { animation: select-fade-out var(--pui-duration-instant) var(--pui-ease-standard) both; } .indicator { animation: none; } }
+@keyframes select-fade { from { opacity: 0; } }
+@keyframes select-fade-out { to { opacity: 0; } }
+/* pui: browsers reset letter-spacing on buttons; Arc's pages restore it globally, so the trigger takes its surroundings' tracking itself. */
+.trigger { letter-spacing: inherit; }
+/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the trigger draws its own. */
+.trigger:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+/* pui: the menu renders in a portal on <body>, where Arc's pages set the body type; pui's page does not, so the menu sets Arc's body type itself. */
+.content { font-family: var(--pui-font-body); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }

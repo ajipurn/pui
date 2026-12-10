@@ -1,0 +1,5 @@
+/* The layout of the Select preview on uiarc.dev: a roomy field centred in a 620px column, over an empty status line. */
+.preview { display: grid; width: min(100%, 620px); gap: 16px; }
+.surface { display: grid; gap: 8px; justify-items: center; }
+.surface > * { width: min(100%, 540px); max-width: 100%; }
+.status { min-height: 18px; color: var(--pui-text-muted); font-size: 12px; text-align: center; }
