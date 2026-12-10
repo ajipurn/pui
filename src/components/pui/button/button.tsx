@@ -1,5 +1,6 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui adds IconButton, a square icon-only Button, and a keyboard focus outline in the stylesheet.
+// pui adds the xs size, buttonClass (the Button's look as a class list) and ButtonLink (the provider's link with the Button's look and press).
 "use client";
 
 import {
@@ -10,7 +11,13 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import type { ButtonHTMLAttributes, ReactNode, Ref, RefObject } from "react";
+import type {
+  ButtonHTMLAttributes,
+  PointerEvent,
+  ReactNode,
+  Ref,
+  RefObject,
+} from "react";
 import {
   AnimatePresence,
   animate,
@@ -19,13 +26,14 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
-import type { TargetAndTransition, Variants } from "motion/react";
+import type { TargetAndTransition, Transition, Variants } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
+import { ArcLink, type PuiLinkProps } from "../lib/pui-provider";
 import styles from "./button.module.css";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 export interface ButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -37,18 +45,43 @@ export interface ButtonProps extends Omit<
 }
 
 /** Icon buttons press a little deeper, wide buttons a little less, so every size reads as the same push. */
-const pressVariants: Variants = {
-  pressed: (button: RefObject<HTMLButtonElement | null>) => {
-    const width = button.current?.offsetWidth ?? 0;
-    return {
-      scale: width > 220 ? 0.985 : width && width <= 48 ? 0.96 : 0.97,
-      transition: {
-        duration: motionTokens.duration.instant,
-        ease: [...motionTokens.ease.standard],
-      },
-    };
-  },
+const pressScale = (width: number) =>
+  width > 220 ? 0.985 : width && width <= 48 ? 0.96 : 0.97;
+const pressIn: Transition = {
+  duration: motionTokens.duration.instant,
+  ease: [...motionTokens.ease.standard],
 };
+const pressVariants: Variants = {
+  pressed: (button: RefObject<HTMLButtonElement | null>) => ({
+    scale: pressScale(button.current?.offsetWidth ?? 0),
+    transition: pressIn,
+  }),
+};
+
+/** pui: the Button's class list, for anything that should look like one: a router link, a download anchor, a file input's label.
+ *  It carries the look and the color press feedback; ButtonLink adds the press scale. */
+export function buttonClass({
+  variant = "primary",
+  size = "md",
+  icon = false,
+  className,
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Square, as wide as it is tall, for content that is only an icon. */
+  icon?: boolean;
+  className?: string;
+} = {}) {
+  return [
+    styles.button,
+    styles[variant],
+    styles[size],
+    icon && styles.icon,
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1 };
 /** One clean crossfade: the new label rises 2px as it fades in, the outgoing one fades out faster. No blur. */
@@ -220,9 +253,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       loading ||
       props["aria-disabled"] === true ||
       props["aria-disabled"] === "true";
-    const classes = [styles.button, styles[variant], styles[size], className]
-      .filter(Boolean)
-      .join(" ");
+    const classes = buttonClass({ variant, size, className });
 
     return (
       <motion.button
@@ -305,5 +336,48 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 );
 
 IconButton.displayName = "IconButton";
+
+export interface ButtonLinkProps extends PuiLinkProps {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Square, for a link that holds only an icon. Give it an aria-label. */
+  icon?: boolean;
+}
+
+/** pui: a link that looks and presses like a Button. It renders the link component from the nearest PuiProvider
+ *  (a router's Link, say), or a plain anchor, and scales on press the way Button does. */
+export function ButtonLink({
+  variant,
+  size,
+  icon,
+  className,
+  onPointerDown,
+  ...props
+}: ButtonLinkProps) {
+  const reduceMotion = useReducedMotion() ?? false;
+  // Motion's whileTap needs a motion element, and the provider's link is not one, so the press runs on the anchor directly.
+  const press = (event: PointerEvent<HTMLAnchorElement>) => {
+    onPointerDown?.(event);
+    if (reduceMotion || event.button !== 0 || event.defaultPrevented) return;
+    const link = event.currentTarget;
+    animate(link, { scale: pressScale(link.offsetWidth) }, pressIn);
+    const released = new AbortController();
+    const release = () => {
+      released.abort();
+      animate(link, { scale: 1 }, motionTokens.spring.snappy);
+    };
+    window.addEventListener("pointerup", release, { signal: released.signal });
+    window.addEventListener("pointercancel", release, {
+      signal: released.signal,
+    });
+  };
+  return (
+    <ArcLink
+      {...props}
+      className={buttonClass({ variant, size, icon, className })}
+      onPointerDown={press}
+    />
+  );
+}
 
 export default Button;

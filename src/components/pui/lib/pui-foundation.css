@@ -113,6 +113,8 @@
   --pui-radius-panel: 1.25rem;
   --pui-radius-surface: 1.5rem;
   --pui-radius-pill: 9999px;
+  /* pui: the extra-small control (24px) for dense toolbars and table rows; Arc stops at sm. */
+  --pui-control-height-xs: 1.5rem;
   --pui-control-height-sm: 2rem;
   --pui-control-height-md: 2.5rem;
   --pui-control-height-lg: 2.75rem;
