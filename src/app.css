@@ -14,7 +14,7 @@
   --g-code: light-dark(oklch(0.985 0 0), oklch(0.215 0 0));
   --g-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
   --g-duck: light-dark(oklch(0.91 0 0), oklch(0.38 0 0));
-  --g-header: 65px;
+  --g-header: 52px;
   --g-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --g-display: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
