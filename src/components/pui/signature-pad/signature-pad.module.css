@@ -1,0 +1,94 @@
+/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: tokens carry the --pui- prefix; the pui rules at the end give the buttons their surroundings' type, the hidden paragraphs no margin, and the pad and buttons a keyboard focus outline. */
+.root {
+  --ink-black: var(--pui-foreground);
+  --ink-blue: oklch(46% .17 262);
+  --ink-violet: oklch(49% .2 292);
+  display: grid; gap: 10px; width: 100%; min-width: 0; font-family: var(--pui-font-body); letter-spacing: var(--pui-tracking-body);
+}
+:global(:root:is(.dark, [data-theme="dark"])) .root { --ink-blue: oklch(76% .12 258); --ink-violet: oklch(77% .13 295); }
+@media (prefers-color-scheme: dark) { :global(:root:not(.light):not([data-theme="light"])) .root { --ink-blue: oklch(76% .12 258); --ink-violet: oklch(77% .13 295); } }
+
+/* The pad keeps the 600 by 260 ratio of its coordinate space, so strokes scale with it at every width. */
+.pad {
+  position: relative; aspect-ratio: 600 / 260; overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel);
+  background: var(--pui-surface); cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; isolation: isolate;
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-standard);
+}
+.pad[data-drawing] { border-color: var(--pui-border-strong); }
+
+.guide { position: absolute; inset: 0; pointer-events: none; }
+.baseline { position: absolute; left: 7%; right: 7%; top: 72%; border-top: 1.5px dashed var(--pui-border-strong); }
+.mark { position: absolute; left: 7%; top: 72%; color: var(--pui-text-muted); translate: 0 calc(-100% - 6px); }
+.signer { position: absolute; left: 7%; top: calc(72% + 8px); color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
+.hint {
+  position: absolute; left: 50%; top: 72%; translate: -50% calc(-100% - 8px); color: var(--pui-text-muted);
+  font-size: var(--pui-text-lg); line-height: var(--pui-leading-body); white-space: nowrap;
+}
+
+.ink { position: absolute; inset: 0; pointer-events: none; }
+.ink svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.stroke { fill: var(--ink-black); }
+.stroke[data-color="blue"], .nib[data-color="blue"] { fill: var(--ink-blue); }
+.stroke[data-color="violet"], .nib[data-color="violet"] { fill: var(--ink-violet); }
+.nib { fill: var(--ink-black); opacity: .35; }
+
+/* The squeegee edge that clears the ink as it crosses the pad. */
+.sweep { position: absolute; inset: 0; pointer-events: none; }
+.sweep::before {
+  content: ""; position: absolute; top: 8%; bottom: 8%; left: -1px; width: 2px; border-radius: 2px;
+  background: var(--pui-foreground); opacity: .5;
+}
+.sweep::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -28px; width: 28px;
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--pui-foreground) 5%, transparent));
+}
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.group { display: flex; align-items: center; gap: 2px; }
+.divider { width: 1px; height: 20px; margin: 0 6px; background: var(--pui-border); }
+
+.choice { display: flex; align-items: center; gap: 2px; }
+.option {
+  position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--pui-radius-pill);
+  background: transparent; color: var(--pui-foreground); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.selected { position: absolute; inset: 0; border-radius: inherit; background: var(--pui-surface-muted); box-shadow: inset 0 0 0 1px var(--pui-border); }
+.swatch { position: relative; width: 16px; height: 16px; border-radius: 50%; background: var(--ink-black); }
+.swatch[data-color="blue"] { background: var(--ink-blue); }
+.swatch[data-color="violet"] { background: var(--ink-violet); }
+.weight { position: relative; border-radius: 50%; background: var(--pui-foreground); }
+
+.iconButton {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--pui-radius-pill);
+  background: transparent; color: var(--pui-text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard);
+}
+.iconButton:active:not(:disabled) { transform: scale(.94); }
+.iconButton:disabled { color: var(--pui-text-muted); opacity: .45; cursor: default; }
+.iconButton[aria-pressed="true"] { background: var(--pui-surface-muted); color: var(--pui-foreground); }
+.swap { display: grid; place-items: center; }
+
+.exports { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.exportLabel { margin-right: 4px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+.export {
+  display: grid; min-width: 76px; height: var(--pui-control-height-sm); padding: 0 12px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control);
+  background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard);
+}
+.export:active:not(:disabled) { transform: scale(.97); }
+.export:disabled { color: var(--pui-text-muted); cursor: default; }
+.exportContent { display: inline-flex; grid-area: 1 / 1; align-items: center; justify-content: center; gap: 6px; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover, .iconButton:hover:not(:disabled), .export:hover:not(:disabled) { background: var(--pui-surface-muted); color: var(--pui-foreground); }
+}
+
+/* pui: browsers give buttons their own font and letter-spacing and paragraphs a margin; Arc's pages reset them globally, so the buttons take their surroundings' type and the hidden paragraphs drop the margin themselves. */
+.option, .iconButton { font: inherit; }
+.option, .iconButton, .export { letter-spacing: inherit; }
+.srOnly { margin: 0; }
+/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the pad and the buttons draw their own. */
+.pad:focus-visible, .option:focus-visible, .iconButton:focus-visible, .export:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
