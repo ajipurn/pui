@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState, type ComponentType, type RefObject } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType, type RefObject } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -472,10 +472,22 @@ function Sidebar({ current, open, searchRef, onNavigate }: SidebarProps) {
   );
 }
 
-const SECTIONS = [
-  { id: "preview", label: "Preview" },
-  { id: "import", label: "Import" },
-] as const;
+type Section = { id: string; label: string };
+
+/**
+ * Extra demos for what pui adds on top of a component, such as sizes or states uiarc's preview does not show.
+ * A file `src/demos/<key>-examples.tsx` exporting `Examples` shows up below the preview on its own; the preview stays as on uiarc.dev.
+ */
+const EXAMPLE_DEMOS: Record<string, ComponentType> = Object.fromEntries(
+  Object.entries(import.meta.glob<{ Examples: ComponentType }>("./demos/*-examples.tsx")).map(([path, load]) => [
+    path.slice("./demos/".length, -"-examples.tsx".length),
+    lazy(async () => ({ default: (await load()).Examples })),
+  ]),
+);
+
+function sectionsFor(hasExamples: boolean): Section[] {
+  return [{ id: "preview", label: "Preview" }, ...(hasExamples ? [{ id: "examples", label: "Examples" }] : []), { id: "import", label: "Import" }];
+}
 
 const TABS = [
   { id: "preview", label: "Preview", Icon: Eye },
@@ -484,6 +496,8 @@ const TABS = [
 
 function DocPage({ entry }: { entry: Entry }) {
   const { Demo } = DEMOS[entry.key];
+  const Examples = EXAMPLE_DEMOS[entry.key];
+  const sections = useMemo(() => sectionsFor(Boolean(Examples)), [Examples]);
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [viewport, setViewport] = useState<"full" | "mobile">("full");
   const [run, setRun] = useState(0);
@@ -581,6 +595,19 @@ function DocPage({ entry }: { entry: Entry }) {
           </div>
         </section>
 
+        {Examples && (
+          <section id="examples" className="doc-section">
+            <h2>Examples</h2>
+            <div className="stage">
+              <div className="stage-frame">
+                <Suspense fallback={null}>
+                  <Examples />
+                </Suspense>
+              </div>
+            </div>
+          </section>
+        )}
+
         <section id="import" className="doc-section">
           <h2>Import</h2>
           <CodeBlock title="app.tsx" code={importLine} />
@@ -608,7 +635,7 @@ function DocPage({ entry }: { entry: Entry }) {
         </nav>
         <footer className="doc-foot">pui · {ENTRIES.length} entries</footer>
       </main>
-      <Toc />
+      <Toc sections={sections} />
     </div>
   );
 }
@@ -617,29 +644,29 @@ function DocPage({ entry }: { entry: Entry }) {
  * "On this page": the last section whose top has passed just under the top bar is current.
  * Pages are often too short for the last section to get there, so reaching the bottom selects it.
  */
-function Toc() {
-  const [active, setActive] = useState<string>(SECTIONS[0].id);
+function Toc({ sections }: { sections: Section[] }) {
+  const [active, setActive] = useState<string>(sections[0].id);
   useEffect(() => {
     const update = () => {
       const root = document.documentElement;
       const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 4;
-      let current: string = SECTIONS[0].id;
-      for (const { id } of SECTIONS) {
+      let current: string = sections[0].id;
+      for (const { id } of sections) {
         const top = document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
         if (top <= 120) current = id;
       }
-      setActive(atBottom ? SECTIONS[SECTIONS.length - 1].id : current);
+      setActive(atBottom ? sections[sections.length - 1].id : current);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
-  }, []);
+  }, [sections]);
 
   return (
     <aside className="toc" aria-label="On this page">
       <p className="toc-title">On this page</p>
       <ul>
-        {SECTIONS.map(({ id, label }) => (
+        {sections.map(({ id, label }) => (
           <li key={id}>
             <button type="button" aria-current={active === id ? "true" : undefined} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}>
               {label}
