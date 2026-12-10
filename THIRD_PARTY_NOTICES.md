@@ -1,6 +1,6 @@
 # Third-party notices
 
-pui includes code from the following project.
+pui includes code from the following projects.
 
 ## Arc UI
 
@@ -70,6 +70,44 @@ The built package carries the same code in `dist/`.
 MIT License
 
 Copyright (c) 2026 Elia Kuratli
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Panelo UI
+
+- Source: https://www.paneloui.com (the free blocks and their registry items, `https://www.paneloui.com/r/<name>.json`)
+- License: MIT, as published in https://github.com/raycanvas-ai/paneloui
+
+Every file copied from Panelo UI starts with the comment `From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.` The line after it names what pui changed, such as Tailwind classes rewritten as CSS modules or the theme tokens scoped to the component. Those files are in these folders:
+
+- `src/components/pui/blocks/app-sidebar/` (the theme tokens only; the rest of this block is pui's own code)
+- `src/components/pui/blocks/resource-sidebar/`
+- `src/components/pui/screens/crm-company/`
+- `src/demos/resource-sidebar-demo.tsx` and `src/demos/resource-sidebar-demo.module.css`
+
+The built package carries the code from the `src/components/pui/` folders in `dist/`; the demo files are not part of it.
+
+```text
+MIT License
+
+Copyright (c) 2026 Raycanvas
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
