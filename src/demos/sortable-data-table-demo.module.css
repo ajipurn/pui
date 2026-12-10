@@ -1,0 +1,5 @@
+/* The Sortable data table preview on uiarc.dev: the table fills the docs' data canvas, which widens to 760px for tables. */
+.canvas { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; width: 100%; min-width: 0; max-width: 760px; min-height: 88px; padding: 8px; color: var(--pui-foreground); font-size: 15px; letter-spacing: -0.15px; line-height: 1.4; }
+.canvas > * { width: 100%; min-width: 0; }
+/* uiarc's page runs Tailwind's preflight, so its controls carry no padding and inherit type. Zero specificity, like preflight's base layer, so every component rule wins. */
+:where(.canvas button, .canvas input) { padding: 0; font: inherit; letter-spacing: inherit; color: inherit; }
