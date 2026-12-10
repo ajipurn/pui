@@ -1,0 +1,18 @@
+/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: Arc tokens carry the --pui- prefix; the pui rules at the end give the crumb buttons their surroundings' tracking and the crumbs a keyboard focus outline. */
+/* The gap between crumbs matches the gap inside one, so every chevron sits centered between its two labels. */
+.list { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; padding: 0; list-style: none; }
+.list li { display: inline-flex; align-items: center; gap: 6px; color: var(--pui-text-muted); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); white-space: nowrap; }
+.list li > svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--pui-border-strong); stroke-width: 1.75; }
+/* Each crumb reserves the width of its medium weight label, so becoming the current page never shifts the path. */
+.list a, .list li > span, .list li > button { display: inline-flex; flex-direction: column; border-radius: 7px; padding: 4px 2px; }
+.list a::after, .list li > span::after, .list li > button::after { height: 0; overflow: hidden; content: attr(data-label); font-weight: 500; visibility: hidden; user-select: none; pointer-events: none; }
+.list li > button { border: 0; margin: 0; background: none; font: inherit; line-height: inherit; text-align: start; cursor: pointer; }
+.list a, .list li > button { color: var(--pui-text-secondary); text-decoration: underline 1px; text-decoration-color: transparent; text-underline-offset: 4px; transition: color var(--pui-duration-fast) var(--pui-ease-standard), text-decoration-color var(--pui-duration-fast) var(--pui-ease-standard); }
+.list [aria-current="page"] { color: var(--pui-accent-strong); font-weight: 500; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .list a:hover, .list li > button:hover { color: var(--pui-accent-strong); text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .list a, .list li > button, .list [aria-current="page"] { transition: none; } }
+/* pui: browsers reset letter-spacing on buttons; Arc's pages restore it globally, so the crumb buttons take their surroundings' tracking. */
+.list li > button { letter-spacing: inherit; }
+/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the crumb links and buttons draw their own. */
+.list a:focus-visible, .list li > button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
