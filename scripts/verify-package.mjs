@@ -69,7 +69,10 @@ const toolSpecs = ["@types/react", "@types/react-dom", "typescript", "vite", "@v
 );
 mkdirSync(join(app, "src"), { recursive: true });
 writeFileSync(join(app, "package.json"), JSON.stringify({ name: "pui-consumer", private: true, type: "module" }));
-mustRun("npm install", "npm", ["install", "--no-audit", "--no-fund", tarball, "react@19", "react-dom@19", ...toolSpecs], app);
+// motion is a peer (^14 || ^15); PUI_VERIFY_MOTION=14 checks the package against the older major an app may pin.
+const motion = `motion@${process.env.PUI_VERIFY_MOTION ?? "15"}`;
+console.log(`consumer app installs ${motion}`);
+mustRun("npm install", "npm", ["install", "--no-audit", "--no-fund", tarball, "react@19", "react-dom@19", motion, ...toolSpecs], app);
 
 // 3. Import one named export from every entry the package ships.
 const dist = join(app, "node_modules", "pui", "dist");
