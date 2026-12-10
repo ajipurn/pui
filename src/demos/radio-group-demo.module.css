@@ -1,0 +1,4 @@
+/* The layout of the Radio group preview on uiarc.dev, read from its computed styles: a 380px column in the page's 15px body type, the group at full width, then an empty status row. */
+.demo { display: grid; gap: 16px; width: min(380px, 100%); font-size: var(--pui-text-base); letter-spacing: -0.15px; line-height: 1.4; }
+.surface { display: grid; gap: 8px; }
+.status { min-height: 18px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-align: center; }
