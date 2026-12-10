@@ -863,27 +863,30 @@ export function Sunburst({
       <p className={styles.srOnly} aria-live="polite">
         {announce}
       </p>
-      <table className={styles.srOnly}>
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Path</th>
-            <th scope="col">Value</th>
-            <th scope="col">Share of parent</th>
-          </tr>
-        </thead>
-        <tbody>
-          {parts.map((p) =>
-            p.parent ? (
-              <tr key={p.id}>
-                <th scope="row">{pathOf(p).join(" / ")}</th>
-                <td>{formatValue(p.value)}</td>
-                <td>{percent(p.value, p.parent.value)}</td>
-              </tr>
-            ) : null,
-          )}
-        </tbody>
-      </table>
+      {/* A table ignores width: 1px, so the hiding box wraps it; otherwise it widens the page on phones. */}
+      <div className={styles.srOnly}>
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Path</th>
+              <th scope="col">Value</th>
+              <th scope="col">Share of parent</th>
+            </tr>
+          </thead>
+          <tbody>
+            {parts.map((p) =>
+              p.parent ? (
+                <tr key={p.id}>
+                  <th scope="row">{pathOf(p).join(" / ")}</th>
+                  <td>{formatValue(p.value)}</td>
+                  <td>{percent(p.value, p.parent.value)}</td>
+                </tr>
+              ) : null,
+            )}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
