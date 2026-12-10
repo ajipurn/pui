@@ -123,3 +123,9 @@
 .retry:focus-visible { outline-offset: 1px; }
 /* pui: Arc's pages give inputs their surroundings' type; the hidden file input takes it itself, so it measures like Arc's. */
 .input { font: inherit; letter-spacing: inherit; }
+/* pui: the simple mode's region wraps the app's own content. It shows nothing at rest and keeps the content's text colour. A file held over it draws a 2px accent edge, strong enough to read over the content's own border, while the glow and wash follow the pointer. It never breathes or shakes, so the content under it holds still. */
+.wrapper:has(> .region) { color: inherit; }
+.dropzone.region { background: transparent; }
+.region:not(.dragging) .edge rect { stroke: transparent; }
+.region.dragging .edge rect { stroke: var(--pui-accent); stroke-width: 2; }
+.dropzone.region.dragging { animation: none; }

@@ -1,0 +1,12 @@
+/* The pui additions to File dropzone: the simple onFiles mode, as a prompt and as a region around a composer, and FileButton. */
+.examples { display: grid; width: min(540px, 100%); gap: 32px; color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: 15px; letter-spacing: -0.15px; line-height: 1.4; }
+.example { display: grid; min-width: 0; gap: 10px; }
+.caption { margin: 0; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); }
+.received { min-height: 18px; margin: 0; overflow: hidden; color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.composer { display: grid; min-width: 0; gap: 8px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-surface); padding: 12px; background: var(--pui-surface); }
+.attachments { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.attachment { display: inline-flex; max-width: 100%; align-items: center; gap: 4px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-pill); padding: 2px 4px 2px 10px; background: var(--pui-surface-muted); font-size: var(--pui-text-xs); }
+.attachmentName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.count { min-width: 0; flex: 1; overflow: hidden; color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

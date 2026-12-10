@@ -1,9 +1,16 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: tokens carry the --pui- prefix, and the stylesheet gives the drop target, retry and remove buttons Arc's page type and keyboard focus outline.
+// pui: tokens carry the --pui- prefix, the stylesheet gives the drop target, retry and remove buttons Arc's page type and keyboard focus outline, and pui adds a simple onFiles mode and FileButton.
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { DragEvent, KeyboardEvent } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import type { DragEvent, KeyboardEvent, ReactNode } from "react";
 import {
   ArrowUp,
   CircleAlert,
@@ -32,6 +39,8 @@ import type {
   TargetAndTransition,
   Transition,
 } from "motion/react";
+import { Button } from "../button/button";
+import type { ButtonProps } from "../button/button";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./file-dropzone.module.css";
@@ -56,28 +65,50 @@ export type FileDropzoneUpload = (
   options: { onProgress: (percent: number) => void; signal: AbortSignal },
 ) => Promise<void>;
 
-export type FileDropzoneProps = {
+type FileDropzoneSharedProps = {
   accept?: string;
   multiple?: boolean;
-  maxFiles?: number;
-  onFilesChange?: (files: File[]) => void;
   label?: string;
   description?: string;
-  /** Rows present at mount, such as files uploaded earlier. They render in place without an entrance. */
-  defaultItems?: FileDropzoneItem[];
-  /** Uploads each added file. Without it the list shows plain selections. */
-  onUpload?: FileDropzoneUpload;
-  /** Files above this many bytes fail with a size reason and never upload. */
+  /** Files above this many bytes fail with a size reason and never upload (in the simple mode they are refused on the error line). */
   maxSize?: number;
-  /** Render the file list under the drop target or inside its edge. */
-  listPlacement?: "below" | "inside";
   /** Replaces the small line under the description. */
   note?: string;
   /** Label while files hover over the target. */
   dropLabel?: string;
+};
+
+/** Arc's dropzone: it keeps its own file list and uploads each file through onUpload. */
+export type FileDropzoneListProps = FileDropzoneSharedProps & {
+  maxFiles?: number;
+  onFilesChange?: (files: File[]) => void;
+  /** Rows present at mount, such as files uploaded earlier. They render in place without an entrance. */
+  defaultItems?: FileDropzoneItem[];
+  /** Uploads each added file. Without it the list shows plain selections. */
+  onUpload?: FileDropzoneUpload;
+  /** Render the file list under the drop target or inside its edge. */
+  listPlacement?: "below" | "inside";
   /** Once the list holds this many files, the prompt folds to a slim bar so the list has room. A file dragged over brings the icon back. */
   compactAt?: number;
+  onFiles?: never;
+  children?: never;
 };
+
+/* pui: the simple mode. Each drop, pick or paste hands its accepted files to onFiles; the app owns the upload, progress and list. */
+export type FileDropzoneSimpleProps = FileDropzoneSharedProps & {
+  /** Gets the files of one drop, pick or paste that pass accept and maxSize. Refused files show the error line instead. */
+  onFiles: (files: File[]) => void;
+  /** pui: wrap the app's own content (a composer, a table) instead of the prompt. Nothing shows at rest; a file held over it lights the edge, and label names the region. */
+  children?: ReactNode;
+  maxFiles?: never;
+  onFilesChange?: never;
+  defaultItems?: never;
+  onUpload?: never;
+  listPlacement?: never;
+  compactAt?: never;
+};
+
+export type FileDropzoneProps = FileDropzoneListProps | FileDropzoneSimpleProps;
 
 const MB = 1024 * 1024;
 const PERIOD = 7;
@@ -666,7 +697,12 @@ export function FileDropzone({
   note,
   dropLabel,
   compactAt,
+  onFiles,
+  children,
 }: FileDropzoneProps) {
+  // pui: the simple mode keeps no list; with children the target is a region around them instead of the prompt.
+  const simple = onFiles !== undefined;
+  const region = simple && children !== undefined;
   const [items, setItems] = useState<FileDropzoneItem[]>(
     () => defaultItems ?? [],
   );
@@ -732,8 +768,9 @@ export function FileDropzone({
     }
   };
 
+  // pui: a region never moves the app's content; its edge and the error line carry the refusal.
   const shakeZone = () => {
-    if (!reduce && zoneRef.current)
+    if (!reduce && !region && zoneRef.current)
       animate(zoneRef.current, SHAKE, shakeTransition);
   };
 
@@ -895,6 +932,33 @@ export function FileDropzone({
         matching.findIndex((other) => same(other, file)) === index &&
         !kept.some((item) => item.file && same(item.file, file)),
     );
+    // pui: the simple mode hands the files over instead of adding rows. With no row to fail in, a file over maxSize is refused on the error line.
+    if (simple) {
+      const taken = multiple ? fresh : fresh.slice(0, 1);
+      const fitting = taken.filter(
+        (file) => maxSize === undefined || file.size <= maxSize,
+      );
+      const message =
+        matching.length !== list.length
+          ? list.length === 1
+            ? `${list[0]!.name} is not an accepted file type.`
+            : "Some files were not added because their type is not accepted."
+          : fitting.length !== taken.length
+            ? taken.length === 1
+              ? `${taken[0]!.name} is larger than ${formatFileSize(maxSize!)}.`
+              : `Some files were not added because they are larger than ${formatFileSize(maxSize!)}.`
+            : taken.length !== fresh.length
+              ? "You can add one file at a time."
+              : "";
+      setError(message);
+      if (message) shakeZone();
+      if (!fitting.length) return;
+      setAnnouncement(
+        `${fitting.length} ${fitting.length === 1 ? "file" : "files"} added.`,
+      );
+      onFiles(fitting);
+      return;
+    }
     const room = multiple ? Math.max(0, maxFiles - kept.length) : 1;
     const added = fresh.slice(0, room).map((file): FileDropzoneItem => {
       const tooLarge = maxSize !== undefined && file.size > maxSize;
@@ -1051,7 +1115,9 @@ export function FileDropzone({
     note ??
     (accept
       ? `Accepted: ${accept}`
-      : `Up to ${maxFiles} ${maxFiles === 1 ? "file" : "files"}`);
+      : simple
+        ? undefined // pui: the simple mode keeps no count, so without accept it has no default note.
+        : `Up to ${maxFiles} ${maxFiles === 1 ? "file" : "files"}`);
   // Slots open and fold their own height, so the prompt changes shape on a spring instead of in one frame.
   const slot = {
     initial: reduce ? { opacity: 0 } : { height: 0, opacity: 0 },
@@ -1123,7 +1189,9 @@ export function FileDropzone({
     >
       <div
         ref={zoneRef}
-        className={`${styles.dropzone} ${dragging ? styles.dragging : ""} ${inside ? styles.inside : ""} ${compact ? styles.compact : ""}`}
+        className={`${styles.dropzone} ${dragging ? styles.dragging : ""} ${inside ? styles.inside : ""} ${compact ? styles.compact : ""}${region ? ` ${styles.region}` : ""}`}
+        role={region ? "group" : undefined}
+        aria-label={region ? label : undefined}
         onDragEnter={(event) => {
           if (!carriesFiles(event)) return;
           event.preventDefault();
@@ -1170,85 +1238,135 @@ export function FileDropzone({
           aria-hidden="true"
         />
         {/* Children ignore pointer events, so the whole target is one hit area for clicks and drags. */}
-        <motion.button
-          ref={dropRef}
-          type="button"
-          className={styles.trigger}
-          onClick={() => inputRef.current?.click()}
-          aria-describedby={
-            compact ? descriptionId : `${descriptionId} ${noteId}`
-          }
-          initial={false}
-          animate={{
-            paddingTop: compact ? 16 : 26,
-            paddingBottom: compact
-              ? rowsInside
-                ? 8
-                : 16
-              : rowsInside
-                ? 26
-                : 34,
-          }}
-          transition={reduce ? instant : motionTokens.spring.smooth}
-        >
-          {/* Three sheets fan open on hover and spread wider under a file; a folded prompt opens them again to receive it. */}
-          <AnimatePresence initial={false}>
-            {(!compact || dragging) && (
-              <motion.span key="icon" className={styles.iconSlot} {...slot}>
-                <span className={styles.sheets} aria-hidden="true">
-                  <span className={styles.sheet} data-sheet="back" />
-                  <span className={styles.sheet} data-sheet="side" />
-                  <span className={styles.sheet} data-sheet="front">
-                    <ArrowUp size={14} strokeWidth={2} />
+        {region ? (
+          children
+        ) : (
+          <motion.button
+            ref={dropRef}
+            type="button"
+            className={styles.trigger}
+            onClick={() => inputRef.current?.click()}
+            aria-describedby={
+              compact || noteCopy === undefined
+                ? descriptionId
+                : `${descriptionId} ${noteId}`
+            }
+            initial={false}
+            animate={{
+              paddingTop: compact ? 16 : 26,
+              paddingBottom: compact
+                ? rowsInside
+                  ? 8
+                  : 16
+                : rowsInside
+                  ? 26
+                  : 34,
+            }}
+            transition={reduce ? instant : motionTokens.spring.smooth}
+          >
+            {/* Three sheets fan open on hover and spread wider under a file; a folded prompt opens them again to receive it. */}
+            <AnimatePresence initial={false}>
+              {(!compact || dragging) && (
+                <motion.span key="icon" className={styles.iconSlot} {...slot}>
+                  <span className={styles.sheets} aria-hidden="true">
+                    <span className={styles.sheet} data-sheet="back" />
+                    <span className={styles.sheet} data-sheet="side" />
+                    <span className={styles.sheet} data-sheet="front">
+                      <ArrowUp size={14} strokeWidth={2} />
+                    </span>
                   </span>
-                </span>
-              </motion.span>
-            )}
-          </AnimatePresence>
-          <strong className={styles.label}>
-            <TextSwap
-              text={dragging ? dropCopy : label}
-              className={styles.labelText}
-              reduce={reduce}
-            />
-          </strong>
-          <span id={descriptionId} className={styles.hint}>
-            {description}
-          </span>
-          <AnimatePresence initial={false}>
-            {!compact && (
-              <motion.span key="note" className={styles.noteSlot} {...slot}>
-                <small id={noteId} className={styles.note}>
-                  {noteCopy}
-                </small>
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </motion.button>
+                </motion.span>
+              )}
+            </AnimatePresence>
+            <strong className={styles.label}>
+              <TextSwap
+                text={dragging ? dropCopy : label}
+                className={styles.labelText}
+                reduce={reduce}
+              />
+            </strong>
+            <span id={descriptionId} className={styles.hint}>
+              {description}
+            </span>
+            <AnimatePresence initial={false}>
+              {!compact && noteCopy !== undefined && (
+                <motion.span key="note" className={styles.noteSlot} {...slot}>
+                  <small id={noteId} className={styles.note}>
+                    {noteCopy}
+                  </small>
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
+        )}
         {inside && list}
       </div>
-      <input
-        ref={inputRef}
-        className={styles.input}
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={(event) => {
-          if (event.target.files) addFiles(event.target.files);
-          event.target.value = "";
-        }}
-      />
+      {!region && (
+        <input
+          ref={inputRef}
+          className={styles.input}
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => {
+            if (event.target.files) addFiles(event.target.files);
+            event.target.value = "";
+          }}
+        />
+      )}
       <AnimatePresence initial={false}>
         {error ? <ErrorRow key="error" text={error} /> : null}
       </AnimatePresence>
-      {!inside && list}
+      {!inside && !simple && list}
       <span className={styles.srOnly} role="status" aria-live="polite">
         {announcement}
       </span>
     </div>
   );
 }
+
+/* pui: a Button that opens the file picker and hands the chosen files to onFiles, for an Attach or Upload action beside other controls. */
+export type FileButtonProps = Omit<ButtonProps, "type"> & {
+  /** File types the picker offers, as in the input's accept attribute: MIME types, wildcards such as image/*, or extensions. */
+  accept?: string;
+  multiple?: boolean;
+  /** Gets the picked files. The picker filters by accept; nothing else is checked here. */
+  onFiles: (files: File[]) => void;
+};
+
+export const FileButton = forwardRef<HTMLButtonElement, FileButtonProps>(
+  function FileButton({ accept, multiple, onFiles, onClick, ...props }, ref) {
+    const inputRef = useRef<HTMLInputElement>(null);
+    return (
+      <>
+        <Button
+          ref={ref}
+          type="button"
+          {...props}
+          onClick={(event) => {
+            onClick?.(event);
+            if (!event.defaultPrevented) inputRef.current?.click();
+          }}
+        />
+        <input
+          ref={inputRef}
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          hidden
+          onChange={(event) => {
+            const files = Array.from(event.target.files ?? []);
+            event.target.value = "";
+            if (files.length) onFiles(files);
+          }}
+        />
+      </>
+    );
+  },
+);
+
+FileButton.displayName = "FileButton";
 
 export default FileDropzone;
