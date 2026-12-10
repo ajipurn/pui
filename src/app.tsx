@@ -6,6 +6,8 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Code,
   Copy,
   Eye,
@@ -178,6 +180,9 @@ const ENTRIES: Entry[] = GROUPS.flatMap((group) => {
     keys.map((key) => ({ key, kind: group.kind, group: group.label, category: label || undefined, label: DEMOS[key].label })),
   );
 });
+
+/** Every foldable category in the sidebar, as `kind/category`. */
+const CATEGORY_IDS = [...new Set(ENTRIES.flatMap((e) => (e.category ? [`${e.kind}/${e.category}`] : [])))];
 
 /** Runs of consecutive entries that share a category, in list order. */
 function byCategory(entries: Entry[]) {
@@ -374,6 +379,8 @@ function Sidebar({ current, open, searchRef, onNavigate }: SidebarProps) {
       if (!next.delete(id)) next.add(id);
       return next;
     });
+  const allCollapsed = CATEGORY_IDS.every((id) => collapsed.has(id));
+  const foldLabel = allCollapsed ? "Expand all" : "Collapse all";
 
   const links = (entries: Entry[]) => (
     <ul>
@@ -395,29 +402,42 @@ function Sidebar({ current, open, searchRef, onNavigate }: SidebarProps) {
 
   return (
     <aside className="sidebar" data-open={open}>
-      <label className="sidebar-search">
-        <Search size={15} aria-hidden="true" />
-        <input
-          ref={searchRef}
-          type="search"
-          placeholder="Search by name"
-          aria-label="Search components"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && matches[0]) {
-              location.hash = matches[0].key;
-              onNavigate();
-            }
-            if (event.key === "Escape") {
-              event.stopPropagation();
-              if (query) setQuery("");
-              else event.currentTarget.blur();
-            }
-          }}
-        />
-        <kbd>⌘K</kbd>
-      </label>
+      <div className="sidebar-tools">
+        <label className="sidebar-search">
+          <Search size={15} aria-hidden="true" />
+          <input
+            ref={searchRef}
+            type="search"
+            placeholder="Search by name"
+            aria-label="Search components"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && matches[0]) {
+                location.hash = matches[0].key;
+                onNavigate();
+              }
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                if (query) setQuery("");
+                else event.currentTarget.blur();
+              }
+            }}
+          />
+          <kbd>⌘K</kbd>
+        </label>
+        {/* Search shows every match unfolded, so folding has nothing to do while a query is typed. */}
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={foldLabel}
+          title={foldLabel}
+          disabled={q !== ""}
+          onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(CATEGORY_IDS))}
+        >
+          {allCollapsed ? <ChevronsUpDown size={15} aria-hidden="true" /> : <ChevronsDownUp size={15} aria-hidden="true" />}
+        </button>
+      </div>
       <OverlayScrollbarsComponent element="nav" aria-label="Components" className="sidebar-scroll" options={SCROLLBARS} defer>
         {GROUPS.map((group) => {
           const items = matches.filter((e) => e.kind === group.kind);

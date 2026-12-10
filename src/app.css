@@ -282,6 +282,13 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     color: var(--g-fg);
   }
 
+  .icon-btn:disabled {
+    background: none;
+    color: var(--g-fg-3);
+    opacity: 0.4;
+    cursor: default;
+  }
+
   .icon-btn[aria-pressed="true"] {
     background: var(--g-active);
     color: var(--g-fg);
@@ -312,13 +319,22 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     border-right: 1px solid var(--g-line);
   }
 
-  .sidebar-search {
+  /* The search field and the expand/collapse all button share a row. */
+  .sidebar-tools {
     display: flex;
     flex: none;
     align-items: center;
+    gap: 6px;
+    margin: 0 14px 0 26px;
+  }
+
+  .sidebar-search {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
     gap: 8px;
     height: 32px;
-    margin: 0 14px 0 26px;
     padding: 0 10px;
     border: 1px solid var(--g-line-2);
     border-radius: 10px;
@@ -889,7 +905,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
       transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    .sidebar-search {
+    .sidebar-tools {
       margin-left: 18px;
     }
 
