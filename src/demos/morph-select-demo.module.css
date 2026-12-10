@@ -1,0 +1,20 @@
+/* The layout of the Morph select preview on uiarc.dev: an issue card whose properties are three morph selects, and an activity log of the last three changes. */
+.canvas { display: grid; width: 100%; min-width: 0; max-width: 760px; margin-inline: auto; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 8px; color: var(--pui-foreground); }
+.canvas > * { width: 100%; min-width: 0; }
+.stage { display: grid; justify-items: center; align-content: start; gap: var(--pui-space-4); width: min(100%, 560px); min-height: 500px; margin-inline: auto; font-family: var(--pui-font-body); letter-spacing: var(--pui-tracking-body); }
+.card { display: grid; width: 100%; box-sizing: border-box; gap: var(--pui-space-5); padding: var(--pui-space-6); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-surface); background: var(--pui-surface); }
+.header { display: grid; gap: var(--pui-space-2); }
+.title { margin: 0; color: var(--pui-foreground); font-size: var(--pui-text-lg); font-weight: 500; line-height: var(--pui-leading-body); text-wrap: balance; }
+/* uiarc's pages set every heading in the display face at line-height 1.1, tracked -.03em, and that wins over the title's own line-height. */
+.stage h3 { font-family: var(--pui-font-display); letter-spacing: var(--pui-tracking-display); line-height: 1.1; }
+.body { margin: 0; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
+.properties { display: grid; margin: 0; border-top: 1px solid var(--pui-border-subtle); }
+.row { display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: var(--pui-space-4); border-bottom: 1px solid var(--pui-border-subtle); }
+.row dt { color: var(--pui-text-secondary); font-size: var(--pui-text-sm); }
+.row dd { display: flex; min-width: 0; justify-content: flex-end; margin: 0; }
+/* Room for three lines, so the card never changes height as entries arrive. Relative, because the leaving entry is popped out of flow. */
+.log { position: relative; display: grid; min-height: calc(3lh + 2 * var(--pui-space-2)); align-content: start; gap: var(--pui-space-2); margin: 0; padding: 0; list-style: none; }
+.log, .entry { font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
+.entry { color: var(--pui-text-muted); }
+.entry:first-child { color: var(--pui-text-secondary); }
+@media (max-width: 420px) { .card { padding: var(--pui-space-4); border-radius: var(--pui-radius-panel); } }
