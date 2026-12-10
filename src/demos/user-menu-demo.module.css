@@ -1,0 +1,12 @@
+/* The User menu preview on uiarc.dev: the account control near the top, opened on load, with a status line under it. */
+/* 744px is the width uiarc's preview canvas gives the demo (760px less 8px padding on each side). */
+.stage { display: grid; width: min(100%, 744px); min-height: 520px; box-sizing: border-box; align-content: start; justify-items: center; gap: var(--pui-space-4); padding: 56px var(--pui-space-4) var(--pui-space-6); color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
+/* uiarc's docs page has controls inherit the text style everywhere, the preview included. */
+:where(.stage) button { font: inherit; letter-spacing: inherit; }
+.account { position: relative; display: flex; min-height: var(--pui-control-height-md); align-items: center; justify-content: center; }
+.control { display: inline-flex; }
+.note { position: relative; display: grid; min-height: 1.4em; margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-sm); text-align: center; }
+.noteLine { display: block; grid-area: 1 / 1; white-space: nowrap; }
+@media (max-width: 639px) {
+  .stage { min-height: 240px; align-content: center; padding-top: var(--pui-space-6); }
+}
