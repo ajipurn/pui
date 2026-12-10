@@ -1,0 +1,199 @@
+.bar {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  padding: 5px 6px 5px 14px;
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-raised);
+  color: var(--pui-foreground);
+  transform-origin: 50% 100%;
+}
+
+.count {
+  position: relative;
+  flex: 0 0 auto;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
+  white-space: nowrap;
+}
+
+.countSlot {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.countRow {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  white-space: pre;
+}
+
+/* Positioned so the leaving number and plural s can pop out of flow while they fade. */
+.countNumber {
+  position: relative;
+  display: inline-flex;
+  min-width: 1ch;
+  color: var(--pui-accent);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.digits,
+.words,
+.plural,
+.selected {
+  display: inline-block;
+}
+
+.words {
+  position: relative;
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  flex: 0 0 auto;
+  background: var(--pui-border);
+}
+
+.actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+.actions button,
+.clear {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: calc(var(--pui-radius-panel) - 6px);
+  padding: 0 10px;
+  background: none;
+  color: var(--pui-foreground);
+  font: inherit;
+  font-size: var(--pui-text-xs);
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    color var(--pui-duration-fast) var(--pui-ease-standard),
+    transform var(--pui-duration-spring) var(--pui-ease-spring);
+}
+
+.actions button:focus-visible,
+.clear:focus-visible {
+  outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent));
+  outline-offset: var(--pui-focus-outline-offset, 2px);
+}
+
+.actions button:active,
+.clear:active {
+  background: var(--pui-surface-muted);
+  transform: scale(0.97);
+  transition-duration: var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-instant);
+  transition-timing-function: var(--pui-ease-standard);
+}
+
+.clear:active {
+  transform: scale(0.96);
+}
+
+.actionIcon {
+  display: inline-flex;
+  align-items: center;
+  color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .actions button:hover,
+  .clear:hover {
+    background: var(--pui-surface-muted);
+  }
+
+  .actions .destructive:hover {
+    background: color-mix(in oklab, var(--pui-danger) 9%, var(--pui-surface));
+  }
+}
+
+/* After the hover rules, so pressing shows the stronger tint. */
+.actions .destructive {
+  color: var(--pui-danger);
+}
+
+.actions .destructive:active {
+  background: color-mix(in oklab, var(--pui-danger) 12%, var(--pui-surface));
+}
+
+.clear {
+  width: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  color: var(--pui-text-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Narrow: full width, with the actions wrapping onto a second row under the count. */
+@media (max-width: 520px) {
+  .bar {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .count {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .actions {
+    order: 2;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--pui-border-subtle);
+    padding-top: 4px;
+  }
+
+  .actions button {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+  }
+
+  .clear {
+    order: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions button,
+  .clear {
+    transition: none;
+  }
+
+  .actions button:active,
+  .clear:active {
+    transform: none;
+  }
+}

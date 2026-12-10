@@ -1,0 +1,83 @@
+/* The docs preview frame: the demo, then a status line for the last bulk action. */
+.preview {
+  display: grid;
+  width: min(100%, 620px);
+  gap: 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.demo {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: var(--pui-space-4);
+}
+
+.list {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  background: var(--pui-surface);
+}
+
+.row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-3) var(--pui-space-4);
+}
+
+.row + .row {
+  border-top: 1px solid var(--pui-border-subtle);
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+}
+
+.name,
+.meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-sm);
+  font-weight: 500;
+}
+
+.meta {
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+}
+
+/* Holds the bar's height, so the page does not jump when it mounts and leaves. */
+.slot {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+}
+
+.status {
+  min-height: 18px;
+  color: var(--pui-text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .slot {
+    min-height: 93px;
+  }
+}
