@@ -1,0 +1,5 @@
+/* The uiarc preview's frame for input demos (previews-actions-inputs: preview, roomy surface, status line). */
+.preview { display: grid; width: min(100%, 620px); gap: 16px; }
+.surface { display: grid; gap: 8px; justify-items: center; }
+.surface > * { width: min(100%, 540px); max-width: 100%; }
+.status { min-height: 18px; color: var(--pui-text-muted); font-size: 12px; text-align: center; }
