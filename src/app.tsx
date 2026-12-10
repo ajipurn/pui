@@ -126,6 +126,12 @@ const DEMOS = {
   "signature-pad": { kind: "component", label: "Signature pad", Demo: demo(() => import("./demos/signature-pad-demo"), "SignaturePadDemo") },
   "file-dropzone": { kind: "component", label: "File dropzone", Demo: demo(() => import("./demos/file-dropzone-demo"), "FileDropzoneDemo") },
   "breadcrumb": { kind: "component", label: "Breadcrumb", Demo: demo(() => import("./demos/breadcrumb-demo"), "BreadcrumbDemo") },
+  "dialog": { kind: "component", label: "Dialog", Demo: demo(() => import("./demos/dialog-demo"), "DialogDemo") },
+  "drawer": { kind: "component", label: "Drawer", Demo: demo(() => import("./demos/drawer-demo"), "DrawerDemo") },
+  "tooltip": { kind: "component", label: "Tooltip", Demo: demo(() => import("./demos/tooltip-demo"), "TooltipDemo") },
+  "tabs": { kind: "component", label: "Tabs", Demo: demo(() => import("./demos/tabs-demo"), "TabsDemo") },
+  "progress": { kind: "component", label: "Progress", Demo: demo(() => import("./demos/progress-demo"), "ProgressDemo") },
+  "accordion": { kind: "component", label: "Accordion", Demo: demo(() => import("./demos/accordion-demo"), "AccordionDemo") },
 } as const;
 
 type DemoKey = keyof typeof DEMOS;
@@ -155,7 +161,9 @@ const CATEGORIES: { [K in Kind]?: { label: string; keys: KeyOfKind<K>[] }[] } = 
     { label: "Pickers", keys: ["calendar", "date-picker", "date-range-picker", "date-reel", "color-picker"] },
     { label: "Inputs", keys: ["signature-pad", "file-dropzone"] },
     { label: "Menus and navigation", keys: ["breadcrumb", "dropdown-menu", "user-menu", "gooey-menu", "liquid-tab-bar", "pagination"] },
-    { label: "Feedback", keys: ["badge", "undo-toast", "morph-loader", "dot-matrix-loader", "skeleton-morph"] },
+    { label: "Overlays", keys: ["dialog", "drawer", "tooltip"] },
+    { label: "Disclosure", keys: ["accordion", "tabs"] },
+    { label: "Feedback", keys: ["progress", "badge", "undo-toast", "morph-loader", "dot-matrix-loader", "skeleton-morph"] },
     { label: "Data and charts", keys: ["sunburst", "data-grid", "sortable-data-table"] },
     { label: "AI", keys: ["ai-workflow", "agent-status", "agent-timeline", "generation-stats", "provider-keys", "pii-redaction", "observability-trace"] },
     { label: "Characters and effects", keys: ["ai-mascot", "ghost-mascot", "voice-orb", "sand-text", "text-morph", "black-hole", "folder-stack"] },
