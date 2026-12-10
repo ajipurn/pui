@@ -1,0 +1,19 @@
+/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
+.nav { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--pui-space-1); }
+.nav button { position: relative; display: grid; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); place-items: center; border: 1px solid transparent; border-radius: var(--pui-radius-control); background: transparent; color: var(--pui-text-secondary); font: inherit; font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
+.nav button[aria-current="page"] { color: var(--pui-foreground); }
+/* One shared mark travels between pages. Before it has measured (server render), the button draws its own. */
+.mark { position: absolute; top: 0; left: 0; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); box-sizing: border-box; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); opacity: 0; pointer-events: none; }
+.nav[data-mark-ready] .mark { opacity: 1; }
+.nav:not([data-mark-ready]) button[aria-current="page"] { border-color: var(--pui-border); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
+/* Only the arrows press in. Page numbers move with Motion, so they keep CSS off transform and opacity. */
+.nav .step { transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), opacity var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
+.nav .step:active:not(:disabled) { transform: scale(.96); transition-duration: var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-instant); transition-timing-function: var(--pui-ease-standard), var(--pui-ease-standard), var(--pui-ease-standard), ease-out; }
+.nav button:disabled { opacity: .4; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .nav button:hover:not(:disabled) { background: var(--pui-surface-muted); color: var(--pui-foreground); }
+  .nav[data-mark-ready] button[aria-current="page"]:hover { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .nav button, .nav .step { transition: none; } .nav .step:active:not(:disabled) { transform: none; } }
+/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the page buttons draw their own. */
+.nav button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
