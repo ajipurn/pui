@@ -9,6 +9,7 @@ pui includes code from the following project.
 
 Every file copied from Arc UI starts with the comment `From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.` The line after it names what pui changed, such as Arc's tokens renamed to `--pui-*` or a keyboard focus outline. pui also renames Arc's shared files: `arc-foundation.css` is `lib/pui-foundation.css` and `arc-provider.tsx` is `lib/pui-provider.tsx`. Those files are in these folders under `src/components/pui/`:
 
+- `accordion/`
 - `action-swap/`
 - `badge/`
 - `breadcrumb/`
@@ -20,6 +21,8 @@ Every file copied from Arc UI starts with the comment `From Arc UI (https://uiar
 - `combobox/`
 - `date-picker/`
 - `date-range-picker/`
+- `dialog/`
+- `drawer/`
 - `dropdown-menu/`
 - `elastic-slider/`
 - `expanding-search/`
@@ -33,6 +36,7 @@ Every file copied from Arc UI starts with the comment `From Arc UI (https://uiar
 - `pagination/`
 - `password-field/`
 - `password-strength/`
+- `progress/`
 - `radio-group/`
 - `rating/`
 - `rich-text-editor/`
@@ -44,10 +48,12 @@ Every file copied from Arc UI starts with the comment `From Arc UI (https://uiar
 - `sortable-data-table/`
 - `swipe-actions/`
 - `switch/`
+- `tabs/`
 - `tag-input/`
 - `text-morph/`
 - `textarea/`
 - `toggle-group/`
+- `tooltip/`
 - `user-menu/`
 
 and these shared files under `src/components/pui/`:
