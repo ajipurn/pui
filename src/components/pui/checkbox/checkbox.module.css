@@ -1,0 +1,21 @@
+/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: tokens carry the --pui- prefix; the pui rules at the end give the box its surroundings' type and a keyboard focus outline. */
+.field { display: inline-flex; align-items: flex-start; gap: 0; min-width: 0; }
+.box { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: var(--pui-control-height-md); height: var(--pui-control-height-md); border: 0; border-radius: var(--pui-radius-control); padding: 0; background: transparent; color: var(--pui-control-glyph); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* The square is the only part that reacts to a press, so the hit area and label never move. */
+.visual { position: relative; display: block; width: 18px; height: 18px; border: 1px solid var(--pui-border-strong); border-radius: 5px; background: var(--pui-surface); transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
+.fill { position: absolute; inset: -1px; border-radius: inherit; background: var(--pui-control-on); }
+.mark { position: absolute; inset: -1px; width: 18px; height: 18px; overflow: visible; }
+.box[data-state="checked"] .visual, .box[data-state="indeterminate"] .visual { border-color: var(--pui-control-on); }
+@media (hover: hover) and (pointer: fine) { .box[data-state="unchecked"]:hover:not(:disabled) .visual { border-color: var(--pui-text-muted); } }
+.box:active:not(:disabled) .visual { transform: scale(.95); transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard); }
+.box:disabled { opacity: .5; cursor: not-allowed; }
+/* The label's first line centers on the square: (44px box - 19.6px line) / 2. */
+.copy { display: grid; gap: 2px; min-width: 0; margin-left: 1px; padding-top: calc((var(--pui-control-height-md) - var(--pui-text-sm) * 1.4) / 2); }
+.copy label { color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); cursor: pointer; }
+.copy span { color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
+@media (prefers-reduced-motion: reduce) { .visual, .box:active:not(:disabled) .visual { transition: none; transform: none; } }
+/* pui: browsers give buttons their own font and letter-spacing; Arc's pages reset them globally, so the box takes its surroundings' type itself. */
+.box { font: inherit; letter-spacing: inherit; }
+/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the box draws its own. */
+.box:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
