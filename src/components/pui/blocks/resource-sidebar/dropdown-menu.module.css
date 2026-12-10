@@ -1,0 +1,73 @@
+/* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: the dropdown-menu primitive's Tailwind classes merged with the sidebar's overrides, as tailwind-merge resolves them, as plain CSS; colours read the sidebar's --rs-* tokens, which the popup inherits through the sidebar's popup layer. Unused states (disabled, inset, destructive) are left out. */
+
+/* bg-popover text-popover-foreground z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto ring-1
+   ring-foreground/10 outline-none transition-[opacity,scale] duration-150, then the sidebar's min-w-[208px] rounded-[12px] px-1 py-px and
+   shadow-[0_8px_24px_-6px_rgb(0_0_0/0.12),0_2px_6px_-2px_rgb(0_0_0/0.06)]. */
+.content {
+  z-index: 50;
+  min-width: 208px;
+  max-height: var(--available-height);
+  transform-origin: var(--transform-origin);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1px 0.25rem;
+  border-radius: 12px;
+  background-color: var(--rs-popover);
+  color: var(--rs-popover-foreground);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--rs-foreground) 10%, transparent),
+    0 8px 24px -6px rgb(0 0 0 / 0.12),
+    0 2px 6px -2px rgb(0 0 0 / 0.06);
+  outline-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rs-scrollbar-thumb) transparent;
+  transition-property: opacity, scale;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.content[data-starting-style],
+.content[data-ending-style] {
+  scale: 95% 95%;
+  opacity: 0;
+}
+
+/* relative flex cursor-default items-center outline-hidden select-none, then the sidebar's h-8 gap-[9px] rounded-[8px] ps-2 pe-[7px] py-0
+   text-[15px] font-medium text-foreground focus:bg-foreground/[0.05]; focus:text-accent-foreground stays from the primitive. */
+.item {
+  position: relative;
+  display: flex;
+  height: 2rem;
+  align-items: center;
+  gap: 9px;
+  padding-block: 0;
+  padding-inline: 0.5rem 7px;
+  border-radius: 8px;
+  color: var(--rs-foreground);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: default;
+  outline-style: none;
+  user-select: none;
+}
+
+.item:focus {
+  background-color: color-mix(in oklab, var(--rs-foreground) 5%, transparent);
+  color: var(--rs-accent-foreground);
+}
+
+/* [&_svg]:pointer-events-none [&_svg]:shrink-0; the primitive's [&_svg:not([class*='text-'])]:text-muted-foreground outranks the
+   sidebar's [&_svg]:text-foreground/60 on specificity, so icons are muted-foreground. */
+.item svg {
+  flex-shrink: 0;
+  color: var(--rs-muted-foreground);
+  pointer-events: none;
+}
+
+/* h-px, then the sidebar's mx-0 my-1 bg-border/80. */
+.separator {
+  height: 1px;
+  margin: 0.25rem 0;
+  background-color: color-mix(in oklab, var(--rs-border) 80%, transparent);
+}

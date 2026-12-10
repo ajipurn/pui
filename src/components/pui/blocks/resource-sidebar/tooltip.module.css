@@ -1,0 +1,24 @@
+/* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: the tooltip primitive's Tailwind classes as plain CSS; colours read the sidebar's --rs-* tokens, which the popup inherits through the sidebar's popup layer. */
+
+/* bg-foreground text-background rounded-md z-50 max-w-sm px-3 py-2 text-xs transition-[opacity,scale] duration-150,
+   with rounded-md at Panelo's --radius (0.625rem) minus 2px. */
+.content {
+  z-index: 50;
+  max-width: 24rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: calc(0.625rem - 2px);
+  background-color: var(--rs-foreground);
+  color: var(--rs-background);
+  font-size: 0.75rem;
+  line-height: calc(1 / 0.75);
+  transition-property: opacity, scale;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.content[data-starting-style],
+.content[data-ending-style] {
+  scale: 95% 95%;
+  opacity: 0;
+}

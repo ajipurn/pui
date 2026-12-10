@@ -1,0 +1,82 @@
+/* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: the scroll-area primitive's Tailwind classes as plain CSS; colours read the sidebar's --rs-* tokens. */
+
+.root {
+  position: relative;
+}
+
+/* size-full rounded-[inherit] outline-none transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50.
+   Its focus-visible:outline-1 draws nothing: outline-none set the outline style to none. */
+.viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  outline-style: none;
+  transition-property: color, box-shadow;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.viewport:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--rs-ring) 50%, transparent);
+}
+
+/* The top fade: two backdrop blurs under a tint of the surface, all at the scroll-driven --fade opacity. */
+.fade {
+  --fade: 0;
+  position: absolute;
+  z-index: 10;
+  top: var(--scroll-fade-top, 0px);
+  inset-inline: 0;
+  height: 1.5rem;
+  pointer-events: none;
+}
+
+.blurSoft,
+.blurStrong {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  opacity: var(--fade);
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.blurSoft {
+  height: 1.5rem;
+  backdrop-filter: blur(1px);
+}
+
+.blurStrong {
+  height: 1rem;
+  backdrop-filter: blur(4px);
+}
+
+/* bg-linear-to-b from-<surface> to-transparent, which interpolates in oklab. */
+.tint {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to bottom in oklab, var(--fade-from) 0%, transparent 100%);
+  opacity: var(--fade);
+}
+
+/* flex touch-none select-none p-px opacity-0 transition-opacity data-visible:opacity-100 w-2.5 border-l border-l-transparent */
+.scrollbar {
+  display: flex;
+  width: 0.625rem;
+  padding: 1px;
+  border-left: 1px solid transparent;
+  opacity: 0;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scrollbar[data-visible] {
+  opacity: 1;
+}
+
+/* bg-border rounded-full. Like Panelo's, the thumb sets no width, so it has none in the scrollbar's flex row. */
+.thumb {
+  border-radius: 9999px;
+  background-color: var(--rs-border);
+}

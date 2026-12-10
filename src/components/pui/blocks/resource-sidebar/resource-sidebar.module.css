@@ -1,0 +1,610 @@
+/* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: the sidebar's Tailwind classes, including the ones cn() computes, as plain CSS; Panelo's theme tokens are scoped to the sidebar as --rs-*, and the parts of Tailwind's preflight and Panelo's [data-panelo] base the sidebar relies on are set on its own elements. */
+
+/* Panelo's tokens, exact: the base theme's lab() values and the panelo-theme item's tone. Dark values follow. */
+.root {
+  --rs-background: lab(98.2502% -0.0147223 -0.760174);
+  --rs-foreground: lab(2.75381% 0 0);
+  --rs-muted: lab(96.52% -0.0000298023 0.0000119209);
+  --rs-muted-foreground: lab(48.496% 0 0);
+  --rs-border: lab(90.952% 0 -0.0000119209);
+  --rs-ring: lab(44.7973% 21.7242 -69.441);
+  --rs-popover: lab(100% 0 0);
+  --rs-popover-foreground: lab(2.75381% 0 0);
+  --rs-accent-foreground: lab(7.78201% -0.0000149012 0);
+  --rs-scrollbar-thumb: lab(81.44% -0.0000298023 0);
+  --rs-tone-blue-solid: oklch(0.616 0.185 261.2);
+}
+
+:global(:is(.dark, [data-theme="dark"])) .root {
+  --rs-background: lab(4.9094% -0.00365824 -1.13512);
+  --rs-foreground: lab(98.26% 0 0);
+  --rs-muted: lab(15.204% 0 -0.00000596046);
+  --rs-muted-foreground: lab(66.128% -0.0000298023 0.0000119209);
+  --rs-border: lab(100% 0 0 / 0.08);
+  --rs-ring: lab(63.7165% 10.3928 -57.2698);
+  --rs-popover: lab(7.55646% 0 0);
+  --rs-popover-foreground: lab(98.26% 0 0);
+  --rs-accent-foreground: lab(98.26% 0 0);
+  --rs-scrollbar-thumb: lab(28.08% 0 -0.00000596046);
+}
+
+@media (prefers-color-scheme: dark) {
+  .root:not(:global(:is(.light, [data-theme="light"])) *) {
+    --rs-background: lab(4.9094% -0.00365824 -1.13512);
+    --rs-foreground: lab(98.26% 0 0);
+    --rs-muted: lab(15.204% 0 -0.00000596046);
+    --rs-muted-foreground: lab(66.128% -0.0000298023 0.0000119209);
+    --rs-border: lab(100% 0 0 / 0.08);
+    --rs-ring: lab(63.7165% 10.3928 -57.2698);
+    --rs-popover: lab(7.55646% 0 0);
+    --rs-popover-foreground: lab(98.26% 0 0);
+    --rs-accent-foreground: lab(98.26% 0 0);
+    --rs-scrollbar-thumb: lab(28.08% 0 -0.00000596046);
+  }
+}
+
+/* relative flex h-full rounded-[18px] bg-muted font-sans text-foreground ring-1 ring-border/70. Panelo's pages also give it Geist,
+   preflight's 1.5 line height and thin scrollbars in the theme's thumb colour. */
+.root {
+  position: relative;
+  display: flex;
+  height: 100%;
+  border-radius: 18px;
+  background-color: var(--rs-muted);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--rs-border) 70%, transparent);
+  color: var(--rs-foreground);
+  font-family: Geist, "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rs-scrollbar-thumb) transparent;
+}
+
+/* Docked: clips the panel to the rounded corners. Overlay mode lets the panel float out. */
+.clipped {
+  overflow: hidden;
+}
+
+/* Preflight for the sidebar's own elements. */
+.list,
+.railList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.title,
+.sectionTitle {
+  margin: 0;
+}
+
+.row,
+.railButton,
+.iconButton,
+.account {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  /* transition-colors */
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Rail: flex shrink-0 flex-col items-center, 56px wide. */
+.rail {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* flex h-12 shrink-0 items-center justify-center pt-1 */
+.railTop {
+  display: flex;
+  height: 3rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.25rem;
+}
+
+/* flex flex-col items-center gap-3.5 pt-0.5 */
+.railGroups {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  padding-top: 0.125rem;
+}
+
+/* flex flex-col items-center */
+.railList {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* mt-auto pb-[3px] */
+.railFoot {
+  margin-top: auto;
+  padding-bottom: 3px;
+}
+
+/* group/rail relative grid size-10 cursor-pointer place-items-center rounded-[10px] text-foreground/60 transition-colors hover:text-foreground */
+.railButton {
+  position: relative;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 10px;
+  color: color-mix(in oklab, var(--rs-foreground) 60%, transparent);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .railButton:hover {
+    color: var(--rs-foreground);
+  }
+
+  /* hover:bg-foreground/[0.05], for spaces but not actions */
+  .railSpace:hover {
+    background-color: color-mix(in oklab, var(--rs-foreground) 5%, transparent);
+  }
+}
+
+/* bg-foreground/[0.1] text-foreground hover:bg-foreground/[0.1] */
+.railButton[aria-current="page"],
+.railButton[aria-current="page"]:hover {
+  background-color: color-mix(in oklab, var(--rs-foreground) 10%, transparent);
+  color: var(--rs-foreground);
+}
+
+/* An action's chip: grid size-[22px] place-items-center rounded-full bg-foreground/[0.09] text-foreground transition-colors
+   group-hover/rail:bg-foreground/[0.13] */
+.chip {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--rs-foreground) 9%, transparent);
+  color: var(--rs-foreground);
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+@media (hover: hover) {
+  .railButton:hover .chip {
+    background-color: color-mix(in oklab, var(--rs-foreground) 13%, transparent);
+  }
+}
+
+.chipIcon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* absolute top-[10px] left-[24px] size-[6px] rounded-full bg-tone-blue-solid ring-[1.5px] ring-muted */
+.dot {
+  position: absolute;
+  top: 10px;
+  left: 24px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--rs-tone-blue-solid);
+  box-shadow: 0 0 0 1.5px var(--rs-muted);
+}
+
+/* size-[14px] rounded-full border-[2.5px] border-foreground */
+.brand {
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--rs-foreground);
+  border-radius: 9999px;
+}
+
+/* grid size-10 cursor-pointer place-items-center rounded-[10px] transition-colors hover:bg-foreground/[0.05] */
+.account {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .account:hover {
+    background-color: color-mix(in oklab, var(--rs-foreground) 5%, transparent);
+  }
+}
+
+/* grid size-[17px] place-items-center rounded-[5px] bg-foreground */
+.accountTile {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 5px;
+  background-color: var(--rs-foreground);
+}
+
+/* size-[9px] rounded-full border-2 border-background */
+.accountRing {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--rs-background);
+  border-radius: 9999px;
+}
+
+/* Panel surfaces. flex flex-col bg-background */
+.panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--rs-background);
+}
+
+/* rounded-s-[16px] border-s border-border shadow-[-8px_0_20px_-8px_rgb(0_0_0/0.07)] */
+.railSurface {
+  border-inline-start: 1px solid var(--rs-border);
+  border-start-start-radius: 16px;
+  border-end-start-radius: 16px;
+  box-shadow: -8px 0 20px -8px rgb(0 0 0 / 0.07);
+}
+
+/* Without a rail: relative min-w-0 shrink-0 rounded-[inherit] */
+.panelAlone {
+  position: relative;
+  min-width: 0;
+  flex-shrink: 0;
+  border-radius: inherit;
+}
+
+/* Docked wrapper: relative shrink-0 [clip-path:inset(0_0_0_-24px)], the width animating with transition-[width] duration-200 ease-out */
+.dock {
+  position: relative;
+  flex-shrink: 0;
+  clip-path: inset(0 0 0 -24px);
+}
+
+.dock:dir(rtl) {
+  clip-path: inset(0 -24px 0 0);
+}
+
+.dockAnimated {
+  transition: width 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* absolute inset-y-0 start-0 */
+.docked {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+}
+
+/* Overlay: absolute inset-y-0 z-30 rounded-e-[16px] border-e shadow-[0_24px_48px_-12px_rgb(0_0_0/0.25)]
+   transition-[translate,opacity] duration-200 ease-out; tailwind-merge drops the rail surface's own shadow. */
+.overlay {
+  position: absolute;
+  z-index: 30;
+  inset-block: 0;
+  border-inline-end: 1px solid var(--rs-border);
+  border-start-end-radius: 16px;
+  border-end-end-radius: 16px;
+  box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.25);
+  opacity: 1;
+  translate: 0 0;
+  transition-property: translate, opacity;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+/* pointer-events-none -translate-x-3 opacity-0 rtl:translate-x-3 */
+.overlayClosed {
+  opacity: 0;
+  translate: -0.75rem 0;
+  pointer-events: none;
+}
+
+.overlayClosed:dir(rtl) {
+  translate: 0.75rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dockAnimated,
+  .overlay {
+    transition-property: none;
+  }
+}
+
+/* Header: flex h-12 shrink-0 items-center gap-1 ps-[18px] pe-2 pt-1 */
+.header {
+  display: flex;
+  height: 3rem;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  padding-top: 0.25rem;
+  padding-inline: 18px 0.5rem;
+}
+
+/* min-w-0 flex-1 truncate text-[15px] leading-5 font-semibold tracking-[-0.006em] */
+.title {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* grid shrink-0 cursor-pointer place-items-center text-foreground/60 transition-colors hover:bg-foreground/[0.05] hover:text-foreground */
+.iconButton {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  color: color-mix(in oklab, var(--rs-foreground) 60%, transparent);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .iconButton:hover {
+    background-color: color-mix(in oklab, var(--rs-foreground) 5%, transparent);
+    color: var(--rs-foreground);
+  }
+}
+
+/* size-7 rounded-[8px] */
+.hideButton {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+}
+
+/* size-6 rounded-[6px] */
+.addButton {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 6px;
+}
+
+/* size-8 rounded-[9px] */
+.showButton {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9px;
+}
+
+/* min-h-0 flex-1 [mask-image:linear-gradient(to_bottom,black_calc(100%-40px),transparent)] */
+.scroll {
+  min-height: 0;
+  flex: 1;
+  mask-image: linear-gradient(to bottom, black calc(100% - 40px), transparent);
+}
+
+/* flex flex-col px-3 pb-6 */
+.scrollBody {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.75rem 1.5rem;
+}
+
+/* flex flex-col */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A row: flex h-(--row) w-full min-w-0 cursor-pointer items-center gap-[7px] rounded-[9px] ps-[5px] pe-2 text-start text-[15px]
+   leading-5 font-medium tracking-[-0.006em] text-foreground transition-colors hover:bg-foreground/[0.05] */
+.row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: var(--row);
+  align-items: center;
+  gap: 7px;
+  padding-inline: 5px 0.5rem;
+  border-radius: 9px;
+  color: var(--rs-foreground);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  line-height: 1.25rem;
+  text-align: start;
+}
+
+/* More with one of its pages chosen: bg-foreground/[0.1], which hover still lightens. */
+.moreSelected {
+  background-color: color-mix(in oklab, var(--rs-foreground) 10%, transparent);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background-color: color-mix(in oklab, var(--rs-foreground) 5%, transparent);
+  }
+}
+
+/* The current page: bg-foreground/[0.1] hover:bg-foreground/[0.1] */
+.row[aria-current="page"],
+.row[aria-current="page"]:hover {
+  background-color: color-mix(in oklab, var(--rs-foreground) 10%, transparent);
+}
+
+/* More while its flyout is open: aria-expanded:bg-foreground/[0.05] aria-expanded:text-foreground */
+.more[aria-expanded="true"] {
+  background-color: color-mix(in oklab, var(--rs-foreground) 5%, transparent);
+  color: var(--rs-foreground);
+}
+
+/* The footer action: the row with ps-[8px] text-foreground/60 hover:text-foreground */
+.footerAction {
+  padding-inline-start: 8px;
+  color: color-mix(in oklab, var(--rs-foreground) 60%, transparent);
+}
+
+@media (hover: hover) {
+  .footerAction:hover {
+    color: var(--rs-foreground);
+  }
+}
+
+/* outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background */
+.row,
+.railButton,
+.iconButton,
+.account {
+  outline-style: none;
+}
+
+.row:focus-visible,
+.railButton:focus-visible,
+.iconButton:focus-visible,
+.account:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--rs-background),
+    0 0 0 3px var(--rs-ring);
+}
+
+/* grid size-[18px] shrink-0 place-items-center text-foreground/60 */
+.glyph {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  place-items: center;
+  color: color-mix(in oklab, var(--rs-foreground) 60%, transparent);
+}
+
+/* flex-1 truncate */
+.label {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* text-[12.5px] text-foreground/60 tabular-nums */
+.count {
+  color: color-mix(in oklab, var(--rs-foreground) 60%, transparent);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* text-[12px] leading-none */
+.emoji {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* A page of More while it's the current one: bg-foreground/[0.05] */
+.flyoutCurrent {
+  background-color: color-mix(in oklab, var(--rs-foreground) 5%, transparent);
+}
+
+/* mt-2 */
+.section {
+  margin-top: 0.5rem;
+}
+
+/* flex h-9 items-center justify-between ps-[7px] pe-1 */
+.sectionHead {
+  display: flex;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 7px 0.25rem;
+}
+
+/* truncate text-[12.5px] leading-4 font-medium text-foreground/60 */
+.sectionTitle {
+  overflow: hidden;
+  color: color-mix(in oklab, var(--rs-foreground) 60%, transparent);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* shrink-0 px-3 pb-2 */
+.footer {
+  flex-shrink: 0;
+  padding: 0 0.75rem 0.5rem;
+}
+
+/* The resize edge: group/resize absolute inset-y-0 end-0 z-20 w-2 cursor-col-resize touch-none outline-none */
+.resize {
+  position: absolute;
+  z-index: 20;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 0.5rem;
+  cursor: col-resize;
+  outline-style: none;
+  touch-action: none;
+}
+
+/* absolute inset-y-3 end-0 w-0.5 rounded-full bg-transparent transition-colors group-hover/resize:bg-ring/50
+   group-focus-visible/resize:bg-ring; bg-ring while dragging, which hover still outranks. */
+.resizeLine {
+  position: absolute;
+  inset-block: 0.75rem;
+  inset-inline-end: 0;
+  width: 0.125rem;
+  border-radius: 9999px;
+  background-color: transparent;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.resizeLine.resizeLineDragging {
+  background-color: var(--rs-ring);
+}
+
+@media (hover: hover) {
+  .resize:hover .resizeLine {
+    background-color: color-mix(in oklab, var(--rs-ring) 50%, transparent);
+  }
+}
+
+.resize:focus-visible .resizeLine {
+  background-color: var(--rs-ring);
+}
+
+/* pui: where tooltips and the flyout portal to (see popup-layer.ts). Fixed and empty, so it leaves the layout alone, escapes the
+   panel's clip-path and mask, and lifts its popups over the page. At the viewport's origin, Base UI's whole-pixel positions land on
+   whole pixels, as Panelo's top-layer popups do. */
+.layer {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+}
