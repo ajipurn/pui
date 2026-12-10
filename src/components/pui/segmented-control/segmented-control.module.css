@@ -22,3 +22,14 @@
 .button { letter-spacing: inherit; }
 /* pui: Arc draws its keyboard outline globally, which pui leaves out. Inset, because the scrolling track would clip an outline outside the segment. */
 .button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: -2px; }
+/* pui: size sets the outer height from the --pui-control-height scale, so the control lines up with a Button of that size.
+   Segments fill it inside the 1px frame and the track's padding (2px at xs), and radii stay concentric. md is Arc's look. */
+.button { min-height: calc(var(--pui-control-height-md) - 8px); }
+.root[data-size="lg"] { border-radius: calc(var(--pui-radius-control) + 2px); }
+.root[data-size="lg"] .button { min-height: calc(var(--pui-control-height-lg) - 8px); padding: 0 14px; border-radius: calc(var(--pui-radius-control) - 2px); }
+.root[data-size="sm"] { border-radius: calc(var(--pui-radius-control) - 2px); }
+.root[data-size="sm"] .button { min-height: calc(var(--pui-control-height-sm) - 8px); padding: 0 10px; border-radius: max(2px, calc(var(--pui-radius-control) - 6px)); }
+.root[data-size="xs"] { border-radius: calc(var(--pui-radius-control) - 4px); }
+.root[data-size="xs"] .track { padding: 2px; }
+.root[data-size="xs"] .button { min-height: calc(var(--pui-control-height-xs) - 6px); padding: 0 8px; border-radius: max(2px, calc(var(--pui-radius-control) - 7px)); font-size: var(--pui-text-xs); }
+.root[data-size="xs"] .label { gap: 4px; }

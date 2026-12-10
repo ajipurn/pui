@@ -1,5 +1,5 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui adds the named export, inherited letter-spacing and a keyboard focus outline in the stylesheet.
+// pui adds the named export, the size prop, inherited letter-spacing and a keyboard focus outline in the stylesheet.
 "use client";
 
 import {
@@ -27,6 +27,8 @@ export interface SegmentedControlProps {
   label?: string;
   /** Called when the pointer or focus reaches an option, before it is chosen. Use it to start loading what that option shows. */
   onOptionIntent?: (value: string) => void;
+  /** pui: the control's outer height, from the --pui-control-height scale, like a Button of the same size. Defaults to md, Arc's look. */
+  size?: "xs" | "sm" | "md" | "lg";
   /** Stretch to the container's width and share it equally between the segments, like an iOS segmented control on a phone. */
   fullWidth?: boolean;
   className?: string;
@@ -39,6 +41,7 @@ export default function SegmentedControl({
   label,
   onOptionIntent,
   fullWidth,
+  size = "md",
   className,
 }: SegmentedControlProps) {
   const id = useId();
@@ -128,6 +131,7 @@ export default function SegmentedControl({
       role="group"
       aria-label={label}
       data-full-width={fullWidth || undefined}
+      data-size={size}
     >
       <LayoutGroup id={id}>
         <motion.div ref={track} layoutScroll className={styles.track}>
