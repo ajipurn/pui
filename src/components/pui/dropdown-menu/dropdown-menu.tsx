@@ -135,6 +135,9 @@ export function DropdownMenu({
   const pointer = useRef(false);
   const clearTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(clearTimer.current), []);
+  /* pui: an item's onSelect runs once the menu has closed and Radix has focused the trigger again. A dialog it opens then takes
+     focus from the trigger and gives it back there, instead of the menu pulling focus to a trigger the dialog already hid. */
+  const selected = useRef<(() => void) | null>(null);
   // Radix focuses the highlighted item (pointer or keyboard) and the content when the pointer leaves an item.
   function onMenuFocus(event: FocusEvent<HTMLDivElement>) {
     const item =
@@ -194,6 +197,12 @@ export function DropdownMenu({
           collisionPadding={12}
           loop
           onFocus={onMenuFocus}
+          onCloseAutoFocus={() => {
+            const run = selected.current;
+            selected.current = null;
+            // Radix focuses the trigger right after this handler; the item's action runs after that.
+            if (run) queueMicrotask(run);
+          }}
           onPointerMoveCapture={() => {
             pointer.current = true;
           }}
@@ -237,7 +246,9 @@ export function DropdownMenu({
                 data-tone={item.destructive ? "danger" : undefined}
                 style={{ "--i": index } as CSSProperties}
                 disabled={item.disabled}
-                onSelect={item.onSelect}
+                onSelect={() => {
+                  selected.current = item.onSelect ?? null;
+                }}
               >
                 {item.icon && (
                   <span className={styles.icon} aria-hidden="true">

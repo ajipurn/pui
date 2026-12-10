@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
-import { ChevronDown, Copy, Ellipsis, LogOut, Pencil, Settings, Trash2, User } from "lucide-react";
+import { ChevronDown, Copy, Ellipsis, LogOut, Pencil, Plug, Settings, Trash2, User } from "lucide-react";
 import { Button, IconButton } from "@/components/pui/button/button";
+import { Dialog, DialogContent } from "@/components/pui/dialog/dialog";
 import { DropdownMenu, type DropdownItem } from "@/components/pui/dropdown-menu/dropdown-menu";
 
 const root: CSSProperties = {
@@ -46,9 +47,13 @@ const avatar: CSSProperties = {
   fontWeight: 600,
 };
 
-/** The custom trigger pui adds: an IconButton, a Button, or any element in place of Arc's label and icon, plus side and align. */
+/**
+ * The custom trigger pui adds: an IconButton, a Button, or any element in place of Arc's label and icon, plus side and align.
+ * The last menu opens a Dialog from an item; closing the dialog returns focus to the menu's trigger.
+ */
 export function Examples() {
   const [last, setLast] = useState("");
+  const [editing, setEditing] = useState(false);
   const actions = (scope: string): DropdownItem[] => [
     { label: "Rename", icon: <Pencil size={15} />, onSelect: () => setLast(`${scope}: Rename`) },
     { label: "Duplicate", icon: <Copy size={15} />, onSelect: () => setLast(`${scope}: Duplicate`) },
@@ -91,7 +96,29 @@ export function Examples() {
             { label: "Sign out", icon: <LogOut size={15} />, separatorBefore: true, onSelect: () => setLast("Account: Sign out") },
           ]}
         />
+        <DropdownMenu
+          trigger={
+            <IconButton variant="secondary" size="sm" aria-label="Connection actions">
+              <Plug size={16} />
+            </IconButton>
+          }
+          items={[
+            { label: "Edit connection", icon: <Pencil size={15} />, onSelect: () => setEditing(true) },
+            { label: "Disconnect", icon: <LogOut size={15} />, destructive: true, separatorBefore: true, onSelect: () => setLast("Connection: Disconnect") },
+          ]}
+        />
       </div>
+      <Dialog open={editing} onOpenChange={setEditing}>
+        <DialogContent
+          title="Edit connection"
+          description="Opened from a menu item."
+          footer={
+            <Button variant="primary" size="sm" onClick={() => setEditing(false)}>
+              Done
+            </Button>
+          }
+        />
+      </Dialog>
       <span style={caption} role="status">
         {last ? `Last action: ${last}` : "trigger: IconButton, Button, or a plain button opening upward"}
       </span>

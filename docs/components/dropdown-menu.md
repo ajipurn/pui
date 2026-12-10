@@ -13,6 +13,8 @@ Import: `@/components/pui/dropdown-menu/dropdown-menu`.
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | New. Radix flips it when there is no room. |
 | `align` | `"start" \| "center" \| "end"` | `"end"` | New. Arc's default is kept. |
 
+An item's `onSelect` runs once the menu has closed and focus is back on the trigger (the menu's 100ms exit). So a `Dialog` opened from an item takes focus from the trigger and returns it there when it closes, and Chrome no longer warns "Blocked aria-hidden on an element because its descendant retained focus".
+
 A `Button` used as a trigger sees `aria-haspopup` and skips its press scale, so the menu never measures a shrunken anchor; it keeps the colour press feedback.
 
 ## Usage
