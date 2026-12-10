@@ -62,6 +62,8 @@ function emitPackageFiles(entries: Entry[]): Plugin {
 }
 
 const entries = discoverEntries();
+const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+const externals = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})];
 
 export default defineConfig({
   plugins: [react(), importOwnCss(), emitPackageFiles(entries)],
@@ -73,7 +75,8 @@ export default defineConfig({
     },
     cssCodeSplit: true,
     rollupOptions: {
-      external: [/^react(-dom)?(\/.*)?$/],
+      // React and every runtime dependency stay imports, so the app installs them once.
+      external: (id) => externals.some((name) => id === name || id.startsWith(`${name}/`)),
       // Code shared by entries (the primitives' internals) goes in a subfolder, so every .js file at the top
       // of dist stays an import path.
       output: { chunkFileNames: "chunks/[name]-[hash].js" },
