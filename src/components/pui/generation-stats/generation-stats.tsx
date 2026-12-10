@@ -120,7 +120,7 @@ function StatsView({
   const costs = costBreakdown(usage, pricing);
   const cost = costs.totalCost;
   const name = model?.name ?? "Response";
-  const mark = model ? PROVIDER_MARKS[model.provider] : undefined;
+  const mark = model?.provider ? PROVIDER_MARKS[model.provider] : undefined;
 
   const live = status === "waiting" || status === "streaming";
   const ttft: Timing = { value: usage.ttftMs ?? null, clock: usage.ttftMs == null && status === "waiting" && startedAt != null ? startedAt : null };

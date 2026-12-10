@@ -6,7 +6,8 @@ export type GenerationProvider = "anthropic" | "openai" | "google" | "xai" | "mi
 
 export interface GenerationModel {
   name: string;
-  provider: GenerationProvider;
+  /** Draws the provider's mark before the name. Leave it out for a model pui has no mark for (a local or custom deployment): the name shows alone. */
+  provider?: GenerationProvider;
   /** The API id, used in the copied JSON. */
   id?: string;
 }
