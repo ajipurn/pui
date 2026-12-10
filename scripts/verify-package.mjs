@@ -25,6 +25,16 @@ function mustRun(step, cmd, args, cwd) {
 
 // Every class selector in a stylesheet, read from rule preludes only so that
 // values such as data URIs never count.
+/** Whether an entry's source folder holds a stylesheet, so its CSS must reach the consumer. */
+function hasOwnStyles(name) {
+  for (const root of ["", "blocks", "screens"]) {
+    try {
+      return readdirSync(join(repo, "src/components/pui", root, name)).some((file) => file.endsWith(".css"));
+    } catch {}
+  }
+  return true;
+}
+
 function classSelectors(css) {
   const classes = new Set();
   for (const [, prelude] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]*)\{/g)) {
@@ -138,7 +148,10 @@ for (const { name, binding } of entries) {
     classes = [];
   }
   const missing = classes.filter((cls) => !inBundle(cls));
-  if (classes.length === 0) {
+  if (classes.length === 0 && !hasOwnStyles(name)) {
+    // A logic-only entry, such as a context provider, ships no stylesheet of its own.
+    console.log(`ok    ${label}  no styles of its own`);
+  } else if (classes.length === 0) {
     failed = true;
     console.log(`FAIL  ${label}  no CSS file with class selectors in the package`);
   } else if (missing.length > 0) {
