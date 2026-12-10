@@ -1,0 +1,6 @@
+/* The uiarc.dev Ruler slider preview's layout, from its computed styles: a 420px column with 24px between the sliders. */
+.demo { display: grid; width: min(420px, 100%); gap: var(--pui-space-8); }
+/* The height slider and the line it drives sit 8px apart. */
+.section { display: grid; gap: var(--pui-space-2); }
+.result { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-align: center; }
+.value { color: var(--pui-text-secondary); font-variant-numeric: tabular-nums; }
