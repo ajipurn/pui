@@ -1,0 +1,24 @@
+/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
+.accordion { width: 100%; border-top: 1px solid var(--pui-border); }
+.item { border-bottom: 1px solid var(--pui-border); }
+.header { margin: 0; }
+.trigger { display: flex; width: 100%; min-height: var(--pui-control-height-lg); align-items: center; justify-content: space-between; gap: var(--pui-space-5); padding: var(--pui-space-2) 0; border: 0; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .trigger:hover { color: var(--pui-text-secondary); } .trigger:hover .icon { color: var(--pui-foreground); } }
+/* Rotation is driven by a spring in accordion.tsx; CSS only handles color. */
+.icon { display: inline-flex; flex: 0 0 auto; color: var(--pui-text-muted); transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.trigger[data-state="open"] .icon { color: var(--pui-foreground); }
+.panel { overflow: hidden; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
+.panelInner { overflow-wrap: anywhere; padding: 0 var(--pui-space-8) var(--pui-space-5) 0; }
+.lg .trigger { min-height: 76px; gap: var(--pui-space-8); padding-block: var(--pui-space-5); font-size: var(--pui-text-lg); letter-spacing: var(--pui-tracking-body); }
+.lg .panel { font-size: var(--pui-text-base); line-height: 1.65; }
+.lg .panelInner { max-width: 62ch; padding: 0 var(--pui-space-12) var(--pui-space-6) 0; }
+@media (max-width: 520px) { .lg .trigger { min-height: 68px; font-size: var(--pui-text-base); } .lg .panel { font-size: var(--pui-text-sm); } .lg .panelInner { padding-right: var(--pui-space-6); } }
+@media (prefers-reduced-motion: reduce) { .trigger, .icon { transition: none; } }
+/* pui: Arc's pages set headings in the display face with display tracking, which the trigger inherits through `font: inherit`; pui's page does not, so the header sets them itself. */
+.header { font-size: inherit; font-weight: 500; font-family: var(--pui-font-display); line-height: var(--pui-leading-display); letter-spacing: var(--pui-tracking-display); }
+/* pui: browsers reset letter-spacing on buttons, so the trigger takes the header's tracking itself. */
+.trigger { letter-spacing: inherit; }
+/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the trigger draws its own. */
+.trigger:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+/* pui: a Disclosure title may be a row (a name, a summary that truncates, a duration at the end): it fills the trigger and may shrink below its content. */
+.disclosure .title { flex: 1; min-width: 0; }
