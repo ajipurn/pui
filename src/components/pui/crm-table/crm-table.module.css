@@ -1,0 +1,653 @@
+/* Panelo's tokens, scoped to the table and its menus. Each colour carries its light and dark value; the color-scheme rules
+   below pick one, so a dark ancestor class, or a dark system setting without a light ancestor, turns the table dark. */
+.tokens {
+  --ct-background: light-dark(lab(98.2502% -0.0147 -0.7602), lab(4.9094% -0.0037 -1.1351));
+  --ct-foreground: light-dark(lab(2.7538% 0 0), lab(98.26% 0 0));
+  --ct-muted: light-dark(lab(96.52% 0 0), lab(15.204% 0 0));
+  --ct-muted-foreground: light-dark(lab(48.496% 0 0), lab(66.128% 0 0));
+  --ct-border: light-dark(lab(90.952% 0 0), lab(100% 0 0 / 0.08));
+  --ct-input: light-dark(lab(90.952% 0 0), lab(100% 0 0 / 0.12));
+  /* Outline buttons: the border and fill change to the input colour in dark. */
+  --ct-control-border: light-dark(var(--ct-border), var(--ct-input));
+  --ct-control: light-dark(var(--ct-background), color-mix(in oklab, var(--ct-input) 30%, transparent));
+  --ct-control-hover: light-dark(var(--ct-muted), color-mix(in oklab, var(--ct-input) 50%, transparent));
+  --ct-popover: light-dark(lab(100% 0 0), lab(7.5565% 0 0));
+  --ct-primary: light-dark(lab(44.7973% 21.7242 -69.441), lab(63.7165% 10.3928 -57.2698));
+  --ct-primary-foreground: lab(98.26% 0 0);
+  --ct-ring: var(--ct-primary);
+  --ct-destructive: light-dark(lab(48.4493% 77.4328 61.5452), lab(63.7053% 60.745 31.3109));
+  --ct-success: light-dark(lab(45.9442% -39.3942 26.1392), lab(76.4085% -46.1983 27.5526));
+  --ct-success-solid: light-dark(lab(47.3356% -45.6884 30.6024), lab(47.2456% -43.6532 26.3441));
+  --ct-warning: light-dark(lab(47.6492% 16.6527 57.8756), lab(79.1818% 14.062 61.488));
+  --ct-info: light-dark(lab(43.7123% -6.9757 -48.4447), lab(74.4581% -13.9412 -34.801));
+  --ct-chart-1: light-dark(lab(41.9435% 21.4495 -67.3021), lab(61.2233% 12.2931 -60.696));
+  --ct-chart-2: light-dark(lab(59.5862% -42.1925 -13.4899), lab(75.6278% -35.6998 -11.5388));
+  --ct-chart-3: light-dark(lab(36.4285% 49.1166 -51.8736), lab(57.9865% 41.5707 -46.8383));
+  --ct-chart-4: light-dark(lab(61.5206% 20.9952 73.9111), lab(79.0314% 17.97 60.1869));
+  --ct-chart-5: light-dark(lab(49.1102% 64.4344 27.5377), lab(63.2717% 57.955 23.6834));
+  --ct-shadow-menu:
+    0 4px 6px -2px light-dark(#0000000d, #0000001a), 0 10px 15px -3px light-dark(#0000001a, #0000002e);
+  --ct-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  color-scheme: light;
+  color: var(--ct-foreground);
+  font-family: Geist, "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:global(:is(.dark, [data-theme="dark"])) .tokens {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tokens:not(:global(:is(.light, [data-theme="light"])) *) {
+    color-scheme: dark;
+  }
+}
+
+.tokens,
+.tokens *,
+.tokens ::before,
+.tokens ::after {
+  box-sizing: border-box;
+}
+
+.tokens [data-tone="blue"] { --tone: var(--ct-chart-1); }
+.tokens [data-tone="teal"] { --tone: var(--ct-chart-2); }
+.tokens [data-tone="violet"] { --tone: var(--ct-chart-3); }
+.tokens [data-tone="amber"] { --tone: var(--ct-chart-4); }
+.tokens [data-tone="red"] { --tone: var(--ct-chart-5); }
+.tokens [data-tone="success"] { --tone: var(--ct-success); }
+.tokens [data-tone="warning"] { --tone: var(--ct-warning); }
+.tokens [data-tone="danger"] { --tone: var(--ct-destructive); }
+.tokens [data-tone="info"] { --tone: var(--ct-info); }
+.tokens [data-tone="zinc-500"] { --tone: lab(47.8878% 1.6548 -5.7728); }
+.tokens [data-tone="zinc-700"] { --tone: lab(26.8019% 1.3539 -4.683); }
+.tokens [data-tone="zinc-800"] { --tone: lab(15.7305% 0.6138 -2.1696); }
+.tokens [data-tone="zinc-900"] { --tone: lab(8.306% 0.6182 -2.1657); }
+
+/* The table sits on a 30% muted wash over the page background, as Panelo's main panel does. */
+.root {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: inline-size;
+  background: linear-gradient(color-mix(in oklab, var(--ct-muted) 30%, transparent) 0 0) var(--ct-background);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+:where(.root) :where(button) {
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+:where(.root) :where(svg) {
+  display: block;
+  flex-shrink: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Toolbar */
+
+.toolbar {
+  display: flex;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid color-mix(in oklab, var(--ct-border) 60%, transparent);
+  padding: 0 12px;
+  scrollbar-width: none;
+}
+
+.toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+@container (min-width: 640px) {
+  .toolbar {
+    padding: 0 16px;
+  }
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.end {
+  flex-shrink: 0;
+}
+
+.selection {
+  display: flex;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ct-border);
+  border-radius: 10px;
+  padding: 0 8px;
+  background: color-mix(in oklab, var(--ct-muted) 40%, transparent);
+  color: var(--ct-muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.result {
+  flex-shrink: 0;
+  padding-left: 4px;
+  color: var(--ct-muted-foreground);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.root .button {
+  display: inline-flex;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--ct-control-border);
+  border-radius: 8px;
+  padding: 0 10px;
+  background-color: var(--ct-control);
+  background-clip: padding-box;
+  color: var(--ct-muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: calc(1 / 0.75);
+  white-space: nowrap;
+  outline: none;
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ct-ease);
+  user-select: none;
+}
+
+.root .button svg {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.root .button:is(:hover, [aria-expanded="true"]) {
+  background-color: var(--ct-control-hover);
+  color: var(--ct-foreground);
+}
+
+.root .primary,
+.root .primary:hover {
+  border-color: transparent;
+  background-color: var(--ct-primary);
+  color: var(--ct-primary-foreground);
+}
+
+.root .button:focus-visible {
+  border-color: var(--ct-ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ct-ring) 50%, transparent);
+}
+
+.root .button:active:not([aria-haspopup]) {
+  transform: translateY(1px);
+}
+
+.root .icon {
+  width: 28px;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 0;
+  font-size: 14px;
+  line-height: calc(1.25 / 0.875);
+}
+
+.badge {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--ct-destructive) 10%, transparent);
+  color: var(--ct-destructive);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Table */
+
+.scroller {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  scroll-padding-top: 33px;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-indent: 0;
+}
+
+.table th {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--ct-border) 60%, transparent);
+  padding: 8px 10px;
+  background: var(--ct-muted);
+  color: var(--ct-muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th + th {
+  border-left: 1px solid color-mix(in oklab, var(--ct-border) 60%, transparent);
+}
+
+.table .selectColumn {
+  width: 40px;
+}
+
+.sortButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  border-radius: 4px;
+  padding-right: 4px;
+  outline: none;
+}
+
+.sortButton svg {
+  width: 14px;
+  height: 14px;
+  color: color-mix(in oklab, var(--ct-muted-foreground) 50%, transparent);
+}
+
+.sortButton:hover,
+.sortButton[data-sorted] {
+  color: var(--ct-foreground);
+}
+
+.sortButton[data-sorted] svg {
+  color: var(--ct-foreground);
+}
+
+.sortButton:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ct-ring) 50%, transparent);
+}
+
+.table tbody tr {
+  background: var(--ct-background);
+}
+
+.table tbody tr:nth-child(even) {
+  background: color-mix(in oklab, var(--ct-muted) 30%, transparent);
+}
+
+.table tbody tr:hover {
+  background: color-mix(in oklab, var(--ct-muted) 60%, transparent);
+}
+
+.table td {
+  position: relative;
+  border-bottom: 1px solid color-mix(in oklab, var(--ct-border) 40%, transparent);
+  padding: 6px 10px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table td + td {
+  border-color: color-mix(in oklab, var(--ct-border) 30%, transparent);
+  border-left-width: 1px;
+  border-left-style: solid;
+}
+
+.text {
+  color: var(--ct-foreground);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.soft {
+  color: color-mix(in oklab, var(--ct-foreground) 80%, transparent);
+}
+
+.muted {
+  color: var(--ct-muted-foreground);
+}
+
+.table .empty {
+  padding: 24px 10px;
+  color: var(--ct-muted-foreground);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ct-muted-foreground) 25%, transparent);
+}
+
+.dot[data-unread] {
+  background: var(--ct-primary);
+}
+
+/* Checkbox look, shared by the row and header controls, the selection chip and the filter menu. */
+.box {
+  position: relative;
+  display: grid;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--ct-primary-foreground);
+}
+
+.root button.box {
+  border-radius: 5px;
+  outline: none;
+}
+
+.box[data-state="unchecked"] {
+  border: 1px solid color-mix(in oklab, var(--ct-muted-foreground) 40%, transparent);
+}
+
+.box:is([data-state="checked"], [data-state="mixed"]) {
+  background: var(--ct-primary);
+}
+
+.box svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* A 30px target around the 14px box. */
+button.box::before {
+  position: absolute;
+  inset: -8px;
+  content: "";
+}
+
+button.box:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ct-ring) 50%, transparent);
+}
+
+button.box:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.bars {
+  display: flex;
+  height: 14px;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.bar {
+  width: 3px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--ct-muted-foreground) 25%, transparent);
+}
+
+.bar[data-on] {
+  background: var(--ct-success-solid);
+}
+
+.bar:nth-child(1) { height: 25%; }
+.bar:nth-child(2) { height: 50%; }
+.bar:nth-child(3) { height: 75%; }
+.bar:nth-child(4) { height: 100%; }
+
+.urgent {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--ct-destructive);
+  color: var(--ct-primary-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--tone);
+  color: var(--ct-primary-foreground);
+}
+
+.logo svg {
+  width: 10px;
+  height: 10px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  padding: 2px 8px;
+  background: color-mix(in oklab, var(--tone) 10%, transparent);
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.avatar {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ct-muted);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ct-border) 60%, transparent);
+  color: var(--ct-muted-foreground);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: calc(1 / 0.75);
+}
+
+.cursor {
+  position: absolute;
+  inset: 2px;
+  border: 1px solid var(--tone);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--tone) 10%, transparent);
+  pointer-events: none;
+}
+
+.cursorContent {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cursorName {
+  position: absolute;
+  z-index: 20;
+  top: -12px;
+  right: 2px;
+  border-radius: 2px 2px 0 0;
+  padding: 2px 6px;
+  background: var(--tone);
+  color: var(--ct-primary-foreground);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Menus */
+
+.positioner {
+  z-index: 50;
+  outline: none;
+}
+
+.menu {
+  min-width: 200px;
+  max-height: min(var(--available-height), 420px);
+  overflow-y: auto;
+  border: 1px solid var(--ct-border);
+  border-radius: 10px;
+  padding: 4px;
+  background: var(--ct-popover);
+  box-shadow: var(--ct-shadow-menu);
+  font-size: 12px;
+  line-height: 16px;
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 150ms var(--ct-ease),
+    transform 150ms var(--ct-ease);
+}
+
+.menu[data-starting-style],
+.menu[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.menuLabel {
+  padding: 6px 8px 4px;
+  color: var(--ct-muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.menuItem {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 6px;
+  padding: 0 8px;
+  color: var(--ct-foreground);
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.menuItem[data-highlighted] {
+  background: var(--ct-muted);
+}
+
+.menuItem[data-disabled] {
+  color: var(--ct-muted-foreground);
+  opacity: 0.6;
+}
+
+.menuText {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.menuCount {
+  color: var(--ct-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.menuIcon,
+.indicator svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ct-muted-foreground);
+}
+
+.indicator {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.indicator svg {
+  color: var(--ct-primary);
+}
+
+.separator {
+  height: 1px;
+  margin: 4px -4px;
+  background: color-mix(in oklab, var(--ct-border) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .button,
+  .menu {
+    transition-duration: 0ms;
+  }
+
+  .root .button:active:not([aria-haspopup]),
+  .menu[data-starting-style],
+  .menu[data-ending-style] {
+    transform: none;
+  }
+}
