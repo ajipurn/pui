@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 const componentsDir = "src/components/pui";
-const componentRoots = ["", "blocks", "screens", "primitives"];
+const componentRoots = ["", "blocks", "screens"];
 
 // An entry is every folder under a root whose `<folder>/<folder>.tsx` exists.
 // `path` is relative to componentsDir, without extension.
@@ -77,7 +77,7 @@ export default defineConfig({
     rollupOptions: {
       // React and every runtime dependency stay imports, so the app installs them once.
       external: (id) => externals.some((name) => id === name || id.startsWith(`${name}/`)),
-      // Code shared by entries (the primitives' internals) goes in a subfolder, so every .js file at the top
+      // Code shared by entries (such as the motion tokens) goes in a subfolder, so every .js file at the top
       // of dist stays an import path.
       output: { chunkFileNames: "chunks/[name]-[hash].js" },
     },
