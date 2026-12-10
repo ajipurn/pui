@@ -1,9 +1,10 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: tokens carry the --pui- prefix, and the stylesheet gives the box its surroundings' type and its own keyboard focus outline.
+// pui adds the indeterminate prop, a boolean onCheckedChange, and rich label and description content.
 "use client";
 
 import { forwardRef, useId, useState } from "react";
-import type { ComponentPropsWithoutRef, ElementRef } from "react";
+import type { ComponentPropsWithoutRef, ElementRef, ReactNode } from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import { motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
@@ -11,11 +12,18 @@ import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./checkbox.module.css";
 
-export interface CheckboxProps extends ComponentPropsWithoutRef<
-  typeof CheckboxPrimitive.Root
+export interface CheckboxProps extends Omit<
+  ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,
+  "onCheckedChange"
 > {
-  label?: string;
-  description?: string;
+  /** pui: any content, not only text. */
+  label?: ReactNode;
+  description?: ReactNode;
+  /** pui: shows the dash and reports aria-checked="mixed" whatever `checked` is, as on a native checkbox: a "select all" box over a partial selection.
+   *  It only changes the look; a click still toggles `checked`. */
+  indeterminate?: boolean;
+  /** pui: called with the new state after a click. `checked="indeterminate"` becomes checked; under the `indeterminate` prop `checked` toggles. */
+  onCheckedChange?: (checked: boolean) => void;
 }
 
 /** Both marks share three points, so the check morphs into the dash and back instead of swapping. */
@@ -34,6 +42,7 @@ export const Checkbox = forwardRef<
     checked,
     defaultChecked,
     onCheckedChange,
+    indeterminate,
     ...props
   },
   ref,
@@ -44,11 +53,14 @@ export const Checkbox = forwardRef<
   const [internal, setInternal] = useState<CheckboxPrimitive.CheckedState>(
     defaultChecked ?? false,
   );
-  const state = checked ?? internal;
+  const current = checked ?? internal;
+  const state = indeterminate ? "indeterminate" : current;
   const on = state !== false;
   const change = (next: CheckboxPrimitive.CheckedState) => {
-    if (checked === undefined) setInternal(next);
-    onCheckedChange?.(next);
+    // pui: Radix checks a mixed box; with the indeterminate prop the box toggles `checked` underneath instead.
+    const value = indeterminate ? current !== true : next;
+    if (checked === undefined) setInternal(value);
+    onCheckedChange?.(value === true);
   };
   const fade: Transition = {
     duration: on ? motionTokens.duration.instant : motionTokens.duration.fast,
