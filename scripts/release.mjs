@@ -42,5 +42,8 @@ const commit = run("git", ["commit-tree", tree, "-p", "HEAD", "-m", `Release ${t
 run("git", ["tag", tag, commit]);
 run("git", ["push", "origin", `refs/tags/${tag}`]);
 
-const url = run("git", ["remote", "get-url", "origin"]).replace(/^https:\/\//, "git+https://");
+// The repo is private, so apps install over SSH: Bun fetches https and github: URLs without credentials.
+const remote = run("git", ["remote", "get-url", "origin"]);
+const path = remote.replace(/^(https:\/\/github\.com\/|git@github\.com:)/, "").replace(/\.git$/, "");
+const url = `git+ssh://git@github.com/${path}.git`;
 console.log(`Released ${tag}. Install it in an app with:\n  bun add "pui@${url}#${tag}"`);
