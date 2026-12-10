@@ -5,15 +5,11 @@ const CANVAS = `
 .mp-demo-canvas {
   display: grid;
   place-items: center;
-  width: min(627.625px, calc(100vw - 36px));
-  min-height: 680px;
-  padding: 14px;
-  border: 1px solid light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  border-radius: 20px;
-  background: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  width: min(627.625px, 100%);
+  min-height: 560px;
 }
 @media (max-width: 639.98px) {
-  .mp-demo-canvas { min-height: 520px; padding: 16px; }
+  .mp-demo-canvas { min-height: 480px; }
 }
 `;
 
