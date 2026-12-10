@@ -1,0 +1,11 @@
+/* The uiarc preview's frame for the calendar (previews-actions-inputs: preview, surface, calendarDemoStage/Frame/Card, status), read from its computed styles. */
+.preview { display: grid; width: min(620px, 100%); gap: 16px; }
+.surface { display: grid; gap: 8px; justify-items: center; }
+/* uiarc writes width 374px with max-width 100%; min() keeps the same box but lets the gallery's auto-sized track shrink below 374px on phones. */
+.calendarDemoStage { width: min(374px, 100%); container-type: inline-size; }
+/* Holds the card's six-week height: 142px of chrome (card padding and border, header, weekday row, row gaps) plus six square days, each a seventh of the
+   width left after the card's sides and the six column gaps (70px). When the calendar header wraps (stage under 306px) uiarc adds 24.4px. Both were fitted to uiarc's measured min-height. */
+.calendarDemoFrame { display: grid; min-width: 0; min-height: calc(142px + (100cqi - 70px) * 6 / 7); align-content: start; }
+@container (max-width: 305px) { .calendarDemoFrame { min-height: calc(166.4px + (100cqi - 70px) * 6 / 7); } }
+.calendarDemoCard { display: grid; justify-items: center; padding: 20px 22px 22px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); background: var(--pui-surface); }
+.status { min-height: 18px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-align: center; }
