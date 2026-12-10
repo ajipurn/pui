@@ -1,0 +1,6 @@
+/* The uiarc preview's frame for the date range picker, read from its computed styles: a padded canvas (previews-demos), then a stage
+   that centres the picker 56px from its top and the selection note under it. The stage is also the picker's boundary, so it opens
+   compact (one month under a preset row) as on uiarc, where the stage is narrower than the 712px two months need. */
+.canvas { display: grid; box-sizing: border-box; width: min(100%, 760px); padding: 8px; align-items: center; justify-items: center; }
+.stage { display: flex; box-sizing: border-box; width: 100%; min-height: 460px; flex-direction: column; align-items: center; gap: 12px; padding: 56px 16px 16px; }
+.note { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-sm); font-variant-numeric: tabular-nums; }
