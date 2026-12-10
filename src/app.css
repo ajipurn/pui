@@ -159,6 +159,8 @@ body {
 /* The page scrollbar starts below the sticky top bar instead of running behind it. */
 body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
   top: var(--g-header);
+  /* Below the overlays (z-index 50 and up), which OverlayScrollbars' default of 99999 would cover. */
+  z-index: 45;
 }
 
 /* Every shell rule stops at the demo's root, so a selector like `h2` or `[role="tab"]` here can never restyle a demo. */
