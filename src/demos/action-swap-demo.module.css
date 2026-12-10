@@ -1,0 +1,23 @@
+/* The layout of the Action swap preview on uiarc.dev: three rows with an action each, a switch that drops the connection, and a status line. */
+.preview { display: grid; width: min(100%, 620px); gap: 16px; }
+.surface { display: grid; gap: 8px; justify-items: center; }
+.surface > * { max-width: 100%; }
+.list { display: grid; width: min(100%, 440px); }
+.row { display: flex; min-height: 4.25rem; align-items: center; justify-content: space-between; gap: var(--pui-space-4); border-bottom: 1px solid var(--pui-border); }
+.text { display: grid; min-width: 0; gap: 2px; font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
+.text strong { overflow: hidden; color: var(--pui-foreground); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.text span { overflow: hidden; color: var(--pui-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.status { min-height: 18px; color: var(--pui-text-muted); font-size: 12px; text-align: center; }
+
+/* Arc's Switch: the thumb travels inside a fixed track while the track crossfades to the on fill. */
+.switch { display: inline-flex; min-height: var(--pui-control-height-md); align-items: center; justify-self: start; gap: var(--pui-space-3); margin-top: var(--pui-space-5); padding: 0; border: 0; color: var(--pui-foreground); background: transparent; font: inherit; font-size: var(--pui-text-sm); letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* uiarc's pages give every keyboard-focused control this outline, the switch included. */
+.switch:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+.track { position: relative; box-sizing: border-box; display: flex; flex: 0 0 auto; width: 42px; height: 24px; align-items: center; padding: 3px; border-radius: var(--pui-radius-pill); background: var(--pui-control-track); isolation: isolate; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); }
+.track::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--pui-control-on); opacity: 0; transition: opacity var(--pui-duration-standard) var(--pui-ease-standard); }
+.switch[data-state="checked"] .track::before { opacity: 1; }
+.thumb { flex: 0 0 auto; width: 18px; height: 18px; border-radius: var(--pui-radius-pill); background: var(--pui-control-thumb); box-shadow: var(--pui-control-thumb-shadow); will-change: transform; transition: background-color var(--pui-duration-standard) var(--pui-ease-standard); }
+.switch[data-state="checked"] .thumb { background: var(--pui-control-thumb-on); }
+@media (hover: hover) and (pointer: fine) { .switch[data-state="unchecked"]:hover .track { background: var(--pui-control-track-hover); } }
+.label { line-height: var(--pui-leading-body); }
+@media (prefers-reduced-motion: reduce) { .track, .track::before, .thumb { transition: none; } }
