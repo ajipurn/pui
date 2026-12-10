@@ -1,9 +1,10 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: the stylesheet gives the trigger its surroundings' tracking and its own keyboard focus outline, and the portal menu Arc's body type.
+// pui adds a custom trigger (any button-like element in place of label and icon) and the side and align props.
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, FocusEvent, ReactNode } from "react";
+import type { CSSProperties, FocusEvent, ReactElement, ReactNode } from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
@@ -19,11 +20,21 @@ export interface DropdownItem {
   destructive?: boolean;
   separatorBefore?: boolean;
 }
-export interface DropdownMenuProps {
-  label: string;
+export type DropdownMenuProps = {
   items: DropdownItem[];
-  icon?: ReactNode;
-}
+  /** pui: the side of the trigger the menu opens on. Radix flips it when there is no room. */
+  side?: "top" | "right" | "bottom" | "left";
+  /** pui: how the menu lines up with the trigger along that side. */
+  align?: "start" | "center" | "end";
+} & (
+  | { label: string; icon?: ReactNode; trigger?: never }
+  | {
+      /** pui: your own trigger in place of Arc's labelled one: a Button, an IconButton, or any element that forwards its ref and props to a focusable DOM element. */
+      trigger: ReactElement;
+      label?: never;
+      icon?: never;
+    }
+);
 
 type Highlight = {
   top: number;
@@ -111,7 +122,14 @@ function TriggerLabel({ text }: { text: string }) {
   );
 }
 
-export function DropdownMenu({ label, items, icon }: DropdownMenuProps) {
+export function DropdownMenu({
+  label,
+  items,
+  icon,
+  trigger,
+  side = "bottom",
+  align = "end",
+}: DropdownMenuProps) {
   const reduced = useReducedMotion();
   const [highlight, setHighlight] = useState<Highlight | null>(null);
   const pointer = useRef(false);
@@ -149,25 +167,30 @@ export function DropdownMenu({ label, items, icon }: DropdownMenuProps) {
         }
       }}
     >
-      <DropdownPrimitive.Trigger className={styles.trigger} type="button">
-        {icon && (
-          <span className={styles.triggerIcon} aria-hidden="true">
-            {icon}
-          </span>
-        )}
-        <TriggerLabel text={label} />
-        <ChevronDown
-          className={styles.chevron}
-          size={15}
-          strokeWidth={1.8}
-          aria-hidden="true"
-        />
-      </DropdownPrimitive.Trigger>
+      {trigger ? (
+        <DropdownPrimitive.Trigger asChild>{trigger}</DropdownPrimitive.Trigger>
+      ) : (
+        <DropdownPrimitive.Trigger className={styles.trigger} type="button">
+          {icon && (
+            <span className={styles.triggerIcon} aria-hidden="true">
+              {icon}
+            </span>
+          )}
+          <TriggerLabel text={label} />
+          <ChevronDown
+            className={styles.chevron}
+            size={15}
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+        </DropdownPrimitive.Trigger>
+      )}
       <DropdownPrimitive.Portal>
         <DropdownPrimitive.Content
           className={styles.menu}
+          side={side}
           sideOffset={6}
-          align="end"
+          align={align}
           collisionPadding={12}
           loop
           onFocus={onMenuFocus}
