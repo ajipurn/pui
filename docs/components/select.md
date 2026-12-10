@@ -51,3 +51,5 @@ Unchanged and still forwarded to Radix `Select.Root`: `value`, `defaultValue`, `
 - `onChange(value)` becomes `onValueChange(value)`; `isDisabled`/`disabled` stays `disabled`; `aria-label` becomes `label="…" hideLabel`; `size="sm"` keeps its name.
 - The kit's option `description` maps one to one: the Playground provider and prompt pickers, the Models catalog picker and the Agent provider picker pass their options unchanged.
 - The kit's ReactNode option `label` and its typeahead `text` have no pui equivalent. No template `<Select>` uses either (every option label is a string), so pui keeps `label: string`, which is also the typeahead text. Drop `text` from the kit's `Option` type when moving.
+
+The field root keeps its rows at their own height (`align-content: start`), so a form grid that stretches the field, for example next to a field with a `description`, does not stretch the control.

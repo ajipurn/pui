@@ -29,3 +29,5 @@ No `size`: a textarea's height is its `rows` (minimum 110px, as in Arc).
 ## For the template
 - Replaces `<Field label hint error><Textarea … /></Field>`: pass `label`, `description` (was `hint`) and `error` to the Textarea.
 - `aria-label` becomes `label="…" hideLabel`; `invalid` becomes `aria-invalid` or `error`.
+
+The field root keeps its rows at their own height (`align-content: start`), so a form grid that stretches the field, for example next to a field with a `description`, does not stretch the control.

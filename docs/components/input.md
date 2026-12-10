@@ -35,3 +35,5 @@ The native `size` attribute (a width in characters) is not available: `size` is 
 - `aria-label` on a kit Input becomes `label="…" hideLabel`.
 - `invalid` becomes `aria-invalid` (no copy) or `error="…"` (with copy).
 - `description` and `error` are strings: they animate word by word and numbers roll, so a ReactNode hint needs rewording as text.
+
+The field root keeps its rows at their own height (`align-content: start`), so a form grid that stretches the field, for example next to a field with a `description`, does not stretch the control.

@@ -25,3 +25,5 @@ Import: `@/components/pui/search-field/search-field`.
 ## For the template
 - `onChange(value)` becomes `onValueChange(value)`; the kit's `aria-label ?? placeholder` becomes `label="…" hideLabel`; `size="sm"` keeps its name.
 - Escape clears the field (the browser's search-input behaviour), like the kit's react-aria `SearchField`.
+
+The field root keeps its rows at their own height (`align-content: start`), so a form grid that stretches the field, for example next to a field with a `description`, does not stretch the control.

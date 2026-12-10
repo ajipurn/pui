@@ -1,7 +1,8 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* pui: Arc tokens carry the --pui- prefix, and the field inherits letter-spacing. */
 /* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
-.field { display: grid; min-width: 0; }
+/* pui: the rows keep their own height when a form grid stretches the field. */
+.field { display: grid; align-content: start; min-width: 0; }
 .field label { margin-bottom: var(--pui-space-2); font-size: var(--pui-text-sm); font-weight: 500; }
 /* Same focus language as Input: the ring contracts onto the border while it fades in, and the box never changes size. */
 .control { width: 100%; min-height: 110px; resize: vertical; border: 1px solid var(--pui-border-strong); border-radius: var(--pui-radius-control); padding: var(--pui-space-3); background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-field); line-height: var(--pui-leading-body); outline: none; box-shadow: 0 0 0 6px transparent; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-standard) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard); }

@@ -53,3 +53,5 @@ const options: Model[] = models.map((m) => ({ value: m.id, label: m.name, keywor
 - The value must be one of the options, as in ModelPicker (no `allowsCustomValue`): Escape or a click outside closes the list and puts the chosen label back. Unlike react-aria, Tab leaves the list open (Arc's behaviour).
 - react-aria announced "N options available." in a live region; pui does not. Screen readers get the count from `aria-setsize` on each row of a long list. `ModelPicker.test.tsx` should assert the rendered `[role=option]` rows and `aria-setsize` instead of the `[aria-live]` text.
 - Selection fires on Enter or click, as `onValueChange(value)`; clearing fires `onValueChange("")`.
+
+The field root keeps its rows at their own height (`align-content: start`), so a form grid that stretches the field, for example next to a field with a `description`, does not stretch the control.

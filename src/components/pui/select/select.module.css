@@ -1,5 +1,6 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-.field { display: grid; gap: var(--pui-space-2); min-width: 0; }
+/* pui: the rows keep their own height when a form grid stretches the field. */
+.field { display: grid; align-content: start; gap: var(--pui-space-2); min-width: 0; }
 .field label { font-size: var(--pui-text-sm); font-weight: 500; }
 /* The trigger anchors the floating menu. Radix opens on pointerdown and measures this box, so it never scales: press feedback is color only. */
 .trigger { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--pui-space-3); width: 100%; min-height: var(--pui-control-height-md); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); padding: 0 var(--pui-space-3); background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); text-align: left; cursor: pointer; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-fast) var(--pui-ease-standard); }

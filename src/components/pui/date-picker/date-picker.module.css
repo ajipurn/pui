@@ -1,6 +1,7 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* pui: Arc tokens carry the --pui- prefix; the pui rules at the end give the buttons their surroundings' tracking and a keyboard focus outline. */
-.field { display: grid; gap: 7px; min-width: 0; }
+/* pui: the rows keep their own height when a form grid stretches the field. */
+.field { display: grid; align-content: start; gap: 7px; min-width: 0; }
 .label { color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); }
 .anchor { position: relative; min-width: 0; }
 /* The trigger anchors the calendar, so press feedback stays in color; it never scales. */
