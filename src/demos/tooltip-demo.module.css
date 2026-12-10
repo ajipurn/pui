@@ -1,0 +1,9 @@
+/* The uiarc.dev Tooltip preview, rebuilt from its rendered DOM and computed styles: a round help icon above a muted hint. */
+.preview { display: grid; width: min(804px, 100%); min-height: 118px; justify-items: center; align-content: center; gap: 14px; color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: -0.15px; line-height: 1.4; }
+.tipButton { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--pui-border); border-radius: 50%; background: var(--pui-surface); color: var(--pui-foreground); -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard); }
+.tipButton[data-state$="open"] { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); }
+@media (hover: hover) and (pointer: fine) { .tipButton:hover { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); } }
+.tipButton:focus-visible { outline: 2px solid color-mix(in oklab, var(--pui-accent-strong) 72%, transparent); outline-offset: 2px; }
+.muted { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+/* Reduced motion: colours change at once (uiarc zeroes every transition duration). */
+@media (prefers-reduced-motion: reduce) { .tipButton { transition-duration: 0s; } }
