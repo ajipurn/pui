@@ -1,0 +1,103 @@
+/* The product tour card: a tiny drawing of the app with a play button over it. */
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent);
+  cursor: pointer;
+}
+
+.art {
+  display: flex;
+  height: 92px;
+  gap: 6px;
+  padding: 6px;
+  background: var(--card);
+}
+
+.side {
+  display: flex;
+  width: 28px;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 3px;
+  padding: 4px;
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+}
+
+.side > span {
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+}
+
+.side > span:nth-child(2) {
+  background: color-mix(in oklab, var(--foreground) 40%, transparent);
+}
+
+.main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.columns > span {
+  height: 12px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+.chart {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--foreground) 2%, transparent);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--card) 10%, transparent);
+}
+
+.play {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+  color: var(--card);
+  backdrop-filter: blur(8px);
+  transition: scale 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.play > svg {
+  width: 16px;
+  height: 16px;
+  translate: 1px 0;
+}
+
+@media (hover: hover) {
+  .card:hover .play {
+    scale: 1.1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    transition: none;
+  }
+}

@@ -1,0 +1,99 @@
+/* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui changed: the panelo-theme tone values and the preview page's base colours, scoped to one class instead of :root, with dark values under a .dark ancestor or a dark system setting. */
+
+/* Applied to the sidebar root and to every popup it portals out, so tooltips, menus and dialogs read the same values.
+   Every rule has zero specificity, so the classes that use these values always win over the defaults set here. */
+:where(.theme) {
+  --background: lab(98.2502% -0.0147223 -0.760174);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --border: oklch(0.922 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --ring: lab(44.7973% 21.7242 -69.441);
+  --tone-blue: oklch(0.616 0.185 261.2);
+  --tone-violet: oklch(0.678 0.183 295.7);
+  --tone-purple: oklch(0.678 0.183 310);
+  --tone-pink: oklch(0.678 0.183 350);
+  --tone-green: oklch(0.718 0.165 158.1);
+  --tone-cyan: oklch(0.655 0.121 222.8);
+  --tone-orange: oklch(0.757 0.163 55.1);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.06), 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --brand: linear-gradient(135deg, var(--tone-orange), var(--tone-pink) 40%, var(--tone-violet) 65%, var(--tone-blue));
+
+  color: var(--foreground);
+  font-family: Geist, "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:where(:global(:is(.dark, [data-theme="dark"])) .theme) {
+  --background: lab(4.9094% -0.00365824 -1.13512);
+  --foreground: oklch(0.985 0 0);
+  --card: lab(7.54171% -0.0104606 -1.11806);
+  --popover: oklch(0.205 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --border: oklch(1 0 0 / 8%);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --ring: lab(63.7165% 10.3928 -57.2698);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.18);
+  --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.12), 0 4px 6px -1px rgb(0 0 0 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(.theme:not(:global(:is(.light, [data-theme="light"])) *)) {
+    --background: lab(4.9094% -0.00365824 -1.13512);
+    --foreground: oklch(0.985 0 0);
+    --card: lab(7.54171% -0.0104606 -1.11806);
+    --popover: oklch(0.205 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --border: oklch(1 0 0 / 8%);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --ring: lab(63.7165% 10.3928 -57.2698);
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.18);
+    --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.12), 0 4px 6px -1px rgb(0 0 0 / 0.18);
+  }
+}
+
+/* The resets Panelo's pages get from Tailwind's preflight, at zero specificity so any class in this folder wins whatever the stylesheet order. */
+:where(.theme) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+
+:where(.theme) :where(button, input, kbd) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+:where(.theme) :where(button) {
+  cursor: pointer;
+}
+
+:where(.theme) :where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+:where(.theme) :where(ul, ol) {
+  list-style: none;
+}
+
+:where(.theme) :where(svg) {
+  display: block;
+}

@@ -1,0 +1,632 @@
+/* Colours mix the theme tokens (theme.module.css) with transparency, so one set of rules serves light and dark. */
+.root {
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --line: color-mix(in oklab, var(--border) 70%, transparent);
+  --focus: 0 0 0 1px var(--background), 0 0 0 3px var(--ring);
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-xs);
+}
+
+.root :is(button, a, input):focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* Rail */
+
+.rail {
+  display: flex;
+  width: 52px;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  border-inline-end: 1px solid var(--line);
+  background: color-mix(in oklab, var(--muted) 40%, transparent);
+}
+
+.railTop,
+.panelHead {
+  display: flex;
+  height: 52px;
+  width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.railList {
+  display: flex;
+  margin-top: 8px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.railFoot {
+  display: flex;
+  margin-top: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 12px;
+}
+
+.railButton {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9px;
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.railButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.railTop .railButton,
+.railButton[aria-current="page"] {
+  color: var(--foreground);
+}
+
+.railTop svg {
+  stroke-width: 2.2;
+}
+
+.railButton[aria-current="page"] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.railAvatar {
+  width: 28px;
+  height: 28px;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: var(--brand);
+}
+
+/* Panel: one element for both widths, so collapsing animates its width while the content swaps at once. */
+
+.panel {
+  display: flex;
+  width: 220px;
+  flex-shrink: 0;
+  flex-direction: column;
+  transition: width 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.panel[data-collapsed] {
+  width: 52px;
+}
+
+.panel:not([data-collapsed]) .panelHead {
+  justify-content: space-between;
+  padding: 0 8px 0 12px;
+}
+
+.workspace {
+  display: flex;
+  height: 32px;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 0 4px;
+  cursor: default;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.workspace[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+.workspace > svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+.avatar {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: var(--brand);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toggle {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+}
+
+.panel[data-collapsed] .toggle {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+.toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.commandRow {
+  flex-shrink: 0;
+  padding: 12px 12px 0;
+}
+
+.panel[data-collapsed] .commandRow {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 0;
+}
+
+.command {
+  display: flex;
+  height: 32px;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9px;
+  padding: 0 10px;
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+  box-shadow: 0 0 0 1px var(--line);
+  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+  font-size: 13.5px;
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.command > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.command > span {
+  flex: 1;
+  text-align: start;
+}
+
+.command kbd {
+  font-size: 12px;
+}
+
+/* Scroll area */
+
+.scroll {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+
+.scroll[data-masked] {
+  mask-image: linear-gradient(to bottom, black calc(100% - 36px), transparent);
+}
+
+.viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  outline: none;
+}
+
+.fade {
+  --fade: 0;
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 10;
+  height: 24px;
+  pointer-events: none;
+}
+
+.fade > * {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  opacity: var(--fade);
+}
+
+.fade > :nth-child(1) {
+  height: 24px;
+  backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.fade > :nth-child(2) {
+  height: 16px;
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.fade > :nth-child(3) {
+  bottom: 0;
+  background: linear-gradient(to bottom, var(--card), transparent);
+}
+
+.scrollbar {
+  display: flex;
+  width: 10px;
+  padding: 1px;
+  border-left: 1px solid transparent;
+  opacity: 0;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 150ms var(--ease);
+}
+
+.scrollbar[data-hovering],
+.scrollbar[data-scrolling] {
+  opacity: 1;
+}
+
+.thumb {
+  border-radius: 9999px;
+  background: var(--border);
+}
+
+/* Lists */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+
+.topList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px 0;
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  margin: 12px 0;
+  background: var(--line);
+}
+
+.panel[data-collapsed] :is(.content, .topList, .iconList) {
+  align-items: center;
+}
+
+.panel[data-collapsed] .topList {
+  padding-inline: 0;
+}
+
+.panel[data-collapsed] .divider {
+  width: 32px;
+}
+
+.iconList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.section {
+  padding: 0 12px;
+}
+
+.sectionHead {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  cursor: default;
+  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sectionTitle > svg {
+  width: 12px;
+  height: 12px;
+  transition: transform 200ms var(--ease);
+}
+
+.sectionTitle[aria-expanded="false"] > svg {
+  transform: rotate(-90deg);
+}
+
+.sectionActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sectionList {
+  display: flex;
+  margin-top: 4px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rowButton,
+.subButton {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.rowButton {
+  height: 30px;
+  padding: 0 32px 0 8px;
+  color: color-mix(in oklab, var(--foreground) 75%, transparent);
+}
+
+.rowButton > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.project {
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  font-weight: 500;
+}
+
+/* The chosen row: Panelo styles every button directly in the row, so a project's fold button takes the tint too. */
+.current > button,
+.subButton[aria-current="page"] {
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.trail {
+  position: absolute;
+  inset-inline-end: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.count {
+  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.mini {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 5px;
+  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+}
+
+.mini > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mini[aria-haspopup][aria-expanded="true"] {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.chevron {
+  transition: transform 200ms var(--ease);
+}
+
+[aria-expanded="true"] > .chevron {
+  transform: rotate(180deg);
+}
+
+.fold {
+  position: absolute;
+  inset-inline-end: 8px;
+}
+
+.fold[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+
+.subList {
+  display: flex;
+  margin-top: 2px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.subButton {
+  height: 28px;
+  padding: 0 8px 0 34px;
+  color: color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+
+.subButton > .label {
+  flex: 1;
+  text-align: start;
+}
+
+.swatch {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 5px;
+  color: white;
+}
+
+.swatch > svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.4;
+}
+
+.newProject {
+  width: 100%;
+  height: 30px;
+  border-radius: 8px;
+  padding: 0 8px;
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+  box-shadow: 0 0 0 1px var(--border);
+  outline: none;
+  font-size: 16px;
+}
+
+@media (min-width: 768px) {
+  .newProject {
+    font-size: 13.5px;
+  }
+}
+
+.newProject::placeholder {
+  color: color-mix(in oklab, currentColor 50%, transparent);
+}
+
+.root .newProject:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.iconItem {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9px;
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.iconItem > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.iconItem[aria-current="page"] {
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  color: var(--foreground);
+}
+
+.commandIcon {
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+/* Footer */
+
+.footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--line);
+  padding: 12px;
+}
+
+.upgrade {
+  display: flex;
+  height: 36px;
+  width: 100%;
+  margin-top: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.upgrade > svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Hover rules come after the resting and chosen states so they win, as Tailwind's hover variants do in the original. */
+@media (hover: hover) {
+  .railButton:hover,
+  .iconItem:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    color: var(--foreground);
+  }
+
+  .workspace:hover,
+  .toggle:hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+
+  .toggle:hover,
+  .sectionTitle:hover {
+    color: var(--foreground);
+  }
+
+  .command:hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+
+  .rowButton:hover,
+  .subButton:hover {
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+    color: var(--foreground);
+  }
+
+  .mini:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    color: var(--foreground);
+  }
+
+  .upgrade:hover {
+    background: color-mix(in oklab, var(--foreground) 90%, transparent);
+  }
+}
+
+.railButton[aria-haspopup][aria-expanded="true"] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .chevron,
+  .sectionTitle > svg {
+    transition: none;
+  }
+}
