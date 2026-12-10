@@ -33,7 +33,7 @@ import {
   X,
 } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./signature-pad.module.css";
 
 /** A sampled point: position in pad units, pen pressure between 0 and 1 (or -1 when the device has none), and ms since the stroke began. */

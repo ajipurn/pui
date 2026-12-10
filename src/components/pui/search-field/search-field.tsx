@@ -6,7 +6,7 @@ import type { InputHTMLAttributes } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Search, X as Xmark } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./search-field.module.css";
 export interface SearchFieldProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,

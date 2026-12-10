@@ -25,7 +25,7 @@ import type {
   ReactNode,
 } from "react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./combobox.module.css";
 
 export interface ComboboxOption {

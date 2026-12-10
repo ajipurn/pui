@@ -15,7 +15,7 @@ import {
 } from "motion/react";
 import type { Variants } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./rating.module.css";
 
 export interface RatingProps {

@@ -76,7 +76,9 @@
   font-size: 13px;
   letter-spacing: inherit;
   cursor: pointer;
-  transition: color 150ms var(--sb-ease), background-color 150ms var(--sb-ease);
+  transition:
+    color 150ms var(--sb-ease),
+    background-color 150ms var(--sb-ease);
 }
 
 .crumbButton:hover {
@@ -180,7 +182,9 @@
   letter-spacing: inherit;
   text-align: center;
   transform: translate(-50%, -50%);
-  transition: background-color 150ms var(--sb-ease), transform 100ms var(--sb-ease);
+  transition:
+    background-color 150ms var(--sb-ease),
+    transform 100ms var(--sb-ease);
 }
 
 .center[data-out] {
@@ -258,7 +262,9 @@
   pointer-events: none;
   opacity: 0;
   scale: 0.96;
-  transition: opacity 150ms var(--sb-ease), scale 150ms var(--sb-ease);
+  transition:
+    opacity 150ms var(--sb-ease),
+    scale 150ms var(--sb-ease);
 }
 
 .tooltip[data-show] {

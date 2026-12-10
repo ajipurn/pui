@@ -23,7 +23,7 @@ import {
 import type { MotionValue } from "motion/react";
 import { Search, X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./expanding-search.module.css";
 
 export interface ExpandingSearchItem {

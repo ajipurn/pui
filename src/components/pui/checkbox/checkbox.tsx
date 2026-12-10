@@ -8,7 +8,7 @@ import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import { motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./checkbox.module.css";
 
 export interface CheckboxProps extends ComponentPropsWithoutRef<

@@ -82,7 +82,8 @@ function Diff({ files }: { files: ChangedFile[] }) {
   return (
     <span className={styles.diff}>
       <span className={styles.srOnly}>
-        {plural(stat.additions, "line")} added, {stat.deletions} removed, {plural(stat.files, "file")} changed
+        {plural(stat.additions, "line")} added, {stat.deletions} removed,{" "}
+        {plural(stat.files, "file")} changed
       </span>
       <span className={styles.diffNumbers} aria-hidden="true">
         <span className={styles.add}>+{stat.additions}</span>
@@ -117,13 +118,25 @@ function Checks({ task }: { task: AgentTask }) {
 
 /** The live line: spinner, a spoken status word and the step, which crossfades when it changes. */
 function LiveStatus({ task, reduced }: { task: AgentTask; reduced: boolean }) {
-  const active = [...(task.steps ?? [])].reverse().find((s) => s.state === "active")?.text;
-  const text = task.status === "setting-up" ? (task.step ?? STATUS_LABEL["setting-up"]) : (task.step ?? active ?? STATUS_LABEL.running);
+  const active = [...(task.steps ?? [])]
+    .reverse()
+    .find((s) => s.state === "active")?.text;
+  const text =
+    task.status === "setting-up"
+      ? (task.step ?? STATUS_LABEL["setting-up"])
+      : (task.step ?? active ?? STATUS_LABEL.running);
   return (
     <span className={styles.status} data-status={task.status}>
       <Spinner className={styles.spin} />
       <span className={styles.srOnly}>{STATUS_LABEL[task.status]}: </span>
-      <Fade k={text} reduced={reduced} rise="live" className={styles.live} itemClassName={`${styles.liveText} ${styles.shimmer}`} title={text}>
+      <Fade
+        k={text}
+        reduced={reduced}
+        rise="live"
+        className={styles.live}
+        itemClassName={`${styles.liveText} ${styles.shimmer}`}
+        title={text}
+      >
         {text}
       </Fade>
     </span>
@@ -154,10 +167,14 @@ function StateLine({ task, reduced }: { task: AgentTask; reduced: boolean }) {
         {STATUS_ICON[task.status]()}
         <span>{STATUS_LABEL[task.status]}</span>
       </span>
-      {task.status === "queued" && <span className={styles.quietFact}>Waiting for a runner</span>}
+      {task.status === "queued" && (
+        <span className={styles.quietFact}>Waiting for a runner</span>
+      )}
       {finished && files.length > 0 && <Diff files={files} />}
       {finished && <Checks task={task} />}
-      {task.status === "failed" && task.error && <span className={styles.reason}>{task.error}</span>}
+      {task.status === "failed" && task.error && (
+        <span className={styles.reason}>{task.error}</span>
+      )}
     </span>
   );
 }
@@ -178,7 +195,21 @@ interface KeyedStep extends TaskStep {
   key: string;
 }
 
-function StepRow({ step, appear, exiting, open, reduced, onExited }: { step: KeyedStep; appear: boolean; exiting: boolean; open: boolean; reduced: boolean; onExited: () => void }) {
+function StepRow({
+  step,
+  appear,
+  exiting,
+  open,
+  reduced,
+  onExited,
+}: {
+  step: KeyedStep;
+  appear: boolean;
+  exiting: boolean;
+  open: boolean;
+  reduced: boolean;
+  onExited: () => void;
+}) {
   const ref = useRef<HTMLLIElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -195,12 +226,21 @@ function StepRow({ step, appear, exiting, open, reduced, onExited }: { step: Key
   }, [exiting]);
   useLayoutEffect(() => () => stopSlide(ref.current), []);
   return (
-    <li ref={ref} className={styles.step} data-state={step.state} aria-hidden={exiting || undefined}>
+    <li
+      ref={ref}
+      className={styles.step}
+      data-state={step.state}
+      aria-hidden={exiting || undefined}
+    >
       <span className={styles.stepRow}>
         <span className={styles.stepIcon}>{STEP_ICON[step.state]()}</span>
         <span className={styles.srOnly}>{STEP_WORD[step.state]}: </span>
         <span className={styles.stepText}>{step.text}</span>
-        {step.seconds !== undefined && <span className={styles.stepTime}>{compactDuration(step.seconds)}</span>}
+        {step.seconds !== undefined && (
+          <span className={styles.stepTime}>
+            {compactDuration(step.seconds)}
+          </span>
+        )}
       </span>
       {step.detail && <span className={styles.stepDetail}>{step.detail}</span>}
     </li>
@@ -208,8 +248,19 @@ function StepRow({ step, appear, exiting, open, reduced, onExited }: { step: Key
 }
 
 /** The step log; a step that changes state leaves as its successor grows in, like new log lines. */
-function StepList({ steps, open, reduced }: { steps: TaskStep[]; open: boolean; reduced: boolean }) {
-  const keyed = useMemo(() => steps.map((s, i) => ({ ...s, key: `${i}-${s.state}` })), [steps]);
+function StepList({
+  steps,
+  open,
+  reduced,
+}: {
+  steps: TaskStep[];
+  open: boolean;
+  reduced: boolean;
+}) {
+  const keyed = useMemo(
+    () => steps.map((s, i) => ({ ...s, key: `${i}-${s.state}` })),
+    [steps],
+  );
   const [entries, remove] = usePresence(keyed, (s) => s.key);
   const mounted = useRef(false);
   useLayoutEffect(() => {
@@ -218,7 +269,15 @@ function StepList({ steps, open, reduced }: { steps: TaskStep[]; open: boolean; 
   return (
     <ol className={styles.steps}>
       {entries.map((e) => (
-        <StepRow key={e.key} step={e.item} appear={mounted.current} exiting={e.exiting} open={open} reduced={reduced} onExited={() => remove(e.key)} />
+        <StepRow
+          key={e.key}
+          step={e.item}
+          appear={mounted.current}
+          exiting={e.exiting}
+          open={open}
+          reduced={reduced}
+          onExited={() => remove(e.key)}
+        />
       ))}
     </ol>
   );
@@ -249,13 +308,25 @@ function FileRow({ file }: { file: ChangedFile }) {
 }
 
 export function TaskCard(props: TaskCardProps) {
-  const { task, model, now, detailsId, expanded, pullRequest, prPhase, enter, exiting, reduced } = props;
+  const {
+    task,
+    model,
+    now,
+    detailsId,
+    expanded,
+    pullRequest,
+    prPhase,
+    enter,
+    exiting,
+    reduced,
+  } = props;
   const card = useRef<HTMLLIElement>(null);
   const clip = useRef<HTMLDivElement>(null);
   const archiveTip = useTooltip("Archive");
   const kind = actionsKind(task, pullRequest);
   const active = isActive(task.status);
-  const elapsed = ((active ? now : (task.finishedAt ?? now)) - task.startedAt) / 1000;
+  const elapsed =
+    ((active ? now : (task.finishedAt ?? now)) - task.startedAt) / 1000;
   const files = task.files ?? [];
   const steps = task.steps ?? [];
 
@@ -277,8 +348,10 @@ export function TaskCard(props: TaskCardProps) {
   useLayoutEffect(() => {
     const el = card.current;
     if (!el) return;
-    if (exiting) slideHeight(el, false, { reduced, fadeMs: 200, onDone: props.onExited });
-    else if (wasExiting.current) slideHeight(el, true, { reduced, fadeMs: 200 });
+    if (exiting)
+      slideHeight(el, false, { reduced, fadeMs: 200, onDone: props.onExited });
+    else if (wasExiting.current)
+      slideHeight(el, true, { reduced, fadeMs: 200 });
     wasExiting.current = exiting;
   }, [exiting]);
 
@@ -319,7 +392,14 @@ export function TaskCard(props: TaskCardProps) {
 
   const archive = (
     <>
-      <button type="button" className={styles.iconAction} data-focus="archive" aria-label={`Archive ${task.title}`} onClick={props.onArchive} {...archiveTip.props}>
+      <button
+        type="button"
+        className={styles.iconAction}
+        data-focus="archive"
+        aria-label={`Archive ${task.title}`}
+        onClick={props.onArchive}
+        {...archiveTip.props}
+      >
         <Archive />
       </button>
       {archiveTip.node}
@@ -328,14 +408,26 @@ export function TaskCard(props: TaskCardProps) {
 
   const actions: Record<ActionsKind, () => ReactNode> = {
     cancel: () => (
-      <button type="button" className={styles.action} data-focus="cancel" aria-label={`Cancel ${task.title}`} onClick={props.onCancel}>
+      <button
+        type="button"
+        className={styles.action}
+        data-focus="cancel"
+        aria-label={`Cancel ${task.title}`}
+        onClick={props.onCancel}
+      >
         <Square />
         Cancel
       </button>
     ),
     retry: () => (
       <>
-        <button type="button" className={styles.action} data-focus="retry" aria-label={`Retry ${task.title}`} onClick={props.onRetry}>
+        <button
+          type="button"
+          className={styles.action}
+          data-focus="retry"
+          aria-label={`Retry ${task.title}`}
+          onClick={props.onRetry}
+        >
           <RotateCcw />
           Retry
         </button>
@@ -388,7 +480,13 @@ export function TaskCard(props: TaskCardProps) {
       return (
         <>
           {pr.url ? (
-            <a className={styles.prChip} href={pr.url} target="_blank" rel="noreferrer" data-focus="pr">
+            <a
+              className={styles.prChip}
+              href={pr.url}
+              target="_blank"
+              rel="noreferrer"
+              data-focus="pr"
+            >
               {content}
             </a>
           ) : (
@@ -411,7 +509,14 @@ export function TaskCard(props: TaskCardProps) {
       inert={exiting || undefined}
     >
       <div className={styles.summary}>
-        <button type="button" className={styles.toggle} data-focus="toggle" aria-expanded={expanded} aria-controls={detailsId} onClick={props.onToggle}>
+        <button
+          type="button"
+          className={styles.toggle}
+          data-focus="toggle"
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          onClick={props.onToggle}
+        >
           <span className={styles.titleRow}>
             <span className={styles.title}>{task.title}</span>
             {time}
@@ -434,25 +539,51 @@ export function TaskCard(props: TaskCardProps) {
             )}
           </span>
         </button>
-        <div className={styles.stateRow} data-actions={kind === "cancel" ? "compact" : "wide"}>
+        <div
+          className={styles.stateRow}
+          data-actions={kind === "cancel" ? "compact" : "wide"}
+        >
           <Fade k={task.status} reduced={reduced} className={styles.stateFade}>
             <StateLine task={task} reduced={reduced} />
           </Fade>
-          <Swap k={kind} reduced={reduced} align="end" className={styles.actionsSwap}>
+          <Swap
+            k={kind}
+            reduced={reduced}
+            align="end"
+            className={styles.actionsSwap}
+          >
             <span className={styles.actions}>{actions[kind]()}</span>
           </Swap>
         </div>
       </div>
-      <div ref={clip} id={detailsId} className={styles.clip} inert={!expanded || undefined}>
-        <div className={styles.details} data-files={files.length > 0 || undefined}>
-          <section className={styles.section} aria-labelledby={`${detailsId}-steps`}>
+      <div
+        ref={clip}
+        id={detailsId}
+        className={styles.clip}
+        inert={!expanded || undefined}
+      >
+        <div
+          className={styles.details}
+          data-files={files.length > 0 || undefined}
+        >
+          <section
+            className={styles.section}
+            aria-labelledby={`${detailsId}-steps`}
+          >
             <span id={`${detailsId}-steps`} className={styles.sectionTitle}>
               Steps
             </span>
-            {steps.length ? <StepList steps={steps} open={expanded} reduced={reduced} /> : <p className={styles.quiet}>Waiting for a runner</p>}
+            {steps.length ? (
+              <StepList steps={steps} open={expanded} reduced={reduced} />
+            ) : (
+              <p className={styles.quiet}>Waiting for a runner</p>
+            )}
           </section>
           {files.length > 0 && (
-            <section className={styles.section} aria-labelledby={`${detailsId}-files`}>
+            <section
+              className={styles.section}
+              aria-labelledby={`${detailsId}-files`}
+            >
               <span id={`${detailsId}-files`} className={styles.sectionTitle}>
                 Changed files
                 <span className={styles.sectionCount}>{files.length}</span>

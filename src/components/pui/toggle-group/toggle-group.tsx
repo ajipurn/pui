@@ -13,7 +13,7 @@ import {
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./toggle-group.module.css";
 
 export type ToggleGroupSize = "sm" | "md";

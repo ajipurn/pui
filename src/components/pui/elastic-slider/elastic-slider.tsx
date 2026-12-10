@@ -24,7 +24,7 @@ import {
   type MotionStyle,
 } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./elastic-slider.module.css";
 
 export interface ElasticSliderMark {

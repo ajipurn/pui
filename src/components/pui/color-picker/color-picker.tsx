@@ -29,7 +29,7 @@ import type { Transition } from "motion/react";
 import { Check, Pipette, Plus } from "lucide-react";
 import { TextMorph } from "../text-morph/text-morph";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./color-picker.module.css";
 
 export type ColorFormat = "hex" | "rgb" | "hsl" | "oklch";

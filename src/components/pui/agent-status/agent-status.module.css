@@ -12,12 +12,41 @@
   --as-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
   --as-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
   --as-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-  --as-shadow-resting: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --as-shadow-floating: 0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.31)), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
+  --as-shadow-resting: 0 1px 2px
+    light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  --as-shadow-floating:
+    0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.31)),
+    0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
   --as-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --as-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   /* The morph spring (ω 26.5 rad/s) as an easing curve over 360ms. */
-  --as-morph: linear(0, 0.061, 0.189, 0.335, 0.472, 0.591, 0.688, 0.766, 0.826, 0.872, 0.907, 0.932, 0.951, 0.965, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 0.997, 0.998, 0.998, 0.999, 1);
+  --as-morph: linear(
+    0,
+    0.061,
+    0.189,
+    0.335,
+    0.472,
+    0.591,
+    0.688,
+    0.766,
+    0.826,
+    0.872,
+    0.907,
+    0.932,
+    0.951,
+    0.965,
+    0.975,
+    0.982,
+    0.987,
+    0.991,
+    0.994,
+    0.996,
+    0.997,
+    0.998,
+    0.998,
+    0.999,
+    1
+  );
 
   position: relative;
   display: inline-flex;
@@ -113,7 +142,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .surface[data-expanded="false"] .head:hover {
-    background: color-mix(in oklab, var(--as-surface-muted) 70%, var(--as-surface));
+    background: color-mix(
+      in oklab,
+      var(--as-surface-muted) 70%,
+      var(--as-surface)
+    );
   }
 }
 
@@ -205,7 +238,12 @@
   animation-play-state: running;
 }
 
-.orb:is([data-state="working"], [data-state="paused"], [data-state="needs-input"]) .track {
+.orb:is(
+    [data-state="working"],
+    [data-state="paused"],
+    [data-state="needs-input"]
+  )
+  .track {
   opacity: 1;
 }
 
@@ -312,8 +350,16 @@
   min-width: 0;
   height: 20px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade, 0px)), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade, 0px)), transparent);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - var(--fade, 0px)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - var(--fade, 0px)),
+    transparent
+  );
 }
 
 .labelUnit {
@@ -355,7 +401,14 @@
 .labelUnit[data-tone="live"] .labelText,
 .shimmer {
   color: transparent;
-  background-image: linear-gradient(90deg, var(--shimmer-base) 0, var(--shimmer-base) 38%, var(--as-fg) 50%, var(--shimmer-base) 62%, var(--shimmer-base) 100%);
+  background-image: linear-gradient(
+    90deg,
+    var(--shimmer-base) 0,
+    var(--shimmer-base) 38%,
+    var(--as-fg) 50%,
+    var(--shimmer-base) 62%,
+    var(--shimmer-base) 100%
+  );
   background-size: 300% 100%;
   background-position: 100% 0;
   -webkit-background-clip: text;
@@ -560,7 +613,12 @@
   white-space: nowrap;
 }
 
-.step:is([data-status="active"], [data-status="waiting"], [data-status="failed"]) .stepIcon {
+.step:is(
+    [data-status="active"],
+    [data-status="waiting"],
+    [data-status="failed"]
+  )
+  .stepIcon {
   color: var(--as-fg);
 }
 

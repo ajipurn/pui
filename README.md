@@ -125,13 +125,13 @@ Components use Geist and Inter. pui does not load fonts, so load them in the app
 
 ### Router links
 
-Components that render links, such as `breadcrumb`, draw a plain `<a>` by default. To use your router's link instead, wrap the app in `ArcProvider` from `pui/arc-provider`:
+Components that render links, such as `breadcrumb`, draw a plain `<a>` by default. To use your router's link instead, wrap the app in `PuiProvider` from `pui/pui-provider`:
 
 ```tsx
-import { ArcProvider } from "pui/arc-provider";
+import { PuiProvider } from "pui/pui-provider";
 import { Link } from "your-router";
 
-<ArcProvider link={Link}>{app}</ArcProvider>;
+<PuiProvider link={Link}>{app}</PuiProvider>;
 ```
 
 ## Theming
@@ -144,7 +144,7 @@ Some components follow only the inherited `color-scheme`. If you pin the theme o
 
 ### Design tokens
 
-The shared tokens live in [`src/components/pui/lib/arc-foundation.css`](src/components/pui/lib/arc-foundation.css). They sit in `:where(:root)` rules, which have zero specificity, so any `:root` rule in the app wins over them:
+The shared tokens live in [`src/components/pui/lib/pui-foundation.css`](src/components/pui/lib/pui-foundation.css). They sit in `:where(:root)` rules, which have zero specificity, so any `:root` rule in the app wins over them:
 
 ```css
 :root {
@@ -282,7 +282,7 @@ bun run dev
 
 ### Build output
 
-`bun run build` writes `dist/<name>.js`, its CSS file, and `dist/<name>.d.ts` for every entry, plus `dist/base.css`. Code that several entries share goes in `dist/chunks/`, and the tokens they share go in `dist/arc-foundation.css`.
+`bun run build` writes `dist/<name>.js`, its CSS file, and `dist/<name>.d.ts` for every entry, plus `dist/base.css`. Code that several entries share goes in `dist/chunks/`, and the tokens they share go in `dist/pui-foundation.css`.
 
 ### Project structure
 

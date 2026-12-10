@@ -22,7 +22,7 @@ import type {
   Transition,
 } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./chip-group.module.css";
 
 export interface ChipOption {

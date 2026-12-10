@@ -22,7 +22,7 @@ import {
   type AnimationPlaybackControls,
 } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./ruler-slider.module.css";
 
 export interface RulerSliderProps {

@@ -1,8 +1,16 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type AnimationPlaybackControls, type Variants } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  type AnimationPlaybackControls,
+  type Variants,
+} from "motion/react";
 import { X } from "lucide-react";
 import { motionTokens } from "../../lib/motion-tokens";
-import "../../lib/arc-foundation.css";
+import "../../lib/pui-foundation.css";
 import styles from "./selection-toolbar.module.css";
 
 export interface SelectionAction {
@@ -34,9 +42,25 @@ const blurred = `blur(${blur.subtle}px)`;
 
 const bar: Variants = {
   hidden: { opacity: 0, y: 10, scale: 0.97 },
-  shown: { opacity: 1, y: 0, scale: 1, transition: { ...spring.smooth, opacity: { duration: duration.fast, ease: ease.enter } } },
+  shown: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      ...spring.smooth,
+      opacity: { duration: duration.fast, ease: ease.enter },
+    },
+  },
   // Leaves faster than it arrives: a short tween instead of the spring.
-  gone: { opacity: 0, y: 6, scale: 0.98, transition: { ...textOut, opacity: { duration: duration.exit, ease: ease.standard } } },
+  gone: {
+    opacity: 0,
+    y: 6,
+    scale: 0.98,
+    transition: {
+      ...textOut,
+      opacity: { duration: duration.exit, ease: ease.standard },
+    },
+  },
 };
 const barReduced: Variants = {
   hidden: { opacity: 0, y: 0, scale: 1 },
@@ -46,9 +70,23 @@ const barReduced: Variants = {
 
 /** `custom` is the roll direction: 1 when the count grew, -1 when it shrank. */
 const digits: Variants = {
-  enter: (direction: number) => ({ opacity: 0, filter: blurred, y: `${0.6 * direction}em` }),
-  center: { opacity: 1, filter: "blur(0px)", y: 0, transition: { y: spring.snappy, opacity: textIn, filter: textIn } },
-  exit: (direction: number) => ({ opacity: 0, filter: blurred, y: `${-0.6 * direction}em`, transition: textOut }),
+  enter: (direction: number) => ({
+    opacity: 0,
+    filter: blurred,
+    y: `${0.6 * direction}em`,
+  }),
+  center: {
+    opacity: 1,
+    filter: "blur(0px)",
+    y: 0,
+    transition: { y: spring.snappy, opacity: textIn, filter: textIn },
+  },
+  exit: (direction: number) => ({
+    opacity: 0,
+    filter: blurred,
+    y: `${-0.6 * direction}em`,
+    transition: textOut,
+  }),
 };
 const digitsReduced: Variants = {
   enter: { opacity: 0 },
@@ -68,7 +106,12 @@ const pluralReduced: Variants = {
 };
 
 /** A floating bar that appears while items are selected, showing a rolling count, bulk actions, and a clear button. */
-export function SelectionToolbar({ count, actions, onClear, noun = "item" }: SelectionToolbarProps) {
+export function SelectionToolbar({
+  count,
+  actions,
+  onClear,
+  noun = "item",
+}: SelectionToolbarProps) {
   const reduced = useReducedMotion() ?? false;
   return (
     <AnimatePresence initial={false}>
@@ -102,7 +145,12 @@ export function SelectionToolbar({ count, actions, onClear, noun = "item" }: Sel
               </button>
             ))}
           </div>
-          <button type="button" className={styles.clear} aria-label="Clear selection" onClick={onClear}>
+          <button
+            type="button"
+            className={styles.clear}
+            aria-label="Clear selection"
+            onClick={onClear}
+          >
             <X size={15} strokeWidth={2} aria-hidden="true" />
           </button>
         </motion.div>
@@ -111,10 +159,19 @@ export function SelectionToolbar({ count, actions, onClear, noun = "item" }: Sel
   );
 }
 
-function SelectionCount({ count, noun, reduced }: { count: number; noun: string; reduced: boolean }) {
+function SelectionCount({
+  count,
+  noun,
+  reduced,
+}: {
+  count: number;
+  noun: string;
+  reduced: boolean;
+}) {
   // The direction is derived during render, so the entering and the leaving number agree on it in the same commit.
   const [roll, setRoll] = useState({ count, direction: 1 });
-  if (roll.count !== count) setRoll({ count, direction: count > roll.count ? 1 : -1 });
+  if (roll.count !== count)
+    setRoll({ count, direction: count > roll.count ? 1 : -1 });
 
   // The slot's width follows the text's natural width on a spring, so the actions slide instead of jumping.
   const rowRef = useRef<HTMLSpanElement>(null);
@@ -141,10 +198,18 @@ function SelectionCount({ count, noun, reduced }: { count: number; noun: string;
 
   return (
     <span className={styles.count}>
-      <motion.span className={styles.countSlot} aria-hidden="true" style={{ width }}>
+      <motion.span
+        className={styles.countSlot}
+        aria-hidden="true"
+        style={{ width }}
+      >
         <span ref={rowRef} className={styles.countRow}>
           <span className={styles.countNumber}>
-            <AnimatePresence mode="popLayout" initial={false} custom={roll.direction}>
+            <AnimatePresence
+              mode="popLayout"
+              initial={false}
+              custom={roll.direction}
+            >
               <motion.span
                 key={count}
                 className={styles.digits}

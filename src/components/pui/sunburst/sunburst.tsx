@@ -77,7 +77,12 @@ function percent(part: number, whole: number) {
 function partition(data: SunburstNode): Tree {
   const parts: Part[] = [];
   const byId = new Map<string, Part>();
-  const build = (n: SunburstNode, parent: Part | null, depth: number, branch: number): Part => {
+  const build = (
+    n: SunburstNode,
+    parent: Part | null,
+    depth: number,
+    branch: number,
+  ): Part => {
     const p: Part = {
       id: n.id,
       label: n.label,
@@ -93,11 +98,15 @@ function partition(data: SunburstNode): Tree {
     };
     parts.push(p);
     byId.set(p.id, p);
-    p.children = (n.children ?? []).map((c, i) => build(c, p, depth + 1, depth === 0 ? i : branch));
+    p.children = (n.children ?? []).map((c, i) =>
+      build(c, p, depth + 1, depth === 0 ? i : branch),
+    );
     p.value = p.children.length
       ? p.children.reduce((s, c) => s + c.value, 0)
       : Math.max(0, n.value ?? 0);
-    p.height = p.children.length ? 1 + Math.max(...p.children.map((c) => c.height)) : 0;
+    p.height = p.children.length
+      ? 1 + Math.max(...p.children.map((c) => c.height))
+      : 0;
     return p;
   };
   const place = (p: Part, x0: number, x1: number) => {
@@ -257,15 +266,18 @@ class SunburstEngine {
       this.p += this.v * DT;
       this.acc -= DT;
     }
-    if (this.reduced || (1 - this.p < 1e-4 && Math.abs(this.v) < 1e-3)) this.p = 1;
+    if (this.reduced || (1 - this.p < 1e-4 && Math.abs(this.v) < 1e-3))
+      this.p = 1;
     this.blend();
     this.paint();
-    if (this.p < 1 && this.visible && !document.hidden) this.raf = requestAnimationFrame(this.frame);
+    if (this.p < 1 && this.visible && !document.hidden)
+      this.raf = requestAnimationFrame(this.frame);
   };
 
   private blend() {
     const t = Math.min(1, this.p);
-    for (let i = 0; i < this.cur.length; i++) this.cur[i] = this.from[i] + (this.to[i] - this.from[i]) * t;
+    for (let i = 0; i < this.cur.length; i++)
+      this.cur[i] = this.from[i] + (this.to[i] - this.from[i]) * t;
   }
 
   private attr(el: Element | null | undefined, name: string, value: string) {
@@ -281,14 +293,26 @@ class SunburstEngine {
     for (const p of this.parts) {
       if (p.depth === 0) continue;
       const i = p.order * 4;
-      const [a0, a1, r0, r1] = [this.cur[i], this.cur[i + 1], this.cur[i + 2], this.cur[i + 3]];
+      const [a0, a1, r0, r1] = [
+        this.cur[i],
+        this.cur[i + 1],
+        this.cur[i + 2],
+        this.cur[i + 3],
+      ];
       const shown = (a1 - a0) * r1 > 0.4 && r1 - r0 > 0.4;
-      this.attr(this.arcs[p.order], "d", shown ? sector(c, a0, a1, r0, r1) : "");
+      this.attr(
+        this.arcs[p.order],
+        "d",
+        shown ? sector(c, a0, a1, r0, r1) : "",
+      );
 
       const label = this.labels[p.order];
       if (!label) continue;
       const rm = (r0 + r1) / 2;
-      const fits = shown && r1 - r0 >= LABEL_SIZE + 4 && (a1 - a0) * rm >= (this.textW[p.order] ?? Infinity) + LABEL_PAD;
+      const fits =
+        shown &&
+        r1 - r0 >= LABEL_SIZE + 4 &&
+        (a1 - a0) * rm >= (this.textW[p.order] ?? Infinity) + LABEL_PAD;
       // A label that stops fitting keeps its last guide so it fades out in place.
       if (fits) this.attr(this.guides[p.order], "d", labelGuide(c, a0, a1, rm));
       const on = fits && (!this.emphasis || this.emphasis.has(p.order));
@@ -344,7 +368,12 @@ function Roll({ text, reduced }: { text: string; reduced: boolean }) {
               { opacity: 0, filter: "blur(3px)", transform: "translateY(45%)" },
               { opacity: 1, filter: "blur(0px)", transform: "none" },
             ],
-        { duration: reduced ? 120 : 360, delay: reduced ? 0 : i * 22, easing: EASE, fill: "backwards" },
+        {
+          duration: reduced ? 120 : 360,
+          delay: reduced ? 0 : i * 22,
+          easing: EASE,
+          fill: "backwards",
+        },
       );
     });
     // chars derives from text
@@ -367,7 +396,15 @@ function Roll({ text, reduced }: { text: string; reduced: boolean }) {
   );
 }
 
-function Crumb({ appear, reduced, children }: { appear: boolean; reduced: boolean; children: ReactNode }) {
+function Crumb({
+  appear,
+  reduced,
+  children,
+}: {
+  appear: boolean;
+  reduced: boolean;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLLIElement>(null);
   useLayoutEffect(() => {
     if (!appear) return;
@@ -391,13 +428,18 @@ function Crumb({ appear, reduced, children }: { appear: boolean; reduced: boolea
 }
 
 function hueOf(p: Part) {
-  return p.branch >= 0 && p.branch < SERIES ? `var(--sb-series-${p.branch + 1})` : "var(--sb-ink)";
+  return p.branch >= 0 && p.branch < SERIES
+    ? `var(--sb-series-${p.branch + 1})`
+    : "var(--sb-ink)";
 }
 
 function paintVars(p: Part) {
   const mix = Number((100 * 0.7 ** Math.max(0, p.depth - 1)).toFixed(1));
   const hue = hueOf(p);
-  return { "--hue": hue, "--fill": `color-mix(in oklab, ${hue} ${mix}%, var(--sb-surface))` } as CSSProperties;
+  return {
+    "--hue": hue,
+    "--fill": `color-mix(in oklab, ${hue} ${mix}%, var(--sb-surface))`,
+  } as CSSProperties;
 }
 
 export function Sunburst({
@@ -452,10 +494,12 @@ export function Sunburst({
     onFocusChange?.(p.id);
   };
 
-  const shareOf = (p: Part, of: Part) => `${percent(p.value, of.value)} of ${of === root ? "total" : of.label}`;
+  const shareOf = (p: Part, of: Part) =>
+    `${percent(p.value, of.value)} of ${of === root ? "total" : of.label}`;
   const pathOf = (p: Part) => {
     const names: string[] = [];
-    for (let q: Part | null = p; q && q !== root; q = q.parent) names.unshift(q.label);
+    for (let q: Part | null = p; q && q !== root; q = q.parent)
+      names.unshift(q.label);
     return names;
   };
 
@@ -494,7 +538,9 @@ export function Sunburst({
       const cs = getComputedStyle(sample);
       ctx.font = `${cs.fontWeight} ${LABEL_SIZE}px ${cs.fontFamily}`;
       const spacing = parseFloat(cs.letterSpacing) || 0;
-      engine.textW = parts.map((p) => ctx.measureText(p.label).width + spacing * p.label.length);
+      engine.textW = parts.map(
+        (p) => ctx.measureText(p.label).width + spacing * p.label.length,
+      );
     };
     measure();
     document.fonts?.ready.then(() => {
@@ -512,7 +558,11 @@ export function Sunburst({
   // Zoom and dataset changes: every arc swings to its place around the centre.
   useLayoutEffect(() => {
     engine.size = size;
-    engine.retarget(parts, layout(parts, centre, levels, size / 2), mounted.current);
+    engine.retarget(
+      parts,
+      layout(parts, centre, levels, size / 2),
+      mounted.current,
+    );
   }, [engine, parts, centre, levels, size]);
 
   useLayoutEffect(() => {
@@ -528,7 +578,10 @@ export function Sunburst({
     legendHeight.current = to;
     if (!mounted.current || reduced) return;
     if (from >= 0 && from !== to) {
-      box.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 420, easing: EASE });
+      box.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+        duration: 420,
+        easing: EASE,
+      });
     }
     box.querySelectorAll("li").forEach((li, i) =>
       li.animate(
@@ -574,7 +627,8 @@ export function Sunburst({
       if (highlight?.via === "pointer") setHighlight(null);
       return;
     }
-    if (highlight?.id !== p.id || highlight.via !== "pointer") setHighlight({ id: p.id, via: "pointer" });
+    if (highlight?.id !== p.id || highlight.via !== "pointer")
+      setHighlight({ id: p.id, via: "pointer" });
     const box = ringRef.current!.getBoundingClientRect();
     placeTip(e.clientX - box.left, e.clientY - box.top);
   };
@@ -649,7 +703,12 @@ export function Sunburst({
   }, [lit, highlight?.via, centre, size]);
 
   const onRingFocus = (e: ReactFocusEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget && e.currentTarget.matches(":focus-visible") && !lit) keyTo(firstChild(centre));
+    if (
+      e.target === e.currentTarget &&
+      e.currentTarget.matches(":focus-visible") &&
+      !lit
+    )
+      keyTo(firstChild(centre));
   };
 
   const onRingBlur = () => {
@@ -701,7 +760,11 @@ export function Sunburst({
                   {p.label}
                 </span>
               ) : (
-                <button type="button" className={styles.crumbButton} onClick={() => zoomTo(p)}>
+                <button
+                  type="button"
+                  className={styles.crumbButton}
+                  onClick={() => zoomTo(p)}
+                >
                   {p.label}
                 </button>
               )}
@@ -748,7 +811,15 @@ export function Sunburst({
                   }}
                   className={styles.arc}
                   data-order={p.order}
-                  data-state={!lit ? undefined : p === lit ? "active" : isAncestor(p, lit) ? "path" : "dim"}
+                  data-state={
+                    !lit
+                      ? undefined
+                      : p === lit
+                        ? "active"
+                        : isAncestor(p, lit)
+                          ? "path"
+                          : "dim"
+                  }
                   style={paintVars(p)}
                 />
               ),
@@ -791,7 +862,11 @@ export function Sunburst({
             className={styles.center}
             style={{ width: `${HOLE * 100}%` }}
             tabIndex={-1}
-            aria-label={centre.parent ? `${centre.label}, zoom out to ${centre.parent.label}` : centre.label}
+            aria-label={
+              centre.parent
+                ? `${centre.label}, zoom out to ${centre.parent.label}`
+                : centre.label
+            }
             data-out={centre.parent ? "true" : undefined}
             onClick={zoomOut}
           >
@@ -810,17 +885,29 @@ export function Sunburst({
             )}
           </button>
 
-          <div ref={tipRef} className={styles.tooltip} aria-hidden="true" data-show={tip ? "true" : undefined}>
+          <div
+            ref={tipRef}
+            className={styles.tooltip}
+            aria-hidden="true"
+            data-show={tip ? "true" : undefined}
+          >
             {tip && tipParent && (
               <>
-                <p className={styles.tipTitle}>{tipParent === root ? root.label : pathOf(tipParent).join(" / ")}</p>
+                <p className={styles.tipTitle}>
+                  {tipParent === root
+                    ? root.label
+                    : pathOf(tipParent).join(" / ")}
+                </p>
                 <p className={styles.tipValue}>
                   <span>{tip.label}</span>
-                  <span className={styles.tipAmount}>{formatValue(tip.value)}</span>
+                  <span className={styles.tipAmount}>
+                    {formatValue(tip.value)}
+                  </span>
                 </p>
                 <p className={styles.tipNote}>
                   {shareOf(tip, tipParent)}
-                  {tipParent !== root && `, ${percent(tip.value, root.value)} of total`}
+                  {tipParent !== root &&
+                    `, ${percent(tip.value, root.value)} of total`}
                 </p>
               </>
             )}
@@ -829,7 +916,11 @@ export function Sunburst({
 
         {legend && (
           <div ref={legendRef} className={styles.legendBox}>
-            <ul className={styles.legend} aria-label={`${centre.label}, parts`} data-lit={activeRow ? "true" : undefined}>
+            <ul
+              className={styles.legend}
+              aria-label={`${centre.label}, parts`}
+              data-lit={activeRow ? "true" : undefined}
+            >
               {centre.children.map((c) => (
                 <li key={c.id}>
                   <button
@@ -839,8 +930,12 @@ export function Sunburst({
                     data-active={c === activeRow || undefined}
                     aria-label={`${c.label}, ${formatValue(c.value)}, ${percent(c.value, centre.value)} of ${centre.label}${c.children.length ? ". Zoom in" : ""}`}
                     onClick={() => c.children.length && zoomTo(c)}
-                    onPointerEnter={() => setHighlight({ id: c.id, via: "legend" })}
-                    onPointerLeave={() => highlight?.via === "legend" && setHighlight(null)}
+                    onPointerEnter={() =>
+                      setHighlight({ id: c.id, via: "legend" })
+                    }
+                    onPointerLeave={() =>
+                      highlight?.via === "legend" && setHighlight(null)
+                    }
                     onFocus={() => setHighlight({ id: c.id, via: "legend" })}
                     onBlur={() => setHighlight(null)}
                   >

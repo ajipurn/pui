@@ -12,7 +12,7 @@ import {
 } from "motion/react";
 import { X as Xmark } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
-import "../lib/arc-foundation.css";
+import "../lib/pui-foundation.css";
 import styles from "./tag-input.module.css";
 
 export interface TagInputProps {

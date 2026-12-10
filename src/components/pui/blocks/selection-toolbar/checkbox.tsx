@@ -1,6 +1,6 @@
 import { motion, useReducedMotion, type Transition } from "motion/react";
 import { motionTokens } from "../../lib/motion-tokens";
-import "../../lib/arc-foundation.css";
+import "../../lib/pui-foundation.css";
 import styles from "./checkbox.module.css";
 
 interface CheckboxProps {
@@ -17,7 +17,12 @@ export function Checkbox({ checked, onCheckedChange, label }: CheckboxProps) {
     ? { duration: 0 }
     : {
         ...motionTokens.spring.snappy,
-        opacity: { duration: checked ? motionTokens.duration.instant : motionTokens.duration.fast, ease: motionTokens.ease.standard },
+        opacity: {
+          duration: checked
+            ? motionTokens.duration.instant
+            : motionTokens.duration.fast,
+          ease: motionTokens.ease.standard,
+        },
       };
   return (
     <div className={styles.field}>
@@ -37,10 +42,17 @@ export function Checkbox({ checked, onCheckedChange, label }: CheckboxProps) {
           <motion.span
             className={styles.fill}
             initial={false}
-            animate={checked ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
+            animate={
+              checked ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }
+            }
             transition={transition}
           />
-          <svg className={styles.mark} viewBox="0 0 18 18" fill="none" focusable="false">
+          <svg
+            className={styles.mark}
+            viewBox="0 0 18 18"
+            fill="none"
+            focusable="false"
+          >
             <motion.path
               stroke="currentColor"
               strokeWidth="1.75"
@@ -48,7 +60,11 @@ export function Checkbox({ checked, onCheckedChange, label }: CheckboxProps) {
               strokeLinejoin="round"
               d="M4.25 9.25 L7.25 12.25 L13.75 5.75"
               initial={false}
-              animate={checked ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+              animate={
+                checked
+                  ? { pathLength: 1, opacity: 1 }
+                  : { pathLength: 0, opacity: 0 }
+              }
               transition={transition}
             />
           </svg>
