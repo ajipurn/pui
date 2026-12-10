@@ -1,58 +1,69 @@
 # Third-party notices
 
+pui includes code from the following project.
+
 ## Arc UI
 
-These pui files come from the free, open-source items of Arc UI (https://uiarc.dev), installed from its public registry at `https://uiarc.dev/r/<name>.json`. Each file keeps a `From Arc UI` header comment pointing here; the comment's second line names what pui changed.
+- Source: https://uiarc.dev (the free component library and its registry items, `https://uiarc.dev/r/<name>.json`)
+- License: MIT, as published at https://uiarc.dev/license
 
-- `src/components/pui/action-swap/`
-- `src/components/pui/badge/`
-- `src/components/pui/breadcrumb/`
-- `src/components/pui/button/`
-- `src/components/pui/calendar/`
-- `src/components/pui/checkbox/`
-- `src/components/pui/chip-group/`
-- `src/components/pui/color-picker/`
-- `src/components/pui/combobox/`
-- `src/components/pui/date-picker/`
-- `src/components/pui/date-range-picker/`
-- `src/components/pui/dropdown-menu/`
-- `src/components/pui/elastic-slider/`
-- `src/components/pui/expanding-search/`
-- `src/components/pui/file-dropzone/`
-- `src/components/pui/hold-to-confirm/`
-- `src/components/pui/inline-edit/`
-- `src/components/pui/input/`
-- `src/components/pui/lib/`
-- `src/components/pui/morph-select/`
-- `src/components/pui/motion-tokens.ts`
-- `src/components/pui/multi-select/`
-- `src/components/pui/number-field/`
-- `src/components/pui/pagination/`
-- `src/components/pui/password-field/`
-- `src/components/pui/password-strength/`
-- `src/components/pui/radio-group/`
-- `src/components/pui/rating/`
-- `src/components/pui/rich-text-editor/`
-- `src/components/pui/ruler-slider/`
-- `src/components/pui/search-field/`
-- `src/components/pui/segmented-control/`
-- `src/components/pui/select/`
-- `src/components/pui/signature-pad/`
-- `src/components/pui/sortable-data-table/`
-- `src/components/pui/swipe-actions/`
-- `src/components/pui/switch/`
-- `src/components/pui/tag-input/`
-- `src/components/pui/text-morph/`
-- `src/components/pui/textarea/`
-- `src/components/pui/toggle-group/`
-- `src/components/pui/user-menu/`
+Every file copied from Arc UI starts with the comment `From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.` The line after it names what pui changed, such as Arc's tokens renamed to `--pui-*` or a keyboard focus outline. pui also renames Arc's shared files: `arc-foundation.css` is `lib/pui-foundation.css` and `arc-provider.tsx` is `lib/pui-provider.tsx`. Those files are in these folders under `src/components/pui/`:
 
-They are used under the MIT License:
+- `action-swap/`
+- `badge/`
+- `breadcrumb/`
+- `button/`
+- `calendar/`
+- `checkbox/`
+- `chip-group/`
+- `color-picker/`
+- `combobox/`
+- `date-picker/`
+- `date-range-picker/`
+- `dropdown-menu/`
+- `elastic-slider/`
+- `expanding-search/`
+- `file-dropzone/`
+- `hold-to-confirm/`
+- `inline-edit/`
+- `input/`
+- `morph-select/`
+- `multi-select/`
+- `number-field/`
+- `pagination/`
+- `password-field/`
+- `password-strength/`
+- `radio-group/`
+- `rating/`
+- `rich-text-editor/`
+- `ruler-slider/`
+- `search-field/`
+- `segmented-control/`
+- `select/`
+- `signature-pad/`
+- `sortable-data-table/`
+- `swipe-actions/`
+- `switch/`
+- `tag-input/`
+- `text-morph/`
+- `textarea/`
+- `toggle-group/`
+- `user-menu/`
 
-```
+and these shared files under `src/components/pui/`:
+
+- `lib/motion-tokens.ts`
+- `lib/pui-foundation.css`
+- `lib/pui-provider.tsx`
+- `lib/use-today.ts`
+- `motion-tokens.ts`
+
+The built package carries the same code in `dist/`.
+
+```text
 MIT License
 
-Copyright (c) 2026 Arc
+Copyright (c) 2026 Elia Kuratli
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
