@@ -1,9 +1,10 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui measures the column widths again once a loading web font arrives.
+// pui measures the column widths again once a loading web font arrives, and adds DataTable (at the end), a grid for app lists drawn with this table's look.
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type {
+  InputHTMLAttributes,
   KeyboardEvent,
   MouseEvent as ReactMouseEvent,
   ReactNode,
@@ -209,6 +210,7 @@ function SelectBox({
   reduced,
   onToggle,
   inputRef,
+  input,
 }: {
   checked: boolean;
   mixed?: boolean;
@@ -217,6 +219,8 @@ function SelectBox({
   reduced: boolean;
   onToggle: (extend: boolean) => void;
   inputRef?: RefObject<HTMLInputElement | null>;
+  /** pui: more attributes for the checkbox (DataTable's disabled boxes, tab order and labels). */
+  input?: InputHTMLAttributes<HTMLInputElement>;
 }) {
   const local = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? local;
@@ -237,6 +241,7 @@ function SelectBox({
         checked={checked}
         aria-label={label}
         data-nav={nav}
+        {...input}
         onChange={(event) =>
           onToggle((event.nativeEvent as MouseEvent).shiftKey === true)
         }
@@ -838,6 +843,543 @@ export function SortableDataTable<T extends Record<string, unknown>>({
       <p className={styles.srOnly} role="status">
         {announcement}
       </p>
+    </div>
+  );
+}
+
+// pui: everything below is pui's DataTable, not Arc's.
+
+export type SortValue = string | number | boolean | Date | null | undefined;
+
+export type DataTableColumn<T> = {
+  key: string;
+  header: ReactNode;
+  cell: (row: T) => ReactNode;
+  /** Right-aligns the column, header included, with tabular numerals. */
+  numeric?: boolean;
+  /** The first press on the header sorts this way; the next turns it over. A cost or a date may start "desc". */
+  firstSort?: SortDirection;
+  /** The cell that names its row (the row's label and its checkbox's); the first column unless one says so. */
+  rowHeader?: boolean;
+  /** Classes on the column's header and cells, for width or truncation. */
+  className?: string;
+} & (
+  | {
+      /** The header sorts the rows here by this value: text numeric-aware and case-insensitive, empty values last, ties in the given order. */
+      sortValue: (row: T) => SortValue;
+      sortable?: never;
+    }
+  | {
+      sortValue?: never;
+      /** The header sorts, but the rows stay in the order given: the caller sorts them (on the server) from `onSortChange`. */
+      sortable?: boolean;
+    }
+);
+
+type DataTableRowKey<T> = [T] extends [{ id: string | number }]
+  ? {
+      /** A row's id, for selection and React keys. Defaults to `row.id`. */
+      rowKey?: (row: T) => string;
+    }
+  : { rowKey: (row: T) => string };
+
+type DataTableSelection<T> =
+  | {
+      /** Ticked row ids. Ids not among the rows (ticked on another page) stay ticked. Adds a checkbox column. */
+      selectedKeys: ReadonlySet<string>;
+      onSelectionChange: (keys: Set<string>) => void;
+      /** Rows it returns false for get no tick; they still open. */
+      canSelect?: (row: T) => boolean;
+    }
+  | {
+      selectedKeys?: undefined;
+      onSelectionChange?: undefined;
+      canSelect?: undefined;
+    };
+
+export type DataTableProps<T> = {
+  columns: readonly DataTableColumn<T>[];
+  /** The rows, in the order the caller wants them unless a `sortValue` column is sorted. `undefined` while they load. */
+  rows: readonly T[] | undefined;
+  "aria-label": string;
+  /** What typing a row's first letters matches; defaults to the row's text. */
+  rowLabel?: (row: T) => string;
+  /** Skeleton rows while there are no rows yet; stale rows dim after that. */
+  loading?: boolean;
+  skeletonRows?: number;
+  /** Shown alone, without headers, when there are no rows and nothing is loading. */
+  empty?: ReactNode;
+  /** Controls the sort; without it the table keeps its own, starting at `defaultSort`. */
+  sort?: SortState | null;
+  defaultSort?: SortState | null;
+  onSortChange?: (sort: SortState) => void;
+  /** Click or Enter opens a row. With a selection, a click opens it until a row is ticked, then ticks rows. */
+  onRowAction?: (row: T) => void;
+  className?: string;
+} & DataTableRowKey<T> &
+  DataTableSelection<T>;
+
+const isBlank = (value: SortValue) =>
+  value == null ||
+  value === "" ||
+  (typeof value === "number" && Number.isNaN(value)) ||
+  (value instanceof Date && Number.isNaN(value.getTime()));
+
+function sortRows<T>(
+  rows: readonly T[],
+  value: (row: T) => SortValue,
+  direction: SortDirection,
+): T[] {
+  const sign = direction === "asc" ? 1 : -1;
+  const keyed = rows.map((row, index) => ({ row, index, value: value(row) }));
+  const filled = keyed
+    .filter((entry) => !isBlank(entry.value))
+    .sort((a, b) => {
+      const left = a.value!;
+      const right = b.value!;
+      const result =
+        typeof left === "string" || typeof right === "string"
+          ? collator.compare(String(left), String(right))
+          : Number(left) - Number(right);
+      return sign * result || a.index - b.index;
+    });
+  return [...filled, ...keyed.filter((entry) => isBlank(entry.value))].map(
+    (entry) => entry.row,
+  );
+}
+
+// A click on one of these inside a row is theirs, not the row's.
+const CONTROLS =
+  "a, button, input, label, select, textarea, [role='button'], [role='link'], [contenteditable='true']";
+// Keys typed into these stay theirs.
+const EDITABLE =
+  "input:not([type='checkbox']), select, textarea, [contenteditable='true']";
+const idOf = (row: unknown) => String((row as { id?: unknown }).id);
+const cx = (...names: (string | false | undefined)[]) =>
+  names.filter(Boolean).join(" ") || undefined;
+
+/**
+ * A data grid for app lists, drawn with SortableDataTable's look.
+ *
+ * - The rows are one tab stop: ↑/↓, Home and End move between them, typing jumps to a row, ↑ from the first row
+ *   reaches the headers (←/→ between them, ↓ back). Enter or a click runs `onRowAction`.
+ * - `sortValue` columns sort here; `sortable` ones leave the order to the caller.
+ * - `selectedKeys` + `onSelectionChange` add checkboxes. A click (on a box, or on a row once a click there ticks)
+ *   ticks a row, a shift-click sets every row from the last one clicked the way the clicked one went, Shift+↑/↓ grows
+ *   or shrinks a range from where it started, Space ticks, Escape clears and ⌘A or Ctrl+A ticks the rows shown.
+ *   The header box ticks or clears the rows shown; ticks on other pages stay.
+ * - Rows that open or tick are pressed, not dragged: their text can't be selected with the mouse.
+ */
+export function DataTable<T>(props: DataTableProps<T>) {
+  const {
+    columns,
+    rows,
+    rowKey = idOf,
+    rowLabel,
+    loading = false,
+    skeletonRows = 5,
+    empty,
+    sort: sortProp,
+    defaultSort = null,
+    onSortChange,
+    selectedKeys,
+    onSelectionChange,
+    canSelect,
+    onRowAction,
+    className,
+    "aria-label": ariaLabel,
+  } = props;
+  const reduced = useReducedMotion() ?? false;
+  const uid = useId();
+  const tableRef = useRef<HTMLTableElement>(null);
+  // The row a shift-click or Shift+arrow range runs from. A click moves it; a keyboard range keeps it.
+  const anchor = useRef<string | null>(null);
+  const typed = useRef({ text: "", at: 0 });
+  const [ownSort, setOwnSort] = useState<SortState | null>(defaultSort);
+  const [focused, setFocused] = useState<string | null>(null);
+
+  const sort = sortProp !== undefined ? sortProp : ownSort;
+  const sortColumn = sort
+    ? columns.find((column) => column.key === sort.key)
+    : undefined;
+  const list = rows ?? [];
+  const shown =
+    sort && sortColumn?.sortValue
+      ? sortRows(list, sortColumn.sortValue, sort.direction)
+      : list;
+  const ids = shown.map(rowKey);
+  const skeleton = loading && shown.length === 0;
+  const rowHeader = (columns.find((column) => column.rowHeader) ?? columns[0])
+    ?.key;
+  // The one row Tab reaches: the last one focused while it is shown, else the first.
+  const tabStop = focused !== null && ids.includes(focused) ? focused : ids[0];
+
+  const selection =
+    selectedKeys && onSelectionChange
+      ? { keys: selectedKeys, change: onSelectionChange }
+      : null;
+  const pickable = new Set(
+    selection
+      ? ids.filter((_, index) => canSelect?.(shown[index]!) ?? true)
+      : [],
+  );
+  const order = ids.filter((id) => pickable.has(id));
+  const ticked = selection
+    ? order.filter((id) => selection.keys.has(id)).length
+    : 0;
+  const allTicked = order.length > 0 && ticked === order.length;
+
+  if (!skeleton && shown.length === 0)
+    return (
+      <>
+        {empty ?? (
+          <div className={cx(styles.wrapper, className)}>
+            <p className={styles.emptyState}>No rows to show</p>
+          </div>
+        )}
+      </>
+    );
+
+  const rowElement = (id: string) =>
+    tableRef.current?.querySelector<HTMLElement>(
+      `tbody tr[data-key="${CSS.escape(id)}"]`,
+    );
+  const headerControls = () => [
+    ...(tableRef.current?.querySelectorAll<HTMLElement>(
+      "thead button, thead input:not(:disabled)",
+    ) ?? []),
+  ];
+
+  function sortBy(column: DataTableColumn<T>) {
+    const next: SortState =
+      sort?.key === column.key
+        ? { key: column.key, direction: sort.direction === "asc" ? "desc" : "asc" }
+        : { key: column.key, direction: column.firstSort ?? "asc" };
+    if (sortProp === undefined) setOwnSort(next);
+    onSortChange?.(next);
+  }
+
+  /** `ids` ticked (`on`) or cleared; ids not shown keep their state. */
+  function tick(list: readonly string[], on: boolean) {
+    if (!selection) return;
+    const next = new Set(selection.keys);
+    for (const id of list) {
+      if (on) next.add(id);
+      else next.delete(id);
+    }
+    selection.change(next);
+  }
+
+  /** The rows that can be ticked from `from` to `to`, in the order shown; only `to` without a `from` shown. */
+  function span(from: string | null, to: string) {
+    const start = from === null ? -1 : ids.indexOf(from);
+    const end = ids.indexOf(to);
+    const range =
+      start < 0 || end < 0
+        ? [to]
+        : ids.slice(Math.min(start, end), Math.max(start, end) + 1);
+    return range.filter((id) => pickable.has(id));
+  }
+
+  function toggle(id: string, extend: boolean) {
+    if (!selection || !pickable.has(id)) return;
+    tick(extend ? span(anchor.current, id) : [id], !selection.keys.has(id));
+    anchor.current = id;
+  }
+
+  function tickAll(on: boolean) {
+    tick(order, on);
+    anchor.current = null;
+  }
+
+  /** Shift+↑/↓ from `from` to `to`: a range starts at `from`; heading back toward its start clears the row left behind. */
+  function extend(from: string, to: string) {
+    if (!selection) return;
+    if (anchor.current === null || !ids.includes(anchor.current))
+      anchor.current = from;
+    const start = ids.indexOf(anchor.current);
+    const at = ids.indexOf(from);
+    const back =
+      at !== start &&
+      Math.sign(ids.indexOf(to) - at) === Math.sign(start - at);
+    if (back && selection.keys.has(from)) tick([from], false);
+    else tick(span(anchor.current, to), true);
+  }
+
+  function press(
+    event: ReactMouseEvent<HTMLTableRowElement>,
+    row: T,
+    id: string,
+  ) {
+    const control = (event.target as Element).closest(CONTROLS);
+    if (control && event.currentTarget.contains(control)) return;
+    event.currentTarget.focus({ preventScroll: true });
+    if (onRowAction && (!pickable.has(id) || ticked === 0)) onRowAction(row);
+    else toggle(id, event.shiftKey);
+  }
+
+  /** Moves to the next row whose label starts with what was typed in the last moment. */
+  function seek(key: string, from: number) {
+    const now = performance.now();
+    const state = typed.current;
+    state.text = now - state.at > 700 ? key : state.text + key;
+    state.at = now;
+    const text = state.text.toLowerCase();
+    const label = (index: number) =>
+      (rowLabel
+        ? rowLabel(shown[index]!)
+        : (rowElement(ids[index]!)?.textContent ?? "")
+      )
+        .trim()
+        .toLowerCase();
+    // A new search starts after the focused row; a longer one may stay on it.
+    const first = state.text.length === 1 ? from + 1 : from;
+    for (let step = 0; step < ids.length; step++) {
+      const index = (first + step) % ids.length;
+      if (label(index).startsWith(text)) {
+        rowElement(ids[index]!)?.focus();
+        return;
+      }
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTableElement>) {
+    const target = event.target as HTMLElement;
+    if (target.closest(EDITABLE)) return;
+    const command = event.metaKey || event.ctrlKey;
+    if (selection && event.key === "Escape" && ticked > 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      tickAll(false);
+      return;
+    }
+    if (selection && command && !event.altKey && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      tickAll(true);
+      return;
+    }
+    if (command || event.altKey) return;
+    const tr = target.closest<HTMLElement>("tbody tr[data-key]");
+    if (!tr) {
+      const controls = headerControls();
+      const at = controls.indexOf(target);
+      if (at < 0) return;
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (tabStop !== undefined) rowElement(tabStop)?.focus();
+        return;
+      }
+      const next = (
+        {
+          ArrowRight: at + 1,
+          ArrowLeft: at - 1,
+          Home: 0,
+          End: controls.length - 1,
+        } as Record<string, number>
+      )[event.key];
+      if (next === undefined || !controls[next]) return;
+      event.preventDefault();
+      controls[next].focus();
+      return;
+    }
+    const id = tr.dataset.key ?? "";
+    const at = ids.indexOf(id);
+    if (at < 0) return;
+    const onRow = target === tr;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const to = at + (event.key === "ArrowDown" ? 1 : -1);
+      if (to < 0) {
+        if (!event.shiftKey) headerControls()[0]?.focus();
+        return;
+      }
+      if (to >= ids.length) return;
+      if (event.shiftKey) extend(id, ids[to]!);
+      rowElement(ids[to]!)?.focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      rowElement(ids[event.key === "Home" ? 0 : ids.length - 1]!)?.focus();
+    } else if (event.key === "Enter" && onRow) {
+      event.preventDefault();
+      if (onRowAction) onRowAction(shown[at]!);
+      else toggle(id, event.shiftKey);
+    } else if (event.key === " " && onRow && pickable.has(id)) {
+      event.preventDefault();
+      toggle(id, event.shiftKey);
+    } else if (event.key.length === 1 && event.key !== " ") {
+      seek(event.key, at);
+    }
+  }
+
+  const boxes = selection !== null && !skeleton;
+  const columnCells = (column: DataTableColumn<T>, index: number) => ({
+    className: column.className,
+    "data-primary": index === 0 || undefined,
+    "data-sorted": sort?.key === column.key || undefined,
+    "data-numeric": column.numeric || undefined,
+  });
+
+  return (
+    <div
+      className={cx(styles.wrapper, className)}
+      aria-busy={loading || undefined}
+      data-busy={(loading && !skeleton) || undefined}
+    >
+      <div className={styles.scroller}>
+        <table
+          ref={tableRef}
+          role="grid"
+          aria-label={ariaLabel}
+          aria-multiselectable={selection ? true : undefined}
+          className={cx(styles.table, styles.grid)}
+          data-selectable={selection ? "" : undefined}
+          data-actions={onRowAction ? "" : undefined}
+          onKeyDown={onKeyDown}
+        >
+          <thead role="rowgroup">
+            <tr role="row">
+              {selection ? (
+                <th
+                  scope="col"
+                  role="columnheader"
+                  className={styles.selectCell}
+                >
+                  {boxes ? (
+                    <SelectBox
+                      checked={allTicked}
+                      mixed={ticked > 0 && !allTicked}
+                      label="Select all rows"
+                      nav="head"
+                      reduced={reduced}
+                      onToggle={() => tickAll(!allTicked)}
+                      input={{ disabled: order.length === 0 }}
+                    />
+                  ) : null}
+                </th>
+              ) : null}
+              {columns.map((column, index) => {
+                const active = sort?.key === column.key;
+                const sortable = Boolean(column.sortValue || column.sortable);
+                return (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    role="columnheader"
+                    {...columnCells(column, index)}
+                    data-sortable={sortable || undefined}
+                    aria-sort={
+                      !sortable
+                        ? undefined
+                        : active
+                          ? sort.direction === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                    }
+                  >
+                    {sortable ? (
+                      <button
+                        className={styles.sortButton}
+                        type="button"
+                        onClick={() => sortBy(column)}
+                      >
+                        <span className={styles.sortInner}>
+                          <span>{column.header}</span>
+                          <SortGlyph
+                            active={active}
+                            descending={active && sort.direction === "desc"}
+                            reduced={reduced}
+                          />
+                        </span>
+                      </button>
+                    ) : (
+                      column.header
+                    )}
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody
+            role="rowgroup"
+            onFocus={(event) => {
+              const tr = (event.target as Element).closest("tbody tr[data-key]");
+              if (tr) setFocused(tr.getAttribute("data-key"));
+            }}
+          >
+            {skeleton
+              ? Array.from({ length: skeletonRows }, (_, index) => (
+                  <tr key={index} role="row" data-skeleton="">
+                    {selection ? (
+                      <td role="gridcell" className={styles.selectCell} />
+                    ) : null}
+                    {columns.map((column, columnIndex) => (
+                      <td
+                        key={column.key}
+                        role="gridcell"
+                        {...columnCells(column, columnIndex)}
+                      >
+                        <span className={styles.skeletonBar} aria-hidden="true" />
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              : shown.map((row, index) => {
+                  const id = ids[index]!;
+                  const canTick = pickable.has(id);
+                  const on = canTick && selection!.keys.has(id);
+                  const labelId = `${uid}-${index}`;
+                  return (
+                    <tr
+                      key={id}
+                      role="row"
+                      data-key={id}
+                      tabIndex={id === tabStop ? 0 : -1}
+                      aria-labelledby={labelId}
+                      aria-selected={canTick ? on : undefined}
+                      data-selected={on || undefined}
+                      onClick={(event) => press(event, row, id)}
+                      // A shift-click ticks a range; it shouldn't also select the text between the rows.
+                      onMouseDown={(event) => {
+                        if (selection && event.shiftKey) event.preventDefault();
+                      }}
+                    >
+                      {selection ? (
+                        <td role="gridcell" className={styles.selectCell}>
+                          <SelectBox
+                            checked={on}
+                            label="Select"
+                            nav="row"
+                            reduced={reduced}
+                            onToggle={(shift) => {
+                              toggle(id, shift);
+                              rowElement(id)?.focus({ preventScroll: true });
+                            }}
+                            input={{
+                              id: `${labelId}-select`,
+                              "aria-labelledby": `${labelId}-select ${labelId}`,
+                              tabIndex: -1,
+                              disabled: !canTick,
+                            }}
+                          />
+                        </td>
+                      ) : null}
+                      {columns.map((column, columnIndex) => (
+                        <td
+                          key={column.key}
+                          id={column.key === rowHeader ? labelId : undefined}
+                          role={column.key === rowHeader ? "rowheader" : "gridcell"}
+                          {...columnCells(column, columnIndex)}
+                        >
+                          {column.cell(row)}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

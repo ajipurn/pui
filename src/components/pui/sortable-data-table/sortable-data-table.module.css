@@ -119,3 +119,36 @@
 @keyframes stripFade { to { opacity: 1; } }
 /* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the sort buttons draw their own (the checkboxes already outline their visible box). */
 .sortButton:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+
+/* pui: everything below serves pui's DataTable (a .table that is also a .grid), not Arc's component. */
+.grid { --grid-ring: var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); --grid-ring-width: var(--pui-focus-outline-width, 2px); }
+.grid tbody tr { outline: none; }
+.grid[data-actions] tbody tr:not([data-skeleton]) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Rows that open or tick are pressed, not dragged. */
+.grid:is([data-actions], [data-selectable]) tbody tr { -webkit-user-select: none; user-select: none; }
+/* The focused row rings inside its cells, which stay opaque; the edge cells close the ring. */
+.grid tbody tr:focus-visible td { --ring-left: 0px; --ring-right: 0px; box-shadow: inset var(--ring-left) 0 0 var(--grid-ring), inset calc(-1 * var(--ring-right)) 0 0 var(--grid-ring), inset 0 var(--grid-ring-width) 0 var(--grid-ring), inset 0 calc(-1 * var(--grid-ring-width)) 0 var(--grid-ring); }
+.grid tbody tr:focus-visible td:first-child { --ring-left: var(--grid-ring-width); }
+.grid tbody tr:focus-visible td:last-child { --ring-right: var(--grid-ring-width); }
+/* Stale rows while the next ones load: dimmed after a beat, so a quick answer never flashes. */
+.grid tbody { transition: opacity var(--pui-duration-standard) var(--pui-ease-standard); }
+.wrapper[data-busy] .grid tbody { opacity: .55; transition-delay: 120ms; }
+.skeletonBar { display: block; width: 60%; min-width: 48px; max-width: 160px; height: 12px; border-radius: 6px; background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); animation: skeletonPulse 1.6s var(--pui-ease-in-out) infinite; }
+.table td[data-numeric] .skeletonBar { width: 48px; min-width: 0; margin-left: auto; }
+.selectInput:disabled, .selectHit:has(.selectInput:disabled) { cursor: not-allowed; }
+.selectInput:disabled + .selectBox { opacity: .45; }
+.emptyState { display: grid; min-height: 120px; margin: 0; padding: var(--pui-space-6) var(--pui-space-4); place-items: center; color: var(--pui-text-muted); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); text-align: center; }
+@media (hover: hover) and (pointer: fine) {
+  .grid tbody tr[data-skeleton]:hover td { --cell-fill: var(--cell-base); }
+  .selectHit:hover .selectInput:disabled + .selectBox:not([data-on]) { border-color: var(--pui-border-strong); }
+}
+@media (max-width: 620px) {
+  /* Rows fold into flex lines here, so the ring goes on the row. */
+  .grid tbody tr:focus-visible { box-shadow: inset 0 0 0 var(--grid-ring-width) var(--grid-ring); }
+  .grid tbody tr:focus-visible td { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeletonBar { animation: none; }
+  .grid tbody { transition: none; }
+}
+@keyframes skeletonPulse { 50% { opacity: .5; } }
