@@ -1,0 +1,5 @@
+/* The uiarc preview's stage for this demo, measured from its rendered DOM: the field sits in a 360px lane near the top, with room below for results. */
+.stage { display: grid; width: 100%; min-height: 440px; gap: 16px; padding: 72px 16px 20px; align-content: start; justify-items: center; }
+.lane { width: min(100%, 360px); }
+/* The status line keeps one line of height while empty, so choosing a result never moves the stage. */
+.status { display: grid; min-height: 1.4em; margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-sm); text-align: center; }
