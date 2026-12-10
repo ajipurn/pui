@@ -39,3 +39,15 @@
 .trigger:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
 /* pui: the menu renders in a portal on <body>, where Arc's pages set the body type; pui's page does not, so the menu sets Arc's body type itself. */
 .content { font-family: var(--pui-font-body); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
+/* pui: error copy sits under the trigger like the hint, in the danger colour, and the trigger's border stays danger through hover, press and open. */
+.error { color: var(--pui-danger); font-size: var(--pui-text-xs); }
+.trigger[aria-invalid="true"]:not([data-disabled]) { border-color: var(--pui-danger); }
+/* pui: sizes step the height through --pui-control-height-*; md is Arc's trigger. The two small sizes tighten the radius, padding and chevron to fit. */
+.xs { min-height: var(--pui-control-height-xs); gap: var(--pui-space-2); padding: 0 var(--pui-space-2); border-radius: calc(var(--pui-radius-control) - 4px); font-size: var(--pui-text-xs); }
+.sm { min-height: var(--pui-control-height-sm); border-radius: calc(var(--pui-radius-control) - 2px); }
+.lg { min-height: var(--pui-control-height-lg); border-radius: calc(var(--pui-radius-control) + 2px); }
+.xs .chevron svg { width: 12px; height: 12px; }
+.sm .chevron svg { width: 14px; height: 14px; }
+/* pui: an option with a description stacks it under the label as a muted second line, and the row grows to fit, like Combobox's renderOption rows. The check stays centred on the row. */
+.described { flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 6px; }
+.optionHint { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }

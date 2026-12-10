@@ -1,18 +1,27 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: Arc tokens carry the --pui- prefix in the stylesheet.
+// pui: adds hideLabel (the label stays for screen readers) and size (xs, sm, md, lg); md is Arc's field.
 "use client";
 
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./input.module.css";
 
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  label: string;
+// pui: `size` is the control height, so the native `size` attribute (a width in characters) is not taken.
+export interface InputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "size"
+> {
+  label: ReactNode;
+  /** pui: hides the label visually; screen readers still announce it. */
+  hideLabel?: boolean;
   description?: string;
   error?: string;
+  /** pui: control height from --pui-control-height-*. */
+  size?: "xs" | "sm" | "md" | "lg";
 }
 
 /* Digits roll up when a number grows and down when it shrinks; `custom` hands the latest direction to digits already leaving. */
@@ -243,7 +252,16 @@ function MessageRow({
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, description, error, id, className, ...props },
+  {
+    label,
+    hideLabel = false,
+    description,
+    error,
+    size = "md",
+    id,
+    className,
+    ...props
+  },
   ref,
 ) {
   const generatedId = useId();
@@ -255,14 +273,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     undefined;
   return (
     <div className={styles.field}>
-      <label className={styles.label} htmlFor={controlId}>
+      <label
+        className={hideLabel ? styles.srOnly : styles.label}
+        htmlFor={controlId}
+      >
         {label}
       </label>
       <input
         {...props}
         id={controlId}
         ref={ref}
-        className={[styles.input, className].filter(Boolean).join(" ")}
+        className={[styles.input, styles[size], className]
+          .filter(Boolean)
+          .join(" ")}
         aria-invalid={error ? true : props["aria-invalid"]}
         aria-describedby={describedBy}
       />

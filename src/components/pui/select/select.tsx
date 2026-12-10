@@ -1,9 +1,11 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: the stylesheet gives the trigger its surroundings' tracking and its own keyboard focus outline, and the portal menu Arc's body type.
+// pui: adds hideLabel (the label stays for screen readers), error, and size (xs, sm, md, lg); md is Arc's trigger.
+// pui: an option may carry a description, a second line in the list that the option reads as its description; the trigger shows the label only.
 "use client";
 
 import { forwardRef, useId, useState } from "react";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Variants } from "motion/react";
@@ -12,16 +14,31 @@ import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./select.module.css";
 
+export interface SelectOption {
+  value: string;
+  /** The option's name, its typeahead text, and what the trigger shows. */
+  label: string;
+  /** pui: a muted second line under the label in the list, read as the option's description. */
+  description?: ReactNode;
+  disabled?: boolean;
+}
+
 export interface SelectProps extends Omit<
   ComponentPropsWithoutRef<typeof SelectPrimitive.Root>,
   "children"
 > {
-  label: string;
+  label: ReactNode;
+  /** pui: hides the label visually; screen readers still announce it. */
+  hideLabel?: boolean;
   description?: string;
+  /** pui: marks the trigger invalid and shows this copy under it. */
+  error?: string;
+  /** pui: trigger height from --pui-control-height-*. */
+  size?: "xs" | "sm" | "md" | "lg";
   placeholder?: string;
   id?: string;
   className?: string;
-  options: { value: string; label: string; disabled?: boolean }[];
+  options: SelectOption[];
 }
 
 /** The shown value rolls in the direction of the list: a later option rises from below, an earlier one drops from above. */
@@ -66,7 +83,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
   function Select(
     {
       label,
+      hideLabel = false,
       description,
+      error,
+      size = "md",
       placeholder = "Select an option",
       options,
       id,
@@ -80,6 +100,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
     const generatedId = useId();
     const controlId = id ?? generatedId;
     const hintId = description ? `${controlId}-description` : undefined;
+    const errorId = error ? `${controlId}-error` : undefined;
     const reduceMotion = useReducedMotion();
     const [uncontrolledValue, setUncontrolledValue] = useState(
       rootProps.defaultValue ?? "",
@@ -96,7 +117,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 
     return (
       <div className={styles.field}>
-        <label htmlFor={controlId}>{label}</label>
+        <label
+          htmlFor={controlId}
+          className={hideLabel ? styles.srOnly : undefined}
+        >
+          {label}
+        </label>
         <SelectPrimitive.Root
           {...rootProps}
           disabled={disabled}
@@ -108,8 +134,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
           <SelectPrimitive.Trigger
             ref={ref}
             id={controlId}
-            aria-describedby={hintId}
-            className={[styles.trigger, className].filter(Boolean).join(" ")}
+            aria-describedby={
+              [hintId, errorId].filter(Boolean).join(" ") || undefined
+            }
+            aria-invalid={error ? true : undefined}
+            className={[styles.trigger, styles[size], className]
+              .filter(Boolean)
+              .join(" ")}
           >
             {/* Radix keeps the real value for assistive tech; the visible copy below animates between values. */}
             <span className={styles.srOnly}>
@@ -145,21 +176,37 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
                 <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
               </SelectPrimitive.ScrollUpButton>
               <SelectPrimitive.Viewport className={styles.viewport}>
-                {options.map((option) => (
-                  <SelectPrimitive.Item
-                    key={option.value}
-                    value={option.value}
-                    disabled={option.disabled}
-                    className={styles.item}
-                  >
-                    <SelectPrimitive.ItemText>
-                      {option.label}
-                    </SelectPrimitive.ItemText>
-                    <SelectPrimitive.ItemIndicator className={styles.indicator}>
-                      <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-                    </SelectPrimitive.ItemIndicator>
-                  </SelectPrimitive.Item>
-                ))}
+                {options.map((option, optionIndex) => {
+                  // pui: the description stays out of ItemText, so the option's name, typeahead and trigger copy stay the label.
+                  const optionHintId = option.description
+                    ? `${controlId}-option-${optionIndex}-description`
+                    : undefined;
+                  return (
+                    <SelectPrimitive.Item
+                      key={option.value}
+                      value={option.value}
+                      disabled={option.disabled}
+                      aria-describedby={optionHintId}
+                      className={
+                        optionHintId
+                          ? `${styles.item} ${styles.described}`
+                          : styles.item
+                      }
+                    >
+                      <SelectPrimitive.ItemText>
+                        {option.label}
+                      </SelectPrimitive.ItemText>
+                      {optionHintId && (
+                        <span id={optionHintId} className={styles.optionHint}>
+                          {option.description}
+                        </span>
+                      )}
+                      <SelectPrimitive.ItemIndicator className={styles.indicator}>
+                        <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+                      </SelectPrimitive.ItemIndicator>
+                    </SelectPrimitive.Item>
+                  );
+                })}
               </SelectPrimitive.Viewport>
               <SelectPrimitive.ScrollDownButton className={styles.scrollButton}>
                 <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -170,6 +217,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
         {description && (
           <span id={hintId} className={styles.hint}>
             {description}
+          </span>
+        )}
+        {error && (
+          <span id={errorId} className={styles.error} role="alert">
+            {error}
           </span>
         )}
       </div>

@@ -1,14 +1,17 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: Arc tokens carry the --pui- prefix in the stylesheet, which also restores the field's letter-spacing.
+// pui: adds hideLabel; the label stays for screen readers.
 "use client";
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
-import type { TextareaHTMLAttributes } from "react";
+import type { ReactNode, TextareaHTMLAttributes } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./textarea.module.css";
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label: string;
+  label: ReactNode;
+  /** pui: hides the label visually; screen readers still announce it. */
+  hideLabel?: boolean;
   description?: string;
   error?: string;
 }
@@ -239,7 +242,7 @@ function MessageRow({
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   function Textarea(
-    { label, description, error, id, className, ...props },
+    { label, hideLabel = false, description, error, id, className, ...props },
     ref,
   ) {
     const generatedId = useId();
@@ -248,7 +251,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const errorId = error ? `${controlId}-error` : undefined;
     return (
       <div className={styles.field}>
-        <label htmlFor={controlId}>{label}</label>
+        <label
+          htmlFor={controlId}
+          className={hideLabel ? styles.srOnly : undefined}
+        >
+          {label}
+        </label>
         <textarea
           {...props}
           id={controlId}

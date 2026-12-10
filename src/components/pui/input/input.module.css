@@ -22,3 +22,7 @@
 .column > span { display: inline-block; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .input { transition-duration: .01ms; } }
+/* pui: sizes step the height through --pui-control-height-*; md is Arc's field. Smaller fields take smaller type (never under the phone floor) and a tighter radius. */
+.xs { min-height: var(--pui-control-height-xs); padding: 0 var(--pui-space-2); border-radius: calc(var(--pui-radius-control) - 4px); font-size: max(var(--pui-text-xs), var(--pui-text-field-floor, 0px)); }
+.sm { min-height: var(--pui-control-height-sm); border-radius: calc(var(--pui-radius-control) - 2px); font-size: max(var(--pui-text-sm), var(--pui-text-field-floor, 0px)); }
+.lg { min-height: var(--pui-control-height-lg); border-radius: calc(var(--pui-radius-control) + 2px); }
