@@ -1,0 +1,10 @@
+/* The layout of the Textarea preview on uiarc.dev, read from its computed styles: a 620px column in the page's 15px body type, 430px tall,
+   the field 540px wide and centred, then a status row. The column stacks from the top behind a 101px spacer that centres the field at its
+   initial height, so dragging the resize grip grows the field downward and the grip keeps pace with the pointer. */
+.demo { display: grid; gap: 16px; align-content: start; width: min(620px, 100%); min-height: 430px; font-size: var(--pui-text-base); letter-spacing: -0.15px; line-height: 1.4; }
+.demo::before { content: ""; height: 101px; }
+.surface { display: grid; gap: 8px; justify-items: center; }
+.surface > * { width: min(540px, 100%); }
+/* The grip stops at 220px, so the tallest field still fits the 430px column. */
+.surface textarea { max-height: 220px; }
+.status { min-height: 18px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-align: center; }
