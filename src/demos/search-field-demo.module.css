@@ -1,0 +1,6 @@
+/* The uiarc preview's frame for input demos (previews-actions-inputs: preview, surface, status line), measured from its rendered DOM. */
+.preview { display: grid; width: min(100%, 620px); gap: 16px; }
+.surface { display: grid; gap: 8px; justify-items: center; }
+/* The search field sits 250px wide in the middle of the surface. */
+.surface > * { width: min(100%, 250px); }
+.status { min-height: 18px; color: var(--pui-text-muted); font-size: 12px; text-align: center; }

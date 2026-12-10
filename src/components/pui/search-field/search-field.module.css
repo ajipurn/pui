@@ -1,0 +1,24 @@
+/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: tokens carry the --pui- prefix; the pui rules at the end give the field and clear button their type and the clear button a keyboard focus outline. */
+.field { display: grid; gap: var(--pui-space-2); min-width: 0; }
+.field label { font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
+/* Focus darkens the border; the shell never changes size. */
+.shell { display: flex; min-height: var(--pui-control-height-md); align-items: center; gap: var(--pui-space-2); border: 1px solid var(--pui-border-strong); border-radius: var(--pui-radius-control); padding: 0 var(--pui-space-3); background: var(--pui-surface); transition: border-color var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .shell:hover:not(:focus-within) { border-color: var(--pui-foreground); } }
+.shell:focus-within { border-color: var(--pui-foreground); }
+/* The glass wakes up with the field: muted at rest, full contrast while searching. */
+.shell > svg { flex: 0 0 auto; color: var(--pui-text-muted); transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.shell:focus-within > svg, .shell[data-filled="true"] > svg { color: var(--pui-foreground); }
+.input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); outline: 0; }
+.input:focus-visible { outline: 0; }
+.input::placeholder { color: var(--pui-text-muted); }
+.input::-webkit-search-cancel-button { display: none; }
+.clearSlot { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; }
+.shell button { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border: 0; border-radius: var(--pui-radius-control); background: transparent; color: var(--pui-text-muted); transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .shell button:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } }
+@media (prefers-reduced-motion: reduce) { .shell, .shell > svg, .shell button { transition: none; } }
+/* pui: browsers give inputs and buttons their own padding, font, letter-spacing and cursor; Arc's pages reset them globally, so the field and clear button do it themselves. */
+.input { padding: 0; }
+.shell button { padding: 0; font: inherit; letter-spacing: inherit; cursor: pointer; }
+/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the clear button draws its own. */
+.shell button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
