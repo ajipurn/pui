@@ -1,23 +1,88 @@
-# pui
+<div align="center">
+  <img src=".github/assets/logo.svg" width="88" alt="" />
+  <h1>pui</h1>
+  <p>Animated React 19 components, blocks, and screens, each behind its own import path.</p>
+  <p>
+    <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5.9" />
+    <img src="https://img.shields.io/badge/Vite-7-646cff?logo=vite&logoColor=white" alt="Vite 7" />
+    <img src="https://img.shields.io/badge/motion-15-000000?logo=framer&logoColor=white" alt="motion 15" />
+    <img src="https://img.shields.io/badge/Bun-1-000000?logo=bun&logoColor=white" alt="Bun" />
+    <img src="https://img.shields.io/badge/license-private-lightgrey" alt="Private" />
+  </p>
+</div>
 
-pui is a private library of React 19 components for use in my own apps. It is never published, and `"private": true` in `package.json` makes `npm publish` refuse it.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/gallery-dark.png" />
+  <img src=".github/assets/gallery-light.png" alt="The pui gallery showing the Metric explorer block, with the component list in the sidebar" />
+</picture>
 
-## Build
+pui is a private component library for my own apps. Every component, block, and screen has a live page in the gallery, ships as `pui/<name>`, and brings its own CSS. pui is never published: `"private": true` in `package.json` makes `npm publish` refuse it.
 
-```sh
-bun install
-bun run build
-```
+## Contents
 
-`bun run build` writes `dist/<name>.js`, its CSS file, and `dist/<name>.d.ts` for every component, plus `dist/base.css`. Code that several entries share goes in `dist/chunks/`, and the Arc tokens they share go in `dist/arc-foundation.css`.
+- [Highlights](#highlights)
+- [Quick start](#quick-start)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Theming](#theming)
+- [Catalog](#catalog)
+- [Core controls](#core-controls)
+- [Development](#development)
+- [Releasing](#releasing)
+- [Credits and license](#credits-and-license)
 
-`bun run verify:package` packs pui, installs the tarball into a throwaway React app, and checks that every entry typechecks, builds, and brings its CSS into the app's bundle.
+## Highlights
 
-## Install in an app
+- **One import path per component.** `import { Button } from "pui/button"` loads the button, its CSS, and the tokens it reads. No global stylesheet is required.
+- **Motion with a reduced-motion path.** Components animate with [`motion`](https://motion.dev) and check `prefers-reduced-motion`.
+- **Light and dark themes.** Components follow the system setting, or a `dark` or `light` class on `<html>`.
+- **Tokens you can override.** Colours, radii, spacing, and timing are `--pui-*` custom properties with zero specificity, so a plain `:root` rule in your app wins.
+- **Typed entries.** Every entry ships a `.d.ts` file next to its JavaScript.
+- **A gallery for every entry.** `bun run dev` opens a page per component, block, and screen, with a preview, the source, and the import line.
 
-The app needs `react` and `react-dom` 19.
+## Quick start
 
-### From GitHub
+1. Install a release from GitHub. The machine needs SSH access to the repo:
+
+   ```sh
+   bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.1.0"
+   ```
+
+2. Import the base styles once, in your app's entry file:
+
+   ```tsx
+   import "pui/base.css";
+   ```
+
+3. Load Inter and Geist, for example from Google Fonts in `index.html`:
+
+   ```html
+   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&display=swap" />
+   ```
+
+4. Use a component:
+
+   ```tsx
+   import { SelectionToolbar } from "pui/selection-toolbar";
+
+   export function ProjectsBar({ selected, onDelete, clear }: { selected: string[]; onDelete: () => void; clear: () => void }) {
+     return (
+       <SelectionToolbar
+         count={selected.length}
+         noun="project"
+         onClear={clear}
+         actions={[{ label: "Delete", onClick: onDelete, destructive: true }]}
+       />
+     );
+   }
+   ```
+
+## Installation
+
+pui needs `react` and `react-dom` 19 in the app. Installing pui also installs its runtime dependencies: `motion`, `lucide-react`, and four Radix packages (see [Credits and license](#credits-and-license)).
+
+### From a GitHub release
 
 pui lives in the private repo `ajipurn/pui`. Each release is a tag such as `v0.1.0`, whose commit holds the built `dist`. Install a release over SSH:
 
@@ -25,46 +90,118 @@ pui lives in the private repo `ajipurn/pui`. Each release is a tag such as `v0.1
 bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.1.0"
 ```
 
-The machine needs an SSH key that can read the repo (`ssh -T git@github.com` should greet you). An `https://` or `github:` URL does not work for a private repo, because Bun fetches those through GitHub's tarball API without credentials and gets a 404.
+The machine needs an SSH key that can read the repo. `ssh -T git@github.com` should greet you. An `https://` or `github:` URL does not work for a private repo, because Bun fetches those through GitHub's tarball API without credentials and gets a 404.
 
 To update an app, install the new tag the same way.
 
-### Release a version
-
-1. Bump `version` in `package.json` and commit it.
-2. Run `bun run release`.
-
-The script builds pui, commits `dist` on top of `HEAD` without moving `main`, tags that commit `v<version>` and pushes the tag. It refuses to run with uncommitted changes or when the tag exists.
-
 ### From a local checkout
 
-Build pui first.
+Build pui first, then pick one of these:
 
-- Run `npm pack` in pui. It builds and writes `pui-0.1.0.tgz`. Run `bun add <path-to-tgz>` in the app. The app gets only `dist`.
-- Run `bun add <path-to-pui>` in the app. Bun copies the whole checkout into `node_modules` and installs pui's dev tools into the app as well.
-- For live edits, run `bun link` in pui, then `bun link pui` in the app. The link points at the pui checkout, which has its own copy of React. In a Vite app, add `resolve: { dedupe: ["react", "react-dom"] }` to `vite.config.ts` so the app bundles one React.
+- **Tarball.** Run `npm pack` in pui. It builds and writes `pui-0.1.0.tgz`. Run `bun add <path-to-tgz>` in the app. The app gets only `dist`.
+- **Folder.** Run `bun add <path-to-pui>` in the app. Bun copies the whole checkout into `node_modules` and installs pui's dev tools into the app as well.
+- **Link, for live edits.** Run `bun link` in pui, then `bun link pui` in the app. The link points at the pui checkout, which has its own copy of React. In a Vite app, add `resolve: { dedupe: ["react", "react-dom"] }` to `vite.config.ts` so the app bundles one React.
 
-## Import a component
+## Usage
 
-Every component folder name is an import path. A folder counts when it holds `<folder>/<folder>.tsx`, and folders under `blocks/` and `screens/` count too:
+### Import a component
+
+Every component folder is an import path. A folder counts when it holds `<folder>/<folder>.tsx`, and folders under `blocks/` and `screens/` count too:
 
 ```tsx
 import { AgentTimeline } from "pui/agent-timeline";
-import { AgentRun } from "pui/agent-run";
+import { MetricExplorer } from "pui/metric-explorer";
 ```
 
-Each component loads its own CSS. To browse the components, run `bun run dev` in pui.
+Each entry loads its own CSS, so you import nothing else.
 
-## Button and segmented control
+### Base styles
 
-`button` and `segmented-control` are the basic controls. Import them like any component:
+`pui/base.css` is optional. It sets `color-scheme: light dark`, the Inter font stack, and `box-sizing: border-box` on every element.
+
+### Fonts
+
+Components use Geist and Inter. pui does not load fonts, so load them in the app, as in [Quick start](#quick-start).
+
+### Router links
+
+Components that render links, such as `breadcrumb`, draw a plain `<a>` by default. To use your router's link instead, wrap the app in `ArcProvider` from `pui/arc-provider`:
+
+```tsx
+import { ArcProvider } from "pui/arc-provider";
+import { Link } from "your-router";
+
+<ArcProvider link={Link}>{app}</ArcProvider>;
+```
+
+## Theming
+
+### Light and dark
+
+With `pui/base.css`, components follow the system light or dark setting. To pin a theme, put the `dark` or `light` class, or `data-theme="dark"` or `data-theme="light"`, on `<html>`.
+
+Some components follow only the inherited `color-scheme`. If you pin the theme on an element below `<html>`, also set `color-scheme` on that element. Without `pui/base.css`, set `color-scheme: light dark` on the page yourself.
+
+### Design tokens
+
+The shared tokens live in [`src/components/pui/lib/arc-foundation.css`](src/components/pui/lib/arc-foundation.css). They sit in `:where(:root)` rules, which have zero specificity, so any `:root` rule in the app wins over them:
+
+```css
+:root {
+  --pui-accent: oklch(0.5 0.2 260);
+  --pui-radius-control: 10px;
+}
+```
+
+These colours do not use `light-dark()`. Their dark values apply with the `dark` class or `data-theme="dark"` on `<html>`, or with a dark system setting when `<html>` does not pin light. A plain `:root` override therefore sets the value for both themes.
+
+## Catalog
+
+Every entry below has a page in the gallery and an import path named after its folder. Blocks are complete sections with sample data, and screens are full pages.
+
+<!-- catalog:start -->
+<!-- Generated by `bun run readme:catalog` from src/app.tsx. Do not edit by hand. -->
+
+### Components (66)
+
+| Category | Included |
+| --- | --- |
+| Buttons | [Button](src/components/pui/button) · [Action swap](src/components/pui/action-swap) · [Celebrate button](src/components/pui/celebrate-button) · [Hold to confirm](src/components/pui/hold-to-confirm) · [Swipe actions](src/components/pui/swipe-actions) · [Arming switch](src/components/pui/arming-switch) · [Padlock toggle](src/components/pui/padlock-toggle) |
+| Text fields | [Input](src/components/pui/input) · [Textarea](src/components/pui/textarea) · [Number field](src/components/pui/number-field) · [Password field](src/components/pui/password-field) · [Password strength](src/components/pui/password-strength) · [Search field](src/components/pui/search-field) · [Expanding search](src/components/pui/expanding-search) · [Tag input](src/components/pui/tag-input) · [Inline edit](src/components/pui/inline-edit) · [Rich text editor](src/components/pui/rich-text-editor) |
+| Selects | [Select](src/components/pui/select) · [Multi-select](src/components/pui/multi-select) · [Morph select](src/components/pui/morph-select) · [Combobox](src/components/pui/combobox) |
+| Toggles and choices | [Checkbox](src/components/pui/checkbox) · [Radio group](src/components/pui/radio-group) · [Switch](src/components/pui/switch) · [Segmented control](src/components/pui/segmented-control) · [Toggle group](src/components/pui/toggle-group) · [Chip group](src/components/pui/chip-group) · [Rating](src/components/pui/rating) |
+| Sliders | [Lens range](src/components/pui/lens-range) · [Elastic slider](src/components/pui/elastic-slider) · [Ruler slider](src/components/pui/ruler-slider) |
+| Pickers | [Calendar](src/components/pui/calendar) · [Date picker](src/components/pui/date-picker) · [Date range picker](src/components/pui/date-range-picker) · [Date reel](src/components/pui/date-reel) · [Color picker](src/components/pui/color-picker) |
+| Inputs | [Signature pad](src/components/pui/signature-pad) · [File dropzone](src/components/pui/file-dropzone) |
+| Menus and navigation | [Breadcrumb](src/components/pui/breadcrumb) · [Dropdown menu](src/components/pui/dropdown-menu) · [User menu](src/components/pui/user-menu) · [Gooey menu](src/components/pui/gooey-menu) · [Liquid tab bar](src/components/pui/liquid-tab-bar) · [Pagination](src/components/pui/pagination) |
+| Feedback | [Badge](src/components/pui/badge) · [Undo toast](src/components/pui/undo-toast) · [Morph loader](src/components/pui/morph-loader) · [Dot matrix loader](src/components/pui/dot-matrix-loader) · [Skeleton morph](src/components/pui/skeleton-morph) |
+| Data and charts | [Sunburst](src/components/pui/sunburst) · [Data grid](src/components/pui/data-grid) · [Sortable data table](src/components/pui/sortable-data-table) |
+| AI | [AI workflow](src/components/pui/ai-workflow) · [Agent status](src/components/pui/agent-status) · [Agent timeline](src/components/pui/agent-timeline) · [Generation stats](src/components/pui/generation-stats) · [Provider keys](src/components/pui/provider-keys) · [PII redaction](src/components/pui/pii-redaction) · [Observability trace](src/components/pui/observability-trace) |
+| Characters and effects | [AI mascot](src/components/pui/ai-mascot) · [Ghost mascot](src/components/pui/ghost-mascot) · [Voice orb](src/components/pui/voice-orb) · [Sand text](src/components/pui/sand-text) · [Text morph](src/components/pui/text-morph) · [Black hole](src/components/pui/black-hole) · [Folder stack](src/components/pui/folder-stack) |
+
+### Blocks (17)
+
+| Category | Included |
+| --- | --- |
+| Analytics | [Metric explorer](src/components/pui/blocks/metric-explorer) · [Usage forecast](src/components/pui/blocks/usage-forecast) · [Call insights](src/components/pui/blocks/call-insights) · [Lead scoring](src/components/pui/blocks/lead-scoring) |
+| AI and agents | [Model picker](src/components/pui/blocks/model-picker) · [Prompt studio](src/components/pui/blocks/prompt-studio) · [Agent run](src/components/pui/blocks/agent-run) · [Agent tasks](src/components/pui/blocks/agent-tasks) · [Agent orchestrator](src/components/pui/blocks/agent-orchestrator) · [Knowledge base](src/components/pui/blocks/knowledge-base) · [Eval suite](src/components/pui/blocks/eval-suite) |
+| Billing | [Billing overview](src/components/pui/blocks/billing-overview) · [Usage billing](src/components/pui/blocks/usage-billing) |
+| Workspace | [Team members](src/components/pui/blocks/team-members) · [Import wizard](src/components/pui/blocks/import-wizard) · [Sidebar](src/components/pui/blocks/sidebar) · [Selection toolbar](src/components/pui/blocks/selection-toolbar) |
+
+### Screens (1)
+
+- [Metrics dashboard](src/components/pui/screens/metrics-dashboard)
+
+<!-- catalog:end -->
+
+## Core controls
+
+`button` and `segmented-control` are the basic controls. Both come from Arc UI, so they match [uiarc.dev](https://uiarc.dev). Existing components still carry their own copies of these controls.
 
 ```tsx
 import { Button, IconButton } from "pui/button";
 import { SegmentedControl } from "pui/segmented-control";
 ```
-
-Both are Arc UI components, so they match [uiarc.dev](https://uiarc.dev) and read Arc's `--pui-*` tokens (see [Arc components](#arc-components)). Importing either one loads its CSS and those tokens, so you import nothing else. Existing components still carry their own copies of these controls.
 
 ### Button
 
@@ -76,7 +213,7 @@ Both are Arc UI components, so they match [uiarc.dev](https://uiarc.dev) and rea
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Height 32, 40 or 44px, with matching padding and corner radius. |
 | `loading` | `boolean` | `false` | Shows a spinner, sets `aria-busy`, and ignores clicks while the button keeps focus. |
 
-Other props go to the `<button>`, including `ref`, `disabled`, `type` and `onClick`. When the children change, for example from Save to Saved, the old label fades out and the width springs to fit the new one.
+Other props go to the `<button>`, including `ref`, `disabled`, `type`, and `onClick`. When the children change, for example from Save to Saved, the old label fades out and the width springs to fit the new one.
 
 `IconButton` takes the same props and is square at every size. It needs an `aria-label`.
 
@@ -89,7 +226,7 @@ Other props go to the `<button>`, including `ref`, `disabled`, `type` and `onCli
 </IconButton>
 ```
 
-The button inherits the surrounding `letter-spacing` and draws a keyboard focus outline from `--pui-focus-outline`, `--pui-focus-outline-width` and `--pui-focus-outline-offset`.
+The button inherits the surrounding `letter-spacing` and draws a keyboard focus outline from `--pui-focus-outline`, `--pui-focus-outline-width`, and `--pui-focus-outline-offset`.
 
 ### Segmented control
 
@@ -99,7 +236,7 @@ The button inherits the surrounding `letter-spacing` and draws a keyboard focus 
 | --- | --- | --- | --- |
 | `options` | `{ value: string; label: string; accessory?: ReactNode }[]` | required | Segments in order. An accessory, such as a badge, renders after the label. |
 | `value` | `string` | required | Selected value. |
-| `onValueChange` | `(value: string) => void` | required | Called with the chosen value, from a click or the arrow, Home and End keys. |
+| `onValueChange` | `(value: string) => void` | required | Called with the chosen value, from a click or the arrow, Home, and End keys. |
 | `label` | `string` | – | `aria-label` of the group. |
 | `onOptionIntent` | `(value: string) => void` | – | Called when the pointer or focus reaches a segment before it is chosen, to start loading what it shows. |
 | `fullWidth` | `boolean` | `false` | Fills the container and splits it equally between the segments. |
@@ -117,60 +254,73 @@ const [view, setView] = useState("review");
     { value: "activity", label: "Activity" },
     { value: "files", label: "Files" },
   ]}
-/>
+/>;
 ```
 
 Only the selected segment is a tab stop, and the arrow keys wrap at the ends. When the segments do not fit, the row scrolls sideways and fades the edge that has more to see. Like `Button`, the segments inherit the surrounding `letter-spacing` and draw a keyboard focus outline from the `--pui-focus-outline*` tokens.
 
-## Arc components
+## Development
 
-A component whose files start with a `From Arc UI` comment comes from Arc UI, as listed in `THIRD_PARTY_NOTICES.md`; the comment's second line names what pui changed. Some are built on Radix, so installing pui also installs `@radix-ui/react-select` (`select`), `@radix-ui/react-dropdown-menu` (`dropdown-menu`, `swipe-actions`), `@radix-ui/react-checkbox` (`checkbox`) and `@radix-ui/react-switch` (`switch`).
-
-Components that render links, such as `breadcrumb`, draw a plain `<a>` by default. To use your router's link instead, wrap the app in `ArcProvider` from `pui/arc-provider`:
-
-```tsx
-import { ArcProvider } from "pui/arc-provider";
-import { Link } from "your-router";
-
-<ArcProvider link={Link}>{app}</ArcProvider>
-``` Each one loads Arc's `--pui-*` tokens from `lib/arc-foundation.css`. The tokens sit in `:where(:root)` rules, which have zero specificity, so any `:root` rule in the app wins over them:
-
-```css
-:root {
-  --pui-accent: oklch(0.5 0.2 260);
-  --pui-radius-control: 10px;
-}
+```sh
+bun install
+bun run dev
 ```
 
-The Arc colours do not use `light-dark()`. Their dark values apply with the `dark` class or `data-theme="dark"` on `<html>`, or with a dark system setting when `<html>` does not pin light. A plain `:root` override therefore sets the value for both themes.
+`bun run dev` serves the gallery at http://localhost:5173. The gallery groups the entries the same way as the [catalog](#catalog), and each page shows a live preview, the source, and the import line.
 
-## Base styles
+### Scripts
 
-`pui/base.css` is optional. It sets `color-scheme: light dark`, the Inter font stack, and `box-sizing: border-box` on every element. Import it once in the app's entry file:
+| Script | What it does |
+| --- | --- |
+| `bun run dev` | Starts the gallery. |
+| `bun run build` | Builds the library into `dist/`. |
+| `bun run build:site` | Builds the gallery into `dist-site/`. |
+| `bun run typecheck` | Typechecks the source and the Vite configs. |
+| `bun run verify:package` | Packs pui, installs the tarball into a throwaway React app, and checks that every entry typechecks, builds, and brings its CSS into the app's bundle. |
+| `bun run readme:catalog` | Rewrites the [catalog](#catalog) in this README from the gallery's lists. Add `-- --check` to only report whether it is out of date. |
+| `bun run release` | Tags and pushes a release that apps install from GitHub. |
 
-```tsx
-import "pui/base.css";
+### Build output
+
+`bun run build` writes `dist/<name>.js`, its CSS file, and `dist/<name>.d.ts` for every entry, plus `dist/base.css`. Code that several entries share goes in `dist/chunks/`, and the tokens they share go in `dist/arc-foundation.css`.
+
+### Project structure
+
+```text
+pui/
+├── src/
+│   ├── components/pui/
+│   │   ├── <component>/      one folder per component, entry file <component>.tsx
+│   │   ├── blocks/<block>/   complete sections with sample data
+│   │   ├── screens/<screen>/ full pages
+│   │   └── lib/              shared tokens, motion presets, and providers
+│   ├── demos/                one gallery demo per entry, <name>-demo.tsx
+│   ├── app.tsx               the gallery: demo registry, categories, and pages
+│   └── base.css              optional base styles, shipped as pui/base.css
+├── scripts/                  release, package check, and README catalog
+├── vite.config.ts            gallery build
+├── vite.lib.config.ts        library build, one entry per component folder
+└── THIRD_PARTY_NOTICES.md    licences for code that pui copies
 ```
 
-## Theming
+### Add a component
 
-With `pui/base.css`, components follow the system light or dark setting. To pin a theme, put the `dark` or `light` class, or `data-theme="dark"` or `data-theme="light"`, on `<html>`.
+1. Create `src/components/pui/<name>/<name>.tsx`, with styles in `<name>.module.css`. Put a block under `blocks/` and a screen under `screens/`.
+2. Add a demo at `src/demos/<name>-demo.tsx`.
+3. Register the demo in `DEMOS` in `src/app.tsx`, and file it under a category in `CATEGORIES`. An entry with no category shows up under **More**.
+4. Run `bun run readme:catalog` to update this README.
 
-Some components follow only the inherited `color-scheme`. If you pin the theme on an element below `<html>`, also set `color-scheme` on that element. Without `pui/base.css`, set `color-scheme: light dark` on the page yourself.
+## Releasing
 
-## Fonts
+1. Bump `version` in `package.json` and commit it.
+2. Run `bun run release`.
 
-Components use Geist and Inter. pui does not load fonts, so load them in the app. For example:
+The script builds pui, commits `dist` on top of `HEAD` without moving `main`, tags that commit `v<version>`, and pushes the tag. It refuses to run with uncommitted changes or when the tag exists.
 
-```html
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&display=swap" />
-```
+## Credits and license
 
-## Scripts
+pui is private and carries no license of its own.
 
-- `bun run dev` starts the gallery.
-- `bun run build` builds the library into `dist/`.
-- `bun run build:site` builds the gallery into `dist-site/`.
-- `bun run typecheck` typechecks the source and the Vite configs.
-- `bun run verify:package` checks the packed package from a consumer app.
-- `bun run release` tags and pushes a release that apps install from GitHub.
+- Files that start with a `From Arc UI` comment come from [Arc UI](https://uiarc.dev) under the MIT License. The comment's second line names what pui changed. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) lists every such path and ships with the package.
+- Some components are built on [Radix](https://www.radix-ui.com): `@radix-ui/react-select` (`select`), `@radix-ui/react-dropdown-menu` (`dropdown-menu`, `swipe-actions`), `@radix-ui/react-checkbox` (`checkbox`), and `@radix-ui/react-switch` (`switch`).
+- Icons come from [Lucide](https://lucide.dev), and animation runs on [Motion](https://motion.dev).
