@@ -1,0 +1,46 @@
+/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: tokens carry the --pui- prefix; the pui rules at the end give the buttons their type and a keyboard focus outline. */
+.field { position: relative; display: grid; gap: var(--pui-space-2); min-width: 0; }
+.control { position: relative; min-width: 0; }
+.label { font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); }
+/* The trigger anchors the menu, so press feedback stays in color; it never scales. */
+.trigger { position: relative; display: flex; width: 100%; min-height: var(--pui-control-height-md); align-items: center; gap: 8px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); padding: 5px 11px 5px 12px; background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); text-align: left; cursor: pointer; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .trigger:hover:not(:disabled) { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); } }
+.trigger:active:not(:disabled), .trigger[aria-expanded="true"] { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); }
+.trigger:disabled { opacity: .5; cursor: not-allowed; }
+/* The chevron stays pinned to the trailing edge; a selection only reserves room for the clear button beside it, so nothing jumps. */
+.hasClear .chevron { margin-left: 26px; }
+.value { position: relative; display: flex; min-width: 0; min-height: 26px; flex: 1; align-items: center; overflow: hidden; }
+.placeholder, .description { color: var(--pui-text-muted); }
+/* The placeholder sits outside the flow so the first chip can open its slot from the leading edge. */
+.placeholder { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+/* The slot clips while its width springs open or closed; the chip keeps its natural width so the label never re-truncates mid-flight. */
+.slot { display: flex; flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.slot:has(.more) { flex-shrink: 0; }
+.chip, .more { box-sizing: border-box; flex: 0 0 auto; max-width: 9rem; overflow: hidden; margin-right: 5px; border-radius: var(--pui-radius-pill); padding: 4px 8px; background: var(--pui-surface-muted); box-shadow: inset 0 0 0 1px var(--pui-border-subtle); color: var(--pui-foreground); text-overflow: ellipsis; white-space: nowrap; font-size: var(--pui-text-xs); transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); }
+.trigger[aria-expanded="true"] .chip, .trigger[aria-expanded="true"] .more { background: var(--pui-surface); }
+@media (hover: hover) and (pointer: fine) { .trigger:hover:not(:disabled) .chip, .trigger:hover:not(:disabled) .more { background: var(--pui-surface); } }
+.more { display: inline-flex; color: var(--pui-text-secondary); font-variant-numeric: tabular-nums; }
+.count { display: inline-grid; }
+.count > span { grid-area: 1 / 1; }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.clear { position: absolute; top: 0; bottom: 0; right: 36px; display: grid; width: 22px; height: 22px; margin: auto 0; place-items: center; border: 0; border-radius: var(--pui-radius-pill); background: transparent; color: var(--pui-text-muted); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .clear:hover { background: var(--pui-surface); color: var(--pui-foreground); } }
+.chevron { flex: 0 0 auto; color: var(--pui-text-muted); transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
+.trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.description { font-size: var(--pui-text-xs); }
+.menu { position: absolute; z-index: 80; top: calc(100% + 8px); right: 0; left: 0; overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); padding: 5px; background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); transform-origin: top center; will-change: transform, opacity; }
+/* Arrow keys move the highlight often, so it changes almost instantly. Selection is shown by the check, not by weight, so labels never reflow. */
+.option { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: calc(var(--pui-radius-panel) - 5px); padding: 0 11px; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); text-align: left; cursor: pointer; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard), color var(--pui-duration-instant) var(--pui-ease-standard); }
+.option > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.option[data-active="true"] { background: var(--pui-surface-muted); }
+.option:disabled { opacity: .42; cursor: not-allowed; }
+.check { flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) { .trigger, .chevron, .option, .clear, .chip, .more { transition: none; } }
+/* pui: browsers give buttons their own font, letter-spacing and padding; Arc's pages reset them globally, so these buttons do it themselves. */
+.clear { padding: 0; font: inherit; }
+.trigger, .clear, .option { letter-spacing: inherit; }
+/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the trigger, the clear button and the options draw their own. */
+.trigger:focus-visible, .clear:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+/* pui: the menu clips its overflow, so the options' outline sits inside them. */
+.option:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: calc(var(--pui-focus-outline-width, 2px) * -1); }
