@@ -1,5 +1,6 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: tokens carry the --pui- prefix, and the stylesheet gives the field and clear button their surroundings' type and the clear button a keyboard focus outline.
+// pui: long lists render only the rows in view; renderOption, hideLabel, error and size are pui props. Without them Arc's rendering is unchanged.
 "use client";
 
 import {
@@ -14,15 +15,19 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import type {
+  ForwardedRef,
   InputHTMLAttributes,
   KeyboardEvent,
   MouseEvent as ReactMouseEvent,
+  ReactElement,
   ReactNode,
+  RefAttributes,
 } from "react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
@@ -35,12 +40,23 @@ export interface ComboboxOption {
   keywords?: string[];
 }
 
-export interface ComboboxProps extends Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  "value" | "defaultValue" | "onChange" | "placeholder"
-> {
+/** pui: what a custom option row is told about itself. */
+export interface ComboboxOptionState {
+  /** Highlighted by the pointer or the arrow keys. */
+  active: boolean;
+  selected: boolean;
+}
+
+/** pui: control heights from the shared scale (--pui-control-height-xs|sm|md|lg). */
+export type ComboboxSize = "xs" | "sm" | "md" | "lg";
+
+export interface ComboboxProps<T extends ComboboxOption = ComboboxOption>
+  extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    "value" | "defaultValue" | "onChange" | "placeholder" | "size"
+  > {
   label: string;
-  options: ComboboxOption[];
+  options: T[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -48,7 +64,21 @@ export interface ComboboxProps extends Omit<
   placeholder?: string;
   emptyMessage?: string;
   className?: string;
+  /** pui: hides the label from view; screen readers still read it. */
+  hideLabel?: boolean;
+  /** pui: an error under the field; marks the input invalid and is announced when it appears. */
+  error?: string;
+  /** pui: the control's height from --pui-control-height-*, with type and icons to match. md is Arc's. */
+  size?: ComboboxSize;
+  /** pui: draws an option row's content in place of its label. Filtering still matches the label and keywords. In a long list every row must render at the same height. */
+  renderOption?: (option: T, state: ComboboxOptionState) => ReactNode;
 }
+
+// pui: a long list renders the rows in view plus OVERSCAN on each side. Rows share one height, measured from a rendered row;
+// until then Arc's row min-height and listbox max-height stand in.
+const OVERSCAN = 6;
+const ESTIMATED_ROW_HEIGHT = 36;
+const ESTIMATED_VIEWPORT = 300;
 
 /** Follows the listbox height with a critically damped spring, so filtering never snaps the menu. */
 function AutoHeight({
@@ -79,8 +109,8 @@ function AutoHeight({
   );
 }
 
-export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
-  function Combobox(
+const ComboboxBase = forwardRef(
+  function Combobox<T extends ComboboxOption>(
     {
       label,
       options,
@@ -94,22 +124,33 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       className,
       disabled,
       onFocus,
+      hideLabel,
+      error,
+      size = "md",
+      renderOption,
+      onClick,
+      onKeyDown,
       ...inputProps
-    },
-    forwardedRef,
+    }: ComboboxProps<T>,
+    forwardedRef: ForwardedRef<HTMLInputElement>,
   ) {
     const generatedId = useId();
     const controlId = id ?? generatedId;
     const listboxId = `${controlId}-listbox`;
     const hintId = description ? `${controlId}-description` : undefined;
+    const errorId = error ? `${controlId}-error` : undefined;
+    const optionId = (option: T) => `${controlId}-option-${option.value}`;
     const rootRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
-    const optionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const listboxRef = useRef<HTMLDivElement>(null);
     const reduceMotion = useReducedMotion();
     const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [activeIndex, setActiveIndex] = useState(-1);
+    const [scrollTop, setScrollTop] = useState(0);
+    const [rowHeight, setRowHeight] = useState(ESTIMATED_ROW_HEIGHT);
+    const [viewport, setViewport] = useState(ESTIMATED_VIEWPORT);
     const selectedValue = controlledValue ?? uncontrolledValue;
     const selectedOption = options.find(
       (option) => option.value === selectedValue,
@@ -152,40 +193,83 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       return () => controls.complete();
     }, [selectedValue, reduceMotion, open]);
 
+    // pui: each option's label and keywords are lowercased once per options array instead of on every keystroke. A query
+    // cannot hold a line break, so matching the joined text matches each term.
+    const searchTexts = useMemo(
+      () =>
+        options.map((option) =>
+          [option.label, ...(option.keywords ?? [])]
+            .join("\n")
+            .toLocaleLowerCase(),
+        ),
+      [options],
+    );
+
     const filteredOptions = useMemo(() => {
       const normalizedQuery = query.trim().toLocaleLowerCase();
       if (!normalizedQuery) return options;
-      return options.filter((option) =>
-        [option.label, ...(option.keywords ?? [])].some((term) =>
-          term.toLocaleLowerCase().includes(normalizedQuery),
-        ),
+      return options.filter((_, index) =>
+        searchTexts[index]!.includes(normalizedQuery),
       );
-    }, [options, query]);
+    }, [options, searchTexts, query]);
 
-    const enabledIndices = filteredOptions.reduce<number[]>(
-      (indices, option, index) => {
-        if (!option.disabled) indices.push(index);
-        return indices;
-      },
-      [],
+    const enabledIndices = useMemo(
+      () =>
+        filteredOptions.reduce<number[]>((indices, option, index) => {
+          if (!option.disabled) indices.push(index);
+          return indices;
+        }, []),
+      [filteredOptions],
     );
 
-    useEffect(() => {
-      if (!open) return;
-      const activeOption =
-        activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
-      const option = activeOption
-        ? optionRefs.current[activeOption.value]
-        : null;
-      const listbox = option?.parentElement;
-      if (option && listbox) {
-        const top = option.offsetTop;
-        const bottom = top + option.offsetHeight;
-        if (top < listbox.scrollTop) listbox.scrollTop = top;
-        else if (bottom > listbox.scrollTop + listbox.clientHeight)
-          listbox.scrollTop = bottom - listbox.clientHeight;
-      }
-    }, [activeIndex, filteredOptions, open]);
+    // pui: the window of rows to render. A list that fits renders whole, exactly as Arc does.
+    const count = filteredOptions.length;
+    const first = Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN);
+    const last = Math.min(
+      count,
+      Math.ceil((scrollTop + viewport) / rowHeight) + OVERSCAN,
+    );
+    const windowed = first > 0 || last < count;
+
+    // pui: after each render, read the listbox's visible height and a row's height, so the window matches the screen.
+    useLayoutEffect(() => {
+      const listbox = listboxRef.current;
+      if (!open || !listbox) return;
+      setViewport(listbox.clientHeight);
+      const row = listbox.querySelector<HTMLElement>('[role="option"]');
+      if (row?.offsetHeight) setRowHeight(row.offsetHeight);
+    });
+
+    // pui: opening centres the chosen option in the list; each new query starts at the top of its matches. Options are
+    // left out of the dependencies on purpose: a parent that passes a new array on every render must not reset the scroll.
+    useLayoutEffect(() => {
+      const listbox = listboxRef.current;
+      if (!open || !listbox) return;
+      const selectedIndex = query
+        ? -1
+        : options.findIndex((option) => option.value === selectedValue);
+      listbox.scrollTop =
+        selectedIndex > 0
+          ? selectedIndex * rowHeight - (listbox.clientHeight - rowHeight) / 2
+          : 0;
+      setScrollTop(listbox.scrollTop);
+    }, [open, query, rowHeight]);
+
+    // pui: the arrow keys scroll their highlight into view. A row outside the window is placed by its index; Arc's effect
+    // also scrolled on hover and measured rows from the popover instead of the listbox.
+    const highlight = (index: number) => {
+      setActiveIndex(index);
+      const listbox = listboxRef.current;
+      const option = filteredOptions[index];
+      if (!listbox || !option) return;
+      const row = document.getElementById(optionId(option));
+      const top = row ? row.offsetTop : index * rowHeight;
+      const bottom = top + (row ? row.offsetHeight : rowHeight);
+      if (top < listbox.scrollTop) listbox.scrollTop = top;
+      else if (bottom > listbox.scrollTop + listbox.clientHeight)
+        listbox.scrollTop = bottom - listbox.clientHeight;
+      setScrollTop(listbox.scrollTop);
+    };
 
     useEffect(() => {
       const handlePointerDown = (event: PointerEvent) => {
@@ -237,12 +321,52 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
         }
         if (!enabledIndices.length) return;
         const currentPosition = enabledIndices.indexOf(activeIndex);
+        // pui: with nothing highlighted, an unfiltered list (opened centred on the chosen option) starts the arrows on the
+        // chosen option. Otherwise ArrowDown takes the first option and ArrowUp the last; Arc's arithmetic landed on the one before it.
+        const chosenPosition = query
+          ? -1
+          : enabledIndices.indexOf(
+              filteredOptions.findIndex(
+                (option) => option.value === selectedValue,
+              ),
+            );
         const nextPosition =
-          event.key === "ArrowDown"
-            ? (currentPosition + 1) % enabledIndices.length
-            : (currentPosition - 1 + enabledIndices.length) %
-              enabledIndices.length;
-        setActiveIndex(enabledIndices[nextPosition]!);
+          currentPosition >= 0
+            ? event.key === "ArrowDown"
+              ? (currentPosition + 1) % enabledIndices.length
+              : (currentPosition - 1 + enabledIndices.length) %
+                enabledIndices.length
+            : chosenPosition >= 0
+              ? chosenPosition
+              : event.key === "ArrowDown"
+                ? 0
+                : enabledIndices.length - 1;
+        highlight(enabledIndices[nextPosition]!);
+        return;
+      }
+      // pui: PageDown and PageUp move the highlight by a list's height, stopping at the ends.
+      if (
+        (event.key === "PageDown" || event.key === "PageUp") &&
+        open &&
+        enabledIndices.length
+      ) {
+        event.preventDefault();
+        const step = Math.max(1, Math.floor(viewport / rowHeight) - 1);
+        let next: number;
+        if (event.key === "PageDown") {
+          const target = activeIndex + step;
+          next =
+            enabledIndices.find((index) => index >= target) ??
+            enabledIndices[enabledIndices.length - 1]!;
+        } else {
+          const target = activeIndex - step;
+          next = enabledIndices[0]!;
+          for (const index of enabledIndices) {
+            if (index > target) break;
+            next = index;
+          }
+        }
+        highlight(next);
         return;
       }
       if (event.key === "Enter" && open && activeIndex >= 0) {
@@ -260,12 +384,65 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
     };
 
     const inputValue = open ? query : (selectedOption?.label ?? "");
+    // pui: a highlighted row scrolled out of the window is not in the page, so the input stops pointing at it until it returns.
     const activeOption =
-      activeIndex >= 0 ? filteredOptions[activeIndex] : undefined;
+      activeIndex >= first && activeIndex < last
+        ? filteredOptions[activeIndex]
+        : undefined;
+    const describedBy =
+      [inputProps["aria-describedby"], hintId, errorId]
+        .filter(Boolean)
+        .join(" ") || undefined;
+
+    const renderRow = (option: T, index: number) => {
+      const selected = option.value === selectedValue;
+      return (
+        <div
+          key={option.value}
+          id={optionId(option)}
+          className={styles.option}
+          data-active={index === activeIndex ? "true" : undefined}
+          data-disabled={option.disabled ? "true" : undefined}
+          role="option"
+          aria-selected={selected}
+          aria-disabled={option.disabled || undefined}
+          // pui: with rows left out of the page, each row states its place in the whole list.
+          aria-setsize={windowed ? count : undefined}
+          aria-posinset={windowed ? index + 1 : undefined}
+          onMouseDown={(event) => event.preventDefault()}
+          onMouseEnter={() => !option.disabled && setActiveIndex(index)}
+          onClick={() => choose(option)}
+        >
+          {renderOption ? (
+            <div className={styles.custom}>
+              {renderOption(option, {
+                active: index === activeIndex,
+                selected,
+              })}
+            </div>
+          ) : (
+            <span>{option.label}</span>
+          )}
+          {selected && (
+            <Check
+              className={styles.check}
+              size={16}
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          )}
+        </div>
+      );
+    };
 
     return (
-      <div ref={rootRef} className={styles.field}>
-        <label htmlFor={controlId}>{label}</label>
+      <div ref={rootRef} className={styles.field} data-size={size}>
+        <label
+          htmlFor={controlId}
+          className={hideLabel ? styles.visuallyHidden : undefined}
+        >
+          {label}
+        </label>
         <div
           className={[
             styles.control,
@@ -292,26 +469,33 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
             // While searching, the chosen label stays in place as muted placeholder copy instead of vanishing.
             placeholder={selectedOption?.label ?? placeholder}
             disabled={disabled}
-            aria-describedby={hintId}
+            aria-describedby={describedBy}
+            aria-invalid={error ? true : inputProps["aria-invalid"]}
             aria-expanded={open}
             aria-controls={open ? listboxId : undefined}
             aria-autocomplete="list"
             aria-activedescendant={
               open && activeOption
-                ? `${controlId}-option-${activeOption.value}`
+                ? optionId(activeOption)
                 : undefined
             }
             onFocus={(event) => {
               onFocus?.(event);
               openMenu();
             }}
-            onClick={openMenu}
+            onClick={(event) => {
+              onClick?.(event);
+              openMenu();
+            }}
             onChange={(event) => {
               setQuery(event.target.value);
               setOpen(true);
               setActiveIndex(-1);
             }}
-            onKeyDown={handleKeyDown}
+            onKeyDown={(event) => {
+              onKeyDown?.(event);
+              handleKeyDown(event);
+            }}
           />
           <AnimatePresence initial={false}>
             {selectedOption && !disabled && (
@@ -378,6 +562,12 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
             {description}
           </span>
         )}
+        {/* pui: the error sits under the hint in the danger colour. */}
+        {error && (
+          <span id={errorId} className={styles.error} role="alert">
+            {error}
+          </span>
+        )}
         <AnimatePresence initial={false}>
           {open && (
             <motion.div
@@ -413,42 +603,36 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
             >
               <AutoHeight reduceMotion={reduceMotion}>
                 <div
+                  ref={listboxRef}
                   id={listboxId}
                   className={styles.listbox}
                   role="listbox"
                   aria-label={`${label} options`}
+                  onScroll={(event) =>
+                    setScrollTop(event.currentTarget.scrollTop)
+                  }
                 >
-                  {filteredOptions.length ? (
-                    filteredOptions.map((option, index) => (
-                      <div
-                        key={option.value}
-                        ref={(element) => {
-                          optionRefs.current[option.value] = element;
-                        }}
-                        id={`${controlId}-option-${option.value}`}
-                        className={styles.option}
-                        data-active={index === activeIndex ? "true" : undefined}
-                        data-disabled={option.disabled ? "true" : undefined}
-                        role="option"
-                        aria-selected={option.value === selectedValue}
-                        aria-disabled={option.disabled || undefined}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onMouseEnter={() =>
-                          !option.disabled && setActiveIndex(index)
-                        }
-                        onClick={() => choose(option)}
-                      >
-                        <span>{option.label}</span>
-                        {option.value === selectedValue && (
-                          <Check
-                            className={styles.check}
-                            size={16}
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
+                  {count ? (
+                    <>
+                      {/* pui: spacers stand in for the rows above and below the window, so the scrollbar spans the whole list. */}
+                      {first > 0 && (
+                        <div
+                          aria-hidden="true"
+                          style={{ height: first * rowHeight }}
+                        />
+                      )}
+                      {filteredOptions
+                        .slice(first, last)
+                        .map((option, offset) =>
+                          renderRow(option, first + offset),
                         )}
-                      </div>
-                    ))
+                      {last < count && (
+                        <div
+                          aria-hidden="true"
+                          style={{ height: (count - last) * rowHeight }}
+                        />
+                      )}
+                    </>
                   ) : (
                     <motion.div
                       className={styles.empty}
@@ -481,4 +665,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
   },
 );
 
-Combobox.displayName = "Combobox";
+ComboboxBase.displayName = "Combobox";
+
+/** pui: generic over the option type, so renderOption receives the fields you add to each option. */
+export const Combobox = ComboboxBase as <T extends ComboboxOption = ComboboxOption>(
+  props: ComboboxProps<T> & RefAttributes<HTMLInputElement>,
+) => ReactElement | null;

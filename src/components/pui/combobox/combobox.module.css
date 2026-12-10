@@ -33,3 +33,23 @@
 .control input, .clear { letter-spacing: inherit; }
 /* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the clear button draws its own at the offset set above. */
 .clear:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+/* pui: the listbox is its rows' offset parent, so the arrow keys scroll a row into view by its own offset (Arc measured from the popover, 5px off). */
+.listbox { position: relative; }
+/* pui: renderOption's content fills the row beside the check and may wrap; the row grows to fit it. */
+.custom { flex: 1 1 auto; min-width: 0; padding-block: 6px; }
+/* pui: hideLabel keeps the label for screen readers only. */
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* pui: error copy reads like the hint in the danger colour, and the border turns with it, focused or not. */
+.error { color: var(--pui-danger); font-size: var(--pui-text-xs); }
+.control:has(> input[aria-invalid="true"]), .control:has(> input[aria-invalid="true"]):focus-within { border-color: var(--pui-danger); }
+@media (hover: hover) and (pointer: fine) { .control:has(> input[aria-invalid="true"]):hover:not(.disabled) { border-color: var(--pui-danger); } }
+/* pui: sizes step the height through --pui-control-height-*, like Input and Select; md is Arc's field. The two small sizes take smaller type (never under the phone floor), a tighter radius, and smaller icons and clear button. */
+.field[data-size="xs"] .control { min-height: var(--pui-control-height-xs); padding: 0 var(--pui-space-2); border-radius: calc(var(--pui-radius-control) - 4px); }
+.field[data-size="xs"] .control input { font-size: max(var(--pui-text-xs), var(--pui-text-field-floor, 0px)); }
+.field[data-size="xs"] .control svg { width: 12px; height: 12px; }
+.field[data-size="xs"] .clear { width: 16px; height: 16px; }
+.field[data-size="sm"] .control { min-height: var(--pui-control-height-sm); border-radius: calc(var(--pui-radius-control) - 2px); }
+.field[data-size="sm"] .control input { font-size: max(var(--pui-text-sm), var(--pui-text-field-floor, 0px)); }
+.field[data-size="sm"] .control svg { width: 14px; height: 14px; }
+.field[data-size="sm"] .clear { width: 20px; height: 20px; }
+.field[data-size="lg"] .control { min-height: var(--pui-control-height-lg); border-radius: calc(var(--pui-radius-control) + 2px); }
