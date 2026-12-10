@@ -1,0 +1,15 @@
+/* The uiarc.dev Progress preview, rebuilt from its rendered DOM and computed styles: a labelled bar, an Advance button and a status line. */
+.preview { display: grid; width: min(804px, 100%); min-height: 118px; justify-items: center; align-content: center; gap: 14px; color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: -0.15px; line-height: 1.4; }
+.wrap { display: grid; width: min(380px, 100%); gap: 12px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.action { display: flex; min-height: 34px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-xs); font-weight: 500; letter-spacing: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--pui-duration-spring) var(--pui-ease-spring), background var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .action:hover { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); } }
+.action:active { transform: scale(.97); transition: transform var(--pui-duration-instant) var(--pui-ease-standard), background var(--pui-duration-instant) var(--pui-ease-standard), border-color var(--pui-duration-instant) var(--pui-ease-standard); }
+.action:focus-visible { outline: 2px solid color-mix(in oklab, var(--pui-accent-strong) 72%, transparent); outline-offset: 3px; }
+.result { color: var(--pui-text-secondary); font-size: var(--pui-text-xs); }
+/* Labels that swap share one grid cell; hidden copies of every label reserve the widest, so the button never resizes. */
+.swap { display: inline-grid; justify-items: center; }
+.swap > * { grid-area: 1 / 1; white-space: nowrap; }
+.reserve { visibility: hidden; }
+/* Reduced motion: no press scale, and colours change at once (uiarc zeroes every transition duration). */
+@media (prefers-reduced-motion: reduce) { .action, .action:active { transition: background 0s var(--pui-ease-standard), border-color 0s var(--pui-ease-standard); } }
