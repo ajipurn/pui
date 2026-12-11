@@ -1,8 +1,9 @@
 import { useState, type CSSProperties } from "react";
-import { ChevronDown, Copy, Ellipsis, LogOut, Pencil, Plug, Settings, Trash2, User } from "lucide-react";
+import { ChevronDown, Copy, Ellipsis, LogOut, Moon, Pencil, Plug, Settings, SlidersHorizontal, Trash2, User } from "lucide-react";
 import { Button, IconButton } from "@/components/pui/button/button";
 import { Dialog, DialogContent } from "@/components/pui/dialog/dialog";
 import { DropdownMenu, type DropdownItem } from "@/components/pui/dropdown-menu/dropdown-menu";
+import { Tooltip } from "@/components/pui/tooltip/tooltip";
 
 const root: CSSProperties = {
   display: "grid",
@@ -50,10 +51,22 @@ const avatar: CSSProperties = {
 /**
  * The custom trigger pui adds: an IconButton, a Button, or any element in place of Arc's label and icon, plus side and align.
  * The last menu opens a Dialog from an item; closing the dialog returns focus to the menu's trigger.
+ * The view menu shows the v0.4.0 entries: checkbox items, a labelled radio group with two-line rows, and a submenu; its
+ * trigger carries a Tooltip that is off while the menu is open.
  */
 export function Examples() {
   const [last, setLast] = useState("");
   const [editing, setEditing] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+  const [archived, setArchived] = useState(false);
+  const [compact, setCompact] = useState(true);
+  const [sort, setSort] = useState("updated");
+  const [theme, setTheme] = useState("system");
+  const themes = [
+    { value: "system", label: "System" },
+    { value: "light", label: "Light" },
+    { value: "dark", label: "Dark" },
+  ];
   const actions = (scope: string): DropdownItem[] => [
     { label: "Rename", icon: <Pencil size={15} />, onSelect: () => setLast(`${scope}: Rename`) },
     { label: "Duplicate", icon: <Copy size={15} />, onSelect: () => setLast(`${scope}: Duplicate`) },
@@ -91,7 +104,17 @@ export function Examples() {
             </button>
           }
           items={[
-            { label: "Profile", icon: <User size={15} />, onSelect: () => setLast("Account: Profile") },
+            {
+              type: "label",
+              label: "Mara Kim",
+              description: "mara@fernwood.studio",
+              icon: (
+                <span style={avatar} aria-hidden="true">
+                  MK
+                </span>
+              ),
+            },
+            { label: "Profile", icon: <User size={15} />, separatorBefore: true, onSelect: () => setLast("Account: Profile") },
             { label: "Settings", icon: <Settings size={15} />, onSelect: () => setLast("Account: Settings") },
             { label: "Sign out", icon: <LogOut size={15} />, separatorBefore: true, onSelect: () => setLast("Account: Sign out") },
           ]}
@@ -105,6 +128,44 @@ export function Examples() {
           items={[
             { label: "Edit connection", icon: <Pencil size={15} />, onSelect: () => setEditing(true) },
             { label: "Disconnect", icon: <LogOut size={15} />, destructive: true, separatorBefore: true, onSelect: () => setLast("Connection: Disconnect") },
+          ]}
+        />
+        <DropdownMenu
+          open={viewOpen}
+          onOpenChange={setViewOpen}
+          trigger={
+            <Tooltip content="View options" disabled={viewOpen}>
+              <IconButton variant="secondary" size="sm" aria-label="View options">
+                <SlidersHorizontal size={16} />
+              </IconButton>
+            </Tooltip>
+          }
+          items={[
+            { type: "checkbox", label: "Show archived", checked: archived, onCheckedChange: setArchived },
+            { type: "checkbox", label: "Compact rows", checked: compact, onCheckedChange: setCompact },
+            {
+              type: "radio",
+              label: "Sort by",
+              separatorBefore: true,
+              value: sort,
+              onValueChange: (value) => {
+                setSort(value);
+                setLast(`Sort: ${value}`);
+              },
+              options: [
+                { value: "updated", label: "Last updated", description: "Newest activity first" },
+                { value: "name", label: "Name", description: "A to Z" },
+                { value: "size", label: "Size", description: "Largest first", accessory: "MB" },
+              ],
+            },
+            {
+              type: "submenu",
+              label: "Theme",
+              icon: <Moon size={15} />,
+              accessory: themes.find((t) => t.value === theme)?.label,
+              separatorBefore: true,
+              items: [{ type: "radio", value: theme, onValueChange: (value) => { setTheme(value); setLast(`Theme: ${value}`); }, options: themes }],
+            },
           ]}
         />
       </div>

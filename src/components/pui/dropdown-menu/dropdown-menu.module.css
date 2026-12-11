@@ -46,3 +46,23 @@
 .trigger:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
 /* pui: the menu renders in a portal on <body>, where Arc's pages set the body type; pui's page does not, so the menu sets Arc's body type itself. */
 .menu { font-family: var(--pui-font-body); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
+/* pui: checkbox and radio rows show their check where the current item does. */
+.indicator { display: inline-flex; flex: none; margin-inline-start: auto; color: var(--pui-foreground); }
+/* pui: content at a row's end (a tag, the submenu's current choice) takes the free space before the check or chevron. */
+.accessory { display: inline-flex; flex: none; align-items: center; gap: var(--pui-space-1); margin-inline-start: auto; color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+.accessory + .indicator, .accessory + .current, .accessory + .subChevron { margin-inline-start: 0; }
+.subChevron { flex: none; margin-inline-start: auto; color: var(--pui-text-muted); }
+.item[data-state="open"] .subChevron { color: var(--pui-foreground); }
+/* pui: a two-line row: the label over a muted description; a leading mark (an avatar, a logo) may be larger than an icon. */
+.item[data-described] { padding-block: 6px; }
+.item[data-described] .icon, .groupLabel[data-described] .icon { width: auto; min-width: 17px; justify-content: center; }
+.text { display: flex; min-width: 0; max-width: 20rem; flex-direction: column; gap: 1px; }
+.textLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.description { color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); overflow-wrap: anywhere; }
+/* pui: a group title over the rows after it; with a mark or a second line it is a header, such as the signed-in account. */
+.groupLabel { display: flex; align-items: center; gap: 10px; padding: 6px 10px 4px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-weight: 500; }
+.groupLabel[data-described] { padding: 6px 10px; color: var(--pui-foreground); font-size: var(--pui-text-sm); }
+/* pui: the icon slot keeps its width when a long label wraps, so labels stay aligned. */
+.icon { flex: none; }
+/* pui: a submenu that opens over its menu (no room beside it) spans the screen between the 12px edges and rises into place. */
+.menu[data-overlap] { --menu-x: 0px; --menu-y: -5px; width: calc(100vw - 24px); max-width: none; }
