@@ -1,39 +1,33 @@
 import { useState, type RefObject } from "react";
+import { Button, IconButton } from "../../button/button";
 import { AnimatedCounter } from "./animated-counter";
 import { Spark } from "./chart";
 import { Icon } from "./icons";
-import type { Dim, Site } from "./metrics-dashboard-data";
-import { DIMS, RELATED, changeDelta, dayLabel, findRow, fmtDuration, fmtInt, fmtPct1, goalsFor, rowsFor, type Filter, type Slice } from "./model";
+import { addDays, changeDelta, dayLabel, DIMS, fmtDuration, fmtInt, fmtPct1, type BreakdownRow, type Dim, type Filter, type Goal, type MetricsData, type Related } from "./model";
 import { DeltaBadge, RowMarker } from "./parts";
 import styles from "./metrics-dashboard.module.css";
 
+/** What the panel shows: a breakdown row or a goal. */
+export type DetailTarget = { kind: "row"; dim: Dim; row: BreakdownRow } | { kind: "goal"; goal: Goal };
+
 interface Props {
-  site: Site;
-  slice: Slice;
-  filters: Filter[];
+  target: DetailTarget;
+  /** Changes with the target, so the body fades to the new one. */
   detailKey: string;
+  data: MetricsData;
   closing: boolean;
   reduced: boolean;
   closeRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
-  onAddFilter: (dim: Dim, id: string) => void;
-}
-
-interface Related {
-  key: string;
-  dim: Dim;
-  id: string;
-  label: string;
-  code?: string;
-  value: number;
+  onAddFilter: (filter: Filter) => void;
 }
 
 /** A floating panel over the page with one row's trend, figures, a related breakdown and actions. */
-export function DetailPanel({ site, slice, filters, detailKey, closing, reduced, closeRef, onClose, onAddFilter }: Props) {
+export function DetailPanel({ target, detailKey, data, closing, reduced, closeRef, onClose, onAddFilter }: Props) {
   const [said, setSaid] = useState("");
-  const [prefix, id] = [detailKey.slice(0, detailKey.indexOf(":")), detailKey.slice(detailKey.indexOf(":") + 1)];
-  const span = slice.span;
-  const axis = [dayLabel(span.a), dayLabel(span.b)];
+  const n = data.metrics.visitors.daily.length;
+  const axis = [dayLabel(data.from), dayLabel(addDays(data.from, Math.max(0, n - 1)))];
+  const visitors = data.metrics.visitors.total;
   const copy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -49,69 +43,59 @@ export function DetailPanel({ site, slice, filters, detailKey, closing, reduced,
   let value: number;
   let unit: string;
   let change: number;
-  let spark: number[];
+  let spark: number[] | undefined;
   let sparkLabel: string;
   let stats: [string, string][];
-  let listTitle: string;
-  let related: Related[];
+  let related: Related | undefined;
   let actions: { label: string; icon: "listFilter" | "copy"; primary?: boolean; run: () => void }[];
 
-  if (prefix === "goal") {
-    const g = goalsFor(slice).find((x) => x.goal.id === id)!;
-    title = { label: g.goal.name };
-    sub = `Goal, ${g.goal.detail}`;
+  if (target.kind === "goal") {
+    const g = target.goal;
+    title = { label: g.name };
+    sub = `Goal, ${g.detail}`;
     value = g.uniques;
     unit = "uniques";
     change = g.change;
-    spark = slice.cur[g.goal.basis === "signups" ? 2 : 0].map((v) => v * g.goal.factor);
-    sparkLabel = `Daily uniques for ${g.goal.name}`;
+    spark = g.daily;
+    sparkLabel = `Daily uniques for ${g.name}`;
     stats = [
       ["Total events", fmtInt(g.total)],
-      ["Conversion", `${(g.conversion * 100).toFixed(2)}%`],
-      ["Per visitor", g.goal.perVisitor.toFixed(1)],
-      ["Event name", g.goal.event],
+      ["Conversion", `${((visitors ? g.uniques / visitors : 0) * 100).toFixed(2)}%`],
+      ["Per visitor", (g.uniques ? g.total / g.uniques : 0).toFixed(1)],
+      ["Event name", g.event],
     ];
-    listTitle = "Top sources";
-    related = rowsFor(site, "source", slice, filters)
-      .sort((a, b) => b.signups - a.signups)
-      .slice(0, 5)
-      .map((r) => ({ key: r.key, dim: "source" as Dim, id: r.row.id, label: r.row.label, value: r.signups * g.goal.factor }));
-    actions = [{ label: "Copy event name", icon: "copy", run: () => copy(g.goal.event) }];
+    related = g.related;
+    actions = [{ label: "Copy event name", icon: "copy", run: () => copy(g.event) }];
   } else {
-    const dim = prefix as Dim;
-    const fig = rowsFor(site, dim, slice, filters).find((r) => r.row.id === id) ?? rowsFor(site, dim, slice, []).find((r) => r.row.id === id)!;
-    const rel = RELATED[dim];
-    title = { code: fig.row.code, label: fig.row.label };
-    sub = `${DIMS[dim].name}, ${fmtPct1(fig.share * 100)} of visitors`;
-    value = fig.visitors;
+    const { dim, row } = target;
+    title = { code: row.code, label: row.label };
+    sub = `${DIMS[dim].name}, ${fmtPct1((visitors ? row.visitors / visitors : 0) * 100)} of visitors`;
+    value = row.visitors;
     unit = "visitors";
-    change = fig.change;
-    spark = slice.cur[0].map((v) => v * fig.share);
-    sparkLabel = `Daily visitors for ${fig.row.label}`;
+    change = row.change;
+    spark = row.daily;
+    sparkLabel = `Daily visitors for ${row.label}`;
     stats = [
-      ["Page views", fmtInt(fig.pageviews)],
-      ["Bounce rate", fmtPct1(fig.bounce)],
-      ["Visit duration", fmtDuration(fig.duration)],
-      ["Signups", fmtInt(fig.signups)],
+      ["Page views", fmtInt(row.pageviews)],
+      ["Bounce rate", fmtPct1(row.bounce)],
+      ["Visit duration", fmtDuration(row.duration)],
+      ["Signups", fmtInt(row.signups)],
     ];
-    listTitle = rel.title;
-    related = (fig.row.rel ?? []).flatMap(([rid, share]) => {
-      const r = findRow(site, rel.dim, rid);
-      return r ? [{ key: `${rel.dim}:${rid}`, dim: rel.dim, id: rid, label: r.label, code: r.code, value: fig.visitors * share }] : [];
-    });
-    const isPage = dim === "page" || dim === "entry";
+    related = row.related;
+    const url = row.url;
     actions = [
-      { label: "Add filter", icon: "listFilter", primary: true, run: () => onAddFilter(dim === "entry" ? "page" : dim, fig.row.id) },
-      ...(isPage ? [{ label: "Copy URL", icon: "copy" as const, run: () => copy(`https://${site.name}${fig.row.id}`) }] : []),
+      { label: "Add filter", icon: "listFilter", primary: true, run: () => onAddFilter({ dim: dim === "entry" ? "page" : dim, id: row.id, label: row.label }) },
+      ...(url ? [{ label: "Copy URL", icon: "copy" as const, run: () => copy(url) }] : []),
     ];
   }
-  const max = Math.max(...related.map((r) => r.value), 1);
+  const relatedRows = related?.rows ?? [];
+  const max = Math.max(...relatedRows.map((r) => r.value), 1);
 
   return (
     <aside className={styles.detail} aria-label={`Details for ${title.label}`} data-closing={closing ? "" : undefined}>
-      <button ref={closeRef} type="button" className={`${styles.button} ${styles.ghost} ${styles.iconOnly} ${styles.detailClose}`} aria-label="Close details" onClick={onClose}>
+      <IconButton ref={closeRef} variant="ghost" size="sm" className={styles.detailClose} aria-label="Close details" onClick={onClose}>
         <Icon name="x" size={16} />
-      </button>
+      </IconButton>
       <div key={detailKey} className={styles.detailBody}>
         <div className={styles.detailScroll}>
           <h3 className={styles.detailTitle}>
@@ -126,11 +110,15 @@ export function DetailPanel({ site, slice, filters, detailKey, closing, reduced,
             <span className={styles.detailUnit}>{unit}</span>
             <DeltaBadge delta={changeDelta(change)} />
           </div>
-          <Spark values={spark} label={sparkLabel} />
-          <div className={styles.sparkAxis} aria-hidden="true">
-            <span>{axis[0]}</span>
-            <span>{axis[1]}</span>
-          </div>
+          {spark && spark.length > 1 && (
+            <>
+              <Spark values={spark} label={sparkLabel} />
+              <div className={styles.sparkAxis} aria-hidden="true">
+                <span>{axis[0]}</span>
+                <span>{axis[1]}</span>
+              </div>
+            </>
+          )}
           <dl className={styles.stats}>
             {stats.map(([k, v]) => (
               <div key={k}>
@@ -139,32 +127,29 @@ export function DetailPanel({ site, slice, filters, detailKey, closing, reduced,
               </div>
             ))}
           </dl>
-          <h4 className={styles.detailListTitle}>{listTitle}</h4>
-          <ul className={styles.detailList}>
-            {related.map((r) => (
-              <li key={r.key}>
-                <span className={styles.bar} style={{ transform: `scaleX(${Number((r.value / max).toFixed(4))})` }} aria-hidden="true" />
-                {r.dim === "source" && <RowMarker dim={r.dim} id={r.id} />}
-                <span className={styles.rowName}>{r.label}</span>
-                <span className={styles.rowValue}>{fmtInt(r.value)}</span>
-              </li>
-            ))}
-          </ul>
+          {related && relatedRows.length > 0 && (
+            <>
+              <h4 className={styles.detailListTitle}>{DIMS[related.dim].top}</h4>
+              <ul className={styles.detailList}>
+                {relatedRows.map((r) => (
+                  <li key={r.id}>
+                    <span className={styles.bar} style={{ transform: `scaleX(${Number((r.value / max).toFixed(4))})` }} aria-hidden="true" />
+                    {related.dim === "source" && <RowMarker dim="source" id={r.id} />}
+                    <span className={styles.rowName}>{r.label}</span>
+                    <span className={styles.rowValue}>{fmtInt(r.value)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </div>
       <div className={styles.detailActions}>
         {actions.map((a) => (
-          <button key={a.label} type="button" className={`${styles.button} ${a.primary ? styles.primary : styles.secondary} ${styles.detailButton}`} onClick={a.run}>
+          <Button key={a.label} variant={a.primary ? "primary" : "secondary"} size="sm" className={styles.detailButton} onClick={a.run}>
             <Icon name={a.icon} size={16} />
-            {a.icon === "copy" ? (
-              <span className={styles.swapLabel} data-swapped={said ? "" : undefined}>
-                <span aria-hidden={said ? "true" : undefined}>{a.label}</span>
-                <span aria-hidden={said ? undefined : "true"}>Copied</span>
-              </span>
-            ) : (
-              a.label
-            )}
-          </button>
+            {a.icon === "copy" && said ? "Copied" : a.label}
+          </Button>
         ))}
         <span className={styles.srOnly} aria-live="polite">
           {said}

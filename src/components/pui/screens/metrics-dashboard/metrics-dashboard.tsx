@@ -1,112 +1,183 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { DetailPanel } from "./detail-panel";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Button, IconButton } from "../../button/button";
+import { DetailPanel, type DetailTarget } from "./detail-panel";
 import { Icon } from "./icons";
-import { SITES, type Dim, type SiteId } from "./metrics-dashboard-data";
 import { DateMenu, FilterPopover } from "./menus";
 import {
+  addDays,
   DIMS,
-  dayLabel,
-  findRow,
+  filterKey,
   overviewCsv,
-  periodLabel,
-  periodShort,
+  rangeKey,
+  rangeLabel,
   rowsCsv,
-  slice as sliceOf,
-  spanOf,
+  sameView,
   spanText,
+  type AccountOption,
+  type BreakdownRow,
+  type Dim,
   type Filter,
   type Metric,
-  type Period,
-  type RangeKey,
-  type RowFigures,
-  type Span,
+  type MetricsData,
+  type MetricsExport,
+  type MetricsUser,
+  type Range,
+  type Realtime,
+  type SavedView,
+  type Section,
+  type Site,
 } from "./model";
 import { useReducedMotion } from "./motion";
 import { GROUPS, Overview, type Group, type Tabs } from "./overview";
 import { RowMarker } from "./parts";
-import { Sidebar, type SavedView, type View } from "./sidebar";
+import { Sidebar } from "./sidebar";
 import { GoalsTable, TableView } from "./table-view";
 import styles from "./metrics-dashboard.module.css";
 
+export type {
+  AccountOption,
+  BreakdownRow,
+  Dim,
+  Filter,
+  FilterOption,
+  Goal,
+  Metric,
+  MetricSeries,
+  MetricsData,
+  MetricsExport,
+  MetricsUser,
+  Range,
+  RangeKey,
+  Realtime,
+  Related,
+  SavedView,
+  Section,
+  Site,
+} from "./model";
+
 export interface MetricsDashboardProps {
-  /** The site the screen opens on: halden.io, docs.halden.io or status.halden.io. */
-  defaultSite?: SiteId;
-  /** The starting date range. */
-  defaultRange?: RangeKey;
-  /** The KPI the main chart starts on. */
+  /** The sites in the workspace menu. At least one. */
+  sites: Site[];
+  /** The selected site's id. Pass it with `onSiteChange` to own it; leave it out to let the screen keep it. */
+  site?: string;
+  /** The site the screen opens on when `site` is not passed. Defaults to the first site. */
+  defaultSite?: string;
+  onSiteChange?: (siteId: string) => void;
+  /** The date range: a preset, or ISO dates after a zoom on the chart or a saved view. */
+  range?: Range;
+  defaultRange?: Range;
+  onRangeChange?: (range: Range) => void;
+  /** The filter chips over the page. */
+  filters?: Filter[];
+  defaultFilters?: Filter[];
+  onFiltersChange?: (filters: Filter[]) => void;
+  /** The KPI the chart plots. */
+  metric?: Metric;
   defaultMetric?: Metric;
+  onMetricChange?: (metric: Metric) => void;
+  /** The page the sidebar shows as current. */
+  section?: Section;
+  defaultSection?: Section;
+  onSectionChange?: (section: Section) => void;
+  /** Everything shown for the selected site, range and filters. Pass new data when any of them changes. */
+  data: MetricsData;
+  /** The signed-in person at the foot of the sidebar. */
+  user: MetricsUser;
+  /** Saved views in the sidebar. The one matching the current range and filters is marked current. */
+  views?: SavedView[];
+  /** Save current view: the label comes from the first filter, or the range. Add the view to `views` to show it. Without it, the button is hidden. */
+  onSaveView?: (view: Omit<SavedView, "id">) => void;
+  /** The Online now card. Without it, the card is hidden. */
+  realtime?: Realtime;
+  /** Checkboxes in the account menu. */
+  accountOptions?: AccountOption[];
+  onAccountOptionChange?: (id: string, checked: boolean) => void;
+  /** Export: the page as CSV. Return a Promise to show progress; the button reads Exported once it settles, and resets if it rejects. Without it, the button is hidden. */
+  onExport?: (request: MetricsExport) => void | Promise<unknown>;
   /** Class on the outer wrapper. The screen fills its parent's height (at least 640px). */
   className?: string;
 }
 
-interface StoredView extends SavedView {
-  period: Period;
-  filters: Filter[];
+const TITLES: Record<Section, string> = { overview: "Overview", pages: "Pages", sources: "Sources", locations: "Locations", devices: "Devices", goals: "Goals" };
+
+/** A value the app may own: controlled when `value` is passed, otherwise kept here from `initial`. */
+function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
+  const [own, setOwn] = useState(initial);
+  const current = value ?? own;
+  const set = (next: T) => {
+    if (value === undefined) setOwn(next);
+    onChange?.(next);
+  };
+  return [current, set] as const;
 }
 
-const day = (m: number, d: number) => Math.round((new Date(2026, m, d).getTime() - new Date(2026, 4, 16).getTime()) / 86400000);
-
-const VIEWS: StoredView[] = [
-  { id: "launch", label: "Launch week", glyph: "calendar", meta: "Nov 3", aria: "Launch week, No filters, Nov 3 to Nov 9", period: { kind: "custom", a: day(10, 3), b: day(10, 9) }, filters: [] },
-  { id: "pricing", label: "Pricing page", glyph: "page", meta: "30d", aria: "Pricing page, 1 filter, Last 30 days", period: { kind: "preset", key: "30d" }, filters: [{ dim: "page", id: "/pricing" }] },
-  { id: "organic", label: "Organic search", glyph: "google", meta: "90d", aria: "Organic search, 1 filter, Last 90 days", period: { kind: "preset", key: "90d" }, filters: [{ dim: "source", id: "google" }] },
-  { id: "dach", label: "DACH visitors", glyph: "pin", meta: "30d", aria: "DACH visitors, 2 filters, Last 30 days", period: { kind: "preset", key: "30d" }, filters: [{ dim: "country", id: "DE" }, { dim: "country", id: "CH" }] },
-];
-
-const TITLES: Record<View, string> = { overview: "Overview", pages: "Pages", sources: "Sources", locations: "Locations", devices: "Devices", goals: "Goals" };
-
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+const isPromise = (v: unknown): v is Promise<unknown> => typeof (v as Promise<unknown> | undefined)?.then === "function";
 
 /**
  * A complete product analytics screen: sites, saved views, a date range and filters over KPI tabs and one chart,
  * breakdowns by page, source, location and device, goals, sortable tables and a detail panel for any row.
  */
-export function MetricsDashboard({ defaultSite = "web", defaultRange = "30d", defaultMetric = "visitors", className }: MetricsDashboardProps) {
+export function MetricsDashboard({
+  sites,
+  site: siteProp,
+  defaultSite,
+  onSiteChange,
+  range: rangeProp,
+  defaultRange = "30d",
+  onRangeChange,
+  filters: filtersProp,
+  defaultFilters = [],
+  onFiltersChange,
+  metric: metricProp,
+  defaultMetric = "visitors",
+  onMetricChange,
+  section: sectionProp,
+  defaultSection = "overview",
+  onSectionChange,
+  data,
+  user,
+  views = [],
+  onSaveView,
+  realtime,
+  accountOptions = [],
+  onAccountOptionChange,
+  onExport,
+  className,
+}: MetricsDashboardProps) {
   const uid = useId().replace(/:/g, "");
   const reduced = useReducedMotion();
-  const [siteId, setSiteId] = useState<SiteId>(defaultSite);
-  const [period, setPeriod] = useState<Period>({ kind: "preset", key: defaultRange });
-  const [zoomFrom, setZoomFrom] = useState<Period | null>(null);
-  const [metric, setMetric] = useState<Metric>(defaultMetric);
+  const [siteId, setSiteId] = useControllable(siteProp, defaultSite ?? sites[0].id, onSiteChange);
+  const [range, setRange] = useControllable(rangeProp, defaultRange, onRangeChange);
+  const [filters, setFilters] = useControllable(filtersProp, defaultFilters, onFiltersChange);
+  const [metric, setMetric] = useControllable(metricProp, defaultMetric, onMetricChange);
+  const [section, setSection] = useControllable(sectionProp, defaultSection, onSectionChange);
+  /** The range before a zoom, and the zoomed range it applies to. */
+  const [zoom, setZoom] = useState<{ before: Range; at: string } | null>(null);
   const [compare, setCompare] = useState(false);
-  const [filters, setFilters] = useState<Filter[]>([]);
-  const [view, setView] = useState<View>("overview");
   const [tabs, setTabs] = useState<Tabs>({ pages: "page", sources: "source", locations: "country", devices: "device" });
   const [detail, setDetail] = useState<{ key: string; closing: boolean } | null>(null);
-  const [views, setViews] = useState<StoredView[]>(VIEWS);
-  const [currentView, setCurrentView] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [sheet, setSheet] = useState(false);
-  const [exported, setExported] = useState(false);
-  const [exportSaid, setExportSaid] = useState("");
+  const [exporting, setExporting] = useState<"idle" | "pending" | "done">("idle");
+  const exportTimer = useRef(0);
   const opener = useRef<{ el: HTMLElement | null; key: string } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const tableRows = useRef<RowFigures[]>([]);
+  const tableRows = useRef<BreakdownRow[]>([]);
 
-  const site = SITES.find((s) => s.id === siteId)!;
-  const span = spanOf(period);
-  const slice = useMemo(() => sliceOf(site, span, filters), [site, span.a, span.b, filters]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dataKey = `${siteId}|${span.a}-${span.b}|${metric}|${filters.map((f) => `${f.dim}:${f.id}`).join(",")}`;
+  const site = sites.find((s) => s.id === siteId) ?? sites[0];
+  const days = data.metrics.visitors.daily.length;
+  const to = addDays(data.from, days - 1);
+  const zoomed = zoom !== null && zoom.at === rangeKey(range);
+  const currentView = views.find((v) => sameView(v, range, filters))?.id;
+  const dataKey = `${site.id}|${rangeKey(range)}|${metric}|${filters.map(filterKey).join(",")}|${data.from}`;
 
-  const changePeriod = (p: Period) => {
-    setPeriod(p);
-    setZoomFrom(null);
-    setCurrentView(null);
+  const changeRange = (r: Range) => {
+    setRange(r);
+    setZoom(null);
   };
-  const changeFilters = (next: Filter[]) => {
-    setFilters(next);
-    setCurrentView(null);
-  };
-  const addFilter = (dim: Dim, id: string) => {
-    if (!filters.some((f) => f.dim === dim && f.id === id)) changeFilters([...filters, { dim, id }]);
+  const addFilter = (f: Filter) => {
+    if (!filters.some((x) => filterKey(x) === filterKey(f))) setFilters([...filters, f]);
   };
 
   const closeDetail = useCallback(() => {
@@ -133,102 +204,116 @@ export function MetricsDashboard({ defaultSite = "web", defaultRange = "30d", de
     if (!detail || detail.closing) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      if (rootRef.current?.querySelector('[role="menu"], [role="dialog"]')) return;
+      if (document.querySelector('[role="menu"]') || rootRef.current?.querySelector('[role="dialog"]')) return;
       closeDetail();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [detail, closeDetail]);
 
-  const onZoom = (s: Span) => {
-    setZoomFrom((z) => z ?? period);
-    setPeriod({ kind: "custom", a: s.a, b: s.b });
+  useEffect(() => () => window.clearTimeout(exportTimer.current), []);
+
+  const onZoom = (from: string, end: string) => {
+    const next = { from, to: end };
+    setZoom({ before: zoomed && zoom ? zoom.before : range, at: rangeKey(next) });
+    setRange(next);
   };
-  const openView = (id: string) => {
-    const v = views.find((x) => x.id === id)!;
-    setPeriod(v.period);
-    setZoomFrom(null);
+  const resetZoom = () => {
+    if (zoom) setRange(zoom.before);
+    setZoom(null);
+  };
+  const openView = (v: SavedView) => {
+    changeRange(v.range);
     setFilters(v.filters);
-    setCurrentView(id);
   };
-  const saveView = () => {
-    const first = filters[0];
-    const row = first ? findRow(site, first.dim, first.id) : null;
-    const label = row?.label ?? periodLabel(period);
-    const id = `view-${views.length + 1}`;
-    const glyph: SavedView["glyph"] = !first ? "calendar" : first.dim === "source" && first.id === "google" ? "google" : first.dim === "country" || first.dim === "city" ? "pin" : "page";
-    const meta = period.kind === "preset" ? periodShort(period) : dayLabel(period.a);
-    const count = filters.length ? `${filters.length} filter${filters.length === 1 ? "" : "s"}` : "No filters";
-    setViews((vs) => [...vs, { id, label, glyph, meta, aria: `${label}, ${count}, ${periodLabel(period)}`, period, filters }]);
-    setCurrentView(id);
-  };
-  const onExport = () => {
-    const viewName = view === "overview" ? "overview" : view;
-    const csv = view === "overview" || view === "goals" ? overviewCsv(slice) : rowsCsv(tableRows.current, slice);
-    download(`${site.name}-${viewName}-${csv.name}.csv`, csv.text);
-    setExported(true);
-    setExportSaid("CSV exported");
-    window.setTimeout(() => {
-      setExported(false);
-      setExportSaid("");
-    }, 2000);
+  const saveView = onSaveView && (() => onSaveView({ label: filters[0]?.label ?? rangeLabel(range), range, filters }));
+  const runExport = () => {
+    if (!onExport || exporting === "pending") return;
+    const csv = section === "overview" || section === "goals" ? overviewCsv(data) : rowsCsv(tableRows.current);
+    const done = () => {
+      setExporting("done");
+      window.clearTimeout(exportTimer.current);
+      exportTimer.current = window.setTimeout(() => setExporting("idle"), 2000);
+    };
+    const result = onExport({ section, site, range, filters, filename: `${site.name}-${section}-${data.from}.csv`, csv });
+    if (isPromise(result)) {
+      setExporting("pending");
+      result.then(done, () => setExporting("idle"));
+    } else done();
   };
   const onTab = (group: Group, dim: Dim) => setTabs((t) => ({ ...t, [group]: dim }));
-  const goTo = (v: View) => {
-    setView(v);
+  const goTo = (s: Section) => {
+    setSection(s);
     setSheet(false);
     if (detail) setDetail(null);
   };
 
-  const group = GROUPS.find((g) => g.group === view);
+  const group = GROUPS.find((g) => g.group === section);
+  const openKey = detail && !detail.closing ? detail.key : null;
+  const target = detail ? targetOf(data, detail.key) : null;
+  const span = days ? spanText(data.from, to) : rangeLabel(range);
+  // New data without the open row (a filter left it out) closes the panel, so it never reopens on stale state.
+  useEffect(() => {
+    if (detail && !target) setDetail(null);
+  }, [detail, target]);
 
   return (
     <div ref={rootRef} className={`${styles.screen} ${className ?? ""}`}>
       <div className={styles.shell} data-collapsed={collapsed ? "" : undefined} data-sheet={sheet ? "" : undefined}>
         <Sidebar
-          siteId={siteId}
+          sites={sites}
+          site={site}
           onSite={(id) => {
             setSiteId(id);
-            setCurrentView(null);
             setDetail(null);
           }}
-          view={view}
-          onView={goTo}
+          section={section}
+          onSection={goTo}
+          goalCount={data.goals.length}
           views={views}
           currentView={currentView}
           onOpenView={openView}
           onSaveView={saveView}
           collapsed={collapsed}
           onCollapse={setCollapsed}
-          reduced={reduced}
+          realtime={realtime}
+          user={user}
+          accountOptions={accountOptions}
+          onAccountOption={onAccountOptionChange}
         />
         <div className={styles.body}>
           <div className={styles.main}>
             <header className={styles.header}>
               <div className={styles.headerRow}>
-                <button type="button" className={`${styles.iconButton} ${styles.menuButton}`} aria-label="Open navigation" onClick={() => setSheet(true)}>
+                <IconButton variant="ghost" size="sm" className={styles.menuButton} aria-label="Open navigation" onClick={() => setSheet(true)}>
                   <Icon name="menu" size={16} />
-                </button>
+                </IconButton>
                 <nav className={styles.crumbs} aria-label="Breadcrumb">
                   <span className={styles.crumb}>
                     <span className={styles.crumbText}>{site.name}</span>
                     <Icon name="chevronRight" size={13} className={styles.crumbSep} />
                   </span>
                   <span className={styles.title} aria-current="page">
-                    {TITLES[view]}
+                    {TITLES[section]}
                   </span>
                 </nav>
                 <div className={styles.headerActions}>
-                  <DateMenu value={period.kind === "preset" ? period.key : null} label={periodLabel(period)} short={periodShort(period)} onChange={(key) => changePeriod({ kind: "preset", key })} />
-                  <button type="button" className={`${styles.button} ${styles.secondary} ${styles.export}`} aria-label={exported ? "Exported" : "Export CSV"} onClick={onExport}>
-                    <Icon name="download" size={16} />
-                    <span className={styles.swapLabel} aria-hidden="true" data-swapped={exported ? "" : undefined}>
-                      <span>Export</span>
-                      <span>Exported</span>
-                    </span>
-                  </button>
+                  <DateMenu range={range} onChange={changeRange} />
+                  {onExport && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className={styles.export}
+                      aria-label={exporting === "done" ? "Exported" : "Export CSV"}
+                      loading={exporting === "pending"}
+                      onClick={runExport}
+                    >
+                      <Icon name="download" size={16} />
+                      <span className={styles.exportLabel}>{exporting === "done" ? "Exported" : "Export"}</span>
+                    </Button>
+                  )}
                   <span className={styles.srOnly} aria-live="polite">
-                    {exportSaid}
+                    {exporting === "done" ? "CSV exported" : ""}
                   </span>
                 </div>
               </div>
@@ -237,86 +322,75 @@ export function MetricsDashboard({ defaultSite = "web", defaultRange = "30d", de
               <div className={styles.page}>
                 <div className={styles.toolbar}>
                   <div className={styles.chips} role="group" aria-label="Filters">
-                    {filters.map((f) => {
-                      const row = findRow(site, f.dim, f.id);
-                      return (
-                        <button
-                          key={`${f.dim}:${f.id}`}
-                          type="button"
-                          className={styles.chip}
-                          aria-label={`Remove filter: ${DIMS[f.dim].filter} is ${row?.label ?? f.id}`}
-                          onClick={() => changeFilters(filters.filter((x) => x !== f))}
-                        >
-                          {f.dim === "source" && <RowMarker dim={f.dim} id={f.id} />}
-                          <span className={styles.chipDim}>{`${DIMS[f.dim].filter} is`}</span>
-                          <span className={styles.chipValue}>{row?.label ?? f.id}</span>
-                          <Icon name="x" size={13} className={styles.chipX} />
-                        </button>
-                      );
-                    })}
-                    <FilterPopover site={site} filters={filters} onAdd={addFilter} />
-                    {filters.length > 1 && (
-                      <button type="button" className={`${styles.button} ${styles.ghost} ${styles.clearAll}`} onClick={() => changeFilters([])}>
-                        Clear all
+                    {filters.map((f) => (
+                      <button
+                        key={filterKey(f)}
+                        type="button"
+                        className={styles.chip}
+                        aria-label={`Remove filter: ${DIMS[f.dim].filter} is ${f.label}`}
+                        onClick={() => setFilters(filters.filter((x) => x !== f))}
+                      >
+                        {f.dim === "source" && <RowMarker dim={f.dim} id={f.id} />}
+                        <span className={styles.chipDim}>{`${DIMS[f.dim].filter} is`}</span>
+                        <span className={styles.chipValue}>{f.label}</span>
+                        <Icon name="x" size={13} className={styles.chipX} />
                       </button>
+                    ))}
+                    <FilterPopover options={(dim) => data.filterOptions?.[dim] ?? data.breakdowns[dim]} filters={filters} onAdd={addFilter} />
+                    {filters.length > 1 && (
+                      <Button variant="ghost" size="sm" onClick={() => setFilters([])}>
+                        Clear all
+                      </Button>
                     )}
                   </div>
                   <span className={styles.toolbarNote}>
-                    {compare && view === "overview" ? `${spanText(span)}, compared with ${spanText({ a: span.a - (span.b - span.a + 1), b: span.a - 1 })}` : spanText(span)}
+                    {compare && section === "overview" && days ? `${span}, compared with ${spanText(addDays(data.from, -days), addDays(data.from, -1))}` : span}
                   </span>
                 </div>
                 <div className={styles.pageBody}>
                   <div className={styles.scroller} data-fade-end="">
                     <div className={styles.content}>
-                      {view === "overview" && (
+                      {section === "overview" && (
                         <Overview
                           uid={uid}
-                          site={site}
-                          slice={slice}
+                          data={data}
                           filters={filters}
                           metric={metric}
                           onMetric={setMetric}
                           compare={compare}
                           onCompare={setCompare}
-                          zoomed={zoomFrom !== null}
+                          zoomed={zoomed}
                           onZoom={onZoom}
-                          onResetZoom={() => {
-                            if (zoomFrom) setPeriod(zoomFrom);
-                            setZoomFrom(null);
-                          }}
+                          onResetZoom={resetZoom}
                           dataKey={dataKey}
                           reduced={reduced}
                           tabs={tabs}
                           onTab={onTab}
                           onViewAll={(g) => goTo(g)}
-                          openKey={detail && !detail.closing ? detail.key : null}
+                          openKey={openKey}
                           onOpen={openDetail}
                         />
                       )}
                       {group && (
                         <TableView
                           key={group.group}
-                          uid={uid}
-                          site={site}
-                          slice={slice}
-                          filters={filters}
+                          data={data}
                           group={group.group}
                           dim={tabs[group.group]}
                           onTab={onTab}
-                          openKey={detail && !detail.closing ? detail.key : null}
+                          openKey={openKey}
                           onOpen={openDetail}
                           onRows={(r) => (tableRows.current = r)}
                         />
                       )}
-                      {view === "goals" && <GoalsTable slice={slice} openKey={detail && !detail.closing ? detail.key : null} onOpen={openDetail} />}
+                      {section === "goals" && <GoalsTable data={data} openKey={openKey} onOpen={openDetail} />}
                     </div>
                   </div>
-                  {detail && (
+                  {detail && target && (
                     <DetailPanel
-                      site={site}
-                      slice={slice}
-                      filters={filters}
+                      target={target}
                       detailKey={detail.key}
+                      data={data}
                       closing={detail.closing}
                       reduced={reduced}
                       closeRef={closeRef}
@@ -335,3 +409,16 @@ export function MetricsDashboard({ defaultSite = "web", defaultRange = "30d", de
   );
 }
 
+/** The row or goal a detail key (`page:/pricing`, `goal:signed-up`) names in the current data, if it is still there. */
+function targetOf(data: MetricsData, key: string): DetailTarget | null {
+  const at = key.indexOf(":");
+  const prefix = key.slice(0, at);
+  const id = key.slice(at + 1);
+  if (prefix === "goal") {
+    const goal = data.goals.find((g) => g.id === id);
+    return goal ? { kind: "goal", goal } : null;
+  }
+  const dim = prefix as Dim;
+  const row = data.breakdowns[dim]?.find((r) => r.id === id);
+  return row ? { kind: "row", dim, row } : null;
+}

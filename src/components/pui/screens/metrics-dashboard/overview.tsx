@@ -1,25 +1,12 @@
 import { useRef, type KeyboardEvent } from "react";
+import { Button } from "../../button/button";
+import { SegmentedControl } from "../../segmented-control/segmented-control";
+import { Switch } from "../../switch/switch";
 import { AnimatedCounter } from "./animated-counter";
 import { MainChart } from "./chart";
 import { Icon } from "./icons";
-import type { Dim, Site } from "./metrics-dashboard-data";
-import {
-  DIMS,
-  deltaOf,
-  fmtDuration,
-  fmtInt,
-  fmtMetric,
-  fmtShare,
-  goalsFor,
-  METRICS,
-  rowsFor,
-  type Filter,
-  type Metric,
-  type Slice,
-  type Span,
-} from "./model";
+import { DIMS, deltaOf, fmtDuration, fmtInt, fmtMetric, fmtShare, METRICS, type Dim, type Filter, type Metric, type MetricsData } from "./model";
 import { DeltaBadge, RowMarker } from "./parts";
-import { SegmentedControl } from "./segmented-control";
 import styles from "./metrics-dashboard.module.css";
 
 export type Group = "pages" | "sources" | "locations" | "devices";
@@ -31,6 +18,8 @@ export const GROUPS: { group: Group; label: string; tabs: { value: Dim; label: s
   { group: "locations", label: "Locations", tabs: [{ value: "country", label: "Countries" }, { value: "city", label: "Cities" }] },
   { group: "devices", label: "Devices", tabs: [{ value: "device", label: "Devices" }, { value: "browser", label: "Browsers" }, { value: "os", label: "Systems" }] },
 ];
+
+export const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** Up, Down, Home and End move focus between the rows of one list. */
 export function moveInList(e: KeyboardEvent<HTMLElement>) {
@@ -47,15 +36,14 @@ export function moveInList(e: KeyboardEvent<HTMLElement>) {
 
 interface Props {
   uid: string;
-  site: Site;
-  slice: Slice;
+  data: MetricsData;
   filters: Filter[];
   metric: Metric;
   onMetric: (m: Metric) => void;
   compare: boolean;
   onCompare: (on: boolean) => void;
   zoomed: boolean;
-  onZoom: (span: Span) => void;
+  onZoom: (from: string, to: string) => void;
   onResetZoom: () => void;
   dataKey: string;
   reduced: boolean;
@@ -67,7 +55,7 @@ interface Props {
 }
 
 export function Overview(props: Props) {
-  const { uid, slice, metric, reduced } = props;
+  const { uid, data, metric, reduced } = props;
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const n = METRICS.length;
@@ -86,8 +74,8 @@ export function Overview(props: Props) {
         <div className={styles.kpiStrip}>
           <div className={styles.kpis} role="tablist" aria-label="Metric">
             {METRICS.map((m, i) => {
-              const now = slice.now[m.key];
-              const before = slice.before[m.key];
+              const now = data.metrics[m.key].total;
+              const before = data.metrics[m.key].previousTotal;
               const selected = m.key === metric;
               return (
                 <button
@@ -139,30 +127,17 @@ export function Overview(props: Props) {
             </div>
             <div className={styles.chartTools}>
               {props.zoomed ? (
-                <button type="button" className={`${styles.button} ${styles.ghost} ${styles.resetZoom}`} onClick={props.onResetZoom}>
+                <Button variant="ghost" size="sm" onClick={props.onResetZoom}>
                   <Icon name="rotateCcw" size={16} />
                   Reset zoom
-                </button>
+                </Button>
               ) : (
                 <span className={styles.chartHint}>Drag across the chart to zoom</span>
               )}
-              <button
-                type="button"
-                role="switch"
-                className={styles.switch}
-                aria-checked={props.compare}
-                data-state={props.compare ? "checked" : "unchecked"}
-                aria-label="Compare with the previous period"
-                onClick={() => props.onCompare(!props.compare)}
-              >
-                <span className={styles.switchTrack}>
-                  <span className={styles.switchThumb} />
-                </span>
-                <span className={styles.switchLabel}>Compare</span>
-              </button>
+              <Switch label="Compare" aria-label="Compare with the previous period" checked={props.compare} onCheckedChange={props.onCompare} />
             </div>
           </div>
-          <MainChart id={`${uid}-plot`} slice={slice} metric={metric} compare={props.compare} dataKey={props.dataKey} reduced={reduced} onZoom={props.onZoom} />
+          <MainChart id={`${uid}-plot`} data={data} metric={metric} compare={props.compare} dataKey={props.dataKey} reduced={reduced} onZoom={props.onZoom} />
         </div>
       </section>
       <div className={styles.cards}>
@@ -175,64 +150,63 @@ export function Overview(props: Props) {
   );
 }
 
-function BreakdownCard({ uid, site, slice, filters, tabs, onTab, onViewAll, openKey, onOpen, group }: Props & { group: (typeof GROUPS)[number] }) {
+function BreakdownCard({ data, filters, tabs, onTab, onViewAll, openKey, onOpen, group }: Props & { group: (typeof GROUPS)[number] }) {
   const dim = tabs[group.group];
-  const rows = rowsFor(site, dim, slice, filters);
-  const top = rows.slice(0, 7);
+  const rows = data.breakdowns[dim];
+  const total = data.metrics.visitors.total;
+  const top = [...rows].sort((a, b) => b.visitors - a.visitors).slice(0, 7);
   const max = top[0]?.visitors || 1;
   const own = filters.some((f) => f.dim === dim);
   const meta = DIMS[dim];
   return (
     <section className={styles.card} aria-label={group.label}>
       <div className={styles.cardHead}>
-        <SegmentedControl
-          id={`${uid}-${group.group}`}
-          label={group.label}
-          options={group.tabs}
-          value={dim}
-          onChange={(v) => onTab(group.group, v)}
-          className={styles.cardTabs}
-        />
+        <SegmentedControl label={group.label} options={group.tabs} value={dim} onValueChange={(v) => onTab(group.group, v as Dim)} className={styles.cardTabs} />
         <span className={styles.cardColumn}>Visitors</span>
       </div>
       <ul className={styles.list} data-rows="">
-        {top.map((r) => (
-          <li key={r.key}>
-            <button
-              type="button"
-              className={styles.listRow}
-              data-row=""
-              data-detail-key={r.key}
-              aria-current={openKey === r.key ? "true" : undefined}
-              onClick={(e) => onOpen(r.key, e.currentTarget, e.detail === 0)}
-              onKeyDown={moveInList}
-            >
-              <span className={styles.bar} style={{ transform: `scaleX(${Number((r.visitors / max).toFixed(4))})` }} aria-hidden="true" />
-              <RowMarker dim={dim} id={r.row.id} code={r.row.code} />
-              <span className={styles.rowName} title={r.row.label}>
-                {r.row.label}
-              </span>
-              <span className={styles.rowShare}>
-                {fmtShare(r.share)}
-                <span>%</span>
-              </span>
-              <span className={styles.rowValue}>
-                <span>{fmtInt(r.visitors)}</span>
-              </span>
-            </button>
-          </li>
-        ))}
+        {top.map((r) => {
+          const key = `${dim}:${r.id}`;
+          return (
+            <li key={key}>
+              <button
+                type="button"
+                className={styles.listRow}
+                data-row=""
+                data-detail-key={key}
+                aria-current={openKey === key ? "true" : undefined}
+                onClick={(e) => onOpen(key, e.currentTarget, e.detail === 0)}
+                onKeyDown={moveInList}
+              >
+                <span className={styles.bar} style={{ transform: `scaleX(${Number((r.visitors / max).toFixed(4))})` }} aria-hidden="true" />
+                <RowMarker dim={dim} id={r.id} code={r.code} />
+                <span className={styles.rowName} title={r.label}>
+                  {r.label}
+                </span>
+                <span className={styles.rowShare}>
+                  {fmtShare(total ? r.visitors / total : 0)}
+                  <span>%</span>
+                </span>
+                <span className={styles.rowValue}>
+                  <span>{fmtInt(r.visitors)}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
+      {!rows.length && <p className={styles.cardEmpty}>{`No ${meta.many} in this range`}</p>}
       <button type="button" className={styles.cardFoot} onClick={() => onViewAll(group.group)}>
-        {own && rows.length < 2 ? "Open the full table" : `View all ${rows.length} ${rows.length === 1 ? meta.one : meta.many}`}
+        {(own && rows.length < 2) || !rows.length ? "Open the full table" : `View all ${rows.length} ${rows.length === 1 ? meta.one : meta.many}`}
         <Icon name="chevronRight" size={13} />
       </button>
     </section>
   );
 }
 
-function GoalsCard({ slice, openKey, onOpen }: Props) {
-  const goals = goalsFor(slice);
+function GoalsCard({ data, openKey, onOpen }: Props) {
+  const goals = data.goals;
+  const visitors = data.metrics.visitors.total;
   return (
     <section className={`${styles.card} ${styles.goalsCard}`} aria-label="Goals">
       <div className={styles.cardHead}>
@@ -243,34 +217,39 @@ function GoalsCard({ slice, openKey, onOpen }: Props) {
         </span>
       </div>
       <ul className={styles.list} data-rows="">
-        {goals.map((g) => (
-          <li key={g.key}>
-            <button
-              type="button"
-              className={`${styles.listRow} ${styles.goalRow}`}
-              data-row=""
-              data-detail-key={g.key}
-              aria-current={openKey === g.key ? "true" : undefined}
-              onClick={(e) => onOpen(g.key, e.currentTarget, e.detail === 0)}
-              onKeyDown={moveInList}
-            >
-              <span className={styles.goalText}>
-                <span className={styles.rowName}>{g.goal.name}</span>
-                <span className={styles.goalDetail}>{g.goal.detail[0].toUpperCase() + g.goal.detail.slice(1)}</span>
-              </span>
-              <span className={styles.rowValue}>
-                <span>{fmtInt(g.uniques)}</span>
-              </span>
-              <span className={styles.goalRate}>
-                <span className={styles.meter} aria-hidden="true">
-                  <span style={{ transform: `scaleX(${Number(Math.min(1, g.conversion / 0.06).toFixed(4))})` }} />
+        {goals.map((g) => {
+          const key = `goal:${g.id}`;
+          const conversion = visitors ? g.uniques / visitors : 0;
+          return (
+            <li key={key}>
+              <button
+                type="button"
+                className={`${styles.listRow} ${styles.goalRow}`}
+                data-row=""
+                data-detail-key={key}
+                aria-current={openKey === key ? "true" : undefined}
+                onClick={(e) => onOpen(key, e.currentTarget, e.detail === 0)}
+                onKeyDown={moveInList}
+              >
+                <span className={styles.goalText}>
+                  <span className={styles.rowName}>{g.name}</span>
+                  <span className={styles.goalDetail}>{capitalize(g.detail)}</span>
                 </span>
-                <span className={styles.rowValue}>{`${(g.conversion * 100).toFixed(2)}%`}</span>
-              </span>
-            </button>
-          </li>
-        ))}
+                <span className={styles.rowValue}>
+                  <span>{fmtInt(g.uniques)}</span>
+                </span>
+                <span className={styles.goalRate}>
+                  <span className={styles.meter} aria-hidden="true">
+                    <span style={{ transform: `scaleX(${Number(Math.min(1, conversion / 0.06).toFixed(4))})` }} />
+                  </span>
+                  <span className={styles.rowValue}>{`${(conversion * 100).toFixed(2)}%`}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
+      {!goals.length && <p className={styles.cardEmpty}>No goals yet</p>}
     </section>
   );
 }

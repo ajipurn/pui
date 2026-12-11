@@ -1,7 +1,8 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { Button } from "../../button/button";
+import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
 import { Icon } from "./icons";
-import type { Dim, Site } from "./metrics-dashboard-data";
-import { DIMS, FILTER_DIMS, RANGES, type Filter, type RangeKey } from "./model";
+import { DIMS, FILTER_DIMS, filterKey, RANGES, rangeLabel, rangeShort, type Dim, type Filter, type FilterOption, type Range, type RangeKey } from "./model";
 import { RowMarker } from "./parts";
 import styles from "./metrics-dashboard.module.css";
 
@@ -41,123 +42,36 @@ export function menuKeys(e: KeyboardEvent<HTMLElement>, selector: string) {
   items[next]?.focus();
 }
 
-/** The date range: Arc's dropdown menu with a check on the current range. */
-export function DateMenu({ value, label, short, onChange }: { value: RangeKey | null; label: string; short: string; onChange: (key: RangeKey) => void }) {
-  const [open, setOpen] = useState(false);
-  const byKeyboard = useRef(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const triggerId = useId();
-  const menuId = useId();
-  const refs = useRef([triggerRef, menuRef]).current;
-  useDismiss(open, (restore) => {
-    setOpen(false);
-    if (restore) triggerRef.current?.focus();
-  }, refs);
-  // A keyboard opening focuses the first item; a pointer opening focuses the menu itself.
-  useLayoutEffect(() => {
-    if (!open) return;
-    if (byKeyboard.current) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    else menuRef.current?.focus();
-  }, [open]);
-  // Focus returns to the trigger; after a pointer pick it does so without a focus ring.
-  const pick = (key: RangeKey, byPointer: boolean) => {
-    setOpen(false);
-    onChange(key);
-    if (byPointer) triggerRef.current?.setAttribute("data-quiet", "");
-    triggerRef.current?.focus();
-  };
+/** The date range: pui's dropdown menu with a check on the current preset. Narrow screens show the short label. */
+export function DateMenu({ range, onChange }: { range: Range; onChange: (key: RangeKey) => void }) {
   return (
-    <div className={styles.menuAnchor}>
-      <button
-        ref={triggerRef}
-        type="button"
-        id={triggerId}
-        className={styles.trigger}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        data-state={open ? "open" : "closed"}
-        onClick={(e) => {
-          byKeyboard.current = e.detail === 0;
-          setOpen((o) => !o);
-        }}
-        onKeyDown={(e) => {
-          e.currentTarget.removeAttribute("data-quiet");
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            byKeyboard.current = true;
-            setOpen(true);
-          }
-        }}
-        onBlur={(e) => e.currentTarget.removeAttribute("data-quiet")}
-      >
-        <span className={styles.triggerIcon} aria-hidden="true">
+    <DropdownMenu
+      align="end"
+      items={RANGES.map((r) => ({
+        label: r.label,
+        icon: r.key === range ? <Icon name="check" size={16} /> : <span />,
+        onSelect: () => onChange(r.key),
+      }))}
+      trigger={
+        <Button variant="secondary" size="sm" className={styles.trigger}>
           <Icon name="calendarDays" size={16} />
-        </span>
-        <span className={styles.triggerLabel}>
-          <span className={styles.triggerText}>{label}</span>
-          <span className={styles.triggerShort} aria-hidden="true">
-            {short}
+          <span className={styles.triggerLabel}>
+            <span className={styles.triggerText}>{rangeLabel(range)}</span>
+            <span className={styles.triggerShort} aria-hidden="true">
+              {rangeShort(range)}
+            </span>
           </span>
-        </span>
-        <Icon name="chevronDown" size={15} className={styles.triggerChevron} />
-      </button>
-      {open && (
-        <div
-          ref={menuRef}
-          id={menuId}
-          className={`${styles.dropdown} ${styles.dateMenu}`}
-          role="menu"
-          tabIndex={-1}
-          aria-orientation="vertical"
-          aria-labelledby={triggerId}
-          onKeyDown={(e) => {
-            if (e.key === "Tab") {
-              e.preventDefault();
-              setOpen(false);
-              triggerRef.current?.focus();
-              return;
-            }
-            menuKeys(e, '[role="menuitem"]');
-          }}
-        >
-          {RANGES.map((r) => (
-            <div
-              key={r.key}
-              role="menuitem"
-              tabIndex={-1}
-              className={styles.dropdownItem}
-              onClick={(e) => pick(r.key, e.detail !== 0)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  pick(r.key, false);
-                }
-              }}
-              onPointerMove={(e) => e.currentTarget.focus()}
-            >
-              <span className={styles.dropdownIcon} aria-hidden="true">
-                {r.key === value ? <Icon name="check" size={16} /> : <span />}
-              </span>
-              {r.label}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+          <Icon name="chevronDown" size={15} className={styles.triggerChevron} />
+        </Button>
+      }
+    />
   );
 }
 
-interface Option {
-  dim: Dim;
-  id: string;
-  label: string;
-  code?: string;
-}
+type Option = FilterOption & { dim: Dim };
 
 /** Arc's popover holding a combobox over a listbox of filter values, grouped by dimension. */
-export function FilterPopover({ site, filters, onAdd, children }: { site: Site; filters: Filter[]; onAdd: (dim: Dim, id: string) => void; children?: ReactNode }) {
+export function FilterPopover({ options, filters, onAdd }: { options: (dim: Dim) => FilterOption[]; filters: Filter[]; onAdd: (filter: Filter) => void }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -173,9 +87,10 @@ export function FilterPopover({ site, filters, onAdd, children }: { site: Site; 
 
   const q = query.trim().toLowerCase();
   const groups = FILTER_DIMS.map((dim) => {
-    const rows = site.rows[dim].filter((r) => !filters.some((f) => f.dim === dim && f.id === r.id));
+    const chosen = new Set(filters.map(filterKey));
+    const rows = options(dim).filter((r) => !chosen.has(filterKey({ dim, id: r.id })));
     const hits = q ? rows.filter((r) => `${DIMS[dim].filter} ${r.label}`.toLowerCase().includes(q)) : rows.slice(0, 4);
-    return { dim, options: hits.map((r) => ({ dim, id: r.id, label: r.label, code: r.code }) as Option) };
+    return { dim, options: hits.map((r): Option => ({ dim, id: r.id, label: r.label, code: r.code })) };
   }).filter((g) => g.options.length);
   const flat = groups.flatMap((g) => g.options);
   const at = Math.min(active, Math.max(0, flat.length - 1));
@@ -188,7 +103,7 @@ export function FilterPopover({ site, filters, onAdd, children }: { site: Site; 
     setOpen(false);
     setQuery("");
     setActive(0);
-    onAdd(o.dim, o.id);
+    onAdd({ dim: o.dim, id: o.id, label: o.label });
     triggerRef.current?.focus();
   };
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -207,12 +122,11 @@ export function FilterPopover({ site, filters, onAdd, children }: { site: Site; 
   let index = -1;
   return (
     <div className={styles.chipTools}>
-      {children}
       <div className={styles.menuAnchor}>
-        <button
+        <Button
           ref={triggerRef}
-          type="button"
-          className={`${styles.button} ${styles.ghost} ${styles.addFilter}`}
+          variant="ghost"
+          size="sm"
           aria-haspopup="dialog"
           aria-expanded={open}
           data-state={open ? "open" : "closed"}
@@ -224,7 +138,7 @@ export function FilterPopover({ site, filters, onAdd, children }: { site: Site; 
         >
           <Icon name="listFilter" size={16} />
           Filter
-        </button>
+        </Button>
         {open && (
           <div ref={popRef} className={`${styles.popover} ${styles.filterPop}`} role="dialog" aria-label="Add a filter" tabIndex={-1}>
             <label className={styles.filterSearch}>

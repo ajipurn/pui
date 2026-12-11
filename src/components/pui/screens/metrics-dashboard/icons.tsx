@@ -252,7 +252,7 @@ export function SourceLogo({ id, size = 16, logoClass, mutedClass }: { id: strin
   );
 }
 
-/** Halden's wedge mark, shared by every site in the workspace switcher. */
+/** The default site mark: a pie with one wedge pulled out. */
 export function WedgeMark() {
   return (
     <svg viewBox="0 0 24 24" focusable="false">

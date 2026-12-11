@@ -1,92 +1,59 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import avatarUrl from "./chloe-nguyen.svg";
-import { AnimatedCounter } from "./animated-counter";
+import { useEffect, useId, useRef, useState } from "react";
+import { StatCard } from "../../stat-card/stat-card";
 import { Icon, SourceLogo, WedgeMark, type IconName } from "./icons";
-import { SITES, type SiteId } from "./metrics-dashboard-data";
 import { menuKeys, useDismiss } from "./menus";
+import { dayLabel, rangeLabel, rangeShort, type AccountOption, type MetricsUser, type Realtime, type SavedView, type Section, type Site } from "./model";
 import styles from "./metrics-dashboard.module.css";
 
-export type View = "overview" | "pages" | "sources" | "locations" | "devices" | "goals";
-
-export const NAV: { view: View; label: string; icon: IconName; count?: string }[] = [
-  { view: "overview", label: "Overview", icon: "layoutDashboard" },
-  { view: "pages", label: "Pages", icon: "fileText" },
-  { view: "sources", label: "Sources", icon: "signpost" },
-  { view: "locations", label: "Locations", icon: "mapPin" },
-  { view: "devices", label: "Devices", icon: "monitorSmartphone" },
-  { view: "goals", label: "Goals", icon: "target", count: "6" },
+export const NAV: { section: Section; label: string; icon: IconName }[] = [
+  { section: "overview", label: "Overview", icon: "layoutDashboard" },
+  { section: "pages", label: "Pages", icon: "fileText" },
+  { section: "sources", label: "Sources", icon: "signpost" },
+  { section: "locations", label: "Locations", icon: "mapPin" },
+  { section: "devices", label: "Devices", icon: "monitorSmartphone" },
+  { section: "goals", label: "Goals", icon: "target" },
 ];
 
-export interface SavedView {
-  id: string;
-  label: string;
-  glyph: "calendar" | "page" | "google" | "pin";
-  meta: string;
-  aria: string;
+/** A saved view's glyph comes from its first filter: a referrer's logo, a pin for places, a page otherwise; a calendar with none. */
+function ViewGlyph({ view }: { view: SavedView }) {
+  const first = view.filters[0];
+  if (!first) return <Icon name="calendarRange" size={16} />;
+  if (first.dim === "source") return <SourceLogo id={first.id} logoClass={styles.logo} mutedClass={styles.logoMuted} />;
+  if (first.dim === "country" || first.dim === "city") return <Icon name="mapPin" size={16} />;
+  return <Icon name="fileText" size={16} />;
 }
 
-const GLYPHS: Record<SavedView["glyph"], ReactNode> = {
-  calendar: <Icon name="calendarRange" size={16} />,
-  page: <Icon name="fileText" size={16} />,
-  google: <SourceLogo id="google" logoClass={styles.logo} mutedClass={styles.logoMuted} />,
-  pin: <Icon name="mapPin" size={16} />,
-};
-
-const START_BARS = [0.836, 0.705, 0.765, 0.764, 0.535, 0.493, 0.597, 0.509, 0.511, 0.75, 0.809, 0.75, 0.892, 0.922, 0.711, 0.675, 0.719, 0.552, 0.51, 0.706, 0.733, 0.715, 0.924, 1, 0.85, 0.869, 0.899, 0.684, 0.604, 0.673];
-
-/** Online now: a count that drifts every 4 seconds and the last 30 minutes by minute. */
-function Realtime({ reduced }: { reduced: boolean }) {
-  const [online, setOnline] = useState(138);
-  const [bars, setBars] = useState(START_BARS);
-  useEffect(() => {
-    const t = window.setInterval(() => {
-      setOnline((v) => Math.max(96, Math.min(184, v + Math.round((Math.random() - 0.45) * 9))));
-      setBars((b) => [...b.slice(1), 0.5 + Math.random() * 0.5]);
-    }, 4000);
-    return () => window.clearInterval(t);
-  }, []);
-  return (
-    <div className={styles.realtime} role="group" aria-label="Realtime">
-      <div className={styles.realtimeHead}>
-        <Icon name="activity" size={16} className={styles.realtimeIcon} />
-        <span className={styles.realtimeLabel}>Online now</span>
-        <span className={styles.realtimeValue} aria-live="polite">
-          <AnimatedCounter value={String(online)} reduced={reduced} />
-        </span>
-      </div>
-      <div className={styles.realtimeBars} aria-hidden="true">
-        {bars.map((v, i) => (
-          <span key={i} style={{ transform: `scaleY(${v.toFixed(3)})` }} />
-        ))}
-      </div>
-      <div className={styles.realtimeAxis} aria-hidden="true">
-        <span>30 min ago</span>
-        <span>Now</span>
-      </div>
-    </div>
-  );
+function viewMeta(view: SavedView) {
+  const count = view.filters.length ? `${view.filters.length} filter${view.filters.length === 1 ? "" : "s"}` : "No filters";
+  return {
+    short: typeof view.range === "string" ? rangeShort(view.range) : dayLabel(view.range.from),
+    aria: `${view.label}, ${count}, ${rangeLabel(view.range)}`,
+  };
 }
 
 interface Props {
-  siteId: SiteId;
-  onSite: (id: SiteId) => void;
-  view: View;
-  onView: (v: View) => void;
+  sites: Site[];
+  site: Site;
+  onSite: (id: string) => void;
+  section: Section;
+  onSection: (s: Section) => void;
+  goalCount: number;
   views: SavedView[];
-  currentView: string | null;
-  onOpenView: (id: string) => void;
-  onSaveView: () => void;
+  currentView: string | undefined;
+  onOpenView: (view: SavedView) => void;
+  onSaveView?: () => void;
   collapsed: boolean;
   onCollapse: (c: boolean) => void;
-  reduced: boolean;
+  realtime?: Realtime;
+  user: MetricsUser;
+  accountOptions: AccountOption[];
+  onAccountOption?: (id: string, checked: boolean) => void;
 }
 
-export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOpenView, onSaveView, collapsed, onCollapse, reduced }: Props) {
-  const site = SITES.find((s) => s.id === siteId)!;
+export function Sidebar({ sites, site, onSite, section, onSection, goalCount, views, currentView, onOpenView, onSaveView, collapsed, onCollapse, realtime, user, accountOptions, onAccountOption }: Props) {
   const [menu, setMenu] = useState<"workspace" | "account" | null>(null);
   const [viewsOpen, setViewsOpen] = useState(true);
   const [query, setQuery] = useState("");
-  const [prefs, setPrefs] = useState({ email: true, internal: true });
   const wsRef = useRef<HTMLButtonElement>(null);
   const accRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -134,8 +101,8 @@ export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOp
           aria-label={collapsed ? "Expand sidebar" : undefined}
         >
           <span className={styles.workspaceMark}>
-            <span className={styles.mark} data-tone={site.tone} aria-hidden="true">
-              <WedgeMark />
+            <span className={styles.mark} aria-hidden="true">
+              {site.logo ?? <WedgeMark />}
             </span>
             <Icon name="panelLeft" size={16} className={styles.railExpand} />
           </span>
@@ -148,12 +115,12 @@ export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOp
         {menu === "workspace" && (
           <div ref={menuRef} className={`${styles.shellMenu} ${styles.workspaceMenu}`} role="menu" aria-label="Workspace" onKeyDown={(e) => menuKeys(e, '[role="menuitemradio"]')}>
             <div className={styles.menuGroup} role="group" aria-label="Switch workspace">
-              {SITES.map((s) => (
+              {sites.map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   role="menuitemradio"
-                  aria-checked={s.id === siteId}
+                  aria-checked={s.id === site.id}
                   className={styles.menuItem}
                   data-tall=""
                   tabIndex={-1}
@@ -163,14 +130,14 @@ export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOp
                     wsRef.current?.focus();
                   }}
                 >
-                  <span className={styles.mark} data-tone={s.tone} aria-hidden="true">
-                    <WedgeMark />
+                  <span className={styles.mark} aria-hidden="true">
+                    {s.logo ?? <WedgeMark />}
                   </span>
                   <span className={styles.menuText}>
                     <span className={styles.menuLabel}>{s.name}</span>
-                    <span className={styles.menuDetail}>{s.detail}</span>
+                    {s.detail && <span className={styles.menuDetail}>{s.detail}</span>}
                   </span>
-                  {s.id === siteId && <Icon name="check" size={14} stroke={2} className={styles.menuCheck} />}
+                  {s.id === site.id && <Icon name="check" size={14} stroke={2} className={styles.menuCheck} />}
                 </button>
               ))}
             </div>
@@ -202,21 +169,21 @@ export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOp
           <nav className={styles.nav} aria-label="Primary">
             {navShown.map((n) => (
               <button
-                key={n.view}
+                key={n.section}
                 type="button"
                 className={styles.item}
                 data-ss-item=""
                 data-kind="nav"
-                aria-current={view === n.view ? "page" : undefined}
+                aria-current={section === n.section ? "page" : undefined}
                 aria-label={collapsed ? n.label : undefined}
-                onClick={() => onView(n.view)}
+                onClick={() => onSection(n.section)}
               >
-                {view === n.view && <span className={styles.itemActive} aria-hidden="true" />}
+                {section === n.section && <span className={styles.itemActive} aria-hidden="true" />}
                 <span className={styles.itemMarker}>
                   <Icon name={n.icon} size={16} className={styles.itemIcon} />
                 </span>
                 <span className={styles.itemLabel}>{n.label}</span>
-                {n.count && <span className={styles.itemCount}>{n.count}</span>}
+                {n.section === "goals" && goalCount > 0 && <span className={styles.itemCount}>{goalCount}</span>}
               </button>
             ))}
           </nav>
@@ -227,22 +194,29 @@ export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOp
                 <span className={styles.sectionText}>Saved views</span>
                 <Icon name="chevronRight" size={12} stroke={2} className={styles.sectionChevron} />
               </button>
-              <button type="button" className={styles.sectionAction} aria-label="Save current view" title="Save current view" onClick={onSaveView}>
-                <Icon name="plus" size={14} />
-              </button>
+              {onSaveView && (
+                <button type="button" className={styles.sectionAction} aria-label="Save current view" title="Save current view" onClick={onSaveView}>
+                  <Icon name="plus" size={14} />
+                </button>
+              )}
             </div>
             <div className={styles.sectionBody} id={sectionId} role="group" aria-label="Saved views" data-open={viewsOpen ? "" : undefined}>
               <div className={styles.sectionContent}>
                 <ul className={styles.views}>
-                  {viewsShown.map((v) => (
-                    <li key={v.id}>
-                      <button type="button" className={styles.viewRow} aria-label={v.aria} aria-current={currentView === v.id ? "page" : undefined} onClick={() => onOpenView(v.id)}>
-                        <span className={styles.viewGlyph}>{GLYPHS[v.glyph]}</span>
-                        <span className={styles.viewLabel}>{v.label}</span>
-                        <span className={styles.viewMeta}>{v.meta}</span>
-                      </button>
-                    </li>
-                  ))}
+                  {viewsShown.map((v) => {
+                    const meta = viewMeta(v);
+                    return (
+                      <li key={v.id}>
+                        <button type="button" className={styles.viewRow} aria-label={meta.aria} aria-current={currentView === v.id ? "page" : undefined} onClick={() => onOpenView(v)}>
+                          <span className={styles.viewGlyph}>
+                            <ViewGlyph view={v} />
+                          </span>
+                          <span className={styles.viewLabel}>{v.label}</span>
+                          <span className={styles.viewMeta}>{meta.short}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             </div>
@@ -250,9 +224,19 @@ export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOp
         </div>
       </div>
       <div className={styles.bottom}>
-        <div className={styles.fold}>
-          <Realtime reduced={reduced} />
-        </div>
+        {realtime && (
+          <div className={styles.fold}>
+            <StatCard
+              aria-label="Realtime"
+              className={styles.onlineNow}
+              icon={<Icon name="activity" size={16} className={styles.onlineIcon} />}
+              label="Online now"
+              value={realtime.online}
+              bars={realtime.perMinute}
+              axis={["30 min ago", "Now"]}
+            />
+          </div>
+        )}
         <button
           ref={accRef}
           type="button"
@@ -262,44 +246,35 @@ export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOp
           data-open={menu === "account" ? "" : undefined}
           onClick={() => setMenu((m) => (m === "account" ? null : "account"))}
         >
-          <span className={styles.avatar} aria-hidden="true">
-            <img src={avatarUrl} alt="" />
-          </span>
+          <Avatar user={user} />
           <span className={styles.accountText}>
-            <span className={styles.accountName}>Chloe Nguyen</span>
-            <span className={styles.accountDetail}>chloe@halden.io</span>
+            <span className={styles.accountName}>{user.name}</span>
+            <span className={styles.accountDetail}>{user.email}</span>
           </span>
           <Icon name="chevronsUpDown" size={14} className={styles.accountChevron} />
         </button>
         {menu === "account" && (
           <div ref={menuRef} className={`${styles.shellMenu} ${styles.accountMenu}`} role="menu" aria-label="Account" onKeyDown={(e) => menuKeys(e, '[role="menuitemcheckbox"]')}>
             <div className={styles.menuHead}>
-              <span className={styles.avatar} aria-hidden="true">
-                <img src={avatarUrl} alt="" />
-              </span>
+              <Avatar user={user} />
               <span className={styles.menuText}>
-                <span className={styles.menuLabel}>Chloe Nguyen</span>
-                <span className={styles.menuDetail}>chloe@halden.io</span>
+                <span className={styles.menuLabel}>{user.name}</span>
+                <span className={styles.menuDetail}>{user.email}</span>
               </span>
             </div>
-            {(
-              [
-                ["email", "mail", "Weekly email report"],
-                ["internal", "shieldCheck", "Exclude internal traffic"],
-              ] as const
-            ).map(([key, icon, label]) => (
-              <div key={key} className={styles.menuGroup}>
+            {accountOptions.map((o) => (
+              <div key={o.id} className={styles.menuGroup}>
                 <button
                   type="button"
                   role="menuitemcheckbox"
-                  aria-checked={prefs[key]}
+                  aria-checked={o.checked}
                   className={styles.menuItem}
                   tabIndex={-1}
-                  onClick={() => setPrefs((p) => ({ ...p, [key]: !p[key] }))}
+                  onClick={() => onAccountOption?.(o.id, !o.checked)}
                 >
-                  <Icon name={icon} size={16} className={styles.menuIcon} />
-                  <span className={styles.menuLabel}>{label}</span>
-                  {prefs[key] && <Icon name="check" size={14} stroke={2} className={styles.menuCheck} />}
+                  {o.icon && <span className={styles.menuIcon}>{o.icon}</span>}
+                  <span className={styles.menuLabel}>{o.label}</span>
+                  {o.checked && <Icon name="check" size={14} stroke={2} className={styles.menuCheck} />}
                 </button>
               </div>
             ))}
@@ -307,5 +282,20 @@ export function Sidebar({ siteId, onSite, view, onView, views, currentView, onOp
         )}
       </div>
     </aside>
+  );
+}
+
+/** The person's picture, or their initials on a tint. */
+function Avatar({ user }: { user: MetricsUser }) {
+  const initials = user.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+  return (
+    <span className={styles.avatar} aria-hidden="true">
+      {user.avatar ? <img src={user.avatar} alt="" /> : <span className={styles.initials}>{initials}</span>}
+    </span>
   );
 }

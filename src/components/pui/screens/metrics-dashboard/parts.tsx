@@ -1,4 +1,4 @@
-import type { Dim } from "./metrics-dashboard-data";
+import type { Dim } from "./model";
 import { Icon, SourceLogo } from "./icons";
 import type { Delta } from "./model";
 import styles from "./metrics-dashboard.module.css";

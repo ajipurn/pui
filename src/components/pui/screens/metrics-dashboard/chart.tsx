@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Spring, Ticker } from "./motion";
-import { dayLabel, fmtMetric, fmtTick, METRICS, metricIndex, monotonePath, weekdayLabel, xTicks, yTicks, type Metric, type Slice, type Span } from "./model";
+import { addDays, dayLabel, fmtMetric, fmtTick, isCount, METRICS, monotonePath, weekdayLabel, xTicks, yTicks, type Metric, type MetricsData } from "./model";
 import styles from "./metrics-dashboard.module.css";
 
 const VW = 1000;
@@ -8,24 +8,25 @@ const VH = 240;
 
 interface Props {
   id: string;
-  slice: Slice;
+  data: MetricsData;
   metric: Metric;
   compare: boolean;
   /** Changes whenever the data itself changes (site, range, metric, filters): the plot crossfades. */
   dataKey: string;
   reduced: boolean;
-  onZoom: (span: Span) => void;
+  /** Inclusive ISO dates of the days dragged or selected across. */
+  onZoom: (from: string, to: string) => void;
 }
 
 /**
  * The overview chart: one metric by day with an optional dashed previous period. Hover or arrow keys inspect a
  * day; dragging or Shift with the arrows selects days, and Enter (or releasing the drag) zooms into them.
  */
-export function MainChart({ id, slice, metric, compare, dataKey, reduced, onZoom }: Props) {
-  const m = metricIndex(metric);
-  const cur = slice.cur[m];
-  const prev = slice.prev[m];
+export function MainChart({ id, data, metric, compare, dataKey, reduced, onZoom }: Props) {
+  const cur = data.metrics[metric].daily;
+  const prev = data.metrics[metric].previousDaily;
   const n = cur.length;
+  const day = (i: number) => addDays(data.from, i);
   const ticks = yTicks(metric, compare ? [...cur, ...prev] : cur);
   const lo = ticks[0];
   const hi = ticks[3];
@@ -38,7 +39,7 @@ export function MainChart({ id, slice, metric, compare, dataKey, reduced, onZoom
   const [anchor, setAnchor] = useState<number | null>(null);
   const [status, setStatus] = useState("");
   const drag = useRef<{ from: number; moved: boolean } | null>(null);
-  const label = METRICS[m].label;
+  const label = METRICS.find((x) => x.key === metric)!.label;
 
   // The y-domain springs between scales when Compare rescales the axis; the paths are redrawn per frame.
   const domain = useRef<{ lo: Spring; hi: Spring; ticker: Ticker; key: string } | null>(null);
@@ -111,11 +112,11 @@ export function MainChart({ id, slice, metric, compare, dataKey, reduced, onZoom
   };
   const announce = (i: number) => {
     const v = fmtMetric(metric, cur[i]);
-    setStatus(`${weekdayLabel(slice.span.a + i)}: ${v}${compare ? `, previous ${fmtMetric(metric, prev[i])}` : ""}`);
+    setStatus(`${weekdayLabel(day(i))}: ${v}${compare ? `, previous ${fmtMetric(metric, prev[i])}` : ""}`);
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !n) return;
     const i = indexAt(e.clientX);
     drag.current = { from: i, moved: false };
     areaRef.current!.setPointerCapture(e.pointerId);
@@ -139,10 +140,11 @@ export function MainChart({ id, slice, metric, compare, dataKey, reduced, onZoom
     const i = indexAt(e.clientX);
     setAnchor(null);
     setCursor(null);
-    if (dr.moved && i !== dr.from) onZoom({ a: slice.span.a + Math.min(i, dr.from), b: slice.span.a + Math.max(i, dr.from) });
+    if (dr.moved && i !== dr.from) onZoom(day(Math.min(i, dr.from)), day(Math.max(i, dr.from)));
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!n) return;
     const at = cursor ?? n - 1;
     let next: number | null = null;
     if (e.key === "ArrowLeft") next = Math.max(0, at - 1);
@@ -151,7 +153,7 @@ export function MainChart({ id, slice, metric, compare, dataKey, reduced, onZoom
     else if (e.key === "End") next = n - 1;
     else if (e.key === "Enter" && anchor !== null && cursor !== null && anchor !== cursor) {
       e.preventDefault();
-      onZoom({ a: slice.span.a + Math.min(anchor, cursor), b: slice.span.a + Math.max(anchor, cursor) });
+      onZoom(day(Math.min(anchor, cursor)), day(Math.max(anchor, cursor)));
       return;
     } else if (e.key === "Escape" && anchor !== null) {
       e.preventDefault();
@@ -169,13 +171,13 @@ export function MainChart({ id, slice, metric, compare, dataKey, reduced, onZoom
   };
 
   const at = hover ?? cursor;
-  const shown = at !== null && at < n ? at : null;
+  const shown = at !== null && at >= 0 && at < n ? at : null;
   const d = domain.current!;
   const pxX = (i: number) => (n > 1 ? (i / (n - 1)) * width : width / 2);
   const pxY = (v: number) => (yOf(v, d.lo.target, d.hi.target) / VH) * 232;
   const band = anchor !== null && cursor !== null && Math.max(anchor, cursor) < n ? [Math.min(anchor, cursor), Math.max(anchor, cursor)] : null;
   const tipLeft = shown === null ? 0 : pxX(shown) + 12 + 168 > width ? pxX(shown) - 12 - 168 : pxX(shown) + 12;
-  const delta = shown !== null && compare && m < 3 && prev[shown] ? cur[shown] / prev[shown] - 1 : null;
+  const delta = shown !== null && compare && isCount(metric) && prev[shown] ? cur[shown] / prev[shown] - 1 : null;
   const initial = paths(lo, hi);
 
   return (
@@ -220,7 +222,7 @@ export function MainChart({ id, slice, metric, compare, dataKey, reduced, onZoom
             {compare && <span className={styles.dotPrevious} style={{ left: pxX(shown), top: pxY(prev[shown]) }} aria-hidden="true" />}
             <span className={styles.dot} style={{ left: pxX(shown), top: pxY(cur[shown]) }} aria-hidden="true" />
             <div className={styles.tooltip} style={{ left: tipLeft }} aria-hidden="true">
-              <span className={styles.tooltipDate}>{weekdayLabel(slice.span.a + shown)}</span>
+              <span className={styles.tooltipDate}>{weekdayLabel(day(shown))}</span>
               <span className={styles.tooltipRow}>
                 <i className={styles.swatch} />
                 <span className={styles.tooltipLabel}>{label}</span>
@@ -251,7 +253,7 @@ export function MainChart({ id, slice, metric, compare, dataKey, reduced, onZoom
             key={i}
             style={{ left: `${n > 1 ? (i / (n - 1)) * 100 : 50}%`, transform: `translateX(${k === 0 ? "0%" : k === all.length - 1 ? "-100%" : "-50%"})` }}
           >
-            {dayLabel(slice.span.a + i)}
+            {dayLabel(day(i))}
           </span>
         ))}
       </div>

@@ -1,33 +1,177 @@
-import { GOALS, type Dim, type Goal, type Row, type Site } from "./metrics-dashboard-data";
+import type { ReactNode } from "react";
+
+/* ---------- The data an app supplies ---------- */
+
+/** The five KPIs along the top of the overview. Bounce rate is a percentage (41.9), visit duration is in seconds. */
+export type Metric = "visitors" | "pageviews" | "signups" | "bounce" | "duration";
+
+/** A breakdown dimension. Entry pages, campaigns, cities, browsers and systems are tabs beside pages, sources, countries and devices. */
+export type Dim = "page" | "entry" | "source" | "campaign" | "country" | "city" | "device" | "browser" | "os";
+
+/** The date menu's presets. */
+export type RangeKey = "7d" | "30d" | "90d" | "mtd" | "lastMonth";
+
+/** A preset, or inclusive ISO dates (`2026-11-03`) from a zoom on the chart or a saved view. */
+export type Range = RangeKey | { from: string; to: string };
+
+/** The page the sidebar's navigation shows. */
+export type Section = "overview" | "pages" | "sources" | "locations" | "devices" | "goals";
+
+/** A site in the workspace menu. */
+export interface Site {
+  id: string;
+  /** Shown in the sidebar, the breadcrumb and export file names, for example `halden.io`. */
+  name: string;
+  /** A second line in the workspace menu, for example `Marketing site`. */
+  detail?: string;
+  /** The site's mark, 22px square. Defaults to a pie mark. */
+  logo?: ReactNode;
+}
+
+/** The signed-in person at the foot of the sidebar. */
+export interface MetricsUser {
+  name: string;
+  email: string;
+  /** Image URL. */
+  avatar?: string;
+}
+
+/** Filters OR within a dimension and AND across dimensions; the app applies them to the data it passes. */
+export interface Filter {
+  dim: Dim;
+  id: string;
+  /** What the filter chip shows, for example `Germany`. */
+  label: string;
+}
+
+/** One KPI for the selected range and the period of the same length just before it. */
+export interface MetricSeries {
+  total: number;
+  previousTotal: number;
+  /** One value per day of the range, from `MetricsData.from`. */
+  daily: number[];
+  /** One value per day of the previous period, for Compare. */
+  previousDaily: number[];
+}
+
+/** The detail panel's breakdown of a row by another dimension, for example a page's top sources. */
+export interface Related {
+  dim: Dim;
+  rows: { id: string; label: string; value: number }[];
+}
+
+/** One row of a breakdown: a page, a source, a country. */
+export interface BreakdownRow {
+  id: string;
+  label: string;
+  /** A country code shown before the label, for countries and cities. */
+  code?: string;
+  /** When set, the detail panel offers Copy URL. */
+  url?: string;
+  visitors: number;
+  /** Change in visitors on the previous period, as a fraction: 0.12 is up 12%. */
+  change: number;
+  pageviews: number;
+  /** Percent. */
+  bounce: number;
+  /** Seconds per visit. */
+  duration: number;
+  signups: number;
+  /** Visitors per day across the range, for the detail panel's sparkline. */
+  daily?: number[];
+  related?: Related;
+}
+
+/** A conversion goal. */
+export interface Goal {
+  id: string;
+  name: string;
+  /** A lower-case phrase: the card shows it capitalised, the detail panel after "Goal, ". */
+  detail: string;
+  /** The event name Copy event name copies. */
+  event: string;
+  /** Visitors who completed the goal. */
+  uniques: number;
+  /** Completions, counting repeats. */
+  total: number;
+  /** Change in uniques on the previous period, as a fraction. */
+  change: number;
+  daily?: number[];
+  related?: Related;
+}
+
+/** A value the Filter popover offers. */
+export type FilterOption = Pick<BreakdownRow, "id" | "label" | "code">;
+
+/** Everything the screen shows for the selected site, range and filters. */
+export interface MetricsData {
+  /** The first day of the range as an ISO date. Every daily series starts here. */
+  from: string;
+  metrics: Record<Metric, MetricSeries>;
+  /** Every row the tables list, per dimension, with the filters applied. */
+  breakdowns: Record<Dim, BreakdownRow[]>;
+  goals: Goal[];
+  /** What the Filter popover offers per dimension. Defaults to the rows of `breakdowns`. */
+  filterOptions?: Partial<Record<Dim, FilterOption[]>>;
+}
+
+/** A saved range and set of filters in the sidebar. */
+export interface SavedView {
+  id: string;
+  label: string;
+  range: Range;
+  filters: Filter[];
+}
+
+/** The sidebar's Online now card. */
+export interface Realtime {
+  online: number;
+  /** The last 30 minutes, oldest first, each from 0 to 1 of the card's height. */
+  perMinute: number[];
+}
+
+/** A checkbox in the account menu. */
+export interface AccountOption {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  checked: boolean;
+}
+
+/** What Export hands the app: the page as CSV, ready to download or to send elsewhere. */
+export interface MetricsExport {
+  section: Section;
+  site: Site;
+  range: Range;
+  filters: Filter[];
+  filename: string;
+  csv: string;
+}
 
 /* ---------- Calendar ---------- */
 
-/** Day 0 is Sat 16 May 2026; the last day, 179, is Wed 11 Nov 2026. */
-export const LAST_DAY = 179;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** A local-time date for a day index, the same calendar the labels and the CSV use. */
-export const dateOf = (i: number) => new Date(2026, 4, 16 + i);
-export const dayLabel = (i: number) => {
-  const d = dateOf(i);
+/** An ISO date as a local-time date, so labels never shift a day across time zones. */
+const dateOf = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+const pad = (n: number) => String(n).padStart(2, "0");
+export const addDays = (iso: string, n: number) => {
+  const d = dateOf(iso);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+export const dayLabel = (iso: string) => {
+  const d = dateOf(iso);
   return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 };
-export const weekdayLabel = (i: number) => `${WEEKDAYS[dateOf(i).getDay()]}, ${dayLabel(i)}`;
-const indexOf = (y: number, m: number, d: number) => Math.round((new Date(y, m, d).getTime() - dateOf(0).getTime()) / 86400000);
+export const weekdayLabel = (iso: string) => `${WEEKDAYS[dateOf(iso).getDay()]}, ${dayLabel(iso)}`;
+export const spanText = (from: string, to: string) => `${dayLabel(from)} to ${dayLabel(to)}`;
 
 /* ---------- Ranges ---------- */
-
-export type RangeKey = "7d" | "30d" | "90d" | "mtd" | "lastMonth";
-export type Metric = "visitors" | "pageviews" | "signups" | "bounce" | "duration";
-
-/** Inclusive day indexes. */
-export interface Span {
-  a: number;
-  b: number;
-}
-
-export type Period = { kind: "preset"; key: RangeKey } | { kind: "custom"; a: number; b: number };
 
 export const RANGES: { key: RangeKey; label: string; short: string }[] = [
   { key: "7d", label: "Last 7 days", short: "7d" },
@@ -37,206 +181,32 @@ export const RANGES: { key: RangeKey; label: string; short: string }[] = [
   { key: "lastMonth", label: "Last month", short: "Last mo" },
 ];
 
-export function spanOf(period: Period): Span {
-  if (period.kind === "custom") return { a: period.a, b: period.b };
-  switch (period.key) {
-    case "7d":
-      return { a: LAST_DAY - 6, b: LAST_DAY };
-    case "30d":
-      return { a: LAST_DAY - 29, b: LAST_DAY };
-    case "90d":
-      return { a: LAST_DAY - 89, b: LAST_DAY };
-    case "mtd":
-      return { a: indexOf(2026, 10, 1), b: LAST_DAY };
-    case "lastMonth":
-      return { a: indexOf(2026, 9, 1), b: indexOf(2026, 9, 31) };
-  }
-}
+const preset = (key: RangeKey) => RANGES.find((r) => r.key === key)!;
+export const rangeLabel = (r: Range) => (typeof r === "string" ? preset(r).label : spanText(r.from, r.to));
+export const rangeShort = (r: Range) => (typeof r === "string" ? preset(r).short : spanText(r.from, r.to));
+/** One string per range, for equality and keys. */
+export const rangeKey = (r: Range) => (typeof r === "string" ? r : `${r.from}/${r.to}`);
 
-export const spanText = (s: Span) => `${dayLabel(s.a)} to ${dayLabel(s.b)}`;
-export const periodLabel = (p: Period) => (p.kind === "preset" ? RANGES.find((r) => r.key === p.key)!.label : spanText(p));
-export const periodShort = (p: Period) => (p.kind === "preset" ? RANGES.find((r) => r.key === p.key)!.short : spanText(p));
+/* ---------- Dimensions and filters ---------- */
 
-/* ---------- Dimensions ---------- */
-
-export interface Filter {
-  dim: Dim;
-  id: string;
-}
-
-export const DIMS: Record<Dim, { name: string; column: string; one: string; many: string; filter: string }> = {
-  page: { name: "Page", column: "Page", one: "page", many: "pages", filter: "Page" },
-  entry: { name: "Entry page", column: "Entry page", one: "entry page", many: "entry pages", filter: "Entry page" },
-  source: { name: "Source", column: "Source", one: "referrer", many: "referrers", filter: "Source" },
-  campaign: { name: "Campaign", column: "Campaign", one: "campaign", many: "campaigns", filter: "Campaign" },
-  country: { name: "Country", column: "Country", one: "country", many: "countries", filter: "Country" },
-  city: { name: "City", column: "City", one: "city", many: "cities", filter: "City" },
-  device: { name: "Device", column: "Device", one: "device type", many: "device types", filter: "Device" },
-  browser: { name: "Browser", column: "Browser", one: "browser", many: "browsers", filter: "Browser" },
-  os: { name: "OS", column: "OS", one: "system", many: "systems", filter: "OS" },
-};
-
-/** The dimension each row's detail panel breaks down by. */
-export const RELATED: Record<Dim, { dim: Dim; title: string }> = {
-  page: { dim: "source", title: "Top sources" },
-  entry: { dim: "source", title: "Top sources" },
-  source: { dim: "page", title: "Top pages" },
-  campaign: { dim: "page", title: "Top pages" },
-  country: { dim: "city", title: "Top cities" },
-  city: { dim: "source", title: "Top sources" },
-  device: { dim: "source", title: "Top sources" },
-  browser: { dim: "source", title: "Top sources" },
-  os: { dim: "source", title: "Top sources" },
+export const DIMS: Record<Dim, { name: string; column: string; one: string; many: string; filter: string; top: string }> = {
+  page: { name: "Page", column: "Page", one: "page", many: "pages", filter: "Page", top: "Top pages" },
+  entry: { name: "Entry page", column: "Entry page", one: "entry page", many: "entry pages", filter: "Entry page", top: "Top entry pages" },
+  source: { name: "Source", column: "Source", one: "referrer", many: "referrers", filter: "Source", top: "Top sources" },
+  campaign: { name: "Campaign", column: "Campaign", one: "campaign", many: "campaigns", filter: "Campaign", top: "Top campaigns" },
+  country: { name: "Country", column: "Country", one: "country", many: "countries", filter: "Country", top: "Top countries" },
+  city: { name: "City", column: "City", one: "city", many: "cities", filter: "City", top: "Top cities" },
+  device: { name: "Device", column: "Device", one: "device type", many: "device types", filter: "Device", top: "Top devices" },
+  browser: { name: "Browser", column: "Browser", one: "browser", many: "browsers", filter: "Browser", top: "Top browsers" },
+  os: { name: "OS", column: "OS", one: "system", many: "systems", filter: "OS", top: "Top systems" },
 };
 
 /** Filter popover order. */
 export const FILTER_DIMS: Dim[] = ["page", "source", "campaign", "country", "device", "browser", "os"];
 
-export const findRow = (site: Site, dim: Dim, id: string) => site.rows[dim].find((r) => r.id === id);
-
-/* ---------- Aggregation ---------- */
-
-export interface Totals {
-  visitors: number;
-  pageviews: number;
-  signups: number;
-  bounce: number;
-  duration: number;
-}
-
-export interface Slice {
-  span: Span;
-  /** Per metric, one value per day of the span, current and previous period. */
-  cur: number[][];
-  prev: number[][];
-  now: Totals;
-  before: Totals;
-}
-
-interface Factors {
-  visitors: number;
-  signups: number;
-  bounce: number;
-}
-
-/**
- * Filters OR within a dimension and AND across dimensions. A selection scales visitors by its rows' share and
- * shifts conversion and bounce by their rows; visit duration and the period-on-period trend stay the site's.
- */
-function factorsFor(site: Site, filters: Filter[]): Factors {
-  const f: Factors = { visitors: 1, signups: 1, bounce: 1 };
-  const byDim = new Map<Dim, Row[]>();
-  for (const flt of filters) {
-    const row = findRow(site, flt.dim, flt.id);
-    if (row) byDim.set(flt.dim, [...(byDim.get(flt.dim) ?? []), row]);
-  }
-  for (const [dim, rows] of byDim) {
-    const sp = rows.reduce((s, r) => s + r.p, 0);
-    const w = (pick: (r: Row) => number) => rows.reduce((s, r) => s + r.p * pick(r), 0) / sp;
-    f.visitors *= dim === "page" || dim === "entry" ? Math.min(1, sp) : sp;
-    f.signups *= w((r) => r.sf);
-    f.bounce *= w((r) => r.bf);
-  }
-  return f;
-}
-
-function totalsOf(days: number[][]): Totals {
-  const [v, pv, s, b, d] = days;
-  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
-  const V = sum(v);
-  const weighted = (a: number[]) => (V ? a.reduce((x, y, i) => x + y * v[i], 0) / V : 0);
-  return { visitors: V, pageviews: sum(pv), signups: sum(s), bounce: weighted(b), duration: weighted(d) };
-}
-
-export function slice(site: Site, span: Span, filters: Filter[]): Slice {
-  const f = factorsFor(site, filters);
-  const n = span.b - span.a + 1;
-  const take = (from: number) => {
-    const scale = [f.visitors, f.visitors, f.visitors * f.signups, f.bounce, 1];
-    return site.series.map((s, m) => {
-      const out: number[] = [];
-      for (let i = 0; i < n; i++) out.push((s[from + i] ?? s[0]) * scale[m]);
-      return out;
-    });
-  };
-  const cur = take(span.a);
-  const prev = take(Math.max(0, span.a - n));
-  return { span, cur, prev, now: totalsOf(cur), before: totalsOf(prev) };
-}
-
-/* ---------- Breakdown rows ---------- */
-
-export interface RowFigures {
-  dim: Dim;
-  row: Row;
-  key: string;
-  visitors: number;
-  change: number;
-  pageviews: number;
-  bounce: number;
-  duration: number;
-  signups: number;
-  share: number;
-}
-
-const PAGES_PER_VIEW = 1.34;
-
-export function rowsFor(site: Site, dim: Dim, sl: Slice, filters: Filter[]): RowFigures[] {
-  const T = sl.now;
-  const P = sl.before;
-  let rows = site.rows[dim];
-  let norm = 1;
-  const own = filters.filter((f) => f.dim === dim).map((f) => f.id);
-  const countries = filters.filter((f) => f.dim === "country").map((f) => findRow(site, "country", f.id)?.code);
-  if (own.length) rows = rows.filter((r) => own.includes(r.id));
-  else if (dim === "city" && countries.length) rows = rows.filter((r) => countries.includes(r.code));
-  if (own.length || (dim === "city" && countries.length)) norm = rows.reduce((s, r) => s + r.p, 0) || 1;
-  const ratio = P.visitors ? T.visitors / P.visitors : 1;
-  return rows
-    .map((row) => {
-      const visitors = (T.visitors * row.p) / norm;
-      return {
-        dim,
-        row,
-        key: `${dim}:${row.id}`,
-        visitors,
-        change: ratio * row.c - 1,
-        pageviews: visitors * (dim === "page" ? PAGES_PER_VIEW : T.visitors ? T.pageviews / T.visitors : 0),
-        bounce: T.bounce * row.bf + (row.bo ?? 0),
-        duration: T.duration * row.df,
-        signups: T.visitors ? ((visitors * T.signups) / T.visitors) * row.sf : 0,
-        share: T.visitors ? visitors / T.visitors : 0,
-      };
-    })
-    .sort((x, y) => y.visitors - x.visitors);
-}
-
-export interface GoalFigures {
-  goal: Goal;
-  key: string;
-  uniques: number;
-  total: number;
-  conversion: number;
-  change: number;
-}
-
-export function goalsFor(sl: Slice): GoalFigures[] {
-  const T = sl.now;
-  const P = sl.before;
-  return GOALS.map((goal) => {
-    const base = goal.basis === "signups" ? T.signups : T.visitors;
-    const before = goal.basis === "signups" ? P.signups : P.visitors;
-    const uniques = base * goal.factor;
-    return {
-      goal,
-      key: `goal:${goal.id}`,
-      uniques,
-      total: uniques * goal.perVisitor,
-      conversion: T.visitors ? uniques / T.visitors : 0,
-      change: before ? base / before - 1 : 0,
-    };
-  });
-}
+export const filterKey = (f: Pick<Filter, "dim" | "id">) => `${f.dim}:${f.id}`;
+const filtersKey = (fs: Filter[]) => fs.map(filterKey).sort().join(",");
+export const sameView = (v: SavedView, range: Range, filters: Filter[]) => rangeKey(v.range) === rangeKey(range) && filtersKey(v.filters) === filtersKey(filters);
 
 /* ---------- Formatting ---------- */
 
@@ -266,7 +236,9 @@ export const METRICS: { key: Metric; label: string }[] = [
   { key: "bounce", label: "Bounce rate" },
   { key: "duration", label: "Visit duration" },
 ];
-export const metricIndex = (m: Metric) => METRICS.findIndex((x) => x.key === m);
+
+/** Counts compare as a ratio; rates and durations do not. */
+export const isCount = (m: Metric) => m !== "bounce" && m !== "duration";
 
 export interface Delta {
   /** Rounded magnitude as shown, e.g. "21.6%" or "1.0 pts". */
@@ -302,11 +274,11 @@ function niceUp(v: number, steps = NICE, slack = 0) {
  */
 export function yTicks(metric: Metric, values: number[]): number[] {
   const hi = Math.max(...values, 0);
-  if (metric !== "bounce" && metric !== "duration") {
+  if (isCount(metric)) {
     const step = niceUp(hi / 3);
     return [0, step, 2 * step, 3 * step];
   }
-  const lo = Math.min(...values);
+  const lo = values.length ? Math.min(...values) : 0;
   const spread = Math.max(hi - lo, metric === "duration" ? 1 : 0.1);
   const step = niceUp(spread / 1.5, [1, 2, 5, 10], 0.02);
   const base = Math.max(0, Math.floor((lo - 0.85 * spread) / step) * step);
@@ -322,7 +294,7 @@ export function fmtTick(metric: Metric, v: number) {
 
 /** Day labels: about seven (fewer on a narrow chart), always the first and last day. */
 export function xTicks(n: number, most = 7): number[] {
-  if (n <= 1) return [0];
+  if (n <= 1) return n ? [0] : [];
   const step = Math.max(1, Math.ceil(n / Math.max(2, most)));
   const out: number[] = [];
   for (let i = 0; i < n - 1; i += step) if (n - 1 - i >= step / 2 || i === 0) out.push(i);
@@ -370,21 +342,21 @@ export function monotonePath(xs: number[], ys: number[]): string {
 
 /* ---------- CSV ---------- */
 
-const isoDay = (i: number) => dateOf(i).toISOString().slice(0, 10);
-
-export function overviewCsv(sl: Slice) {
+export function overviewCsv(data: MetricsData) {
+  const m = data.metrics;
   const lines = ["date,visitors,pageviews,signups,bounce,duration"];
-  sl.cur[0].forEach((_, i) => {
-    const [v, pv, s, b, d] = sl.cur.map((m) => m[i]);
-    lines.push([isoDay(sl.span.a + i), Math.round(v), Math.round(pv), Math.round(s), (Math.round(b * 10) / 10).toFixed(1), Math.round(d)].join(","));
+  m.visitors.daily.forEach((v, i) => {
+    lines.push(
+      [addDays(data.from, i), Math.round(v), Math.round(m.pageviews.daily[i]), Math.round(m.signups.daily[i]), (Math.round(m.bounce.daily[i] * 10) / 10).toFixed(1), Math.round(m.duration.daily[i])].join(","),
+    );
   });
-  return { name: isoDay(sl.span.a), text: lines.join("\n") };
+  return lines.join("\n");
 }
 
-export function rowsCsv(rows: RowFigures[], sl: Slice) {
+export function rowsCsv(rows: BreakdownRow[]) {
   const esc = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
   const lines = ["name,visitors,change,pageviews,bounce,duration,signups"];
   for (const r of rows)
-    lines.push([esc(r.row.label), Math.round(r.visitors), (r.change * 100).toFixed(1), Math.round(r.pageviews), r.bounce.toFixed(1), Math.round(r.duration), Math.round(r.signups)].join(","));
-  return { name: isoDay(sl.span.a), text: lines.join("\n") };
+    lines.push([esc(r.label), Math.round(r.visitors), (r.change * 100).toFixed(1), Math.round(r.pageviews), r.bounce.toFixed(1), Math.round(r.duration), Math.round(r.signups)].join(","));
+  return lines.join("\n");
 }

@@ -1,12 +1,26 @@
-// Sample analytics for a fictional site, halden.io, ending Wed 11 Nov 2026. Generated from the figures the
-// original screen shows: 180 days per site (the 90-day range and its previous period) and, per breakdown row,
-// its share of visitors and how its change, bounce rate, duration and signups relate to the site's.
-
-export type SiteId = "web" | "docs" | "status";
-export type Dim = "page" | "entry" | "source" | "campaign" | "country" | "city" | "device" | "browser" | "os";
+// Sample analytics for a fictional company, halden.io, ending Wed 11 Nov 2026, and the "backend" the gallery queries:
+// metricsFor answers a site, range and filters with the MetricsData the screen shows. The raw model holds 180 days per
+// site (the 90-day range and its previous period) and, per breakdown row, its share of visitors and how its change,
+// bounce rate, duration and signups relate to the site's.
+import type {
+  AccountOption,
+  BreakdownRow,
+  Dim,
+  Filter,
+  Goal,
+  MetricsData,
+  MetricsUser,
+  Range,
+  Realtime,
+  SavedView,
+  Site,
+} from "@/components/pui/screens/metrics-dashboard/metrics-dashboard";
+import { Mail, ShieldCheck } from "lucide-react";
+import { createElement } from "react";
+import avatar from "./metrics-dashboard-chloe-nguyen.svg";
 
 /** One breakdown row: `p` share of visitors, `c` growth against the site, `bf`/`bo` bounce factor and offset, `df` duration factor, `sf` signup factor. */
-export interface Row {
+interface SampleRow {
   id: string;
   label: string;
   code?: string;
@@ -20,17 +34,16 @@ export interface Row {
   rel?: [string, number][];
 }
 
-export interface Site {
-  id: SiteId;
+interface SampleSite {
+  id: string;
   name: string;
   detail: string;
-  tone: string;
   /** Visitors, page views, signups, bounce rate (%) and visit duration (s), one value per day from 16 May 2026. */
   series: number[][];
-  rows: Record<Dim, Row[]>;
+  rows: Record<Dim, SampleRow[]>;
 }
 
-export interface Goal {
+interface SampleGoal {
   id: string;
   name: string;
   detail: string;
@@ -40,15 +53,11 @@ export interface Goal {
   perVisitor: number;
 }
 
-/** Day 0 of every series, as a UTC timestamp. */
-export const FIRST_DAY = Date.UTC(2026, 4, 16);
-
-export const SITES: Site[] = [
+const SAMPLE_SITES: SampleSite[] = [
   {
     id: "web",
     name: "halden.io",
     detail: "Marketing site",
-    tone: "violet",
     series: [
       [1086,1084,1470,1414,1341,1366,1401,1050,1082,1426,1338,1321,1316,1331,1046,1061,1385,1368,1331,1319,1406,1086,1091,1489,1440,1383,1426,1473,1113,1152,1520,1436,1422,1413,1428,1114,1116,1446,1416,1362,1341,1421,1086,1085,1475,1416,1363,1415,1467,1117,1165,1543,1472,1475,1479,1511,1185,1188,1547,1518,1460,1439,1517,1147,1136,1529,1450,1386,1430,1469,1114,1156,1519,1449,1457,1466,1512,1196,1204,1582,1567,1520,1518,1611,1220,1214,1635,1550,1486,1527,1554.9486,1170.9486,1201.9486,1558.9486,1474.9486,1471.9486,1466.9486,1508.9486,1187.9486,1186.9486,1556.9486,1543.9486,1498.9486,1511.9486,1619.9486,1232.9486,1238.9486,1679.9486,1603.9486,1558.9486,1616.9486,1652.9486,1251.9486,1283.9486,1662.9486,1577.9486,1570.9486,1555.9486,1591.9486,1239.9486,1222.9486,1589.9486,1559.9486,1498.9486,1507.9486,1608.9486,1217.9486,1221.9486,1654.9486,1577.9486,1544.9486,1617.9486,1664.9486,1273.9486,1314.9486,1713.9486,1646.9486,1653.9486,1650.8568,1701.8568,1323.8568,1303.8568,1697.8568,1660.8568,1588.8568,1594.8568,1684.8568,1259.3813,1252.2068,1676.2068,1578.7852,1540.4619,1605.4619,1644.0232,1258.0232,1297.0232,1685.0232,1627.0232,3786.0232,2623.0232,2182.0232,1515.0232,1412.0232,1806.0232,1759.0232,1687.0232,1706.0232,1802.0232,1344.0232,1337.1996,1782.1996,2927.1702,2509.1702,2337.8944,2183.8944,1555.8944,1509.1834,1867.1834,1745.2128,1719.9237],
       [3158,3054,4136,4027,3864,4066,4215,3089,3153,4122,3845,3908,3974,3984,3111,3086,3913,3910,3876,3851,4149,3154,3054,4153,4044,3917,4166,4331,3196,3282,4298,4053,4158,4230,4252,3314,3261,4130,4118,4043,4002,4290,3223,3104,4200,4047,3914,4171,4320,3196,3291,4302,4089,4238,4332,4397,3445,3390,4333,4356,4288,4273,4576,3410,3279,4420,4220,4070,4314,4419,3255,3333,4310,4087,4234,4311,4394,3452,3388,4358,4415,4370,4409,4753,3543,3431,4651,4454,4336,4603,4684.9939,3445.9939,3508.9939,4495.9939,4251.9939,4379.9939,4411.9939,4482.9939,3501.9939,3400.9939,4360.9939,4405.9939,4337.9939,4397.9939,4756.9939,3538.9939,3445.9939,4693.9939,4513.9939,4453.9939,4769.9939,4865.9939,3604.9939,3680.9939,4723.9939,4511.9939,4661.9939,4681.9939,4757.9939,3691.9939,3550.9939,4542.9939,4558.9939,4439.9939,4490.9939,4829.9939,3556.9939,3454.9939,4685.9939,4473.9939,4432.9939,4761.9939,4854.9939,3618.9939,3705.9939,4764.9939,4607.9939,4807.9939,4855.1083,4979.1083,3870.1083,3722.1083,4800.1083,4833.1083,4707.1083,4774.1083,5102.1083,3722.1083,3605.1083,4852.1083,4584.0203,4529.0203,4835.0203,4885.0203,3635.0203,3704.0203,4725.0203,4580.0203,11007.0203,7662.0203,6311.0203,4353.0203,3945.0203,4997.0203,5007.0203,4884.0203,5003.0203,5353.0203,3902.0203,3801.9643,5122.9643,8478.9643,7412.9643,7102.9643,6559.9643,4568.9643,4396.9643,5354.9643,5036.9643,5120.9643],
@@ -165,7 +174,6 @@ export const SITES: Site[] = [
     id: "docs",
     name: "docs.halden.io",
     detail: "Developer docs",
-    tone: "sky",
     series: [
       [403,384,706,722,736,764,806,413,398,765,755,774,827,837,429,424,777,764,800,816,823,431,407,746,756,763,786,821,416,398,761,749,771,827,838,431,429,791,789,836,858,873,459,436,805,819,824,848,879,441,420,796,776,794,843,845,432,427,783,783,833,856,877,463,442,827,849,863,898,933,470,452,858,837,858,905,898,457,446,811,807,850,865,881,461,436,818,842,859,900,939.9773,474.9773,461.9773,884.9773,871.9773,904.9773,958.9773,954.9773,488.9773,478.9773,872.9773,871.9773,912.9773,922.9773,933.9773,482.9773,451.9773,842.9773,859.9773,867.9773,905.9773,937.9773,469.9773,455.9773,873.9773,863.9773,904.9773,963.9773,963.9773,497.9773,490.9773,902.9773,915.9773,965.9773,980.9773,997.9773,516.9773,484.9773,908.9773,923.9773,927.9773,962.9773,984.9773,488.9773,470.9773,891.9773,873.9773,911.9773,963.1021,956.1021,493.1021,484.1021,891.1021,911.1021,966.1021,987.1021,1014.1021,527.1021,500.1021,949.1021,972.0481,985.0481,1029.0481,1052.0481,523.0481,506.0481,956.0481,935.0481,2235.0481,1609.0481,1259.0481,569.0481,521.0481,923.0481,928.0481,971.0481,983.0481,1006.0481,520.0481,491.9576,938.9576,1694.9576,1521.9576,1449.0625,1372.0625,644.0625,601.0625,1105.0625,1063.0625,1093.0625],
       [1845,1748,3231,3403,3473,3526,3675,1838,1753,3463,3473,3560,3819,3773,1888,1900,3541,3542,3805,3836,3772,1972,1862,3451,3619,3658,3700,3824,1890,1795,3524,3505,3597,3852,3783,1897,1912,3567,3607,3899,3938,3903,2052,1947,3659,3861,3904,3963,4083,2009,1913,3741,3692,3780,4013,3896,1946,1946,3596,3638,3926,3946,3921,2060,1954,3708,3940,4000,4096,4233,2090,2016,3970,3935,4052,4285,4140,2071,2062,3786,3826,4094,4071,4031,2099,1970,3737,3958,4003,4115,4246.0116,2092.0116,2034.0116,4029.0116,4017.0116,4183.0116,4437.0116,4296.0116,2171.0116,2174.0116,4017.0116,4098.0116,4375.0116,4332.0116,4290.0116,2221.0116,2073.0116,3930.0116,4128.0116,4136.0116,4237.0116,4331.0116,2113.0116,2050.0116,4040.0116,4011.0116,4198.0116,4446.0116,4295.0116,2184.0116,2195.0116,4080.0116,4218.0116,4522.0116,4491.0116,4484.0116,2328.0116,2187.0116,4194.0116,4407.0116,4408.0116,4517.0116,4582.0116,2222.0116,2156.0116,4211.0116,4147.0116,4329.0116,4540.9684,4346.9684,2204.9684,2198.9684,4066.9684,4223.9684,4524.9684,4488.9684,4505.9684,2341.9684,2209.9684,4294.9684,4540.8835,4566.8835,4716.8835,4788.8835,2333.8835,2287.8835,4481.8835,4421.8835,10633.8835,7623.8835,5780.8835,2592.8835,2413.8835,4306.8835,4405.8835,4647.8835,4561.4775,4562.4775,2349.4775,2201.8504,4292.8504,7929.8504,7023.8504,6580.1219,6152.1219,2823.1219,2668.1219,5073.1219,4915.1219,5088.1219],
@@ -280,7 +288,6 @@ export const SITES: Site[] = [
     id: "status",
     name: "status.halden.io",
     detail: "Status page",
-    tone: "amber",
     series: [
       [191,191,221,208,201,207,210,185,189,209,199,199,198,205,187,186,211,209,202,206,220,194,195,227,216,212,219,223,198,202,224,214,213,210,217,195,192,215,211,202,205,219,191,193,224,213,210,220,226,202,207,231,224,224,223,232,209,205,230,225,215,217,229,198,198,227,213,210,218,223,200,205,228,222,224,225,236,214,211,240,236,227,232,245,212,211,241,226,222,229,230.9942,204.9942,207.9942,228.9942,220.9942,221.9942,221.9942,233.9942,210.9942,207.9942,236.9942,233.9942,226.9942,235.9942,249.9942,217.9942,219.9942,251.9942,237.9942,236.9942,244.9942,247.9942,219.9942,220.9942,241.9942,233.9942,232.9942,230.9942,240.9942,214.9942,208.9942,236.9942,231.9942,223.9942,232.9942,246.9942,214.9942,216.9942,249.9942,236.9942,238.9942,248.9942,253.9942,227.9942,229.9942,253.9942,247.9942,247.9942,247.0159,259.0159,229.0159,222.0159,251.0159,243.0159,233.0159,241.0159,252.0159,217.0159,218.0159,248.0159,232.8328,234.8328,244.8328,250.8328,225.8328,227.8328,251.8328,248.8328,601.8328,393.8328,327.8328,259.8328,240.8328,268.8328,259.8328,249.8328,258.8328,268.8328,230.8328,230.8403,259.8403,242.8403,876.8403,479.1291,335.1291,252.1291,236.1291,252.1291,246.1291,246.1291],
       [305.1571,298.1571,347.1571,330.1571,325.1571,345.1571,348.1571,300.1571,304.1571,332.1571,318.1571,328.1571,328.1571,336.1571,304.1571,293.1571,326.1571,330.1571,322.1571,331.1571,357.1571,306.1571,300.1571,351.1571,335.1571,334.1571,358.1571,362.1571,314.1571,320.1571,350.1571,338.1571,349.1571,348.1571,357.1571,321.1571,306.1571,340.1571,341.1571,330.1571,338.1571,362.1571,307.1571,301.1571,350.1571,333.1571,334.1571,358.1571,362.1571,316.1571,322.1571,354.1571,346.1571,361.1571,362.1571,375.1571,337.1571,321.1571,360.1571,362.1571,350.1571,360.1571,383.1571,322.1571,314.1571,363.1571,341.1571,341.1571,363.1571,364.1571,318.1571,322.1571,351.1571,345.1571,360.1571,361.1571,377.1571,339.1571,324.1571,367.1571,371.1571,363.1571,377.1571,402.1571,338.1571,332.1571,383.1571,361.1571,363.1571,384.1571,383.0662,333.0662,334.0662,361.0662,353.0662,365.0662,364.0662,380.0662,339.0662,322.0662,365.0662,369.0662,361.0662,379.0662,404.0662,341.0662,338.0662,390.9113,371.9113,378.9113,402.9113,401.9113,351.9113,351.9113,380.9113,374.9113,385.9113,382.9113,397.9113,351.9113,330.9113,374.9113,373.9113,363.9113,380.9113,403.9113,338.9113,335.9113,387.9113,368.9113,379.9113,403.9113,404.9113,356.9113,357.9113,389.9113,388.9113,402.9113,403.0361,421.0361,371.0361,349.0361,397.0361,395.0361,383.0361,401.0361,420.0361,350.0361,345.0361,394.0361,371.1391,382.1391,404.1391,403.1391,356.1391,355.1391,386.1391,388.1391,966.8886,631.8886,522.8886,410.8886,368.8886,415.8886,412.8886,402.8886,423.8886,443.8886,368.8886,365.0277,415.0277,391.0277,1448.0277,804.3134,550.3134,407.3134,375.3134,395.3134,393.3134,403.3134],
@@ -384,7 +391,7 @@ export const SITES: Site[] = [
   },
 ];
 
-export const GOALS: Goal[] = [
+const SAMPLE_GOALS: SampleGoal[] = [
   { id: "signed-up", name: "Signed up", detail: "account created", event: "signed_up", perVisitor: 1.0, basis: "signups", factor: 1.0 },
   { id: "invited", name: "Invited a teammate", detail: "from onboarding", event: "invited", perVisitor: 1.8, basis: "signups", factor: 0.61 },
   { id: "first-invoice", name: "Sent first invoice", detail: "within 7 days of signup", event: "first_invoice", perVisitor: 1.0, basis: "signups", factor: 0.47 },
@@ -392,3 +399,321 @@ export const GOALS: Goal[] = [
   { id: "upgraded", name: "Upgraded to Pro", detail: "paid plan started", event: "upgraded", perVisitor: 1.0, basis: "signups", factor: 0.18 },
   { id: "docs-search", name: "Searched docs", detail: "from the site header", event: "docs_search", perVisitor: 2.4, basis: "visitors", factor: 0.09 },
 ];
+
+/* ---------- What the screen's sidebar shows ---------- */
+
+export const SITES: Site[] = SAMPLE_SITES.map(({ id, name, detail }) => ({ id, name, detail }));
+
+export const USER: MetricsUser = { name: "Chloe Nguyen", email: "chloe@halden.io", avatar };
+
+export const ACCOUNT_OPTIONS: AccountOption[] = [
+  { id: "email", label: "Weekly email report", icon: createElement(Mail, { size: 16, strokeWidth: 1.75 }), checked: true },
+  { id: "internal", label: "Exclude internal traffic", icon: createElement(ShieldCheck, { size: 16, strokeWidth: 1.75 }), checked: true },
+];
+
+export const VIEWS: SavedView[] = [
+  { id: "launch", label: "Launch week", range: { from: "2026-11-03", to: "2026-11-09" }, filters: [] },
+  { id: "pricing", label: "Pricing page", range: "30d", filters: [{ dim: "page", id: "/pricing", label: "/pricing" }] },
+  { id: "organic", label: "Organic search", range: "90d", filters: [{ dim: "source", id: "google", label: "Google" }] },
+  {
+    id: "dach",
+    label: "DACH visitors",
+    range: "30d",
+    filters: [
+      { dim: "country", id: "DE", label: "Germany" },
+      { dim: "country", id: "CH", label: "Switzerland" },
+    ],
+  },
+];
+
+/** Online now when the gallery opens; metrics-dashboard-simulation.ts drifts it. */
+export const REALTIME: Realtime = {
+  online: 138,
+  perMinute: [0.836, 0.705, 0.765, 0.764, 0.535, 0.493, 0.597, 0.509, 0.511, 0.75, 0.809, 0.75, 0.892, 0.922, 0.711, 0.675, 0.719, 0.552, 0.51, 0.706, 0.733, 0.715, 0.924, 1, 0.85, 0.869, 0.899, 0.684, 0.604, 0.673],
+};
+
+/* ---------- The sample backend ---------- */
+
+/** Day 0 is Sat 16 May 2026; the last day, 179, is Wed 11 Nov 2026. */
+const LAST_DAY = 179;
+const indexOf = (y: number, m: number, d: number) => Math.round((new Date(y, m, d).getTime() - new Date(2026, 4, 16).getTime()) / 86400000);
+const indexOfIso = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return indexOf(y, m - 1, d);
+};
+const isoOfIndex = (i: number) => {
+  const d = new Date(2026, 4, 16 + i);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+interface Span {
+  a: number;
+  b: number;
+}
+
+function spanOf(range: Range): Span {
+  if (typeof range !== "string") return { a: indexOfIso(range.from), b: indexOfIso(range.to) };
+  switch (range) {
+    case "7d":
+      return { a: LAST_DAY - 6, b: LAST_DAY };
+    case "30d":
+      return { a: LAST_DAY - 29, b: LAST_DAY };
+    case "90d":
+      return { a: LAST_DAY - 89, b: LAST_DAY };
+    case "mtd":
+      return { a: indexOf(2026, 10, 1), b: LAST_DAY };
+    case "lastMonth":
+      return { a: indexOf(2026, 9, 1), b: indexOf(2026, 9, 31) };
+  }
+}
+
+/** The dimension each row's detail panel breaks down by. */
+const RELATED: Record<Dim, Dim> = {
+  page: "source",
+  entry: "source",
+  source: "page",
+  campaign: "page",
+  country: "city",
+  city: "source",
+  device: "source",
+  browser: "source",
+  os: "source",
+};
+
+const DIM_LIST = Object.keys(RELATED) as Dim[];
+
+const findRow = (site: SampleSite, dim: Dim, id: string) => site.rows[dim].find((r) => r.id === id);
+
+interface Totals {
+  visitors: number;
+  pageviews: number;
+  signups: number;
+  bounce: number;
+  duration: number;
+}
+
+interface Slice {
+  /** Per metric, one value per day of the span, current and previous period. */
+  cur: number[][];
+  prev: number[][];
+  now: Totals;
+  before: Totals;
+}
+
+/**
+ * Filters OR within a dimension and AND across dimensions. A selection scales visitors by its rows' share and
+ * shifts conversion and bounce by their rows; visit duration and the period-on-period trend stay the site's.
+ */
+function factorsFor(site: SampleSite, filters: Filter[]) {
+  const f = { visitors: 1, signups: 1, bounce: 1 };
+  const byDim = new Map<Dim, SampleRow[]>();
+  for (const flt of filters) {
+    const row = findRow(site, flt.dim, flt.id);
+    if (row) byDim.set(flt.dim, [...(byDim.get(flt.dim) ?? []), row]);
+  }
+  for (const [dim, rows] of byDim) {
+    const sp = rows.reduce((s, r) => s + r.p, 0);
+    const w = (pick: (r: SampleRow) => number) => rows.reduce((s, r) => s + r.p * pick(r), 0) / sp;
+    f.visitors *= dim === "page" || dim === "entry" ? Math.min(1, sp) : sp;
+    f.signups *= w((r) => r.sf);
+    f.bounce *= w((r) => r.bf);
+  }
+  return f;
+}
+
+function totalsOf(days: number[][]): Totals {
+  const [v, pv, s, b, d] = days;
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  const V = sum(v);
+  const weighted = (a: number[]) => (V ? a.reduce((x, y, i) => x + y * v[i], 0) / V : 0);
+  return { visitors: V, pageviews: sum(pv), signups: sum(s), bounce: weighted(b), duration: weighted(d) };
+}
+
+function sliceOf(site: SampleSite, span: Span, filters: Filter[]): Slice {
+  const f = factorsFor(site, filters);
+  const n = span.b - span.a + 1;
+  const take = (from: number) => {
+    const scale = [f.visitors, f.visitors, f.visitors * f.signups, f.bounce, 1];
+    return site.series.map((s, m) => {
+      const out: number[] = [];
+      for (let i = 0; i < n; i++) out.push((s[from + i] ?? s[0]) * scale[m]);
+      return out;
+    });
+  };
+  const cur = take(span.a);
+  const prev = take(Math.max(0, span.a - n));
+  return { cur, prev, now: totalsOf(cur), before: totalsOf(prev) };
+}
+
+const PAGES_PER_VIEW = 1.34;
+
+function rowsFor(site: SampleSite, dim: Dim, sl: Slice, filters: Filter[]): BreakdownRow[] {
+  const T = sl.now;
+  const P = sl.before;
+  let rows = site.rows[dim];
+  let norm = 1;
+  const own = filters.filter((f) => f.dim === dim).map((f) => f.id);
+  const countries = filters.filter((f) => f.dim === "country").map((f) => findRow(site, "country", f.id)?.code);
+  if (own.length) rows = rows.filter((r) => own.includes(r.id));
+  else if (dim === "city" && countries.length) rows = rows.filter((r) => countries.includes(r.code));
+  if (own.length || (dim === "city" && countries.length)) norm = rows.reduce((s, r) => s + r.p, 0) || 1;
+  const ratio = P.visitors ? T.visitors / P.visitors : 1;
+  const rel = RELATED[dim];
+  return rows
+    .map((row): BreakdownRow => {
+      const visitors = (T.visitors * row.p) / norm;
+      const share = T.visitors ? visitors / T.visitors : 0;
+      return {
+        id: row.id,
+        label: row.label,
+        code: row.code,
+        url: dim === "page" || dim === "entry" ? `https://${site.name}${row.id}` : undefined,
+        visitors,
+        change: ratio * row.c - 1,
+        pageviews: visitors * (dim === "page" ? PAGES_PER_VIEW : T.visitors ? T.pageviews / T.visitors : 0),
+        bounce: T.bounce * row.bf + (row.bo ?? 0),
+        duration: T.duration * row.df,
+        signups: T.visitors ? ((visitors * T.signups) / T.visitors) * row.sf : 0,
+        daily: sl.cur[0].map((v) => v * share),
+        related: {
+          dim: rel,
+          rows: (row.rel ?? []).flatMap(([rid, part]) => {
+            const r = findRow(site, rel, rid);
+            return r ? [{ id: rid, label: r.label, value: visitors * part }] : [];
+          }),
+        },
+      };
+    })
+    .sort((x, y) => y.visitors - x.visitors);
+}
+
+function goalsFor(site: SampleSite, sl: Slice, filters: Filter[]): Goal[] {
+  const T = sl.now;
+  const P = sl.before;
+  const sources = rowsFor(site, "source", sl, filters).sort((a, b) => b.signups - a.signups).slice(0, 5);
+  return SAMPLE_GOALS.map((goal) => {
+    const base = goal.basis === "signups" ? T.signups : T.visitors;
+    const before = goal.basis === "signups" ? P.signups : P.visitors;
+    const uniques = base * goal.factor;
+    return {
+      id: goal.id,
+      name: goal.name,
+      detail: goal.detail,
+      event: goal.event,
+      uniques,
+      total: uniques * goal.perVisitor,
+      change: before ? base / before - 1 : 0,
+      daily: sl.cur[goal.basis === "signups" ? 2 : 0].map((v) => v * goal.factor),
+      related: { dim: "source", rows: sources.map((r) => ({ id: r.id, label: r.label, value: r.signups * goal.factor })) },
+    };
+  });
+}
+
+/** What an analytics API would answer for one site, range and set of filters. */
+export function metricsFor(siteId: string, range: Range, filters: Filter[]): MetricsData {
+  const site = SAMPLE_SITES.find((s) => s.id === siteId) ?? SAMPLE_SITES[0];
+  const span = spanOf(range);
+  const sl = sliceOf(site, span, filters);
+  const metric = (k: number, key: keyof Totals) => ({ total: sl.now[key], previousTotal: sl.before[key], daily: sl.cur[k], previousDaily: sl.prev[k] });
+  return {
+    from: isoOfIndex(span.a),
+    metrics: { visitors: metric(0, "visitors"), pageviews: metric(1, "pageviews"), signups: metric(2, "signups"), bounce: metric(3, "bounce"), duration: metric(4, "duration") },
+    breakdowns: Object.fromEntries(DIM_LIST.map((dim) => [dim, rowsFor(site, dim, sl, filters)])) as Record<Dim, BreakdownRow[]>,
+    goals: goalsFor(site, sl, filters),
+    filterOptions: Object.fromEntries(DIM_LIST.map((dim) => [dim, site.rows[dim].map(({ id, label, code }) => ({ id, label, code }))])),
+  };
+}
+
+/* ---------- Examples: a tiny side project and a site with no data yet ---------- */
+
+export const PEBBLE_SITES: Site[] = [
+  { id: "pebble", name: "pebble.dev", detail: "Side project" },
+  { id: "long", name: "status-and-documentation.an-unusually-long-company-name.co.uk", detail: "Every product page, help article and status incident in one property" },
+];
+
+export const PEBBLE_USER: MetricsUser = { name: "Maximiliana Oyelaran-Whitfield", email: "maximiliana.oyelaran-whitfield@pebble.dev" };
+
+const PEBBLE_LAST = "2026-12-10";
+const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+const shiftIso = (iso: string, n: number) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const t = new Date(y, m - 1, d + n);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+};
+const daysIn = (range: Range) => {
+  if (typeof range !== "string") return Math.round((new Date(range.to).getTime() - new Date(range.from).getTime()) / 86400000) + 1;
+  return { "7d": 7, "30d": 30, "90d": 90, mtd: 10, lastMonth: 30 }[range];
+};
+const wave = (n: number, base: number, swing: number, phase: number) => Array.from({ length: n }, (_, i) => Math.max(0, Math.round(base + swing * Math.sin((i + phase) / 2.3) + ((i * 7 + phase) % 5))));
+const row = (id: string, label: string, visitors: number, extra: Partial<BreakdownRow> = {}): BreakdownRow => ({
+  id,
+  label,
+  visitors,
+  change: ((id.length % 7) - 3) / 20,
+  pageviews: visitors * 1.6,
+  bounce: 40 + (id.length % 30),
+  duration: 50 + (id.length % 9) * 11,
+  signups: Math.round(visitors * 0.02),
+  ...extra,
+});
+
+/** pebble.dev for any range: a few dozen visitors a day, a page with a very long path, and no campaigns. */
+export function pebbleMetrics(range: Range): MetricsData {
+  const n = daysIn(range);
+  const to = typeof range === "string" ? (range === "lastMonth" ? "2026-11-30" : PEBBLE_LAST) : range.to;
+  const visitors = wave(n, 48, 18, 1);
+  const previous = wave(n, 39, 14, 4);
+  const V = sum(visitors);
+  const counts = (scale: number, from: number[]) => from.map((v) => Math.round(v * scale));
+  const rate = (base: number, k: number) => Array.from({ length: n }, (_, i) => base + ((i * k) % 9) - 4);
+  const series = (daily: number[], previousDaily: number[], average = false) => ({
+    daily,
+    previousDaily,
+    total: average ? sum(daily) / (daily.length || 1) : sum(daily),
+    previousTotal: average ? sum(previousDaily) / (previousDaily.length || 1) : sum(previousDaily),
+  });
+  const share = (p: number) => Math.round(V * p);
+  return {
+    from: shiftIso(to, -(n - 1)),
+    metrics: {
+      visitors: series(visitors, previous),
+      pageviews: series(counts(1.6, visitors), counts(1.5, previous)),
+      signups: series(counts(0.02, visitors), counts(0.015, previous)),
+      bounce: series(rate(51, 4), rate(55, 3), true),
+      duration: series(rate(74, 5), rate(70, 7), true),
+    },
+    breakdowns: {
+      page: [
+        row("/", "/", share(0.46), { url: "https://pebble.dev/" }),
+        row("/docs/getting-started", "/docs/getting-started", share(0.24), { url: "https://pebble.dev/docs/getting-started" }),
+        row(
+          "/blog/why-we-rewrote-our-entire-build-pipeline-over-one-long-weekend-and-what-it-taught-us-about-caching",
+          "/blog/why-we-rewrote-our-entire-build-pipeline-over-one-long-weekend-and-what-it-taught-us-about-caching",
+          share(0.17),
+        ),
+        row("/pricing", "/pricing", share(0.08)),
+      ],
+      entry: [row("/", "/", share(0.41)), row("/docs/getting-started", "/docs/getting-started", share(0.2))],
+      source: [row("direct", "Direct", share(0.44)), row("github", "GitHub", share(0.31)), row("lobste.rs", "lobste.rs", share(0.12))],
+      campaign: [],
+      country: [row("US", "United States", share(0.38), { code: "US" }), row("JP", "Japan", share(0.21), { code: "JP" }), row("DE", "Germany", share(0.14), { code: "DE" })],
+      city: [row("tokyo", "Tokyo", share(0.15), { code: "JP" }), row("portland", "Portland", share(0.09), { code: "US" })],
+      device: [row("desktop", "Desktop", share(0.81)), row("mobile", "Mobile", share(0.19))],
+      browser: [row("firefox", "Firefox", share(0.47)), row("chrome", "Chrome", share(0.4))],
+      os: [row("linux", "Linux", share(0.52)), row("macos", "macOS", share(0.36))],
+    },
+    goals: [{ id: "star", name: "Starred on GitHub", detail: "from the README badge", event: "github_star", uniques: Math.round(V * 0.03), total: Math.round(V * 0.03), change: 0.5 }],
+  };
+}
+
+/** A site added this morning: seven days of zeros, no rows and no goals. */
+export const EMPTY_METRICS: MetricsData = (() => {
+  const zeros = Array.from({ length: 7 }, () => 0);
+  const series = { total: 0, previousTotal: 0, daily: zeros, previousDaily: zeros };
+  return {
+    from: "2026-12-04",
+    metrics: { visitors: series, pageviews: series, signups: series, bounce: series, duration: series },
+    breakdowns: { page: [], entry: [], source: [], campaign: [], country: [], city: [], device: [], browser: [], os: [] },
+    goals: [],
+  };
+})();
