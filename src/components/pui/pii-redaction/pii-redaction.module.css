@@ -8,18 +8,14 @@
   --pr-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
   --pr-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
   --pr-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --pr-accent-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
   --pr-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
   --pr-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --pr-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
   --pr-field-ring: light-dark(oklab(0.60225 0 0), oklab(0.5705 0 0));
-  --pr-shadow-resting: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
   --pr-name: var(--series-1, light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250)));
   --pr-email: var(--series-2, light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316)));
   --pr-phone: var(--series-3, light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65)));
   --pr-card: var(--series-4, light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160)));
   --pr-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --pr-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --pr-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   display: grid;
@@ -58,6 +54,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   min-height: 28px;
 }
 
@@ -108,7 +105,8 @@
   white-space: nowrap;
 }
 
-.label .swapItem {
+.label .swapItem,
+.labelText {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -131,93 +129,6 @@
 .toggleLabel[data-disabled] {
   color: var(--pr-muted);
   cursor: default;
-}
-
-.switch {
-  --sw-off: light-dark(oklch(0.895 0 0), oklch(0.33 0 0));
-  --sw-on: light-dark(oklch(0.23 0 0), oklch(0.93 0 0));
-  --sw-thumb: light-dark(oklch(1 0 0), oklch(0.97 0 0));
-  --sw-thumb-on: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-
-  display: flex;
-  align-items: center;
-  min-height: 28px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 9999px;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.switch:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.switch:disabled * {
-  cursor: not-allowed;
-}
-
-.switchTrack {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  width: 42px;
-  height: 24px;
-  padding: 3px;
-  border-radius: 9999px;
-  background: var(--sw-off);
-  isolation: isolate;
-  transition: background-color 150ms var(--pr-ease);
-}
-
-.switchTrack::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 9999px;
-  background: var(--sw-on);
-  opacity: 0;
-  transition: opacity 200ms var(--pr-ease);
-  content: "";
-}
-
-.switch[aria-checked="true"] .switchTrack::before {
-  opacity: 1;
-}
-
-.switchThumb {
-  display: block;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: var(--sw-thumb);
-  box-shadow:
-    0 0 0 0.5px light-dark(oklch(0 0 0 / 0.07), oklch(0 0 0 / 0.3)),
-    0 1px 2px light-dark(oklch(0 0 0 / 0.14), oklch(0 0 0 / 0.35)),
-    0 2px 6px light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.2));
-  transition:
-    transform 260ms cubic-bezier(0.34, 1.2, 0.64, 1),
-    background-color 200ms var(--pr-ease);
-}
-
-.switch[aria-checked="true"] .switchThumb {
-  background: var(--sw-thumb-on);
-  transform: translateX(18px);
-}
-
-.switch:focus-visible {
-  outline: 2px solid var(--pr-ring);
-  outline-offset: 2px;
-}
-
-.switch:focus:not(:focus-visible) {
-  outline: none;
 }
 
 /* Message and reply wells: layers stack in one grid cell, so swaps never change the height. */
@@ -433,6 +344,17 @@
   border-radius: 9999px;
 }
 
+.avatar[data-fallback] {
+  place-items: center;
+  color: var(--pr-secondary);
+}
+
+.avatar[data-fallback] svg {
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+}
+
 .nodeLabel {
   min-width: 0;
 }
@@ -622,13 +544,6 @@
   min-width: 0;
 }
 
-.simulated {
-  flex: none;
-  color: var(--pr-muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
 .actions {
   display: flex;
   flex: none;
@@ -642,10 +557,6 @@
 }
 
 .action {
-  flex: none;
-}
-
-.accent {
   flex: none;
 }
 
@@ -665,7 +576,7 @@
   }
 }
 
-/* Tight: smaller gaps, the flow keeps only the avatar for you, and the Simulated tag leaves the status line. */
+/* Tight: smaller gaps, and the flow keeps only the avatar for you. */
 @container (max-width: 399.98px) {
   .flow {
     gap: 8px;
@@ -675,8 +586,7 @@
     min-width: 12px;
   }
 
-  .you,
-  .simulated {
+  .you {
     display: none;
   }
 
@@ -699,7 +609,6 @@
 
   .layer,
   .layer[data-on],
-  .switchThumb,
   .mark {
     transition: none;
   }

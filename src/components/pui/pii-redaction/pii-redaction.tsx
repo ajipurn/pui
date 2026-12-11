@@ -1,48 +1,75 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { Button } from "./button";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { Button } from "../button/button";
+import { Switch } from "../switch/switch";
 import {
   AtSignIcon,
+  BotIcon,
   CircleAlertIcon,
   CircleCheckIcon,
-  ClaudeMark,
   CreditCardIcon,
   PhoneIcon,
   RotateCcwIcon,
   ScanTextIcon,
   SendIcon,
   ShieldCheckIcon,
-  SofiaAvatar,
   Spinner,
   SquareIcon,
   UserRoundIcon,
 } from "./icons";
 import { useReducedMotion } from "./motion";
 import { PII_TYPES, detectPii, redactPii, restorePii, splitTokens, type PiiEntity, type PiiMatch, type PiiType } from "./pii";
-import { piiSampleMessage, piiSampleNames, piiSampleReply } from "./sample";
 import { Swap } from "./swap";
 import { TextShimmer } from "./text-shimmer";
 import styles from "./pii-redaction.module.css";
 
 export { detectPii, redactPii, restorePii } from "./pii";
 export type { PiiEntity, PiiMatch, PiiType } from "./pii";
-export { piiSampleMessage } from "./sample";
 
 export type PiiRedactionPhase = "idle" | "scanning" | "redacted" | "sending" | "thinking" | "streaming" | "restoring" | "done" | "error";
 
+/** The model the safe prompt goes to. Without a mark, a generic bot icon stands in. */
+export interface PiiRedactionModel {
+  name: string;
+  mark?: ReactNode;
+}
+
+/** The person whose message is checked. Without an avatar, a generic person icon stands in. */
+export interface PiiRedactionUser {
+  name: string;
+  avatar?: ReactNode;
+}
+
+/** Drives the card the way its buttons do, for a guided tour or a send that has to redact first. */
+export interface PiiRedactionHandle {
+  /** Scans the current message, as Scan does. Does nothing while the message is empty. */
+  scan: () => void;
+  /** Sends the safe prompt, as Send does. Does nothing before a scan has finished. */
+  send: () => void;
+  /** Returns to the message, as Reset does, keeping its text. */
+  reset: () => void;
+}
+
 export interface PiiRedactionProps {
+  /** The message to check, controlled. */
+  message?: string;
   defaultMessage?: string;
+  onMessageChange?: (message: string) => void;
   editable?: boolean;
+  /** Names to redact wherever they appear, on top of the names found in introductions such as "this is Ana". */
   names?: string[];
+  /** Replaces the built-in detector. */
   detect?: (text: string, signal: AbortSignal) => PiiMatch[] | Promise<PiiMatch[]>;
-  send?: (prompt: string, signal: AbortSignal) => Promise<string>;
-  model?: { name: string; mark?: ReactNode };
-  autoPlay?: boolean;
+  /** Sends the safe prompt to the model and resolves with its reply, placeholders included. A rejection shows its message with Retry. */
+  onSend: (prompt: string, signal: AbortSignal) => Promise<string>;
+  model: PiiRedactionModel;
+  user: PiiRedactionUser;
   showOriginal?: boolean;
   defaultShowOriginal?: boolean;
   onShowOriginalChange?: (show: boolean) => void;
   onRedact?: (result: { prompt: string; entities: PiiEntity[] }) => void;
   onReply?: (reply: { raw: string; restored: string }) => void;
   onPhaseChange?: (phase: PiiRedactionPhase) => void;
+  ref?: Ref<PiiRedactionHandle>;
   className?: string;
 }
 
@@ -59,16 +86,12 @@ const T = {
   hitGap: 120,
   settle: 330,
   hop: 460,
-  think: 700,
   chunk: 34,
   afterStream: 270,
-  autoFirstScan: 1500,
-  autoScan: 920,
-  autoSend: 630,
-  autoRestart: 2800,
 };
 const CHUNK_WORDS = [3, 4, 5, 6];
 const BUSY: PiiRedactionPhase[] = ["scanning", "sending", "thinking", "streaming", "restoring"];
+const NO_NAMES: string[] = [];
 
 /** Waits, or rejects as soon as the signal aborts. */
 const wait = (ms: number, signal: AbortSignal) =>
@@ -150,28 +173,31 @@ function Leg({ active, hop, reduced }: { active: boolean; hop: { dir: "fwd" | "b
  * swaps it for a placeholder, sends the safe prompt and puts the values back into the reply.
  */
 export function PiiRedaction({
-  defaultMessage = piiSampleMessage,
+  message: messageProp,
+  defaultMessage = "",
+  onMessageChange,
   editable = true,
-  names = piiSampleNames,
+  names = NO_NAMES,
   detect,
-  send,
-  model = { name: "Claude Sonnet 5.5" },
-  autoPlay = true,
+  onSend,
+  model,
+  user,
   showOriginal: showOriginalProp,
   defaultShowOriginal = false,
   onShowOriginalChange,
   onRedact,
   onReply,
   onPhaseChange,
+  ref,
   className,
 }: PiiRedactionProps) {
   const uid = useId();
   const reduced = useReducedMotion();
-  const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
 
-  const [message, setMessage] = useState(defaultMessage);
+  const [ownMessage, setOwnMessage] = useState(defaultMessage);
+  const message = messageProp ?? ownMessage;
   const [phase, setPhase] = useState<PiiRedactionPhase>("idle");
   const [result, setResult] = useState<{ prompt: string; entities: PiiEntity[] } | null>(null);
   const [hits, setHits] = useState(0);
@@ -180,19 +206,15 @@ export function PiiRedaction({
   const [reply, setReply] = useState<{ raw: string; chunks: string[]; shown: number } | null>(null);
   const [hops, setHops] = useState<{ leg: 0 | 1; dir: "fwd" | "back"; n: number } | null>(null);
   const [ownShowOriginal, setOwnShowOriginal] = useState(defaultShowOriginal);
-  const [auto, setAuto] = useState(autoPlay);
-  const [visible, setVisible] = useState(false);
-  const autoRuns = useRef(0);
 
   const showOriginal = showOriginalProp ?? ownShowOriginal;
   const busy = BUSY.includes(phase);
-  const simulated = !send;
   const entities = result?.entities ?? [];
-  const modelMark = model.mark ?? <ClaudeMark />;
+  const modelMark = model.mark ?? <BotIcon />;
   const modelShort = model.name.split(" ")[0];
 
-  const latest = useRef({ message, names, detect, send, onRedact, onReply, entities, prompt: result?.prompt ?? "" });
-  latest.current = { message, names, detect, send, onRedact, onReply, entities, prompt: result?.prompt ?? "" };
+  const latest = useRef({ message, names, detect, onSend, onRedact, onReply, entities, prompt: result?.prompt ?? "" });
+  latest.current = { message, names, detect, onSend, onRedact, onReply, entities, prompt: result?.prompt ?? "" };
 
   const ctrl = useRef<AbortController | null>(null);
   const begin = () => {
@@ -210,7 +232,6 @@ export function PiiRedaction({
     const { message: text, names: list, detect: custom, onRedact: done } = latest.current;
     setNote(null);
     setError(null);
-    setReply(null);
     setHits(0);
     setPhase("scanning");
     hop(0, "fwd");
@@ -234,17 +255,20 @@ export function PiiRedaction({
 
   const sendPrompt = async () => {
     const signal = begin();
-    const { send: model, prompt, entities: found, onReply: done } = latest.current;
+    const { onSend: send, prompt, entities: found, onReply: done } = latest.current;
     setNote(null);
     setError(null);
     setPhase("sending");
     hop(1, "fwd");
     try {
+      // The request starts at once; the dot crossing the connector only paces what the card shows.
+      const pending = (async () => send(prompt, signal))();
+      pending.catch(() => {});
       await wait(T.hop, signal);
       setPhase("thinking");
       let raw: string;
       try {
-        raw = model ? await model(prompt, signal) : (await wait(T.think, signal), piiSampleReply);
+        raw = await pending;
       } catch (e) {
         if (signal.aborted) return;
         setError(e instanceof Error ? e.message : String(e));
@@ -306,11 +330,20 @@ export function PiiRedaction({
     onShowOriginalChange?.(show);
   };
 
-  // A person takes over: the loop stops for good.
-  const person = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
-    setAuto(false);
-    fn(...a);
+  const setMessage = (text: string) => {
+    if (messageProp === undefined) setOwnMessage(text);
+    onMessageChange?.(text);
   };
+
+  useImperativeHandle(ref, () => ({
+    scan: () => {
+      if (latest.current.message.trim()) void scan();
+    },
+    send: () => {
+      if (result && (phase === "redacted" || phase === "error")) void sendPrompt();
+    },
+    reset: () => reset(false),
+  }));
 
   // Phase changes reach onPhaseChange once each, after the first render.
   const lastPhase = useRef(phase);
@@ -320,34 +353,10 @@ export function PiiRedaction({
     onPhaseChange?.(phase);
   }, [phase, onPhaseChange]);
 
-  // The loop plays while at least a quarter of the card is on screen.
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.25 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!auto || reduced || !visible) return;
-    let id = 0;
-    if (phase === "idle" && message.trim())
-      id = window.setTimeout(() => {
-        autoRuns.current++;
-        void scan();
-      }, autoRuns.current ? T.autoScan : T.autoFirstScan);
-    else if (phase === "redacted") id = window.setTimeout(() => void sendPrompt(), T.autoSend);
-    else if (phase === "done") id = window.setTimeout(() => reset(false), T.autoRestart);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, reduced, visible, phase]);
-
   const onFieldKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       if (!message.trim()) return;
-      setAuto(false);
       actionRef.current?.focus();
       void scan();
     }
@@ -369,7 +378,7 @@ export function PiiRedaction({
       error: error ?? "Something went wrong",
     }[phase];
   const tone = phase === "error" ? "danger" : (phase === "redacted" && !note) || phase === "done" ? "success" : undefined;
-  const announce = `${status}.${simulated && ["streaming", "restoring", "done"].includes(phase) ? " Simulated, nothing was sent." : ""}`;
+  const announce = `${status}.`;
   const statusIcon = busy ? <Spinner className={styles.spinner} /> : phase === "error" ? <CircleAlertIcon /> : tone === "success" ? <CircleCheckIcon /> : <ShieldCheckIcon />;
 
   // Type cells.
@@ -386,11 +395,10 @@ export function PiiRedaction({
   };
 
   const sectionLabel = phase === "idle" || phase === "scanning" || !result ? "Message" : showOriginal ? "Original message" : "Safe prompt";
-  const reserve = useMemo(() => restoredParts(piiSampleReply, redactPii(piiSampleMessage, detectPii(piiSampleMessage, { names: piiSampleNames })).entities), []);
-  // The last streamed reply stays mounted but hidden, like the sample reply below it: both hold the height.
+  // The last streamed reply stays mounted but hidden and holds the height until the next one.
   const replying = phase === "streaming" || phase === "restoring" || phase === "done";
   const restoredOn = !!reply && (phase === "restoring" || phase === "done");
-  const restored = restoredOn ? restoredParts(reply.raw, entities) : reserve;
+  const restored = reply ? restoredParts(reply.raw, entities) : [];
   const replyMeta = phase === "streaming" ? "placeholders" : phase === "restoring" || phase === "done" ? "restored" : "";
   const thinking = phase === "thinking";
 
@@ -404,7 +412,7 @@ export function PiiRedaction({
   const canReset = phase === "redacted" || phase === "done" || phase === "error";
 
   return (
-    <div ref={rootRef} className={className ? `${styles.root} ${className}` : styles.root} data-phase={phase}>
+    <div className={className ? `${styles.root} ${className}` : styles.root} data-phase={phase}>
       <section className={styles.section} aria-label={sectionLabel}>
         <div className={styles.head}>
           <Swap swapKey={sectionLabel} className={styles.label}>
@@ -414,20 +422,7 @@ export function PiiRedaction({
             <label htmlFor={`${uid}-original`} className={styles.toggleLabel} data-disabled={!result || phase === "scanning" || undefined}>
               Show original
             </label>
-            <button
-              type="button"
-              role="switch"
-              id={`${uid}-original`}
-              className={styles.switch}
-              aria-checked={showOriginal}
-              data-state={showOriginal ? "checked" : "unchecked"}
-              disabled={!result || phase === "scanning"}
-              onClick={person(() => setShowOriginal(!showOriginal))}
-            >
-              <span className={styles.switchTrack}>
-                <span className={styles.switchThumb} />
-              </span>
-            </button>
+            <Switch id={`${uid}-original`} checked={showOriginal} disabled={!result || phase === "scanning"} onCheckedChange={setShowOriginal} />
           </span>
         </div>
 
@@ -448,10 +443,10 @@ export function PiiRedaction({
                     aria-label="Message to check for personal data"
                     placeholder="Paste a message with a name, email, phone number or card"
                     value={message}
-                    onChange={person((e) => {
+                    onChange={(e) => {
                       setMessage(e.target.value);
                       setNote(null);
-                    })}
+                    }}
                     onKeyDown={onFieldKey}
                   />
                 </>
@@ -518,8 +513,8 @@ export function PiiRedaction({
 
       <div className={styles.flow} aria-hidden="true">
         <span className={styles.node} data-active={phase === "done" || undefined}>
-          <span className={styles.avatar} role="img" aria-label="Sofia Ramirez">
-            <SofiaAvatar />
+          <span className={styles.avatar} role="img" aria-label={user.name} data-fallback={user.avatar ? undefined : ""}>
+            {user.avatar ?? <UserRoundIcon />}
           </span>
           <span className={`${styles.nodeLabel} ${styles.you}`}>You</span>
         </span>
@@ -545,7 +540,9 @@ export function PiiRedaction({
             <span className={styles.replyMark} aria-hidden="true">
               {modelMark}
             </span>
-            <span id={`${uid}-reply`}>Reply from {model.name}</span>
+            <span id={`${uid}-reply`} className={styles.labelText}>
+              Reply from {model.name}
+            </span>
           </span>
           <Swap swapKey={replyMeta} className={styles.replyMeta}>
             {replyMeta === "placeholders" ? (
@@ -602,7 +599,6 @@ export function PiiRedaction({
             <TextShimmer active={busy} truncate className={styles.statusLabel}>
               {status}
             </TextShimmer>
-            {phase === "done" && simulated ? <span className={styles.simulated}>Simulated</span> : null}
           </Swap>
         </span>
         <span className={styles.srOnly} role="status" aria-live="polite">
@@ -611,18 +607,18 @@ export function PiiRedaction({
         <span className={styles.actions}>
           {canReset ? (
             <span className={styles.resetSlot}>
-              <Button variant="ghost" className={styles.action} onClick={person(() => reset(true))}>
+              <Button size="sm" variant="ghost" className={styles.action} onClick={() => reset(true)}>
                 Reset
               </Button>
             </span>
           ) : null}
           <Button
             ref={actionRef}
+            size="sm"
             variant={action.variant}
-            labelKey={action.key}
-            className={action.variant === "primary" ? `${styles.action} ${styles.accent}` : styles.action}
+            className={styles.action}
             disabled={phase === "idle" && !message.trim()}
-            onClick={person(action.run)}
+            onClick={action.run}
           >
             {action.icon}
             {action.label}
