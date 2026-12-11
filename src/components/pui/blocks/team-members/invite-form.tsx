@@ -232,8 +232,8 @@ export function InviteForm({ id, members, invites, seats, seatsLeft, roles, defa
           </div>
         </div>
         <div className={styles.inviteActions}>
-          <div className={styles.inviteRole}>
-            <Select
+          <Select
+              rootClassName={styles.inviteRole}
               label="Invite as"
               hideLabel
               size="sm"
@@ -242,7 +242,6 @@ export function InviteForm({ id, members, invites, seats, seatsLeft, roles, defa
               disabled={sending}
               options={roles.map((r) => ({ value: r.value, label: r.label, description: r.description }))}
             />
-          </div>
           <Button variant="primary" size="sm" type="submit" loading={sending} disabled={blocked && !sending}>
             {text.sendLabel(count)}
           </Button>

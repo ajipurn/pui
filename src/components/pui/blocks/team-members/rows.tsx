@@ -108,6 +108,7 @@ export function MemberRow({ member, role, roles, workspace, confirming, removing
                       label={`Role for ${member.name}`}
                       hideLabel
                       size="sm"
+                      variant="quiet"
                       value={role}
                       onValueChange={onRoleChange}
                       options={roles.map((r) => ({ value: r.value, label: r.label, description: r.description }))}
