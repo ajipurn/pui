@@ -21,7 +21,15 @@ export function SampleModelPicker({ model, onModelChange }: { model: SampleModel
           <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" />
         </Button>
       }
-      items={SAMPLE_MODELS.map((m) => ({ label: m.name, icon: <ModelMark mark={m.mark} className="ps-demo-mark" />, onSelect: () => onModelChange(m) }))}
+      items={[
+        {
+          type: "radio",
+          label: "Model",
+          value: model.id,
+          onValueChange: (id) => onModelChange(SAMPLE_MODELS.find((m) => m.id === id) ?? model),
+          options: SAMPLE_MODELS.map((m) => ({ value: m.id, label: m.name, icon: <ModelMark mark={m.mark} className="ps-demo-mark" /> })),
+        },
+      ]}
     />
   );
 }

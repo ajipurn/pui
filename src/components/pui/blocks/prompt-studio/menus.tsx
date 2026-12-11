@@ -145,7 +145,7 @@ export function VersionMenu({
           </Button>
         )}
         {onDiscard && (
-          <Button variant="ghost" size="sm" className={styles.menuAction} data-tone="danger" onClick={onDiscard}>
+          <Button variant="ghost-danger" size="sm" className={styles.menuAction} onClick={onDiscard}>
             <Trash />
             Discard draft
           </Button>
