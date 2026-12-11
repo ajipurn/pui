@@ -1,0 +1,596 @@
+/* Everything draws with pui's tokens (lib/pui-foundation.css), so the table and its menus follow pui's light and dark rules and
+   any `:root { --pui-…: … }` override. The toolbar's controls are pui's Button, IconButton, Checkbox and Badge. */
+.root {
+  --head-height: var(--pui-control-height-md);
+  --row-height: var(--pui-control-height-md);
+  --rule: 1px solid var(--pui-border-subtle);
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  background: var(--pui-surface);
+  color: var(--pui-foreground);
+  font-family: var(--pui-font-body);
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
+  line-height: var(--pui-leading-body);
+  text-align: left;
+}
+
+.root[data-density="comfortable"] {
+  --row-height: var(--pui-control-height-lg);
+}
+
+/* The scheme follows pui's rule (a `dark` or `light` class or data-theme on <html>, else the system), so scrollbars match the tokens. */
+.root,
+.menu {
+  color-scheme: light;
+}
+
+:global(:root:is(.dark, [data-theme="dark"])) :is(.root, .menu) {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not(.light):not([data-theme="light"])) :is(.root, .menu) {
+    color-scheme: dark;
+  }
+}
+
+.root,
+.root *,
+.root ::before,
+.root ::after,
+.menu,
+.menu * {
+  box-sizing: border-box;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Toolbar */
+
+/* One row. With every label the demo's toolbar needs about 960px, so narrower than that the collapsible buttons shrink to their
+   icon (below) and the row fits down to about 600px. Narrower, at phone widths, the end group wraps to a second row as one unit. */
+.toolbar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--pui-border);
+  padding: 10px 12px;
+}
+
+.group {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+}
+
+.end {
+  margin-left: auto;
+}
+
+.toolbar svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.glyph {
+  display: inline-flex;
+}
+
+.selection {
+  display: inline-flex;
+  height: var(--pui-control-height-sm);
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--pui-radius-sm);
+  padding: 0 4px 0 12px;
+  background: var(--pui-surface-muted);
+  color: var(--pui-text-secondary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.selection[data-empty] {
+  padding-right: 12px;
+}
+
+.toolbar .clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* A ghost button's hover fill is the chip's own colour, so the clear button darkens a step instead. */
+@media (hover: hover) and (pointer: fine) {
+  .selection .clear:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--pui-foreground) 7%, var(--pui-surface-muted));
+  }
+}
+
+/* An open menu's trigger keeps its hover fill, as pui's dropdown menu trigger does. */
+.toolbar [data-popup-open]:not(:disabled) {
+  background: var(--pui-surface-muted);
+}
+
+.result {
+  flex-shrink: 0;
+  padding-left: 4px;
+  color: var(--pui-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* How many filters or sorts are on, after the label; on an icon-only button it sits on the icon's corner. */
+.count {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: var(--pui-radius-pill);
+  padding: 0 5px;
+  background: var(--pui-foreground);
+  color: var(--pui-background);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+@container (max-width: 959px) {
+  .root .collapsible {
+    width: var(--pui-control-height-sm);
+    padding-inline: 0;
+  }
+
+  .collapsible .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .collapsible .count {
+    position: absolute;
+    top: -9px;
+    right: -11px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-shadow: 0 0 0 2px var(--pui-surface);
+    font-size: 10px;
+  }
+}
+
+/* Table */
+
+/* Rows scroll inside the card both ways, under a sticky header; the table is never narrower than the card. */
+.scroller {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: var(--head-height);
+  scrollbar-color: color-mix(in oklab, var(--pui-foreground) 24%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-indent: 0;
+}
+
+.table th,
+.table td {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.table th + th,
+.table td + td {
+  border-left: var(--rule);
+}
+
+.table th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: var(--head-height);
+  border-bottom: 1px solid var(--pui-border);
+  background: var(--pui-surface);
+  color: var(--pui-text-secondary);
+  font-weight: 500;
+  text-align: left;
+}
+
+.table th[data-sortable] {
+  padding: 0;
+}
+
+.table td {
+  height: var(--row-height);
+  border-bottom: var(--rule);
+  background: var(--pui-surface);
+  vertical-align: middle;
+}
+
+.table tr[data-selected] td {
+  background: color-mix(in oklab, var(--pui-accent) 8%, var(--pui-surface));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr:hover td {
+    background: color-mix(in oklab, var(--pui-foreground) 3%, var(--pui-surface));
+  }
+
+  .table tbody tr[data-selected]:hover td {
+    background: color-mix(in oklab, var(--pui-accent) 11%, var(--pui-surface));
+  }
+
+  .table tbody tr:hover td.emptyCell {
+    background: var(--pui-surface);
+  }
+}
+
+.table [data-align="end"] {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* The checkbox's hit area shrinks to an sm control so it fits the md row; its 18px box is unchanged. */
+.table .selectCell {
+  width: 44px;
+  padding: 0 0 0 6px;
+}
+
+.selectCell > * {
+  display: flex;
+}
+
+.table .check {
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
+  border-radius: var(--pui-radius-sm);
+}
+
+/* The whole header cell sorts. The arrow shows on hover and stays on the sorted column, turned for descending. */
+.sortButton {
+  display: flex;
+  width: 100%;
+  height: calc(var(--head-height) - 1px);
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transition: color var(--pui-duration-fast) var(--pui-ease-standard);
+}
+
+.table th[data-align="end"] .sortButton {
+  flex-direction: row-reverse;
+}
+
+.sortButton[data-sorted] {
+  color: var(--pui-foreground);
+}
+
+.sortButton:focus-visible {
+  outline: var(--pui-focus-outline-width, 2px) solid
+    var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent));
+  outline-offset: -2px;
+}
+
+.sortIcon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition:
+    opacity var(--pui-duration-fast) var(--pui-ease-standard),
+    transform var(--pui-duration-spring) var(--pui-ease-spring);
+}
+
+.sortButton:focus-visible .sortIcon {
+  opacity: 0.4;
+}
+
+.sortButton[data-sorted] .sortIcon {
+  opacity: 1;
+}
+
+.sortButton[data-sorted="desc"] .sortIcon {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sortButton:hover {
+    color: var(--pui-foreground);
+  }
+
+  .sortButton:hover:not([data-sorted]) .sortIcon {
+    opacity: 0.4;
+  }
+}
+
+.soft {
+  color: var(--pui-text-secondary);
+}
+
+.muted {
+  color: var(--pui-text-muted);
+}
+
+.table .emptyCell {
+  height: auto;
+  padding: 0;
+}
+
+/* Pinned to the card's visible width (the root is the container), so it stays in view however wide the table is. */
+.empty {
+  position: sticky;
+  left: 0;
+  display: flex;
+  width: 100cqi;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  color: var(--pui-text-muted);
+  white-space: normal;
+}
+
+/* Cell parts */
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bars {
+  display: flex;
+  height: 14px;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.bar {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--pui-border-strong);
+}
+
+.bar[data-on] {
+  background: var(--pui-text-secondary);
+}
+
+.bar:nth-child(1) { height: 25%; }
+.bar:nth-child(2) { height: 50%; }
+.bar:nth-child(3) { height: 75%; }
+.bar:nth-child(4) { height: 100%; }
+
+/* The tile and the urgent mark tint like a Badge: the colour mixed into the surface, the glyph in the colour leaning to the text. */
+.tile,
+.urgent {
+  --tone: var(--pui-text-secondary);
+  display: grid;
+  width: 20px;
+  height: 20px; /* size-ok: the type tile and urgent mark, small fixed marks */
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 6px; /* size-ok: small fixed mark */
+  background: color-mix(in oklab, var(--tone) 12%, var(--pui-surface));
+  color: color-mix(in oklab, var(--tone) 88%, var(--pui-foreground));
+}
+
+.tile svg {
+  width: 12px;
+  height: 12px;
+}
+
+.tile[data-color="teal"] { --tone: var(--pui-tone-teal); }
+.tile[data-color="sky"] { --tone: var(--pui-tone-sky); }
+.tile[data-color="orchid"] { --tone: var(--pui-tone-orchid); }
+.tile[data-color="violet"] { --tone: var(--pui-tone-violet); }
+.tile[data-color="rose"] { --tone: var(--pui-tone-rose); }
+.tile[data-color="amber"] { --tone: var(--pui-tone-amber); }
+
+.urgent {
+  --tone: var(--pui-danger);
+  font-size: var(--pui-text-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.avatar {
+  display: grid;
+  width: 20px;
+  height: 20px; /* size-ok: avatar */
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-muted);
+  box-shadow: inset 0 0 0 1px var(--pui-border);
+  color: var(--pui-text-secondary);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* Menus: the look of pui's dropdown menu on Base UI's menu. */
+
+.positioner {
+  z-index: 60;
+  outline: none;
+}
+
+.menu {
+  --menu-y: -5px;
+  min-width: 12rem;
+  max-width: var(--available-width);
+  max-height: min(var(--available-height), 420px); /* size-ok: a cap on the menu's scroll height, not a control size */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-menu);
+  padding: 4px;
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
+  color: var(--pui-foreground);
+  font-family: var(--pui-font-body);
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
+  line-height: var(--pui-leading-body);
+  outline: none;
+  scrollbar-color: color-mix(in oklab, var(--pui-foreground) 24%, transparent) transparent;
+  scrollbar-width: thin;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-spring) var(--pui-ease-spring);
+}
+
+.menu[data-side="top"] {
+  --menu-y: 5px;
+}
+
+.menu[data-starting-style] {
+  opacity: 0;
+  transform: translateY(var(--menu-y)) scale(0.97);
+}
+
+.menu[data-ending-style] {
+  opacity: 0;
+  transform: translateY(calc(var(--menu-y) * 0.5)) scale(0.985);
+  transition-duration: var(--pui-duration-instant);
+  transition-timing-function: var(--pui-ease-standard);
+}
+
+.groupLabel {
+  padding: 8px 10px 4px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  font-weight: 500;
+}
+
+.item {
+  display: flex;
+  min-height: var(--pui-control-height-sm);
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--pui-radius-sm);
+  padding: 0 10px;
+  color: var(--pui-foreground);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.item[data-highlighted] {
+  background: var(--pui-surface-muted);
+}
+
+.item[data-destructive] {
+  color: var(--pui-danger);
+}
+
+.item[data-destructive][data-highlighted] {
+  background: color-mix(in oklab, var(--pui-danger) 8%, var(--pui-surface));
+}
+
+.item[data-disabled] {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.itemIcon {
+  display: inline-flex;
+  width: 17px;
+  flex-shrink: 0;
+  color: var(--pui-text-secondary);
+}
+
+.item[data-destructive] .itemIcon {
+  color: var(--pui-danger);
+}
+
+.itemIcon svg,
+.itemTrail {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.itemIcon .itemCheck {
+  color: var(--pui-foreground);
+}
+
+.itemText {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.itemCount,
+.itemTrail {
+  color: var(--pui-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.separator {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--pui-border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sortButton,
+  .sortIcon {
+    transition: none;
+  }
+
+  .menu,
+  .menu[data-starting-style],
+  .menu[data-ending-style] {
+    transform: none;
+    transition: opacity var(--pui-duration-instant) linear;
+  }
+}
