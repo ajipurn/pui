@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
-import { Button } from "./button";
-import { AlertIcon, CheckIcon, ChevronIcon, CompanyMark, CrmLogo, SignalIcon } from "./icons";
-import { CRM_NAMES, FIT_WORDS, bandOf, type Lead, type LeadCrmId, type LeadFactor } from "./lead-data";
+import { Button } from "../../button/button";
+import { ToggleGroup, ToggleGroupItem } from "../../toggle-group/toggle-group";
+import { AlertIcon, CheckIcon, ChevronIcon, SignalIcon } from "./icons";
+import { FIT_WORDS, bandOf, type Lead, type LeadCrm, type LeadFactor } from "./model";
 import { Spring, Ticker } from "./motion";
 import { ScoreRing } from "./score-ring";
 import { TextShimmer } from "./text-shimmer";
-import { useTooltip } from "./tooltip";
 import styles from "./lead-scoring.module.css";
 
 export type PushState = "pushing" | "done" | "error";
@@ -81,75 +81,52 @@ function Factors({ factors, score, scoring, reduced }: { factors: LeadFactor[]; 
   );
 }
 
-function PickerOption({ crm, checked, onSelect, onKeyDown }: { crm: LeadCrmId; checked: boolean; onSelect: () => void; onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void }) {
-  const { trigger, tooltip } = useTooltip<HTMLButtonElement>(CRM_NAMES[crm]);
+/** The destination picker: one CRM at a time, by logo. */
+function CrmPicker({ crms, value, onChange }: { crms: LeadCrm[]; value: LeadCrm; onChange: (crm: LeadCrm) => void }) {
   return (
-    <>
-      <button
-        {...trigger}
-        type="button"
-        role="radio"
-        aria-checked={checked}
-        aria-label={CRM_NAMES[crm]}
-        tabIndex={checked ? 0 : -1}
-        data-crm={crm}
-        className={styles.pickerOption}
-        onClick={onSelect}
-        onKeyDown={onKeyDown}
-      >
-        <CrmLogo crm={crm} size={16} />
-      </button>
-      {tooltip}
-    </>
-  );
-}
-
-/** The destination picker: a radio group with roving focus; arrows switch and wrap. */
-function CrmPicker({ crms, value, onChange }: { crms: LeadCrmId[]; value: LeadCrmId; onChange: (crm: LeadCrmId) => void }) {
-  const group = useRef<HTMLDivElement>(null);
-  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = (crms.indexOf(value) + step + crms.length) % crms.length;
-    onChange(crms[next]);
-    group.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
-  };
-  return (
-    <div ref={group} className={styles.picker} role="radiogroup" aria-label="Destination">
+    <ToggleGroup label="Destination" size="sm" value={value.id} onValueChange={(id) => onChange(crms.find((c) => c.id === id) ?? value)}>
       {crms.map((c) => (
-        <PickerOption key={c} crm={c} checked={c === value} onSelect={() => onChange(c)} onKeyDown={onKeyDown} />
+        <ToggleGroupItem key={c.id} value={c.id} label={c.name}>
+          {c.logo ?? c.name.charAt(0)}
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
 
-function Footer({ lead, crms, crm, onCrmChange, push, onPush, reduced }: Pick<LeadRowProps, "lead" | "crms" | "crm" | "onCrmChange" | "push" | "onPush" | "reduced">) {
-  const name = CRM_NAMES[crm];
+type FooterProps = Pick<LeadRowProps, "lead" | "crms" | "onCrmChange" | "push" | "onPush"> & { crm: LeadCrm };
+
+function Footer({ lead, crms, crm, onCrmChange, push, onPush }: FooterProps) {
+  const name = crm.name;
   const status =
     push === "done" ? (
-      <span key={`done-${crm}`} className={cx(styles.swap, styles.statusDone)}>
+      <span key={`done-${crm.id}`} className={cx(styles.swap, styles.statusDone)}>
         <CheckIcon />
         Contact and deal created in {name}
       </span>
     ) : push === "error" ? (
-      <span key={`error-${crm}`} className={cx(styles.swap, styles.statusError)}>
+      <span key={`error-${crm.id}`} className={cx(styles.swap, styles.statusError)}>
         <AlertIcon />
         Couldn&rsquo;t push to {name}
       </span>
     ) : (
-      <span key={push === "pushing" ? `pushing-${crm}` : "idle"} className={styles.swap}>
+      <span key={push === "pushing" ? `pushing-${crm.id}` : "idle"} className={styles.swap}>
         {push === "pushing" ? `Creating contact and deal in ${name}` : "Creates a contact and an open deal"}
       </span>
     );
-  const [labelKey, label] =
-    push === "done"
-      ? [`in-${crm}`, <><CheckIcon />In {name}</>]
-      : push === "pushing"
-        ? ["pushing", "Pushing"]
-        : push === "error"
-          ? ["retry", "Retry"]
-          : [`push-${crm}`, `Push to ${name}`];
+  const label =
+    push === "done" ? (
+      <>
+        <CheckIcon />
+        In {name}
+      </>
+    ) : push === "pushing" ? (
+      "Pushing"
+    ) : push === "error" ? (
+      "Retry"
+    ) : (
+      `Push to ${name}`
+    );
   const settled = push === "done" || push === "pushing";
   return (
     <div className={styles.footer}>
@@ -158,16 +135,16 @@ function Footer({ lead, crms, crm, onCrmChange, push, onPush, reduced }: Pick<Le
         {crms.length > 1 && <CrmPicker crms={crms} value={crm} onChange={onCrmChange} />}
         <Button
           variant={push === "done" ? "secondary" : "primary"}
-          label={label}
-          labelKey={labelKey}
+          size="sm"
           loading={push === "pushing"}
-          reduced={reduced}
           disabled={lead.scoring}
           aria-disabled={settled || undefined}
           onClick={() => {
             if (!settled) onPush();
           }}
-        />
+        >
+          {label}
+        </Button>
       </div>
     </div>
   );
@@ -180,11 +157,12 @@ interface LeadRowProps {
   panelId: string;
   onToggle: () => void;
   onRowKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
-  crms: LeadCrmId[];
-  crm: LeadCrmId;
-  onCrmChange: (crm: LeadCrmId) => void;
+  /** The CRMs a lead can go to; none hides the push footer. */
+  crms: LeadCrm[];
+  crm: LeadCrm | undefined;
+  onCrmChange: (crm: LeadCrm) => void;
   push: PushState | undefined;
-  syncedTo: LeadCrmId | null;
+  syncedTo: LeadCrm | null;
   onPush: () => void;
   reduced: boolean;
   itemRef: Ref<HTMLLIElement>;
@@ -258,9 +236,7 @@ export function LeadRow(props: LeadRowProps) {
         onClick={onToggle}
         onKeyDown={onRowKeyDown}
       >
-        <span className={styles.mark}>
-          <CompanyMark mark={lead.mark} company={lead.company} monogramClass={styles.monogram} />
-        </span>
+        <span className={styles.mark}>{lead.mark ?? <span className={styles.monogram}>{lead.company.trim().charAt(0).toUpperCase()}</span>}</span>
         <span className={styles.text}>
           <span className={styles.line}>
             <span className={styles.name}>{lead.name}</span>
@@ -271,7 +247,7 @@ export function LeadRow(props: LeadRowProps) {
             <span className={styles.when}>
               {syncedTo ? (
                 <span key="synced" className={cx(styles.swap, styles.synced)}>
-                  <CrmLogo crm={syncedTo} size={14} />
+                  {syncedTo.logo && <span className={styles.syncedLogo}>{syncedTo.logo}</span>}
                   Synced
                 </span>
               ) : (
@@ -304,7 +280,7 @@ export function LeadRow(props: LeadRowProps) {
               </ul>
             )}
             {!!lead.breakdown?.length && <Factors factors={lead.breakdown} score={score} scoring={!!lead.scoring} reduced={reduced} />}
-            <Footer {...props} />
+            {props.crm && <Footer {...props} crm={props.crm} />}
           </div>
         </div>
       )}

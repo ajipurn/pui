@@ -1,54 +1,16 @@
-import type { ReactNode } from "react";
+// Sample data for the lead-scoring gallery entry: the docs preview's inbound queue and its two CRMs.
+import { createElement } from "react";
+import type { Lead, LeadCrm, LeadFactor } from "@/components/pui/blocks/lead-scoring/lead-scoring";
+import { ClaudeMark, HubSpotLogo, SalesforceLogo, companyMarks } from "../lead-scoring-marks";
 
-export type LeadSort = "score" | "newest";
-export type LeadCrmId = "hubspot" | "salesforce";
-export type LeadCompanyMarkId = "vercel" | "ramp" | "linear" | "notion" | "retool" | "figma";
-export type LeadSignalKind = "pricing" | "team" | "hiring" | "email" | "demo" | "stack" | "docs" | "repo" | "security";
+export const crms: LeadCrm[] = [
+  { id: "hubspot", name: "HubSpot", logo: createElement(HubSpotLogo) },
+  { id: "salesforce", name: "Salesforce", logo: createElement(SalesforceLogo) },
+];
 
-export interface LeadSignal {
-  kind: LeadSignalKind;
-  label: string;
-}
-
-/** One score factor, 0 to 100, with a weight; a lead's weights add up to 1. */
-export interface LeadFactor {
-  id: string;
-  label: string;
-  value: number;
-  weight: number;
-}
-
-export interface Lead {
-  id: string;
-  name: string;
-  title: string;
-  company: string;
-  mark?: LeadCompanyMarkId | ReactNode;
-  received: string;
-  reason: string;
-  signals?: LeadSignal[];
-  breakdown?: LeadFactor[];
-  score?: number;
-  scoring?: boolean;
-  pushedTo?: LeadCrmId[];
-}
-
-export type Band = "strong" | "good" | "low";
-
-export const CRM_NAMES: Record<LeadCrmId, string> = { hubspot: "HubSpot", salesforce: "Salesforce" };
-
-export const MODEL = "Claude Sonnet 5.5";
-
-/** The explicit score, else the weighted breakdown, rounded to a whole point. */
-export function leadScore(lead: Lead): number {
-  if (lead.score !== undefined) return Math.round(Math.min(100, Math.max(0, lead.score)));
-  if (!lead.breakdown?.length) return 0;
-  return Math.round(lead.breakdown.reduce((sum, f) => sum + f.value * f.weight, 0));
-}
-
-export const bandOf = (value: number): Band => (value >= 80 ? "strong" : value >= 60 ? "good" : "low");
-
-export const FIT_WORDS: Record<Band, string> = { strong: "strong fit", good: "possible fit", low: "weak fit" };
+/** The model that scores the queue, named in the card's description. */
+export const model = "Claude Sonnet 5.5";
+export const modelIcon = createElement(ClaudeMark);
 
 const factors = (fit: number, intent: number, engagement: number, timing: number): LeadFactor[] => [
   { id: "fit", label: "Company fit", value: fit, weight: 0.35 },
@@ -58,13 +20,13 @@ const factors = (fit: number, intent: number, engagement: number, timing: number
 ];
 
 /** The docs preview's queue, newest first. */
-export const leadScoringSamples: Lead[] = [
+export const leads: Lead[] = [
   {
     id: "alex-kim",
     name: "Alex Kim",
     title: "Product designer",
     company: "Figma",
-    mark: "figma",
+    mark: companyMarks.figma,
     received: "2m ago",
     reason: "Single seat, downloaded the free kit only",
     signals: [
@@ -78,7 +40,7 @@ export const leadScoringSamples: Lead[] = [
     name: "Sofia Lindqvist",
     title: "Engineering manager",
     company: "Retool",
-    mark: "retool",
+    mark: companyMarks.retool,
     received: "6m ago",
     reason: "Series C, 40 engineers, visited pricing 3x",
     signals: [
@@ -93,7 +55,7 @@ export const leadScoringSamples: Lead[] = [
     name: "Tomás Herrera",
     title: "Design engineer",
     company: "Linear",
-    mark: "linear",
+    mark: companyMarks.linear,
     received: "14m ago",
     reason: "Starred the repo, opened 2 of 3 emails",
     signals: [
@@ -107,7 +69,7 @@ export const leadScoringSamples: Lead[] = [
     name: "Maya Chen",
     title: "VP of Engineering",
     company: "Ramp",
-    mark: "ramp",
+    mark: companyMarks.ramp,
     received: "21m ago",
     reason: "Booked a demo, 120 engineers, contract ends Dec",
     signals: [
@@ -123,7 +85,7 @@ export const leadScoringSamples: Lead[] = [
     name: "Daniel Okafor",
     title: "Staff engineer",
     company: "Notion",
-    mark: "notion",
+    mark: companyMarks.notion,
     received: "38m ago",
     reason: "Read 6 docs pages, asked about SAML",
     signals: [
@@ -137,7 +99,7 @@ export const leadScoringSamples: Lead[] = [
     name: "Priya Nair",
     title: "Director of platform",
     company: "Vercel",
-    mark: "vercel",
+    mark: companyMarks.vercel,
     received: "1h ago",
     reason: "Enterprise page twice, 3 teammates signed up",
     signals: [

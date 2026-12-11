@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import type { Band } from "./lead-data";
+import type { Band } from "./model";
 import { easeOutExpo } from "./motion";
 import styles from "./lead-scoring.module.css";
 
