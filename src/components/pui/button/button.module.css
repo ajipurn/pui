@@ -26,6 +26,11 @@
   .ghost:hover:not(:disabled) { color: var(--pui-foreground); background: var(--pui-surface-muted); }
   .danger:hover:not(:disabled) { border-color: var(--pui-danger); background: var(--pui-surface-muted); }
 }
+/* pui: ghost-danger, a ghost button in the danger color whose hover and press tint toward it. */
+.ghost-danger { color: var(--pui-danger); background: transparent; border-color: transparent; }
+.ghost-danger:disabled { opacity: 1; color: color-mix(in oklab, var(--pui-danger) 50%, var(--pui-text-muted)); }
+@media (hover: hover) and (pointer: fine) { .ghost-danger:hover:not(:disabled) { background: color-mix(in oklab, var(--pui-danger) 9%, var(--pui-surface)); } }
+.ghost-danger:active:not(:disabled) { background: color-mix(in oklab, var(--pui-danger) 12%, var(--pui-surface)); }
 /* Color feedback on press, so touch and menu triggers (which never scale) still answer the finger. */
 .primary:active:not(:disabled) { opacity: .84; }
 .secondary:active:not(:disabled), .ghost:active:not(:disabled) { color: var(--pui-foreground); background: var(--pui-surface-muted); }

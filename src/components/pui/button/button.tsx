@@ -1,6 +1,7 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui adds IconButton, a square icon-only Button, and a keyboard focus outline in the stylesheet.
 // pui adds the xs size, buttonClass (the Button's look as a class list) and ButtonLink (the provider's link with the Button's look and press).
+// pui: the ghost-danger variant, and type="button" by default, so a Button inside a form submits only when given type="submit".
 "use client";
 
 import {
@@ -32,7 +33,13 @@ import "../lib/pui-foundation.css";
 import { ArcLink, type PuiLinkProps } from "../lib/pui-provider";
 import styles from "./button.module.css";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+/** pui: `ghost-danger` is a ghost button in the danger color, for a destructive action in a toolbar or menu row. */
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "danger"
+  | "ghost-danger";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 export interface ButtonProps extends Omit<
@@ -258,6 +265,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <motion.button
         ref={setRefs}
+        type="button"
         tabIndex={props.tabIndex ?? 0}
         className={classes}
         disabled={disabled}

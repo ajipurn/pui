@@ -39,6 +39,22 @@ It gives the look and the colour press feedback (`:active`). It does not give th
 <a href={`${url}?download=true`} download className={buttonClass({ variant: "ghost", size: "sm" })}>Download</a>
 ```
 
+## Added in v0.4.0
+| Prop / export | Type | Default | Note |
+| --- | --- | --- | --- |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | pui. Was the browser default (`submit`), so a Button inside a `<form>` submitted it. Pass `type="submit"` for the form's submit button. |
+| `ButtonVariant` | adds `"ghost-danger"` | | pui. A ghost button in the danger colour: transparent at rest, a danger tint on hover (9%) and press (12%), a faded danger label when disabled. For destructive actions in toolbars and menu rows. `buttonClass` and `ButtonLink` take it too. |
+
+```tsx
+<form onSubmit={save}>
+  <Button variant="ghost" onClick={cancel}>Cancel</Button>
+  <Button type="submit">Save</Button>
+</form>
+<Button variant="ghost-danger" size="sm" onClick={() => onDelete(selected)}><Trash /> Delete</Button>
+```
+
+Breaking change from v0.3.0: a `Button` inside a form without `type` no longer submits it. Add `type="submit"` where it should.
+
 ## For the template
 - The template's `buttonClass({})` defaults to `secondary`; pui's defaults to `primary`, like `Button`. Pass `variant: "secondary"` where the old default was meant.
 - `<Link to=… className={buttonClass(…)}>` becomes `<ButtonLink href=…>`, with a `PuiProvider link` that maps `href` to the router's `Link`. The provider link receives `ref`, `className`, `onPointerDown` and the anchor attributes and must pass them to the `<a>`.
