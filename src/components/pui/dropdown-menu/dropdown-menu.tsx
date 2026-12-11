@@ -1,13 +1,13 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: the stylesheet gives the trigger its surroundings' tracking and its own keyboard focus outline, and the portal menu Arc's body type.
-// pui adds a custom trigger (any button-like element in place of label and icon) and the side and align props.
+// pui adds a custom trigger (any button-like element in place of label and icon), the side, align and modal props, and the current item.
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, ReactElement, ReactNode } from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./dropdown-menu.module.css";
@@ -19,6 +19,8 @@ export interface DropdownItem {
   icon?: ReactNode;
   destructive?: boolean;
   separatorBefore?: boolean;
+  /** pui: the item in effect, like the page you are on: it gets `aria-current` and a check at the end of the row. */
+  current?: boolean;
 }
 export type DropdownMenuProps = {
   items: DropdownItem[];
@@ -26,6 +28,8 @@ export type DropdownMenuProps = {
   side?: "top" | "right" | "bottom" | "left";
   /** pui: how the menu lines up with the trigger along that side. */
   align?: "start" | "center" | "end";
+  /** pui: `false` keeps the rest of the page live while the menu is open (hover, tooltips, scrolling, and a click outside lands as it closes the menu). */
+  modal?: boolean;
 } & (
   | { label: string; icon?: ReactNode; trigger?: never }
   | {
@@ -129,6 +133,7 @@ export function DropdownMenu({
   trigger,
   side = "bottom",
   align = "end",
+  modal = true,
 }: DropdownMenuProps) {
   const reduced = useReducedMotion();
   const [highlight, setHighlight] = useState<Highlight | null>(null);
@@ -163,6 +168,7 @@ export function DropdownMenu({
   }
   return (
     <DropdownPrimitive.Root
+      modal={modal}
       onOpenChange={(open) => {
         if (open) {
           window.clearTimeout(clearTimer.current);
@@ -246,6 +252,7 @@ export function DropdownMenu({
                 data-tone={item.destructive ? "danger" : undefined}
                 style={{ "--i": index } as CSSProperties}
                 disabled={item.disabled}
+                aria-current={item.current || undefined}
                 onSelect={() => {
                   selected.current = item.onSelect ?? null;
                 }}
@@ -256,6 +263,14 @@ export function DropdownMenu({
                   </span>
                 )}
                 {item.label}
+                {item.current && (
+                  <Check
+                    className={styles.current}
+                    size={16}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                )}
               </DropdownPrimitive.Item>
             </Fragment>
           ))}
