@@ -1,6 +1,6 @@
 # model-picker
 
-A pill that opens a menu of AI models. Featured models come first, an Effort submenu sets how long the selected model thinks, and More models lists the rest by provider. Under the pill, a summary shows the selected model's description, context window, prices and effort. On phones the submenus open as pages inside the menu. The app passes its models and providers and can hold the selected model, the effort and the open state.
+A pill that opens a menu of AI models. Featured models come first, an Effort submenu sets how long the selected model thinks, and More models lists the rest by provider. Under the pill, a summary shows the selected model's description, context window, prices and effort. The menu is pui's DropdownMenu, so it looks, highlights and moves like pui's other menus, and the submenus open beside it on every screen width. Arrow keys move between rows, Right arrow or Enter opens a submenu and Left arrow closes it, a typed letter jumps to the next row whose name starts with it, and Escape closes the menu and puts focus back on the pill. The app passes its models and providers and can hold the selected model, the effort and the open state.
 
 ## Props
 
@@ -87,4 +87,9 @@ function ComposerModel({ models, settings, save }: { models: PickerModel[]; sett
 - `PickerModel.maxOutput` and `PickerModel.released` are gone. The picker never showed them.
 - With no `featured`, the picker lists the first four models first. Only the sample lineup had its own default.
 - The note under the facts is the `note` prop. The "Non-Anthropic prices are sample values" sentence only showed for the sample lineup and is gone.
-- The pill's height reads `--pui-control-height-md`, and the facts box and menus read `--pui-radius-control` and `--pui-radius-panel`.
+- The pill's height reads `--pui-control-height-md`, and the facts box reads `--pui-radius-control`.
+- The menu is pui's DropdownMenu and takes its panel, rows, highlight and motion. The block's own menu, with its gliding highlight and fixed widths, is gone.
+- On phones, Effort and More models open as pui submenus. Where there is no room beside the menu, the submenu opens over it, 12px from the screen edges. They no longer open as pages with a Back row.
+- The menu is modal: while it is open the page does not scroll, and a click outside only closes the menu.
+- `onValueChange` and `onEffortChange` run after the menu has closed and focus is back on the pill.
+- The More models row is left out when every model is featured. It used to open an empty submenu.

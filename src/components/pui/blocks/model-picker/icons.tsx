@@ -21,18 +21,6 @@ export const ChevronDown = ({ className }: { className?: string }) => (
   </Icon>
 );
 
-export const ChevronRight = ({ className }: { className?: string }) => (
-  <Icon className={className}>
-    <path d="m9 18 6-6-6-6" />
-  </Icon>
-);
-
-export const ChevronLeft = ({ className }: { className?: string }) => (
-  <Icon className={className}>
-    <path d="m15 18-6-6 6-6" />
-  </Icon>
-);
-
 export const GaugeIcon = ({ className }: { className?: string }) => (
   <Icon className={className}>
     <path d="m12 14 4-4" />
