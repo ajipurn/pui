@@ -14,6 +14,11 @@ Import: `@/components/pui/input/input`.
 
 The native `size` attribute (a width in characters) is not available: `size` is the control height.
 
+## Added in v0.4.0
+| Prop | Type | Default | Note |
+| --- | --- | --- | --- |
+| `rootClassName` | `string` | | pui. Lands on the field around the label, input and messages, for layout (grid placement, `flex: 1`, width, margins), so you no longer wrap the Input in a div. `className` stays on the `<input>`, as in Arc. |
+
 ## Usage
 ```tsx
 <Input

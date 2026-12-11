@@ -27,3 +27,15 @@ Import: `@/components/pui/search-field/search-field`.
 - Escape clears the field (the browser's search-input behaviour), like the kit's react-aria `SearchField`.
 
 The field root keeps its rows at their own height (`align-content: start`), so a form grid that stretches the field, for example next to a field with a `description`, does not stretch the control.
+
+## Added in v0.4.0
+| Prop | Type | Default | Note |
+| --- | --- | --- | --- |
+| `rootClassName` | `string` | | pui. Lands on the field around the label, search box and messages, for layout (`flex: 1` in a row, width, grid placement), so you no longer wrap the SearchField in a div. `className` stays on the `<input>`, as in Arc. |
+
+```tsx
+<form className={styles.query} role="search" onSubmit={search}>
+  <SearchField rootClassName={styles.queryField} label="Query" hideLabel size="sm" value={query} onValueChange={setQuery} />
+  <Button type="submit" size="sm">Search</Button>
+</form>
+```

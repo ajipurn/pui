@@ -1,6 +1,7 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: Arc tokens carry the --pui- prefix in the stylesheet.
 // pui: adds hideLabel (the label stays for screen readers) and size (xs, sm, md, lg); md is Arc's field.
+// pui: adds rootClassName, a class for the field around the label, input and messages; className stays on the input.
 "use client";
 
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
@@ -22,6 +23,8 @@ export interface InputProps extends Omit<
   error?: string;
   /** pui: control height from --pui-control-height-*. */
   size?: "xs" | "sm" | "md" | "lg";
+  /** pui: lands on the field around the label, input and messages, for layout such as grid placement or width. `className` stays on the input, as in Arc. */
+  rootClassName?: string;
 }
 
 /* Digits roll up when a number grows and down when it shrinks; `custom` hands the latest direction to digits already leaving. */
@@ -260,6 +263,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     size = "md",
     id,
     className,
+    rootClassName,
     ...props
   },
   ref,
@@ -272,7 +276,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     [props["aria-describedby"], hintId, errorId].filter(Boolean).join(" ") ||
     undefined;
   return (
-    <div className={styles.field}>
+    <div className={[styles.field, rootClassName].filter(Boolean).join(" ")}>
       <label
         className={hideLabel ? styles.srOnly : styles.label}
         htmlFor={controlId}

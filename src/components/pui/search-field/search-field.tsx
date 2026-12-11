@@ -1,6 +1,7 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: imports the Arc foundation tokens; the stylesheet's tokens carry the --pui- prefix and give the field and clear button their type and a keyboard focus outline.
 // pui: adds hideLabel (the label stays for screen readers), description, error, size (xs, sm, md, lg; md is Arc's field), an uncontrolled mode, and passes onChange through.
+// pui: adds rootClassName, a class for the field around the label, search box and messages; className stays on the input.
 "use client";
 import { forwardRef, useId, useRef, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
@@ -28,6 +29,8 @@ export interface SearchFieldProps extends Omit<
   defaultValue?: string;
   /** Every change, typed or cleared, as the new text. */
   onValueChange?: (value: string) => void;
+  /** pui: lands on the field around the label, search box and messages, for layout such as grid placement or width. `className` stays on the input, as in Arc. */
+  rootClassName?: string;
 }
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
   function SearchField(
@@ -43,6 +46,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
       onChange,
       id,
       className,
+      rootClassName,
       ...props
     },
     ref,
@@ -74,7 +78,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
       input.focus();
     }
     return (
-      <div className={styles.field}>
+      <div className={[styles.field, rootClassName].filter(Boolean).join(" ")}>
         <label
           htmlFor={controlId}
           className={hideLabel ? styles.srOnly : undefined}
