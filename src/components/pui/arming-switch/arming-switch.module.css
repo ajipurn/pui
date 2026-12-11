@@ -76,7 +76,7 @@
   gap: 16px;
   padding: 20px;
   border: 1px solid var(--as-edge);
-  border-radius: 24px;
+  border-radius: var(--pui-radius-panel);
   background: var(--as-surface);
 }
 
@@ -118,7 +118,7 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: 28px; /* size-ok: read-only status badge, not a control */
   padding: 0 10px 0 8px;
   border-radius: 9999px;
   background-color: color-mix(in oklab, var(--as-tone) 11%, transparent);

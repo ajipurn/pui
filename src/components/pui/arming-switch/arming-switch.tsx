@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { ArmingEngine, COVER_OPEN, LEVER_ARMED, LEVER_SAFE } from "./arming-engine";
+import "../lib/pui-foundation.css";
 import styles from "./arming-switch.module.css";
 
 export type ArmingSwitchStatus = "safe" | "open" | "armed" | "running" | "done" | "failed";

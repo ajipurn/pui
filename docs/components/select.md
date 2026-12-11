@@ -9,7 +9,7 @@ Import: `@/components/pui/select/select`.
 | `hideLabel` | `boolean` | `false` | New. Hides the label from view; it still names the trigger. |
 | `description` | `string` | | Unchanged from Arc: hint under the trigger, in `aria-describedby`. |
 | `error` | `string` | | New. Copy under the trigger in the danger colour with `role="alert"`; sets `aria-invalid="true"` on the trigger and joins `aria-describedby`. The border stays danger on hover, press and open. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | New. Trigger height from `--pui-control-height-<size>`. xs takes 12px type, 8px padding and gap, and radius minus 4px; sm takes radius minus 2px; lg adds 2px. The chevron is 12px at xs and 14px at sm. The menu is the same at every size. md is Arc's trigger. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | New. Trigger height from `--pui-control-height-<size>`. Radius from the same size's `--pui-radius-<size>` (7/10/12/14px). xs takes 12px type and 8px padding and gap; lg takes 16px padding. The chevron is 12px at xs and 14px at sm. The menu is the same at every size: `--pui-radius-menu` around a 4px inset, rows `--pui-control-height-sm` with `--pui-radius-sm`. md is Arc's trigger. |
 | `options` | `SelectOption[]` | | Was `{ value, label: string, disabled? }[]`; each option may now carry a `description`. |
 
 New export `SelectOption`:
@@ -18,7 +18,7 @@ New export `SelectOption`:
 | --- | --- | --- |
 | `value` | `string` | |
 | `label` | `string` | The option's accessible name, its typeahead text, and what the trigger shows. |
-| `description` | `ReactNode` | New. A muted 12px second line under the label in the list; that row grows from 36px to fit (47px for one line). The option reads it as its accessible description (`aria-describedby`), not as part of its name. The trigger, typeahead and the hidden form `<option>` use the label only. Options without it render exactly as Arc's. |
+| `description` | `ReactNode` | New. A muted 12px second line under the label in the list; that row grows from 32px to the lg height (48px) for one line. The option reads it as its accessible description (`aria-describedby`), not as part of its name. The trigger, typeahead and the hidden form `<option>` use the label only. Options without it keep Arc's single-line markup. |
 | `disabled` | `boolean` | |
 
 Unchanged and still forwarded to Radix `Select.Root`: `value`, `defaultValue`, `onValueChange`, `name`, `required` (also `aria-required` on the trigger), `disabled`, `autoComplete`, `form`, `open`, `defaultOpen`, `onOpenChange`, `dir`. `ref`, `id` and `className` go on the trigger. Inside a `<form>` with a `name`, Radix renders a hidden native `<select>`, so the value is in the form data. `value=""` shows the placeholder.

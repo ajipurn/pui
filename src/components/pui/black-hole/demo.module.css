@@ -40,7 +40,7 @@
   width: 100%;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--pui-radius-panel);
   background: var(--surface);
 }
 
@@ -49,7 +49,7 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  min-height: 60px;
+  min-height: 60px; /* size-ok: panel header row, not a control */
   padding: 8px 12px 8px 18px;
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -62,7 +62,7 @@
 
 .list {
   box-sizing: border-box;
-  min-height: 312px;
+  min-height: 312px; /* size-ok: list keeps its height while rows leave */
   margin: 0;
   padding: 6px;
   list-style: none;
@@ -78,10 +78,10 @@
   gap: 12px;
   box-sizing: border-box;
   width: 100%;
-  min-height: 60px;
+  min-height: 60px; /* size-ok: two-line list row sized by its content */
   padding: 10px 12px;
   border: 0;
-  border-radius: 20px;
+  border-radius: max(2px, calc(var(--pui-radius-panel) - 6px));
   background: none;
   color: inherit;
   font: inherit;
@@ -129,7 +129,7 @@
 .avatar {
   flex: 0 0 auto;
   width: 32px;
-  height: 32px;
+  height: 32px; /* size-ok: avatar */
   border-radius: 50%;
   object-fit: cover;
 }
@@ -168,7 +168,7 @@
 .status {
   display: grid;
   place-items: center;
-  min-height: 40px;
+  min-height: 40px; /* size-ok: reserves the toast slot */
 }
 
 .toast {
@@ -184,18 +184,23 @@
   box-shadow: var(--shadow);
 }
 
+/* The Undo button sits flush in the pill, so it takes the pill's radius. */
+.toast > .button {
+  border-radius: var(--pui-radius-pill);
+}
+
 /* Buttons, as the site's small secondary and ghost buttons. */
 .button {
   position: relative;
   display: inline-flex;
   box-sizing: border-box;
-  min-height: 32px;
+  min-height: var(--pui-control-height-sm);
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--pui-radius-sm);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 500;

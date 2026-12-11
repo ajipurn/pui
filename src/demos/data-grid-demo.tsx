@@ -4,18 +4,18 @@ import { Icon } from "@/components/pui/data-grid/icons";
 import { RENEWAL_COLUMNS, RENEWALS } from "./data-grid-data";
 
 const stage: CSSProperties = { display: "grid", gap: 12, width: "min(522px, 100%)", fontSize: 15, lineHeight: 1.4, letterSpacing: "-0.01em" };
-const header: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px 16px", height: 32, padding: "0 4px" };
+const header: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px 16px", height: "var(--pui-control-height-sm)", padding: "0 4px" };
 const title: CSSProperties = { margin: 0, fontFamily: "Geist, Inter, ui-sans-serif, system-ui, sans-serif", fontSize: 15, fontWeight: 500, lineHeight: 1.1, letterSpacing: "-0.01em" };
 const reset = (on: boolean): CSSProperties => ({
   display: "flex",
   flex: "none",
   alignItems: "center",
   gap: 6,
-  height: 32,
-  minHeight: 32,
+  height: "var(--pui-control-height-sm)",
+  minHeight: "var(--pui-control-height-sm)",
   padding: "0 14px",
   border: 0,
-  borderRadius: 14,
+  borderRadius: "var(--pui-radius-sm)",
   background: "none",
   boxShadow: "inset 0 0 0 1px light-dark(oklch(0.935 0 0), oklch(0.29 0 0))",
   color: "light-dark(oklch(0.46 0 0), oklch(0.77 0 0))",

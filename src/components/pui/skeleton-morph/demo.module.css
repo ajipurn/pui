@@ -13,7 +13,7 @@
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: 500px;
+  min-height: 500px; /* size-ok: preview stage */
   align-content: center;
   justify-items: center;
   gap: 20px;
@@ -44,7 +44,7 @@
 .card {
   padding: 20px;
   border: 1px solid var(--sd-border);
-  border-radius: 20px;
+  border-radius: var(--pui-radius-panel);
   background: var(--sd-surface);
 }
 
@@ -125,10 +125,10 @@
 
 .follow {
   display: inline-grid;
-  height: 32px;
+  height: var(--pui-control-height-sm);
   padding: 0 14px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--pui-radius-sm);
   background: var(--sd-accent);
   color: var(--sd-accent-fg);
   font: inherit;
@@ -223,10 +223,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
+  height: var(--pui-control-height-sm);
   padding: 0 14px;
   border: 1px solid var(--sd-border);
-  border-radius: 14px;
+  border-radius: var(--pui-radius-sm);
   background: var(--sd-surface);
   color: var(--sd-fg);
   font: inherit;

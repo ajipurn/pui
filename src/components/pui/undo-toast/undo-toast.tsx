@@ -33,6 +33,7 @@ import {
 } from "./model";
 import { Animator, EASE_ENTER, EASE_OUT, EASE_STANDARD, MORPH, SMOOTH, SNAPPY, blurTween, tween, useReducedMotion } from "./motion";
 import { Toast, type ToastView } from "./toast";
+import "../lib/pui-foundation.css";
 import styles from "./undo-toast.module.css";
 
 export type { UndoAction, UndoEntry, UndoRowContext, UndoToastHandle } from "./model";

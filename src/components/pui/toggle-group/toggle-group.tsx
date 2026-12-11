@@ -214,9 +214,17 @@ export function ToggleGroupItem({
   const on = pressed.includes(value);
   const disabled = groupDisabled || itemDisabled;
   const single = type === "single";
+  // pui: the sliding fill takes the item's radius, which the stylesheet sets per size from the --pui-radius scale.
+  // Motion keeps corners round under the slide's scale only for a radius in pixels, so the fill reads it off the item.
+  const ref = useRef<HTMLButtonElement>(null);
+  const [radius, setRadius] = useState<number>();
+  useLayoutEffect(() => {
+    if (single && on && ref.current) setRadius(parseFloat(getComputedStyle(ref.current).borderTopLeftRadius));
+  }, [single, on]);
   return (
     <button
       {...rest}
+      ref={ref}
       type="button"
       className={[styles.item, className].filter(Boolean).join(" ")}
       data-toggle-item=""
@@ -244,7 +252,7 @@ export function ToggleGroupItem({
             className={styles.fill}
             layoutId="fill"
             initial={false}
-            style={{ borderRadius: 15 }}
+            style={radius === undefined ? undefined : { borderRadius: radius }}
             transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
             aria-hidden="true"
           />

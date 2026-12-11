@@ -1,9 +1,9 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 .nav { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--pui-space-1); }
-.nav button { position: relative; display: grid; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); place-items: center; border: 1px solid transparent; border-radius: var(--pui-radius-control); background: transparent; color: var(--pui-text-secondary); font: inherit; font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
+.nav button { position: relative; display: grid; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); place-items: center; border: 1px solid transparent; border-radius: var(--pui-radius-sm); background: transparent; color: var(--pui-text-secondary); font: inherit; font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
 .nav button[aria-current="page"] { color: var(--pui-foreground); }
 /* One shared mark travels between pages. Before it has measured (server render), the button draws its own. */
-.mark { position: absolute; top: 0; left: 0; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); box-sizing: border-box; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); opacity: 0; pointer-events: none; }
+.mark { position: absolute; top: 0; left: 0; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); box-sizing: border-box; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-sm); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); opacity: 0; pointer-events: none; }
 .nav[data-mark-ready] .mark { opacity: 1; }
 .nav:not([data-mark-ready]) button[aria-current="page"] { border-color: var(--pui-border); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
 /* Only the arrows press in. Page numbers move with Motion, so they keep CSS off transform and opacity. */

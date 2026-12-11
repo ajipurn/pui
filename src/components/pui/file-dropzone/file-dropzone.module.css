@@ -27,11 +27,11 @@
 /* No gaps between the prompt's parts: each slot carries its own space, so a folding slot takes its space with it. */
 .iconSlot, .noteSlot { display: flex; flex-direction: column; overflow: hidden; }
 /* Three sheets of paper, the target's one illustration. The slot's top margin is room for them to lift without clipping. */
-.sheets { position: relative; display: block; width: 36px; height: 44px; align-self: center; margin: 10px 0 14px; }
+.sheets { position: relative; display: block; width: 36px; height: 44px; align-self: center; margin: 10px 0 14px; } /* size-ok: illustration. */
 .sheet {
   --r: 0deg; --x: 0px; --y: 0px;
   position: absolute; inset: 0; display: grid; place-items: end center; padding: 0 0 5px;
-  border: 1px solid var(--pui-border); border-radius: 7px; background: var(--pui-surface-raised); color: var(--pui-text-muted);
+  border: 1px solid var(--pui-border); border-radius: 7px; background: var(--pui-surface-raised); color: var(--pui-text-muted); /* size-ok: illustration. */
   box-shadow: 0 1px 2px oklch(0% 0 0 / .05), 0 3px 8px oklch(0% 0 0 / .04);
   transform: translate(var(--x), var(--y)) rotate(var(--r));
   transform-origin: 50% 100%;
@@ -68,10 +68,10 @@
 .inside .list { padding-inline: 12px; }
 /* Rows animate height; the gap lives inside the clipped row as margin, so a closing row reaches a true zero. */
 .item { min-width: 0; overflow: hidden; }
-.row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 58px; margin-top: 8px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); padding: 8px 8px 8px 9px; background: var(--pui-surface); transition: border-color var(--pui-duration-standard) var(--pui-ease-standard); }
+.row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 58px; /* size-ok: a file row is its 40px icon inside an 8px inset, not a control. */ margin-top: 8px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); padding: 8px 8px 8px 9px; background: var(--pui-surface); transition: border-color var(--pui-duration-standard) var(--pui-ease-standard); }
 .row.isFailed { border-color: color-mix(in oklab, var(--pui-danger) 26%, var(--pui-border)); }
-.fileIcon { display: grid; width: 40px; height: 40px; place-items: center; color: var(--pui-text-secondary); }
-.thumb { display: block; width: 40px; height: 40px; overflow: hidden; border-radius: 10px; background: var(--pui-surface-muted); box-shadow: inset 0 0 0 1px oklch(0% 0 0 / .06); }
+.fileIcon { display: grid; width: 40px; height: 40px; place-items: center; color: var(--pui-text-secondary); } /* size-ok: file type icon. */
+.thumb { display: block; width: 40px; height: 40px; overflow: hidden; border-radius: 10px; /* size-ok: image thumbnail, sized like the type icon. */ background: var(--pui-surface-muted); box-shadow: inset 0 0 0 1px oklch(0% 0 0 / .06); }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .copy { display: grid; min-width: 0; }
 .name { overflow: hidden; font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); text-overflow: ellipsis; white-space: nowrap; }
@@ -94,12 +94,12 @@
 .retrySlot { display: flex; overflow: hidden; }
 .retryInner { display: flex; padding: 3px 6px 3px 3px; }
 .retry, .remove { display: grid; place-items: center; border: 0; color: var(--pui-text-secondary); font: inherit; cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
-.retry { display: flex; height: 30px; align-items: center; gap: 5px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-pill); padding: 0 12px 0 10px; background: var(--pui-surface); color: var(--pui-foreground); font-size: var(--pui-text-xs); font-weight: 500; letter-spacing: var(--pui-tracking-body); white-space: nowrap; }
+.retry { display: flex; height: var(--pui-control-height-sm); align-items: center; gap: 5px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-pill); padding: 0 12px 0 10px; background: var(--pui-surface); color: var(--pui-foreground); font-size: var(--pui-text-xs); font-weight: 500; letter-spacing: var(--pui-tracking-body); white-space: nowrap; }
 /* On narrow lists Retry keeps only its icon, so the failure reason keeps the room to be read in full. */
-@container dropzone-list (max-width: 440px) { .retry { width: 30px; justify-content: center; padding: 0; } .retryLabel { display: none; } }
+@container dropzone-list (max-width: 440px) { .retry { width: var(--pui-control-height-sm); justify-content: center; padding: 0; } .retryLabel { display: none; } }
 /* On the narrowest lists the type icon steps aside for the name and status. */
 @container dropzone-list (max-width: 300px) { .row { grid-template-columns: minmax(0, 1fr) auto; padding-left: 14px; } .fileIcon, .thumb { display: none; } }
-.remove { width: 32px; height: 32px; border-radius: var(--pui-radius-pill); background: transparent; }
+.remove { width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); border-radius: var(--pui-radius-pill); background: transparent; }
 @media (hover: hover) and (pointer: fine) {
   .retry:hover { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); }
   .remove:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); }

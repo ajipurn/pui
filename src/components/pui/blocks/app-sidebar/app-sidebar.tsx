@@ -17,6 +17,7 @@ import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode 
 import { CommandMenu, type CommandEntry } from "./command-menu";
 import { Dropdown, Hint, type DropdownEntry } from "./hint";
 import { Tour } from "./tour";
+import "../../lib/pui-foundation.css";
 import s from "./app-sidebar.module.css";
 import theme from "./theme.module.css";
 

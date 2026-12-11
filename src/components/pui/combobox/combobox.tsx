@@ -75,9 +75,9 @@ export interface ComboboxProps<T extends ComboboxOption = ComboboxOption>
 }
 
 // pui: a long list renders the rows in view plus OVERSCAN on each side. Rows share one height, measured from a rendered row;
-// until then Arc's row min-height and listbox max-height stand in.
+// until then the row min-height (--pui-control-height-sm) and the listbox max-height stand in.
 const OVERSCAN = 6;
-const ESTIMATED_ROW_HEIGHT = 36;
+const ESTIMATED_ROW_HEIGHT = 32;
 const ESTIMATED_VIEWPORT = 300;
 
 /** Follows the listbox height with a critically damped spring, so filtering never snaps the menu. */

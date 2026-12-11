@@ -7,6 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import "../lib/pui-foundation.css";
 import styles from "./lens-range.module.css";
 
 export type RangeValue = [number, number];

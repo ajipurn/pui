@@ -8,8 +8,9 @@
 
 .anchor { position: relative; height: var(--ms-h); max-width: 100%; }
 
-/* One material for both states. The border is an overlay so it never changes a measurement. */
-.shape { position: absolute; top: 0; left: 0; overflow: clip; background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); transition: box-shadow var(--pui-duration-standard) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard); }
+/* One material for both states. The border is an overlay so it never changes a measurement.
+   pui: the script springs --ms-open from 0 (closed) to 1 (open); the corner follows it from the pill (half the trigger's height) to --pui-radius-menu, so an app's radius tokens reach both. */
+.shape { position: absolute; top: 0; left: 0; overflow: clip; border-radius: calc(var(--ms-h) / 2 + (var(--pui-radius-menu) - var(--ms-h) / 2) * var(--ms-open, 0)); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); transition: box-shadow var(--pui-duration-standard) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard); }
 .shape::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--pui-border); border-radius: inherit; pointer-events: none; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard); }
 .root[data-align="end"] .shape { right: 0; left: auto; }
 .root[data-open] .shape { background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); }
@@ -35,40 +36,41 @@
 .layer { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--pui-space-2); min-width: 0; }
 .valueText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placeholder { color: var(--pui-text-muted); font-weight: 400; }
-.icon { display: grid; width: 20px; height: 20px; flex: none; place-items: center; color: var(--pui-text-secondary); }
+.icon { display: grid; width: 20px; height: 20px; flex: none; place-items: center; color: var(--pui-text-secondary); } /* size-ok: the option's icon or avatar slot. */
 .icon > svg { width: 16px; height: 16px; }
-.icon > img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.icon > img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; } /* size-ok: avatar. */
 
 .chevron { position: absolute; top: 50%; right: 12px; display: grid; width: 16px; height: 16px; margin-top: -8px; place-items: center; color: var(--pui-text-muted); pointer-events: none; }
 
 /* Search takes the lid's place when the list is long. */
-.searchRow { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--pui-space-2); padding: 0 2px 0 14px; }
+.searchRow { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--pui-space-2); padding: 0 4px 0 14px; }
 .searchRow[inert] { pointer-events: none; }
 .searchIcon { flex: none; color: var(--pui-text-muted); }
 .input { min-width: 0; height: 100%; flex: 1; padding: 0; border: 0; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); outline: none; }
 .input::placeholder { color: var(--pui-text-muted); }
-.clear { display: grid; width: 24px; height: 24px; flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); color: var(--pui-text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* Sits exactly over the shared chevron, so the chevron closes the list in both lid states. */
-.closeHit { width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); }
+.clear { display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); color: var(--pui-text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Sits exactly over the shared chevron, so the chevron closes the list in both lid states. pui: an sm circle, its centre 20px in from the edge like the chevron's. */
+.closeHit { width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); flex: none; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); }
 @media (hover: hover) and (pointer: fine) {
   .closeHit:hover, .clear:hover { background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); }
   .clear:hover { color: var(--pui-foreground); }
 }
 
-/* The list hangs under the lid at its own width, so it measures the same whatever size the surface is mid spring. */
-.listFace { position: absolute; top: var(--ms-h); left: 0; box-sizing: border-box; width: max(var(--ms-trigger-w), min(var(--ms-panel-w), calc(100vw - 2rem))); padding: 0 6px 6px; }
+/* The list hangs under the lid at its own width, so it measures the same whatever size the surface is mid spring.
+   pui: the open surface follows the menu rule: --pui-radius-menu around a 4px inset, rows --pui-control-height-sm with --pui-radius-sm. */
+.listFace { position: absolute; top: var(--ms-h); left: 0; box-sizing: border-box; width: max(var(--ms-trigger-w), min(var(--ms-panel-w), calc(100vw - 2rem))); padding: 0 4px 4px; }
 .root[data-align="end"] .listFace { right: 0; left: auto; }
 .listFace::before { content: ""; position: absolute; top: 0; right: 14px; left: 14px; height: 1px; background: var(--pui-border-subtle); }
 .listFace[inert] { pointer-events: none; }
-.scroll { max-height: var(--ms-list-max); overflow-y: auto; overscroll-behavior: contain; padding-top: 6px; scrollbar-width: thin; }
+.scroll { max-height: var(--ms-list-max); overflow-y: auto; overscroll-behavior: contain; padding-top: 4px; scrollbar-width: thin; }
 .options { position: relative; display: grid; gap: 2px; }
-.highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: 16px; background: color-mix(in oklab, var(--pui-foreground) 6.5%, transparent); pointer-events: none; }
+.highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--pui-radius-sm); background: color-mix(in oklab, var(--pui-foreground) 6.5%, transparent); pointer-events: none; }
 
 .group { display: grid; gap: 2px; }
 .group + .group { margin-top: 4px; }
 .groupLabel { padding: 8px 10px 4px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-weight: 400; }
 
-.option { position: relative; display: flex; min-height: 36px; box-sizing: border-box; align-items: center; gap: var(--pui-space-2); padding: 0 10px 0 8px; border-radius: 16px; color: var(--pui-text-secondary); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.option { position: relative; display: flex; min-height: var(--pui-control-height-sm); box-sizing: border-box; align-items: center; gap: var(--pui-space-2); padding: 0 10px; border-radius: var(--pui-radius-sm); color: var(--pui-text-secondary); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 .option[data-active], .option[aria-selected="true"] { color: var(--pui-foreground); }
 .option[aria-disabled="true"] { color: var(--pui-text-muted); cursor: not-allowed; opacity: .6; }
 /* Lid padding minus list inset, so a lifted label starts exactly level with where it lands. */

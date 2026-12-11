@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { FolderEngine, type CardTarget } from "./engine";
 import { EASE_IN, EASE_OUT, useReducedMotion } from "./motion";
 import { ANCHOR_RISE, TRIGGER_RISE, fanPose, folderPose, previewPose, previewTitleTop, type Stage } from "./poses";
+import "../lib/pui-foundation.css";
 import styles from "./folder-stack.module.css";
 
 export interface FolderStackItem {

@@ -5,10 +5,11 @@
 .label { color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
 .row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; max-width: 100%; }
 /* Cells are wider than their stars; the negative inline margin lines the first star up with the label. */
-.stars { --cell: 36px; --glyph: 24px; display: inline-flex; gap: 2px; margin-inline: calc((var(--glyph) - var(--cell)) / 2); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.sm .stars { --cell: 28px; --glyph: 18px; }
-.lg .stars { --cell: 44px; --glyph: 30px; }
-.cell { position: relative; display: grid; width: var(--cell); height: var(--cell); flex: none; place-items: center; border-radius: calc(var(--pui-radius-control) - 6px); }
+/* pui: each size's cells take their side and focus radius from one step of the --pui-control-height and --pui-radius scales. */
+.stars { --cell: var(--pui-control-height-md); --cell-radius: var(--pui-radius-md); --glyph: 24px; display: inline-flex; gap: 2px; margin-inline: calc((var(--glyph) - var(--cell)) / 2); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sm .stars { --cell: var(--pui-control-height-sm); --cell-radius: var(--pui-radius-sm); --glyph: 18px; }
+.lg .stars { --cell: var(--pui-control-height-lg); --cell-radius: var(--pui-radius-lg); --glyph: 30px; }
+.cell { position: relative; display: grid; width: var(--cell); height: var(--cell); flex: none; place-items: center; border-radius: var(--cell-radius); }
 /* The radio covers the cell; with half stars a second radio takes the leading half. */
 .hit { position: absolute; inset: 0; margin: 0; border: 0; border-radius: inherit; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hit:focus-visible { outline: none; }

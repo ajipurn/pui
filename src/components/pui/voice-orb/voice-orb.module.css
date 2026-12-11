@@ -93,7 +93,7 @@
   display: flex;
   justify-content: center;
   box-sizing: content-box;
-  height: calc(2.75rem - 2px);
+  height: calc(var(--pui-control-height-lg) - 2px);
   overflow: hidden;
   border: 1px solid var(--vo-border);
   border-radius: 9999px;
@@ -131,7 +131,7 @@
   align-items: center;
   gap: 8px;
   height: 100%;
-  padding: 0 20px 0 16px;
+  padding: 0 22px 0 18px;
   border: 0;
   background: none;
   color: var(--vo-fg);
@@ -148,8 +148,8 @@
 .round {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--pui-control-height-md);
+  height: var(--pui-control-height-md);
   padding: 0;
   border: 0;
   border-radius: 9999px;

@@ -10,11 +10,11 @@
 
 .board {
   position: relative;
-  height: 460px;
+  height: 460px; /* size-ok: preview board the menu opens in */
   padding: 24px;
   overflow: clip;
   border: 1px solid light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  border-radius: 24px;
+  border-radius: var(--pui-radius-panel);
   background: light-dark(oklch(1 0 0), oklch(0.215 0 0));
 }
 
@@ -41,7 +41,7 @@
   grid-template-columns: 20px 1fr auto;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
+  min-height: 48px; /* size-ok: read-only list row, not a control */
   border-bottom: 1px solid light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
 }
 
@@ -49,7 +49,7 @@
   display: grid;
   place-items: center;
   width: 20px;
-  height: 20px;
+  height: 20px; /* size-ok: icon */
   color: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
 }
 

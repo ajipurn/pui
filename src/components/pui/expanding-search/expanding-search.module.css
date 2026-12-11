@@ -25,22 +25,24 @@
 .input:focus-visible { outline: none; }
 .input::placeholder { color: var(--pui-text-muted); opacity: 1; }
 .input[inert] { pointer-events: none; }
-.clear { position: absolute; z-index: 1; top: calc(50% - 14px); right: 7px; display: grid; width: 28px; height: 28px; place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: transparent; color: var(--pui-text-muted); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); -webkit-tap-highlight-color: transparent; }
+.clear { position: absolute; z-index: 1; top: calc(50% - var(--pui-control-height-xs) / 2); right: 8px; display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: transparent; color: var(--pui-text-muted); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); -webkit-tap-highlight-color: transparent; }
 
 /* A floating layer: its width is the field's, so it unfolds from the field on first open; its content keeps the final width and rides the leading edge. */
-.panel { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); pointer-events: auto; }
+.panel { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); pointer-events: auto; }
 .root[data-anchor="start"] .panel { right: auto; left: 0; }
-.body { position: relative; width: calc(var(--es-width, 360px) - 2px); max-height: min(22rem, 60vh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 6px; scrollbar-width: thin; }
+.body { position: relative; width: calc(var(--es-width, 360px) - 2px); max-height: min(22rem, 60vh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 4px; scrollbar-width: thin; } /* size-ok: max-height is the list's scroll cap, not a control height. */
 .view { position: relative; }
 /* A flex gap, not margins: a group popping out while it leaves never lets the next one's margin collapse through the list. */
 .listbox { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 4px; }
 .group { position: relative; }
 .groupLabel { padding: 8px 12px 4px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-weight: 500; line-height: var(--pui-leading-body); }
-/* Nested corners step down from the panel by its inset. The highlight paints under every row's content, so text never hides while it travels. */
-.option { position: relative; display: flex; min-height: 48px; align-items: center; gap: 12px; padding: 6px 12px; border-radius: calc(var(--pui-radius-panel) - 6px); color: var(--pui-foreground); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* Nested corners step down from the panel by its inset. The highlight paints under every row's content, so text never hides while it travels.
+   pui: a one-line row is a menu row (--pui-control-height-sm); a row with a meta line takes the lg height. */
+.option { position: relative; display: flex; min-height: var(--pui-control-height-sm); align-items: center; gap: 12px; padding: 4px 12px; border-radius: var(--pui-radius-sm); color: var(--pui-foreground); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .highlight { position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in oklab, var(--pui-foreground) 6%, transparent); pointer-events: none; }
 .optionIcon { display: grid; flex: none; width: 18px; place-items: center; color: var(--pui-text-muted); transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 .option[data-active] .optionIcon { color: var(--pui-foreground); }
+.option:has(.optionMeta) { min-height: var(--pui-control-height-lg); }
 .optionText { display: grid; min-width: 0; }
 .optionTitle, .optionMeta { overflow: hidden; line-height: var(--pui-leading-body); text-overflow: ellipsis; white-space: nowrap; }
 .optionTitle { color: var(--pui-foreground); font-size: var(--pui-text-sm); }

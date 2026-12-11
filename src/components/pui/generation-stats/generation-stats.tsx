@@ -9,6 +9,7 @@ import { useGenerationSimulation } from "./simulation";
 import { Sparkline } from "./sparkline";
 import { StatusSwap } from "./status";
 import type { GenerationStatsProps, GenerationStatus } from "./types";
+import "../lib/pui-foundation.css";
 import styles from "./generation-stats.module.css";
 
 export { useGenerationSimulation, generationSampleRuns, type GenerationSampleRun } from "./simulation";

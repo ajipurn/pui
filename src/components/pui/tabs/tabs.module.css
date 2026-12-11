@@ -1,20 +1,21 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* Positioned so an outgoing panel pops out exactly where it was while the next one takes its place. */
 .root { position: relative; }
-.listShell { position: relative; display: inline-flex; max-width: 100%; min-width: 0; align-items: center; isolation: isolate; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); background: var(--pui-surface-muted); }
+.listShell { position: relative; display: inline-flex; max-width: 100%; min-width: 0; align-items: center; isolation: isolate; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-md); background: var(--pui-surface-muted); }
 .viewport { min-width: 0; overflow-x: auto; border-radius: inherit; scrollbar-width: none; }
 .viewport::-webkit-scrollbar { display: none; }
 .listShell[data-left="true"] .viewport { mask-image: linear-gradient(to right, transparent, black 35px, black); }
 .listShell[data-right="true"] .viewport { mask-image: linear-gradient(to right, black, black calc(100% - 35px), transparent); }
 .listShell[data-left="true"][data-right="true"] .viewport { mask-image: linear-gradient(to right, transparent, black 35px, black calc(100% - 35px), transparent); }
 /* The list owns the stacking context so the gliding highlight passes under every label, not over earlier ones. */
-.list { isolation: isolate; display: inline-flex; width: max-content; align-items: center; gap: var(--pui-space-1); padding: var(--pui-space-1); }
+/* pui: 3px of padding inside the 1px frame makes the bar 40px, --pui-control-height-md, like a SegmentedControl; tabs take the frame's radius minus that 4px inset. */
+.list { isolation: isolate; display: inline-flex; width: max-content; align-items: center; gap: var(--pui-space-1); padding: 3px; }
 .scrollButton { position: absolute; z-index: 2; top: 0; bottom: 0; display: grid; width: 33px; place-items: center; border: 0; background: var(--pui-surface-muted); color: var(--pui-foreground); }
 .scrollLeft { left: 0; border-radius: var(--pui-radius-control) 0 0 var(--pui-radius-control); }
 .scrollRight { right: 0; border-radius: 0 var(--pui-radius-control) var(--pui-radius-control) 0; }
 .scrollButton:disabled { opacity: 0; pointer-events: none; }
 .scrollButton:focus-visible { --pui-focus-outline-offset: -3px; }
-.trigger { position: relative; -webkit-tap-highlight-color: transparent; display: inline-grid; min-width: 5.5rem; place-items: center; flex: 0 0 auto; min-height: var(--pui-control-height-sm); border: 0; border-radius: calc(var(--pui-radius-control) - 3px); padding: 0 var(--pui-space-3); background: transparent; color: var(--pui-text-muted); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.trigger { position: relative; -webkit-tap-highlight-color: transparent; display: inline-grid; min-width: 5.5rem; place-items: center; flex: 0 0 auto; min-height: var(--pui-control-height-sm); border: 0; border-radius: calc(var(--pui-radius-md) - 4px); padding: 0 var(--pui-space-3); background: transparent; color: var(--pui-text-muted); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 @media (hover: hover) and (pointer: fine) { .trigger:hover { color: var(--pui-foreground); } }
 .trigger:active { color: var(--pui-foreground); }.trigger[data-state="active"] { color: var(--pui-accent-strong); }
 .selection { position: absolute; z-index: -1; inset: 0; border: 1px solid var(--pui-border); border-radius: inherit; background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); will-change: transform; }

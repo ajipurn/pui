@@ -61,7 +61,7 @@
 .flash {
   position: absolute;
   inset: 1px 0;
-  border-radius: 14px;
+  border-radius: max(2px, calc(var(--pui-radius-panel) - 8px));
   background: color-mix(in oklab, var(--ut-accent) 11%, transparent);
   pointer-events: none;
   animation: flash 1.8s var(--ut-ease) 0.12s both;
@@ -95,7 +95,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: max(2px, calc(var(--pui-radius-panel) - 8px));
   cursor: default;
   transition: background-color 0.15s var(--ut-ease);
 }
@@ -197,8 +197,8 @@
 .rowAction {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -265,10 +265,10 @@
   align-items: center;
   gap: 12px;
   /* Keeps its height when the Undo button leaves. */
-  min-height: 54px;
+  min-height: calc(var(--pui-control-height-md) + 18px);
   padding: 8px 8px 8px 12px;
   border: 1px solid var(--ut-border);
-  border-radius: 20px;
+  border-radius: var(--pui-radius-surface);
   background: var(--ut-surface-raised);
   box-shadow: var(--ut-shadow-floating);
   transform-origin: 50% 100%;
@@ -280,7 +280,7 @@
   flex: 0 0 auto;
   place-items: center;
   width: 24px;
-  height: 24px;
+  height: 24px; /* size-ok: icon */
 }
 
 .leadFace {
@@ -288,7 +288,7 @@
   grid-area: 1 / 1;
   place-items: center;
   width: 24px;
-  height: 24px;
+  height: 24px; /* size-ok: icon */
 }
 
 .leadFace[data-lead="done"] {
@@ -318,14 +318,14 @@
   display: grid;
   place-items: center;
   width: 24px;
-  height: 24px;
+  height: 24px; /* size-ok: countdown ring */
 }
 
 .ring {
   position: absolute;
   inset: 0;
   width: 24px;
-  height: 24px;
+  height: 24px; /* size-ok: countdown ring */
   overflow: visible;
   rotate: -90deg;
 }
@@ -384,10 +384,10 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 12px 0 14px;
+  height: var(--pui-control-height-md);
+  padding: 0 14px 0 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: max(2px, calc(var(--pui-radius-surface) - 9px));
   background: var(--ut-surface-muted);
   color: var(--ut-fg);
   font: inherit;

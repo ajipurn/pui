@@ -1,13 +1,13 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* The frame can shrink below its content inside flex and grid parents; the track then scrolls inside it. */
-.root { display: inline-flex; min-width: 0; max-width: 100%; flex-shrink: 1; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); background: var(--pui-surface-muted); }
+.root { display: inline-flex; min-width: 0; max-width: 100%; flex-shrink: 1; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-md); background: var(--pui-surface-muted); }
 /* The track owns the stacking context so the gliding highlight passes under every label, not over earlier ones. */
 .track { --fade-start: 0px; --fade-end: 0px; isolation: isolate; display: flex; min-width: 0; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px; border-radius: inherit; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
 .track::-webkit-scrollbar { display: none; }
 .track[data-fade-start] { --fade-start: 20px; }
 .track[data-fade-end] { --fade-end: 20px; }
 /* Items never scale or change weight; only the highlight travels and the label color follows it. */
-.button { position: relative; flex: 0 0 auto; min-height: var(--pui-control-height-sm); border: 0; border-radius: calc(var(--pui-radius-control) - 4px); padding: 0 12px; background: transparent; color: var(--pui-text-muted); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.button { position: relative; flex: 0 0 auto; min-height: var(--pui-control-height-sm); border: 0; border-radius: calc(var(--pui-radius-md) - 4px); padding: 0 12px; background: transparent; color: var(--pui-text-muted); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 @media (hover: hover) and (pointer: fine) { .button:hover { color: var(--pui-foreground); } }
 .button:active, .button[aria-pressed="true"] { color: var(--pui-foreground); }
 .selection { position: absolute; z-index: -1; inset: 0; border: 1px solid var(--pui-border); border-radius: inherit; background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
@@ -22,14 +22,14 @@
 .button { letter-spacing: inherit; }
 /* pui: Arc draws its keyboard outline globally, which pui leaves out. Inset, because the scrolling track would clip an outline outside the segment. */
 .button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: -2px; }
-/* pui: size sets the outer height from the --pui-control-height scale, so the control lines up with a Button of that size.
-   Segments fill it inside the 1px frame and the track's padding (2px at xs), and radii stay concentric. md is Arc's look. */
+/* pui: size sets the outer height and radius from one step of the --pui-control-height and --pui-radius scales, so the control lines up with a Button of that size.
+   Segments fill it inside the 1px frame and the track's padding (2px at xs) and take the outer radius minus that inset, so the corners stay concentric. md is Arc's look. */
 .button { min-height: calc(var(--pui-control-height-md) - 8px); }
-.root[data-size="lg"] { border-radius: calc(var(--pui-radius-control) + 2px); }
-.root[data-size="lg"] .button { min-height: calc(var(--pui-control-height-lg) - 8px); padding: 0 14px; border-radius: calc(var(--pui-radius-control) - 2px); }
-.root[data-size="sm"] { border-radius: calc(var(--pui-radius-control) - 2px); }
-.root[data-size="sm"] .button { min-height: calc(var(--pui-control-height-sm) - 8px); padding: 0 10px; border-radius: max(2px, calc(var(--pui-radius-control) - 6px)); }
-.root[data-size="xs"] { border-radius: calc(var(--pui-radius-control) - 4px); }
+.root[data-size="lg"] { border-radius: var(--pui-radius-lg); }
+.root[data-size="lg"] .button { min-height: calc(var(--pui-control-height-lg) - 8px); padding: 0 16px; border-radius: calc(var(--pui-radius-lg) - 4px); }
+.root[data-size="sm"] { border-radius: var(--pui-radius-sm); }
+.root[data-size="sm"] .button { min-height: calc(var(--pui-control-height-sm) - 8px); padding: 0 10px; border-radius: max(2px, calc(var(--pui-radius-sm) - 4px)); }
+.root[data-size="xs"] { border-radius: var(--pui-radius-xs); }
 .root[data-size="xs"] .track { padding: 2px; }
-.root[data-size="xs"] .button { min-height: calc(var(--pui-control-height-xs) - 6px); padding: 0 8px; border-radius: max(2px, calc(var(--pui-radius-control) - 7px)); font-size: var(--pui-text-xs); }
+.root[data-size="xs"] .button { min-height: calc(var(--pui-control-height-xs) - 6px); padding: 0 8px; border-radius: max(2px, calc(var(--pui-radius-xs) - 3px)); font-size: var(--pui-text-xs); }
 .root[data-size="xs"] .label { gap: 4px; }

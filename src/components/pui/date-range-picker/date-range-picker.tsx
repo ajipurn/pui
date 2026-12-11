@@ -27,7 +27,7 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import type { Transition, Variants } from "motion/react";
+import type { MotionStyle, Transition, Variants } from "motion/react";
 import {
   CalendarDays,
   ChevronDown,
@@ -204,9 +204,7 @@ const GROW = physical(smooth.visualDuration, 0),
   STRETCH = physical(morph.visualDuration, 0),
   GLIDE = physical(morph.visualDuration, 0),
   SLIDE = physical(smooth.visualDuration, 0);
-const TRIGGER_RADIUS = 18,
-  PANEL_RADIUS = 26,
-  WIDE_CELL = 36,
+const WIDE_CELL = 36,
   WIDE_MIN = 712,
   EDGE = 8;
 
@@ -734,10 +732,11 @@ export function DateRangePicker({
   const pendingFocus = useRef<"trigger" | "day" | null>(null);
 
   /* ---------- One surface: the trigger's box springs to the panel's box and back ---------- */
+  // The corners spring as --drp-open (0 closed, 1 open); the stylesheet turns that into a radius between the two tokens.
   // Before the first measurement the surface simply fills the root and the root wraps the trigger, so server markup already looks right.
   const width = useMotionValue<number | string>("100%"),
     height = useMotionValue<number | string>("100%"),
-    radius = useMotionValue(TRIGGER_RADIUS),
+    opened = useMotionValue(0),
     x = useMotionValue(0),
     rootWidth = useMotionValue<number | string>("auto");
   const sizes = useRef<{ trigger: Size; panel: Size | null }>({
@@ -776,11 +775,10 @@ export function DateRangePicker({
       offset = Math.min(0, box.right - EDGE - (rect.left + openPanel.w));
       offset = Math.max(offset, box.left + EDGE - rect.left);
     }
-    const r = openPanel ? PANEL_RADIUS : TRIGGER_RADIUS;
     if (!state.ready || state.reduced) {
       width.jump(target.w);
       height.jump(target.h);
-      radius.jump(r);
+      opened.jump(openPanel ? 1 : 0);
       x.jump(offset);
       rootWidth.jump(trigger.w);
       state.ready = true;
@@ -789,10 +787,10 @@ export function DateRangePicker({
     const spring = openPanel ? GROW : state.open ? GROW : SHRINK;
     animate(width, target.w, spring);
     animate(height, target.h, spring);
-    animate(radius, r, spring);
+    animate(opened, openPanel ? 1 : 0, spring);
     animate(x, offset, spring);
     animate(rootWidth, trigger.w, motionTokens.spring.morph);
-  }, [bounds, height, radius, rootWidth, width, x]);
+  }, [bounds, height, opened, rootWidth, width, x]);
 
   const schedule = useCallback(() => {
     if (queued.current) return;
@@ -1210,7 +1208,7 @@ export function DateRangePicker({
 
       <motion.div
         className={styles.surface}
-        style={{ width, height, borderRadius: radius, x }}
+        style={{ width, height, x, "--drp-open": opened } as MotionStyle}
       >
         <AnimatePresence>
           {open && today && (

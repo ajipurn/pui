@@ -12,9 +12,9 @@
 .fade { position: absolute; inset: 0; mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent); }
 /* The tape starts at the needle, offset half a tick so a one pixel tick centers exactly under it. */
 .tape { position: absolute; top: 0; bottom: 0; left: calc(50% - .5px); will-change: transform; }
-.ticks { position: absolute; top: 0; right: 0; left: 0; height: 1.75rem; background-image: linear-gradient(to right, var(--tick-major) 0 1px, transparent 1px), linear-gradient(to right, var(--tick) 0 1px, transparent 1px), linear-gradient(to right, var(--tick) 0 1px, transparent 1px); background-repeat: repeat-x; background-size: var(--major) 1.75rem, var(--half) 1.25rem, var(--spacing) .75rem; }
+.ticks { position: absolute; top: 0; right: 0; left: 0; height: 1.75rem; background-image: linear-gradient(to right, var(--tick-major) 0 1px, transparent 1px), linear-gradient(to right, var(--tick) 0 1px, transparent 1px), linear-gradient(to right, var(--tick) 0 1px, transparent 1px); background-repeat: repeat-x; background-size: var(--major) 1.75rem, var(--half) 1.25rem, var(--spacing) .75rem; } /* size-ok: tick geometry */
 .tickLabel { position: absolute; top: 2.25rem; translate: -50% 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-.needle { position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 2.25rem; border-radius: 0 0 var(--pui-radius-pill) var(--pui-radius-pill); background: var(--pui-accent); pointer-events: none; }
+.needle { position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 2.25rem; border-radius: 0 0 var(--pui-radius-pill) var(--pui-radius-pill); background: var(--pui-accent); pointer-events: none; } /* size-ok: needle geometry */
 .root[data-disabled] { opacity: .5; }
 .root[data-disabled] .viewport { cursor: not-allowed; }
 /* Rolling digits: each column is a strip of 0 to 9 that slides to its digit on a transition, so fast changes retarget instead of restarting. */

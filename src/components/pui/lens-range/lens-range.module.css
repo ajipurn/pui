@@ -55,7 +55,7 @@
 /* Bubbles: every piece sits at the scale's origin and is placed by transform. */
 .bubbles {
   position: relative;
-  height: 36px;
+  height: 36px; /* size-ok: value bubble geometry */
   margin-top: 8px;
   pointer-events: none;
 }
@@ -69,7 +69,7 @@
 .cap,
 .mid,
 .bridge {
-  height: 28px;
+  height: 28px; /* size-ok: value bubble geometry */
   background: var(--lr-bubble);
 }
 
@@ -103,7 +103,7 @@
 }
 
 .text {
-  height: 28px;
+  height: 28px; /* size-ok: value bubble geometry */
   color: var(--lr-bubble-fg);
   font-weight: 500;
   line-height: 28px;
@@ -113,7 +113,7 @@
 /* Scale */
 .scale {
   position: relative;
-  height: 68px;
+  height: 68px; /* size-ok: scale geometry the ticks, track and knobs are placed in */
   margin-top: 6px;
   cursor: pointer;
   touch-action: pan-y;
@@ -124,7 +124,7 @@
   top: 0;
   right: var(--lr-inset);
   left: var(--lr-inset);
-  height: 40px;
+  height: 40px; /* size-ok: tick geometry */
   pointer-events: none;
 }
 
@@ -194,7 +194,7 @@
   left: -22px;
   display: grid;
   width: 44px;
-  height: 44px;
+  height: 44px; /* size-ok: 44px touch target around the knob */
   place-items: center;
   outline: none;
   cursor: grab;
@@ -208,7 +208,7 @@
 
 .knobFace {
   width: 22px;
-  height: 22px;
+  height: 22px; /* size-ok: slider knob face */
   border-radius: 50%;
   background: var(--lr-knob);
   box-shadow:
@@ -238,17 +238,17 @@
 /* Presets */
 .presets {
   position: relative;
-  height: 22px;
+  height: var(--pui-control-height-xs);
   margin: 8px var(--lr-inset) 0;
 }
 
 .preset {
   position: absolute;
   top: 0;
-  height: 22px;
+  height: var(--pui-control-height-xs);
   padding: 0 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--pui-radius-xs);
   background: none;
   color: var(--lr-muted);
   font: inherit;

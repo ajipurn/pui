@@ -13,7 +13,7 @@
   width: min(100%, 520px);
   padding: 24px 20px 20px;
   border: 1px solid var(--demo-border);
-  border-radius: 24px;
+  border-radius: var(--pui-radius-panel);
   background: var(--demo-surface);
   font-size: 0.9375rem;
   line-height: 1.4;

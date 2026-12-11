@@ -523,17 +523,20 @@ export function ColorPicker({
   }
 
   // The surface: one progress value grows the swatch's box into the panel's box; the content fades in behind the leading edge.
+  // The clip's corner goes from the pill trigger's (half its height) to the panel's own --pui-radius-menu, read on each open.
   const progress = useMotionValue(0),
     fade = useMotionValue(0);
   const size = {
     W: useMotionValue(300),
     H: useMotionValue(420),
     w: useMotionValue(160),
-    h: useMotionValue(44),
+    h: useMotionValue(48),
+    R: useMotionValue(0),
   };
   const clipPath = useTransform(() => {
-    const q = clamp(progress.get());
-    return `inset(0px ${round((size.W.get() - size.w.get()) * (1 - q), 2)}px ${round((size.H.get() - size.h.get()) * (1 - q), 2)}px 0px round ${round(22 + 4 * q, 2)}px)`;
+    const q = clamp(progress.get()),
+      pill = size.h.get() / 2;
+    return `inset(0px ${round((size.W.get() - size.w.get()) * (1 - q), 2)}px ${round((size.H.get() - size.h.get()) * (1 - q), 2)}px 0px round ${round(pill + (size.R.get() - pill) * q, 2)}px)`;
   });
   const contentOpacity = useTransform(progress, [0.35, 0.9], [0, 1]);
   const contentY = useTransform(progress, [0, 1], [-10, 0]);
@@ -548,12 +551,13 @@ export function ColorPicker({
       size.H.set(panel.offsetHeight);
       size.w.set(trigger.offsetWidth);
       size.h.set(trigger.offsetHeight);
+      size.R.set(parseFloat(getComputedStyle(panel).borderTopLeftRadius));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(panel);
     return () => observer.disconnect();
-  }, [shown, size.W, size.H, size.w, size.h]);
+  }, [shown, size.W, size.H, size.w, size.h, size.R]);
 
   useEffect(() => {
     if (!shown) return;

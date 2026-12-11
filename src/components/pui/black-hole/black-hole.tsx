@@ -2,6 +2,7 @@ import { useEffect, useImperativeHandle, useRef, type CSSProperties, type ReactN
 import { paint } from "./painter";
 import { Renderer } from "./renderer";
 import { DURATION, RELEASE_SPEED } from "./timeline";
+import "../lib/pui-foundation.css";
 import styles from "./black-hole.module.css";
 
 export interface BlackHoleOptions {

@@ -9,7 +9,7 @@ Import: `@/components/pui/input/input`.
 | `hideLabel` | `boolean` | `false` | New. Hides the label from view; screen readers still read it. |
 | `description` | `string` | | Unchanged from Arc: helper copy under the field, joined into `aria-describedby`. |
 | `error` | `string` | | Unchanged from Arc: copy under the field in the danger colour with `role="alert"`; sets `aria-invalid="true"` and joins `aria-describedby`. The border stays danger on hover and focus. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | New. Height from `--pui-control-height-<size>`. xs and sm also take smaller type (12/13px, never under the 16px phone floor) and a tighter radius (`--pui-radius-control` minus 4/2px); xs has 8px inline padding; lg adds 2px of radius. md is Arc's field. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | New. Height from `--pui-control-height-<size>`. Radius from the same size's `--pui-radius-<size>` (7/10/12/14px). xs and sm also take smaller type (12/13px, never under the 16px phone floor); xs has 8px inline padding and lg 16px. md is Arc's field. |
 | `...props` | `Omit<InputHTMLAttributes<HTMLInputElement>, "size">` | | Every other input attribute reaches the `<input>`, `ref` included: `value`, `defaultValue`, `onChange`, `name`, `type` (`number` too), `min`, `max`, `step`, `autoComplete`, `required`, `disabled`, `readOnly`, `placeholder`. Your `aria-describedby` and `aria-invalid` are merged with pui's. `className` goes on the `<input>`. |
 
 The native `size` attribute (a width in characters) is not available: `size` is the control height.

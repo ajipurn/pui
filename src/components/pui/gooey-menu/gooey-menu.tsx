@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { GooeyEngine, type Direction } from "./engine";
 import { EXPO_OUT, useReducedMotion } from "./motion";
+import "../lib/pui-foundation.css";
 import styles from "./gooey-menu.module.css";
 
 export interface GooeyMenuItem {

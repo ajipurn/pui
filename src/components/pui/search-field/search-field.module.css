@@ -14,8 +14,8 @@
 .input:focus-visible { outline: 0; }
 .input::placeholder { color: var(--pui-text-muted); }
 .input::-webkit-search-cancel-button { display: none; }
-.clearSlot { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; }
-.shell button { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border: 0; border-radius: var(--pui-radius-control); background: transparent; color: var(--pui-text-muted); transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
+.clearSlot { display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); flex: 0 0 auto; place-items: center; }
+.shell button { display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); flex: 0 0 auto; place-items: center; border: 0; border-radius: var(--pui-radius-pill); background: transparent; color: var(--pui-text-muted); transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
 @media (hover: hover) and (pointer: fine) { .shell button:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } }
 @media (prefers-reduced-motion: reduce) { .shell, .shell > svg, .shell button { transition: none; } }
 /* pui: browsers give inputs and buttons their own padding, font, letter-spacing and cursor; Arc's pages reset them globally, so the field and clear button do it themselves. */
@@ -29,15 +29,15 @@
 .hint, .error { font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
 .hint { color: var(--pui-text-muted); } .error { color: var(--pui-danger); }
 .shell:has(> input[aria-invalid="true"]), .shell:has(> input[aria-invalid="true"]):is(:hover, :focus-within) { border-color: var(--pui-danger); }
-/* pui: sizes step the height through --pui-control-height-*; md is Arc's field. The two small sizes tighten the radius, padding, type and icons to fit. */
-.xs { min-height: var(--pui-control-height-xs); gap: var(--pui-space-1); padding: 0 var(--pui-space-1) 0 var(--pui-space-2); border-radius: calc(var(--pui-radius-control) - 4px); }
-.sm { min-height: var(--pui-control-height-sm); border-radius: calc(var(--pui-radius-control) - 2px); }
-.lg { min-height: var(--pui-control-height-lg); border-radius: calc(var(--pui-radius-control) + 2px); }
+/* pui: each size takes its height and radius from the scale (--pui-control-height-* and --pui-radius-*); md is Arc's field. The two small sizes tighten the padding, type and icons to fit; lg widens the padding. */
+.xs { min-height: var(--pui-control-height-xs); gap: var(--pui-space-1); padding: 0 var(--pui-space-1) 0 var(--pui-space-2); border-radius: var(--pui-radius-xs); }
+.sm { min-height: var(--pui-control-height-sm); border-radius: var(--pui-radius-sm); }
+.lg { min-height: var(--pui-control-height-lg); padding: 0 var(--pui-space-4); border-radius: var(--pui-radius-lg); }
 .xs .input { font-size: max(var(--pui-text-xs), var(--pui-text-field-floor, 0px)); }
 .sm .input { font-size: max(var(--pui-text-sm), var(--pui-text-field-floor, 0px)); }
 .xs > svg { width: 12px; height: 12px; }
 .sm > svg { width: 14px; height: 14px; }
 .xs .clearSlot, .xs button { width: 16px; height: 16px; }
-.sm .clearSlot, .sm button { width: 20px; height: 20px; }
+.sm .clearSlot, .sm button { width: 20px; height: 20px; } /* size-ok: the clear button is an icon hit area that steps down with the sm field (20px, 6px clear of its edges). */
 .xs button svg { width: 12px; height: 12px; }
 .sm button svg { width: 14px; height: 14px; }

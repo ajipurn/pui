@@ -1120,6 +1120,8 @@ const MORPH = physical(spring.morph.visualDuration, 0),
   GLIDE = physical(spring.morph.visualDuration, 0),
   GROW = physical(spring.smooth.visualDuration, 0);
 const TRAVEL = 18;
+/** The slash menu's inset around its rows (`.slashBody` padding), kept in view when a row scrolls in. */
+const SLASH_INSET = 4;
 
 const faceVariants: Variants = {
   hidden: (direction: number) => ({
@@ -2526,11 +2528,12 @@ export const RichTextEditor = forwardRef<
     // A short panel scrolls to keep the active row in view.
     const panel = slashPanel.current;
     if (panel) {
-      const top = row.offsetTop + 6,
+      const top = row.offsetTop + SLASH_INSET,
         bottom = top + row.offsetHeight;
-      if (top - 6 < panel.scrollTop) panel.scrollTop = top - 6;
-      else if (bottom + 6 > panel.scrollTop + panel.clientHeight)
-        panel.scrollTop = bottom + 6 - panel.clientHeight;
+      if (top - SLASH_INSET < panel.scrollTop)
+        panel.scrollTop = top - SLASH_INSET;
+      else if (bottom + SLASH_INSET > panel.scrollTop + panel.clientHeight)
+        panel.scrollTop = bottom + SLASH_INSET - panel.clientHeight;
     }
   }, [hh, hy, reduced, slashIndex, slashResults, slashOpen]);
   useLayoutEffect(() => {

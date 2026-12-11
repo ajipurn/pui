@@ -14,7 +14,7 @@ Single mode: opening a row closes the other.
 
 ## Disclosure (pui addition)
 
-One collapsible section, drawn as a one-row Accordion: the same 44px trigger row (`--pui-control-height-lg`), chevron, hairlines above and below, height spring, answer slide, and reduced-motion jump. Built on the same Radix primitive (`type="single" collapsible`), so `aria-expanded`, `aria-controls` and the labelled `region` come from Radix; closed panels turn `visibility: hidden` and leave the accessibility tree.
+One collapsible section, drawn as a one-row Accordion: the same 48px trigger row (`--pui-control-height-lg`), chevron, hairlines above and below, height spring, answer slide, and reduced-motion jump. Built on the same Radix primitive (`type="single" collapsible`), so `aria-expanded`, `aria-controls` and the labelled `region` come from Radix; closed panels turn `visibility: hidden` and leave the accessibility tree.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -43,6 +43,6 @@ const [open, setOpen] = useState(false);
 ## For the template
 
 - Replaces the kit's react-aria `Disclosure` (same `title`, `defaultOpen`, `className`; adds `open`/`onOpenChange`). The kit drew a filled card with a leading chevron; pui draws Arc's accordion row: text left, chevron right, hairlines above and below, no fill.
-- Stacked Disclosures (the agent run steps) each draw both hairlines; with `space-y-2` they read as separate rows. Rows are 44px; there is no compact size yet.
+- Stacked Disclosures (the agent run steps) each draw both hairlines; with `space-y-2` they read as separate rows. Rows are 48px; there is no compact size yet.
 - The trigger takes Arc's heading type (display face, display tracking, 13px, weight 500) and sits in an `h3`, so each Disclosure adds a heading to the outline.
 - In an intrinsically sized parent (an `auto` grid track, a flex item without `min-width: 0`), a nowrap title still sets the minimum width; give that parent `min-width: 0` or a `minmax(0, 1fr)` column, as the kit's `className="min-w-0 flex-1"` call site already does.

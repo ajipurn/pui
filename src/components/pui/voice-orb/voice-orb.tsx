@@ -6,6 +6,7 @@ import type { MotionValue } from "./motion-value";
 import { OrbModel, modeOf, speechEnvelope, stillFrame, type VoiceOrbState } from "./orb-model";
 import { createCanvasRenderer, createGlRenderer } from "./orb-renderer";
 import { usePresence } from "./presence";
+import "../lib/pui-foundation.css";
 import styles from "./voice-orb.module.css";
 
 export type { VoiceOrbState } from "./orb-model";

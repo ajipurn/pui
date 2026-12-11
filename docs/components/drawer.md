@@ -55,7 +55,7 @@ const shown = useDrawerItem(recording);
 ## For the template
 
 - `Drawer` is now a root plus `DrawerContent`. Move `title`, `description`, `actions` and `width` onto `DrawerContent`; `open` and `onOpenChange` stay on `Drawer`.
-- The look is Arc's: flush to the right edge with a 22px inner radius, not the kit's inset card. Same 30rem default width.
+- The look is Arc's: flush to the right edge with a `--pui-radius-surface` (20px) inner radius on every screen, not the kit's inset card. Same 30rem default width.
 - The header is a drag handle (drag right past a third of the panel, or flick, to close). It is off under reduced motion.
 - Use `useDrawerItem` for drawers driven by a selection (`open={!!id}`), so the panel does not empty out while it slides away.
 - Focus returns to the `DrawerTrigger`, or, for a drawer opened from state such as a table row, to the element that had focus before it opened, if it is still on the page.

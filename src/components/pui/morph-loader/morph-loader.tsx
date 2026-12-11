@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { MorphEngine, staticPaths, type MorphStatus, type MorphVariant } from "./morph-engine";
+import "../lib/pui-foundation.css";
 import styles from "./morph-loader.module.css";
 
 export type { MorphStatus, MorphVariant } from "./morph-engine";

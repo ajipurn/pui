@@ -39,4 +39,4 @@ const [tab, setTab] = useState("runs");
 - The kit's `tabs={[…]}` + single `children` panel becomes one `TabsTrigger` and one `TabsContent` per tab. `onChange` is `onValueChange` (a `string`; cast to your union).
 - `actions` beside the strip: put the `TabsList` and the actions in your own flex row inside `Tabs` (only one `TabsContent` follows it per tab).
 - A disabled tab is `disabled` on `TabsTrigger` (Radix sets the `disabled` attribute and `data-disabled`, not `aria-disabled`).
-- Not covered: `orientation="vertical"` is passed to Radix (Up/Down keys work) but has no vertical styling, and there is no `size` prop (the strip is 42px tall: 32px tabs, `--pui-control-height-sm`, in a 4px padded, 1px bordered shell). No template page uses either today.
+- Not covered: `orientation="vertical"` is passed to Radix (Up/Down keys work) but has no vertical styling, and there is no `size` prop (the strip is 40px tall, `--pui-control-height-md` like a SegmentedControl: 32px tabs, `--pui-control-height-sm`, in a 3px padded, 1px bordered shell). No template page uses either today.

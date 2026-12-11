@@ -3,7 +3,7 @@
 .switch { display: inline-flex; min-height: var(--pui-control-height-md); align-items: center; gap: var(--pui-space-3); padding: 0; border: 0; color: var(--pui-foreground); background: transparent; font: inherit; font-size: var(--pui-text-sm); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .switch:disabled { cursor: not-allowed; opacity: .5; }
 /* Fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. The track crossfades between the two fills. */
-.track { position: relative; box-sizing: border-box; display: flex; flex: 0 0 auto; width: 42px; height: 24px; align-items: center; padding: 3px; border-radius: var(--pui-radius-pill); background: var(--pui-control-track); isolation: isolate; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); }
+.track { position: relative; box-sizing: border-box; display: flex; flex: 0 0 auto; width: 42px; height: 24px; align-items: center; padding: 3px; border-radius: var(--pui-radius-pill); background: var(--pui-control-track); isolation: isolate; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); } /* size-ok: the switch track */
 .track::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--pui-control-on); opacity: 0; transition: opacity var(--pui-duration-standard) var(--pui-ease-standard); }
 .switch[data-state="checked"] .track::before { opacity: 1; }
 .thumb { flex: 0 0 auto; width: 18px; height: 18px; border-radius: var(--pui-radius-pill); background: var(--pui-control-thumb); box-shadow: var(--pui-control-thumb-shadow); will-change: transform; transition: background-color var(--pui-duration-standard) var(--pui-ease-standard); }

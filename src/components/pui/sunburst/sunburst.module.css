@@ -34,7 +34,7 @@
 
 /* Breadcrumb */
 .crumbs {
-  min-height: 32px;
+  min-height: var(--pui-control-height-sm);
 }
 
 .crumbList {
@@ -49,7 +49,7 @@
 .crumb {
   display: flex;
   align-items: center;
-  height: 32px;
+  height: var(--pui-control-height-sm);
 }
 
 .crumbSep {
@@ -62,9 +62,9 @@
 .crumbCurrent {
   display: flex;
   align-items: center;
-  height: 28px;
+  height: var(--pui-control-height-xs);
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: var(--pui-radius-xs);
   font-size: 13px;
 }
 
@@ -251,7 +251,7 @@
   gap: 2px;
   min-width: 180px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--pui-radius-menu);
   background: var(--sb-tip);
   box-shadow:
     0 20px 48px var(--sb-tip-shadow),
@@ -314,10 +314,10 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  height: 36px;
+  height: var(--pui-control-height-sm);
   padding: 0 10px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--pui-radius-sm);
   background: transparent;
   color: var(--sb-secondary);
   font: inherit;

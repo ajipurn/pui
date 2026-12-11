@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { springStep, type MorphVariant, type SpringConfig } from "./morph-engine";
+import "../lib/pui-foundation.css";
 import styles from "./demo.module.css";
 
 const OPTIONS: readonly { value: MorphVariant; label: string }[] = [

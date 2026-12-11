@@ -5,7 +5,7 @@ Import: `@/components/pui/segmented-control/segmented-control`.
 ## Added
 | Prop | Type | Default | Note |
 | --- | --- | --- | --- |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | The control's outer height is `--pui-control-height-<size>`, the same as a Button of that size. Segments fill it inside the 1px frame and the track padding (3px; 2px at xs). Radii stay concentric. xs uses 12px type. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | The control's outer height is `--pui-control-height-<size>`, the same as a Button of that size. The outer radius is `--pui-radius-<size>`. Segments fill it inside the 1px frame and the track padding (3px; 2px at xs) and take the outer radius minus that inset, so the corners stay concentric. xs uses 12px type. |
 
 `md` is Arc's look: with pui's tokens it renders exactly as before (outer 40px, segments 32px). The segment height is now derived from `--pui-control-height-md - 8px` instead of `--pui-control-height-sm`, so a page that overrides the control heights gets a segmented control as tall as its md Button. With the template's tokens that is 32px (segments 24px), where Arc's rule gave 36px.
 

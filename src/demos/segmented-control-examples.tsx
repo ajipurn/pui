@@ -22,7 +22,7 @@ const SIZES: { size: NonNullable<SegmentedControlProps["size"]>; note: string }[
   { size: "xs", note: "xs, 24px" },
   { size: "sm", note: "sm, 32px" },
   { size: "md", note: "md, 40px (default)" },
-  { size: "lg", note: "lg, 44px" },
+  { size: "lg", note: "lg, 48px" },
 ];
 
 /** The size prop pui adds: one value shared by a control at every size, each as tall as a Button of that size. */

@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { SpringSet, type SpringConfig } from "./spring";
+import "../lib/pui-foundation.css";
 import styles from "./skeleton-morph.module.css";
 
 /** The placeholder stretching to the content's box: critically damped, about 0.4s. */

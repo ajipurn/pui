@@ -54,6 +54,7 @@ import {
   usePrefersReducedMotion,
   type MenuEntry,
 } from "./parts";
+import "../lib/pui-foundation.css";
 import styles from "./data-grid.module.css";
 
 export type {

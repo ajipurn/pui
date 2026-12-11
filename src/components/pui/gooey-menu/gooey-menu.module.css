@@ -108,13 +108,13 @@
   display: grid;
   place-items: center;
   width: 20px;
-  height: 20px;
+  height: 20px; /* size-ok: icon */
 }
 
 .icon svg {
   display: block;
   width: 20px;
-  height: 20px;
+  height: 20px; /* size-ok: icon */
 }
 
 .label {
@@ -124,7 +124,7 @@
   translate: 0 -50%;
   padding: 5px 10px;
   border: 1px solid var(--goo-edge);
-  border-radius: 10px;
+  border-radius: var(--pui-radius-sm);
   background: var(--goo-surface);
   box-shadow: var(--goo-shadow);
   color: var(--goo-fg);
@@ -181,11 +181,11 @@
   display: grid;
   place-items: center;
   width: 22px;
-  height: 22px;
+  height: 22px; /* size-ok: icon */
 }
 
 .triggerIcon svg {
   display: block;
   width: 22px;
-  height: 22px;
+  height: 22px; /* size-ok: icon */
 }

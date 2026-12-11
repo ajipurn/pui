@@ -14,15 +14,15 @@
 .control input::placeholder { color: var(--pui-text-muted); }
 .chevron { flex: 0 0 auto; color: var(--pui-text-muted); transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
 .open .chevron { transform: rotate(180deg); }
-.clear { display: grid; width: 22px; height: 22px; flex: 0 0 auto; place-items: center; border: 0; border-radius: var(--pui-radius-control); background: transparent; color: var(--pui-text-muted); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
+.clear { display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); flex: 0 0 auto; place-items: center; border: 0; border-radius: var(--pui-radius-pill); background: transparent; color: var(--pui-text-muted); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
 @media (hover: hover) and (pointer: fine) { .clear:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } }
 .clear:focus-visible { --pui-focus-outline-offset: 1px; }
 .hint { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
-.popover { position: absolute; z-index: 80; top: calc(100% + 8px); right: 0; left: 0; overflow: hidden; transform-origin: top center; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); padding: 5px; background: var(--pui-surface-raised); color: var(--pui-foreground); box-shadow: var(--pui-shadow-floating); will-change: transform, opacity; }
+.popover { position: absolute; z-index: 80; top: calc(100% + 8px); right: 0; left: 0; overflow: hidden; transform-origin: top center; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); padding: 4px; background: var(--pui-surface-raised); color: var(--pui-foreground); box-shadow: var(--pui-shadow-floating); will-change: transform, opacity; }
 .autoHeight { overflow: hidden; }
-.listbox { max-height: min(300px, 40vh); overflow-y: auto; overscroll-behavior: contain; }
+.listbox { max-height: min(300px, 40vh); overflow-y: auto; overscroll-behavior: contain; } /* size-ok: max-height is the list's scroll cap, not a control height. */
 /* Arrow keys move the highlight often, so it changes almost instantly. */
-.option { display: flex; min-height: 36px; align-items: center; justify-content: space-between; gap: var(--pui-space-3); border-radius: calc(var(--pui-radius-panel) - 5px); padding: 0 12px; color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: pointer; outline: none; user-select: none; transition: background-color 80ms var(--pui-ease-standard), color 80ms var(--pui-ease-standard); }
+.option { display: flex; min-height: var(--pui-control-height-sm); align-items: center; justify-content: space-between; gap: var(--pui-space-3); border-radius: var(--pui-radius-sm); padding: 0 12px; color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: pointer; outline: none; user-select: none; transition: background-color 80ms var(--pui-ease-standard), color 80ms var(--pui-ease-standard); }
 .option > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .option[data-active="true"] { background: var(--pui-surface-muted); }
 .option[data-disabled="true"] { opacity: .42; cursor: not-allowed; }
@@ -44,13 +44,13 @@
 .error { color: var(--pui-danger); font-size: var(--pui-text-xs); }
 .control:has(> input[aria-invalid="true"]), .control:has(> input[aria-invalid="true"]):focus-within { border-color: var(--pui-danger); }
 @media (hover: hover) and (pointer: fine) { .control:has(> input[aria-invalid="true"]):hover:not(.disabled) { border-color: var(--pui-danger); } }
-/* pui: sizes step the height through --pui-control-height-*, like Input and Select; md is Arc's field. The two small sizes take smaller type (never under the phone floor), a tighter radius, and smaller icons and clear button. */
-.field[data-size="xs"] .control { min-height: var(--pui-control-height-xs); padding: 0 var(--pui-space-2); border-radius: calc(var(--pui-radius-control) - 4px); }
+/* pui: each size takes its height and radius from the scale (--pui-control-height-* and --pui-radius-*), like Input and Select; md is Arc's field. The two small sizes take smaller type (never under the phone floor) and smaller icons and clear button; lg widens the padding. */
+.field[data-size="xs"] .control { min-height: var(--pui-control-height-xs); padding: 0 var(--pui-space-2); border-radius: var(--pui-radius-xs); }
 .field[data-size="xs"] .control input { font-size: max(var(--pui-text-xs), var(--pui-text-field-floor, 0px)); }
 .field[data-size="xs"] .control svg { width: 12px; height: 12px; }
 .field[data-size="xs"] .clear { width: 16px; height: 16px; }
-.field[data-size="sm"] .control { min-height: var(--pui-control-height-sm); border-radius: calc(var(--pui-radius-control) - 2px); }
+.field[data-size="sm"] .control { min-height: var(--pui-control-height-sm); border-radius: var(--pui-radius-sm); }
 .field[data-size="sm"] .control input { font-size: max(var(--pui-text-sm), var(--pui-text-field-floor, 0px)); }
 .field[data-size="sm"] .control svg { width: 14px; height: 14px; }
-.field[data-size="sm"] .clear { width: 20px; height: 20px; }
-.field[data-size="lg"] .control { min-height: var(--pui-control-height-lg); border-radius: calc(var(--pui-radius-control) + 2px); }
+.field[data-size="sm"] .clear { width: 20px; height: 20px; } /* size-ok: the clear button is an icon hit area that steps down with the sm field (20px, 6px clear of its edges). */
+.field[data-size="lg"] .control { min-height: var(--pui-control-height-lg); padding: 0 var(--pui-space-4); border-radius: var(--pui-radius-lg); }

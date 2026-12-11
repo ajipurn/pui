@@ -215,7 +215,7 @@ import { SegmentedControl } from "pui/segmented-control";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"primary" \| "secondary" \| "ghost" \| "danger"` | `"primary"` | Visual weight. Use one primary action per surface. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | Height 24, 32, 40 or 44px, from `--pui-control-height-<size>`, with matching padding and corner radius. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | Height 24, 32, 40 or 48px, from `--pui-control-height-<size>`, with matching padding and corner radius (7, 10, 12 or 14px, from `--pui-radius-<size>`). |
 | `loading` | `boolean` | `false` | Shows a spinner, sets `aria-busy`, and ignores clicks while the button keeps focus. |
 
 Other props go to the `<button>`, including `ref`, `disabled`, `type`, and `onClick`. When the children change, for example from Save to Saved, the old label fades out and the width springs to fit the new one.

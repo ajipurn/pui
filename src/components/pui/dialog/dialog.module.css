@@ -19,7 +19,7 @@
 /* Line height sits on the text itself, so a page-level heading reset cannot shrink the title and pull the close button off its line. */
 .title .swap { line-height: var(--pui-leading-body); }
 /* A compact icon button: quick press, spring release. The negative margin centres it on the title's first line. */
-.close { flex: 0 0 auto; margin-block: calc((var(--pui-text-lg) * var(--pui-leading-body) - 2rem) / 2); display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); background: color-mix(in oklab, var(--pui-surface-muted) 50%, transparent); color: var(--pui-text-secondary); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
+.close { flex: 0 0 auto; margin-block: calc((var(--pui-text-lg) * var(--pui-leading-body) - var(--pui-control-height-sm)) / 2); display: grid; place-items: center; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-sm); background: color-mix(in oklab, var(--pui-surface-muted) 50%, transparent); color: var(--pui-text-secondary); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
 @media (hover: hover) and (pointer: fine) { .close:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } }
 .close:active { transform: scale(.96); transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard); }
 .body { padding: var(--pui-space-6); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
@@ -29,7 +29,7 @@
 @keyframes content-rise-in { from { transform: translateY(8px) scale(.96); } }
 @keyframes content-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
 @keyframes content-fade-out { to { opacity: 0; } }
-/* The close button stays 32px (2rem, not a spacing token, so the compact density never shrinks it); on touch an invisible ring makes the target 40px. */
+/* The close button is a 32px sm control; on touch an invisible ring makes the target 40px. */
 @media (pointer: coarse) { .close { position: relative; } .close::after { position: absolute; inset: -4px; content: ""; } }
 @media (prefers-reduced-motion: reduce) {
   .keyframes.overlay[data-state="open"], .keyframes.content[data-state="open"] { animation: overlay-in var(--pui-duration-instant) var(--pui-ease-standard) both; }

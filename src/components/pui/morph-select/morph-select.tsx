@@ -25,7 +25,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
-import type { Transition, Variants } from "motion/react";
+import type { MotionStyle, Transition, Variants } from "motion/react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
@@ -114,7 +114,6 @@ const GROW = physical(0.28, 0),
 const NARROW = physical(0.26, 0);
 /** The lifted label travels a touch faster than the surface folds, so the closing edge never catches it. */
 const FLY = physical(0.22, 0);
-const OPEN_RADIUS = 22;
 const TYPEAHEAD_RESET = 600,
   PAGE = 8;
 
@@ -283,11 +282,12 @@ export function MorphSelect({
     0,
   );
 
-  /* The shape: one surface whose width, height, and corners spring between the trigger and the open list. */
+  /* The shape: one surface whose width, height, and corners spring between the trigger and the open list. The corners spring as
+     --ms-open (0 closed, 1 open); the stylesheet turns that into a radius between the pill and --pui-radius-menu. */
   const anchorW = useMotionValue<number | string>("auto");
   const shapeW = useMotionValue<number | string>("100%"),
     shapeH = useMotionValue<number | string>("100%"),
-    radius = useMotionValue(22);
+    opened = useMotionValue(0);
   const sizes = useRef({ trigger: 0, lid: 0, listW: 0, listH: 0 });
   const live = useRef({ open: false, reduced: false, measured: false });
   useLayoutEffect(() => {
@@ -300,13 +300,13 @@ export function MorphSelect({
       if (!trigger || !lid) return;
       const isOpen = live.current.open;
       const next = isOpen
-        ? { w: Math.max(trigger, listW), h: lid + listH, r: OPEN_RADIUS }
-        : { w: trigger, h: lid, r: lid / 2 };
+        ? { w: Math.max(trigger, listW), h: lid + listH, open: 1 }
+        : { w: trigger, h: lid, open: 0 };
       if (!animated || live.current.reduced || !live.current.measured) {
         anchorW.jump(trigger);
         shapeW.jump(next.w);
         shapeH.jump(next.h);
-        radius.jump(next.r);
+        opened.jump(next.open);
         live.current.measured = true;
         return;
       }
@@ -324,9 +324,9 @@ export function MorphSelect({
         isOpen ? transition : next.w < lastW ? NARROW : WIDTH,
       );
       animate(shapeH, next.h, transition);
-      animate(radius, next.r, transition);
+      animate(opened, next.open, transition);
     },
-    [anchorW, radius, shapeH, shapeW],
+    [anchorW, opened, shapeH, shapeW],
   );
 
   useLayoutEffect(() => {
@@ -417,7 +417,7 @@ export function MorphSelect({
     const scroller = scrollRef.current;
     if (scroller && scrollIntent.current) {
       scrollIntent.current = false;
-      const pad = 6;
+      const pad = 4; // the list's inset (`.scroll` padding-top)
       if (top < scroller.scrollTop + pad) scroller.scrollTop = top - pad;
       else if (top + height > scroller.scrollTop + scroller.clientHeight - pad)
         scroller.scrollTop = top + height - scroller.clientHeight + pad;
@@ -695,7 +695,9 @@ export function MorphSelect({
 
         <motion.div
           className={styles.shape}
-          style={{ width: shapeW, height: shapeH, borderRadius: radius }}
+          style={
+            { width: shapeW, height: shapeH, "--ms-open": opened } as MotionStyle
+          }
         >
           <div className={styles.lid}>
             <button

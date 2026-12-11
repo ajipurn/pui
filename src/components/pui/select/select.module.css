@@ -16,17 +16,17 @@
 .trigger[data-state="open"] .chevron { transform: rotate(180deg); }
 .hint { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
 /* Radix holds the animation until the menu is positioned, so it always grows from the trigger edge. */
-.content { --menu-x: 0px; --menu-y: -6px; box-sizing: border-box; z-index: 1000; width: var(--radix-select-trigger-width); min-width: var(--radix-select-trigger-width); max-width: min(24rem, calc(100vw - 20px)); max-height: min(320px, var(--radix-select-content-available-height)); overflow: hidden; border: 1px solid var(--pui-border); border-radius: calc(var(--pui-radius-control) + 2px); padding: 6px; background: var(--pui-surface-raised); color: var(--pui-foreground); box-shadow: var(--pui-shadow-floating); transform-origin: var(--radix-select-content-transform-origin); animation: select-in var(--pui-duration-standard) var(--pui-ease-enter) both; }
+.content { --menu-x: 0px; --menu-y: -6px; box-sizing: border-box; z-index: 1000; width: var(--radix-select-trigger-width); min-width: var(--radix-select-trigger-width); max-width: min(24rem, calc(100vw - 20px)); max-height: min(320px, var(--radix-select-content-available-height)); overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); padding: 4px; background: var(--pui-surface-raised); color: var(--pui-foreground); box-shadow: var(--pui-shadow-floating); transform-origin: var(--radix-select-content-transform-origin); animation: select-in var(--pui-duration-standard) var(--pui-ease-enter) both; } /* size-ok: max-height is the list's scroll cap, not a control height. */
 .content[data-side="top"] { --menu-y: 6px; }
 .content[data-side="left"] { --menu-x: 6px; --menu-y: 0px; }
 .content[data-side="right"] { --menu-x: -6px; --menu-y: 0px; }
 .content[data-state="closed"] { animation: select-out var(--pui-duration-instant) var(--pui-ease-standard) both; }
-.viewport { padding: 2px 0; }
-.item { position: relative; display: flex; align-items: center; min-height: 36px; border-radius: calc(var(--pui-radius-control) - 4px); padding: 0 34px 0 11px; color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: default; outline: none; user-select: none; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard), color var(--pui-duration-instant) var(--pui-ease-standard); }
+.viewport { padding: 0; }
+.item { position: relative; display: flex; align-items: center; min-height: var(--pui-control-height-sm); border-radius: var(--pui-radius-sm); padding: 0 34px 0 11px; color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: default; outline: none; user-select: none; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard), color var(--pui-duration-instant) var(--pui-ease-standard); }
 .item[data-highlighted] { background: var(--pui-surface-muted); }
 .item[data-disabled] { opacity: .45; }
 .indicator { position: absolute; right: 10px; display: inline-flex; align-items: center; color: var(--pui-foreground); animation: indicator-in var(--pui-duration-standard) var(--pui-ease-enter) 40ms both; }
-.scrollButton { display: grid; height: 28px; place-items: center; color: var(--pui-text-muted); }
+.scrollButton { display: grid; height: var(--pui-control-height-xs); place-items: center; color: var(--pui-text-muted); }
 @keyframes select-in { from { opacity: 0; transform: translate(var(--menu-x), var(--menu-y)) scale(.97); } }
 @keyframes select-out { to { opacity: 0; transform: translate(calc(var(--menu-x) / 2), calc(var(--menu-y) / 2)) scale(.98); } }
 @keyframes indicator-in { from { opacity: 0; transform: scale(.7); filter: blur(2px); } }
@@ -43,12 +43,12 @@
 /* pui: error copy sits under the trigger like the hint, in the danger colour, and the trigger's border stays danger through hover, press and open. */
 .error { color: var(--pui-danger); font-size: var(--pui-text-xs); }
 .trigger[aria-invalid="true"]:not([data-disabled]) { border-color: var(--pui-danger); }
-/* pui: sizes step the height through --pui-control-height-*; md is Arc's trigger. The two small sizes tighten the radius, padding and chevron to fit. */
-.xs { min-height: var(--pui-control-height-xs); gap: var(--pui-space-2); padding: 0 var(--pui-space-2); border-radius: calc(var(--pui-radius-control) - 4px); font-size: var(--pui-text-xs); }
-.sm { min-height: var(--pui-control-height-sm); border-radius: calc(var(--pui-radius-control) - 2px); }
-.lg { min-height: var(--pui-control-height-lg); border-radius: calc(var(--pui-radius-control) + 2px); }
+/* pui: each size takes its height and radius from the scale (--pui-control-height-* and --pui-radius-*); md is Arc's trigger. xs tightens the padding and gap, the small sizes the chevron, and lg widens the padding. */
+.xs { min-height: var(--pui-control-height-xs); gap: var(--pui-space-2); padding: 0 var(--pui-space-2); border-radius: var(--pui-radius-xs); font-size: var(--pui-text-xs); }
+.sm { min-height: var(--pui-control-height-sm); border-radius: var(--pui-radius-sm); }
+.lg { min-height: var(--pui-control-height-lg); padding: 0 var(--pui-space-4); border-radius: var(--pui-radius-lg); }
 .xs .chevron svg { width: 12px; height: 12px; }
 .sm .chevron svg { width: 14px; height: 14px; }
-/* pui: an option with a description stacks it under the label as a muted second line, and the row grows to fit, like Combobox's renderOption rows. The check stays centred on the row. */
-.described { flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 6px; }
+/* pui: an option with a description stacks it under the label as a muted second line, and the row grows to fit, like Combobox's renderOption rows. Two lines take the lg height. The check stays centred on the row. */
+.described { min-height: var(--pui-control-height-lg); flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 6px; }
 .optionHint { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }

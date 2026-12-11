@@ -46,11 +46,11 @@
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .group { display: flex; align-items: center; gap: 2px; }
-.divider { width: 1px; height: 20px; margin: 0 6px; background: var(--pui-border); }
+.divider { width: 1px; height: 20px; margin: 0 6px; background: var(--pui-border); } /* size-ok: a hairline separator, not a control. */
 
 .choice { display: flex; align-items: center; gap: 2px; }
 .option {
-  position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--pui-radius-pill);
+  position: relative; display: grid; place-items: center; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); padding: 0; border: 0; border-radius: var(--pui-radius-pill);
   background: transparent; color: var(--pui-foreground); cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .selected { position: absolute; inset: 0; border-radius: inherit; background: var(--pui-surface-muted); box-shadow: inset 0 0 0 1px var(--pui-border); }
@@ -60,7 +60,7 @@
 .weight { position: relative; border-radius: 50%; background: var(--pui-foreground); }
 
 .iconButton {
-  display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--pui-radius-pill);
+  display: grid; place-items: center; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); padding: 0; border: 0; border-radius: var(--pui-radius-pill);
   background: transparent; color: var(--pui-text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard);
 }
@@ -72,7 +72,7 @@
 .exports { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .exportLabel { margin-right: 4px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
 .export {
-  display: grid; min-width: 76px; height: var(--pui-control-height-sm); padding: 0 12px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control);
+  display: grid; min-width: 76px; height: var(--pui-control-height-sm); padding: 0 12px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-sm);
   background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard);
 }

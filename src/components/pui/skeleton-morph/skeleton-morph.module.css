@@ -80,7 +80,7 @@
   position: relative;
   flex: 0 0 auto;
   width: 100%;
-  height: var(--line, 20px);
+  height: var(--line, 20px); /* size-ok: skeleton line pitch, set from lineHeight */
 }
 
 .line::before {
@@ -89,9 +89,9 @@
   top: 50%;
   right: 0;
   left: 0;
-  height: min(12px, calc(var(--line, 20px) - 6px));
+  height: min(12px, calc(var(--line, 20px) - 6px)); /* size-ok: skeleton bone */
   translate: 0 -50%;
-  border-radius: 6px;
+  border-radius: 6px; /* size-ok: skeleton bone */
   background: var(--sm-skeleton);
 }
 

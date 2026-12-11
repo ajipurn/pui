@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createSand, type Sand } from "./sand-sim";
+import "../lib/pui-foundation.css";
 import styles from "./sand-text.module.css";
 
 export interface SandTextProps {

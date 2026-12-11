@@ -9,7 +9,7 @@ Import: `@/components/pui/search-field/search-field`.
 | `hideLabel` | `boolean` | `false` | New. Hides the label from view; screen readers still read it. |
 | `description` | `string` | | New. Hint under the field, in `aria-describedby`. |
 | `error` | `string` | | New. Copy under the field in the danger colour with `role="alert"`; sets `aria-invalid="true"` and joins `aria-describedby`. The border stays danger on hover and focus. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | New. Height from `--pui-control-height-<size>`. xs and sm also take smaller type (12/13px, never under the 16px phone floor), a tighter radius, 12/14px icons and a 16/20px clear button; lg adds 2px of radius. md is Arc's field. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | New. Height from `--pui-control-height-<size>`. Radius from the same size's `--pui-radius-<size>` (7/10/12/14px). xs and sm also take smaller type (12/13px, never under the 16px phone floor), 12/14px icons and a 16/20px clear button; md and lg have a 24px clear button, and lg 16px inline padding. md is Arc's field. |
 | `value` | `string` | | Was required. Leave it out for an uncontrolled field. |
 | `defaultValue` | `string` | `""` | New. Starting text of an uncontrolled field. |
 | `onValueChange` | `(value: string) => void` | | Was required. Every change as the new text: typing, Escape and the clear button. |

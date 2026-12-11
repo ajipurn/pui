@@ -16,6 +16,7 @@ import {
   type DateReelMode,
 } from "./reels";
 import { useReducedMotion } from "./motion";
+import "../lib/pui-foundation.css";
 import styles from "./date-reel.module.css";
 
 export type { DateReelLabels, DateReelMode };

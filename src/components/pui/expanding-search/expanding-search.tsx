@@ -73,7 +73,8 @@ const standard = [...motionTokens.ease.standard] as [
   number,
   number,
 ];
-const FALLBACK_SIZE = 44;
+/** The collapsed circle before the first measurement: --pui-control-height-md. */
+const FALLBACK_SIZE = 40;
 
 /** Title starts beat word starts, which beat matches inside a word, which beat keyword and meta matches. Ties keep the original order. */
 function rank(items: ExpandingSearchItem[], query: string, limit: number) {

@@ -10,11 +10,11 @@
 .list:focus-visible { outline: none; }
 .row { position: relative; isolation: isolate; overflow: hidden; }
 /* The content follows the finger by transform only; vertical pans stay with the page. */
-.content { position: relative; z-index: 10; display: flex; min-height: 64px; align-items: center; gap: var(--pui-space-2); padding: var(--pui-space-3) var(--pui-space-2) var(--pui-space-3) var(--pui-space-4); background: var(--pui-surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.content { position: relative; z-index: 10; display: flex; min-height: 64px; align-items: center; gap: var(--pui-space-2); padding: var(--pui-space-3) var(--pui-space-2) var(--pui-space-3) var(--pui-space-4); background: var(--pui-surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* size-ok: a list row sized for its avatar and two lines of copy, not a control */
 .content::after { position: absolute; right: 0; bottom: 0; left: var(--swipe-actions-inset, var(--pui-space-4)); height: 1px; background: var(--pui-border); content: ""; pointer-events: none; }
 .content img { -webkit-user-drag: none; }
 .body { min-width: 0; flex: 1 1 auto; }
-.more { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 0; border-radius: calc(var(--pui-radius-control) - 6px); background: transparent; color: var(--pui-text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard); }
+.more { display: grid; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); flex: none; place-items: center; border: 0; border-radius: var(--pui-radius-sm); background: transparent; color: var(--pui-text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard); }
 /* The button anchors a menu, so a press answers with colour, never scale. */
 .more:active, .more[data-state="open"] { background: var(--pui-surface-muted); color: var(--pui-foreground); }
 .more:focus-visible { outline: none; }
@@ -37,16 +37,16 @@
 .layer[data-side="leading"] .anchor { right: 0; }
 .glyph { position: absolute; top: 0; bottom: 0; left: calc(var(--swipe-action-width) / -2); display: flex; width: var(--swipe-action-width); flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .icon { display: grid; place-items: center; }
-.icon svg { width: 20px; height: 20px; }
+.icon svg { width: 20px; height: 20px; } /* size-ok: action icon */
 .label { font-size: var(--pui-text-xs); font-weight: 500; letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); white-space: nowrap; }
 
-/* The menu grows from its trigger, matching the library dropdown. */
-.menu { --menu-x: 0px; --menu-y: -5px; position: relative; z-index: 60; min-width: 11rem; padding: 5px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+/* The menu grows from its trigger, matching the library dropdown, and follows the same menu scale. */
+.menu { --menu-x: 0px; --menu-y: -5px; position: relative; z-index: 60; min-width: 11rem; padding: 4px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
 .menu[data-side="top"] { --menu-y: 5px; }
 .menu[data-state="open"] { animation: menu-fade-in var(--pui-duration-fast) var(--pui-ease-enter) both, menu-rise-in var(--pui-duration-spring) var(--pui-ease-spring) both; }
 .menu[data-state="closed"] { animation: menu-out var(--pui-duration-instant) var(--pui-ease-standard) both; }
 .menu[data-state="open"] .item { animation: menu-item-in var(--pui-duration-standard) var(--pui-ease-enter) both; animation-delay: calc(min(var(--i, 0), 4) * 35ms); }
-.item { position: relative; display: flex; min-height: 36px; align-items: center; gap: 10px; padding: 0 11px; border-radius: calc(var(--pui-radius-panel) - 6px); color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: pointer; outline: none; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard); }
+.item { position: relative; display: flex; min-height: var(--pui-control-height-sm); align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--pui-radius-sm); color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: pointer; outline: none; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard); }
 .item[data-highlighted] { background: var(--pui-surface-muted); }
 .item[data-tone="danger"] { color: var(--pui-danger); }
 .item[data-tone="danger"][data-highlighted] { background: color-mix(in oklab, var(--pui-danger) 8%, var(--pui-surface-raised)); }

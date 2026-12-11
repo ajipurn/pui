@@ -10,7 +10,7 @@
 
 /* The writing surface. Everything inside is plain semantic HTML, styled here so pasted and typed content look the same. */
 .editor {
-  min-height: 8rem;
+  min-height: 8rem; /* size-ok: the writing surface grows with its text; 8rem is its empty floor, not a control height. */
   padding: 2px 0;
   outline: none;
   color: var(--pui-foreground);
@@ -43,7 +43,7 @@
 .editor a { color: var(--pui-accent-strong); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--pui-accent) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: text; }
 .editor code {
   padding: .12em .38em;
-  border-radius: 6px;
+  border-radius: 6px; /* size-ok: inline code is part of the document's type, sized in em with its text. */
   background: var(--pui-surface-muted);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: .86em;
@@ -67,7 +67,7 @@
   padding: 12px 14px;
   overflow-x: auto;
   border: 1px solid var(--pui-border-subtle);
-  border-radius: 14px;
+  border-radius: 14px; /* size-ok: a code block is document content, styled with the prose rather than the UI scale. */
   background: var(--pui-surface-muted);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: var(--pui-text-sm);
@@ -89,14 +89,15 @@
 }
 .editor:focus:not([data-empty]) [data-hint]::before { content: var(--hint); }
 
-/* Floating toolbar. One surface whose size springs between its two faces. */
+/* Floating toolbar. One surface whose size springs between its two faces.
+   pui: it follows the menu rule: --pui-radius-menu around a 4px inset, its buttons and link field --pui-control-height-sm with --pui-radius-sm. */
 .toolbar {
   position: absolute;
   z-index: 40;
   translate: -50% -100%;
   overflow: hidden;
   border: 1px solid var(--pui-border);
-  border-radius: 16px;
+  border-radius: var(--pui-radius-menu);
   background: var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
 }
@@ -113,13 +114,13 @@
 
 .tool {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
   flex: none;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--pui-radius-sm);
   background: transparent;
   color: var(--pui-text-secondary);
   cursor: pointer;
@@ -133,7 +134,7 @@
 
 .linkInput {
   width: min(15rem, 60vw);
-  height: 32px;
+  height: var(--pui-control-height-sm);
   min-width: 0;
   padding: 0 8px;
   border: 0;
@@ -146,13 +147,13 @@
 .linkInput::placeholder { color: var(--pui-text-muted); }
 .apply {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
   flex: none;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--pui-radius-sm);
   background: var(--pui-surface-muted);
   color: var(--pui-text-muted);
   cursor: pointer;
@@ -161,7 +162,7 @@
 .apply[data-ready] { background: var(--pui-accent); color: var(--pui-accent-foreground); }
 .apply:active { transform: scale(.96); }
 
-/* Slash menu. */
+/* Slash menu. pui: the menu rule: --pui-radius-menu around a 4px inset, rows --pui-control-height-sm with --pui-radius-sm (the script scrolls by the same 4px). */
 .slash {
   position: absolute;
   z-index: 40;
@@ -172,22 +173,22 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   border: 1px solid var(--pui-border);
-  border-radius: 18px;
+  border-radius: var(--pui-radius-menu);
   background: var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
 }
 .slash[data-above] { translate: 0 -100%; }
-.slashBody { padding: 6px; }
+.slashBody { padding: 4px; }
 .slashList { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
-.slashHighlight { position: absolute; top: 0; right: 0; left: 0; border-radius: 12px; background: color-mix(in oklab, var(--pui-foreground) 6.5%, transparent); pointer-events: none; }
+.slashHighlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--pui-radius-sm); background: color-mix(in oklab, var(--pui-foreground) 6.5%, transparent); pointer-events: none; }
 .slashOption {
   position: relative;
   display: flex;
-  height: 34px;
+  height: var(--pui-control-height-sm);
   align-items: center;
   gap: 10px;
   padding: 0 10px;
-  border-radius: 12px;
+  border-radius: var(--pui-radius-sm);
   color: var(--pui-text-secondary);
   cursor: pointer;
   font-size: var(--pui-text-sm);

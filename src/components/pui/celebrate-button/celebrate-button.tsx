@@ -11,6 +11,7 @@ import {
 import { ButtonMotion } from "./button-motion";
 import { Confetti, REACH } from "./confetti";
 import { Ticker, useReducedMotion } from "./motion";
+import "../lib/pui-foundation.css";
 import styles from "./celebrate-button.module.css";
 
 export type CelebrateStatus = "idle" | "pending" | "success" | "error";
