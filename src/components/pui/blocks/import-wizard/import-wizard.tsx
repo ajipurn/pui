@@ -1,19 +1,18 @@
 import { useCallback, useReducer, useRef } from "react";
-import { ImportStep, type ImportResult } from "./import-step";
+import { ImportStep } from "./import-step";
 import { MapStep } from "./map-step";
 import {
-  CONTACT_TARGETS,
-  SAMPLE_CSV,
-  SAMPLE_EXISTING,
-  SAMPLE_NAME,
   autoMap,
   checkCell,
   readFile,
   toCsv,
   type ColumnMapping,
+  type ImportBatchResult,
   type ImportRecord,
+  type ImportResult,
   type ImportTarget,
   type ParsedFile,
+  type SkippedRows,
 } from "./model";
 import { ReviewStep } from "./review-step";
 import { Stepper } from "./stepper";
@@ -22,17 +21,20 @@ import { StepViewport } from "./viewport";
 import styles from "./import-wizard.module.css";
 import tokens from "./tokens.module.css";
 
-export type { ImportRecord, ImportTarget } from "./model";
+export type { ImportBatchResult, ImportRecord, ImportResult, ImportTarget, SkippedRows } from "./model";
 
 export interface ImportWizardProps {
   /** Fields to map to, each with exact and synonym header names, a validator, an optional safe fix, and an optional value sniffer. */
-  targets?: ImportTarget[];
-  /** Emails that already exist; matching rows count as updates in the summary. */
-  existingEmails?: Set<string>;
-  /** Imports one batch. Defaults to a simulation. */
-  onImportBatch?: (records: ImportRecord[]) => void | Promise<void>;
-  /** Called once every batch is done. */
-  onComplete?: (result: { created: number; updated: number; skipped: number }) => void;
+  targets: ImportTarget[];
+  /** Imports one batch and reports how many records it created and updated. The step waits for it; a rejection stops the run
+   *  on that batch with your error's message, and Retry sends the same batch again. */
+  onImportBatch: (records: ImportRecord[]) => ImportBatchResult | Promise<ImportBatchResult>;
+  /** Called once every batch is done, with the summed counts and the rows the wizard skipped. */
+  onComplete?: (result: ImportResult) => void;
+  /** A file to offer as "Use sample file" on the upload step, such as a template of your columns. No button without it. */
+  sampleFile?: File;
+  /** Called by "Skipped rows CSV" on the summary. Without it the wizard saves the CSV through the browser. */
+  onDownloadSkipped?: (skipped: SkippedRows) => void;
   /** Rows per batch. */
   batchSize?: number;
   /** Singular and plural names used in copy. */
@@ -128,12 +130,13 @@ function reduce(state: State, action: Action): State {
  * summary. The steps share one card that springs to each step's height.
  */
 export function ImportWizard({
-  targets = CONTACT_TARGETS,
-  existingEmails = SAMPLE_EXISTING,
+  targets,
   onImportBatch,
   onComplete,
-  batchSize = 5,
-  noun = ["contact", "contacts"],
+  sampleFile,
+  onDownloadSkipped = saveCsv,
+  batchSize = 100,
+  noun = ["record", "records"],
   className,
 }: ImportWizardProps) {
   const [state, dispatch] = useReducer(reduce, INITIAL);
@@ -169,19 +172,10 @@ export function ImportWizard({
     };
   };
 
-  const tally = (records: ImportRecord[]): ImportResult => {
-    const updated = records.filter((r) => r.email !== undefined && existingEmails.has(r.email.toLowerCase())).length;
-    return { created: records.length - updated, updated, skipped: state.values.length - records.length };
-  };
-
   const downloadSkipped = () => {
     if (!file) return;
-    const blob = new Blob([toCsv(file.headers, ready().skippedRows)], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = file.name.replace(/\.csv$/i, "") + "-skipped.csv";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const rows = ready().skippedRows;
+    onDownloadSkipped({ fileName: file.name.replace(/\.csv$/i, "") + "-skipped.csv", headers: file.headers, rows, csv: toCsv(file.headers, rows) });
   };
 
   const current = state.result ? 4 : STEPS.indexOf(state.step);
@@ -192,7 +186,7 @@ export function ImportWizard({
           <UploadStep
             upload={state.upload}
             onFile={(f) => load(f.name, f.size, f.text())}
-            onSample={() => load(SAMPLE_NAME, new Blob([SAMPLE_CSV]).size, Promise.resolve(SAMPLE_CSV))}
+            onSample={sampleFile && (() => load(sampleFile.name, sampleFile.size, sampleFile.text()))}
             onRemove={() => {
               reading.current++;
               dispatch({ type: "remove" });
@@ -240,9 +234,9 @@ export function ImportWizard({
             batchSize={batchSize}
             noun={noun}
             result={state.result}
-            tally={tally}
             onImportBatch={onImportBatch}
-            onFinished={(result) => {
+            onFinished={(totals: ImportBatchResult) => {
+              const result = { ...totals, skipped: state.values.length - ready().records.length };
               dispatch({ type: "finished", result });
               onComplete?.(result);
             }}
@@ -262,4 +256,13 @@ export function ImportWizard({
       </StepViewport>
     </div>
   );
+}
+
+/** The default for onDownloadSkipped: saves the CSV through the browser. */
+function saveCsv({ fileName, csv }: SkippedRows) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

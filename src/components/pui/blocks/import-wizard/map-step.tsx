@@ -3,8 +3,12 @@ import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
 import { EASE, enter, prefersReduced, usePresence } from "./motion";
 import { examples, type ColumnMapping, type ImportTarget, type ParsedFile } from "./model";
 import { Roll } from "./roll";
-import { Select } from "./select";
+import { Button } from "../../button/button";
+import { Select } from "../../select/select";
 import styles from "./import-wizard.module.css";
+
+/** The option value for "Do not import": pui's Select keeps "" for its placeholder. */
+const SKIP = "__skip__";
 
 /** Mapping resolves one column at a time after the step has slid in. */
 const FIRST_MS = 240;
@@ -47,7 +51,7 @@ export function MapStep({ file, targets, auto, mapping, matched, onMatched, onMa
     return () => clearTimeout(t);
   }, [resolved, total, matched, onMatched]);
 
-  const options = [{ value: "", label: "Do not import" }, ...targets.map((t) => ({ value: t.key, label: t.required ? `${t.label} (required)` : t.label }))];
+  const options = [{ value: SKIP, label: "Do not import" }, ...targets.map((t) => ({ value: t.key, label: t.required ? `${t.label} (required)` : t.label }))];
   const count = mapping.filter((t, col) => t !== null && col < resolved).length;
   const used = new Set(mapping.filter(Boolean));
   const duplicate = mapping.some((t, col) => t !== null && mapping.indexOf(t) !== col);
@@ -73,10 +77,11 @@ export function MapStep({ file, targets, auto, mapping, matched, onMatched, onMa
               <div className={styles.selectWrap}>
                 <Select
                   label={`Field for ${header}`}
-                  value={mapping[col] ?? ""}
+                  hideLabel
+                  size="sm"
+                  value={mapping[col] ?? SKIP}
                   options={options}
-                  className={styles.mapSelect}
-                  onValueChange={(v) => onMap(col, v || null)}
+                  onValueChange={(v) => onMap(col, v === SKIP ? null : v)}
                 />
               </div>
               <Confidence badge={col < resolved ? badgeFor(col, mapping, auto) : { kind: "matching" }} />
@@ -85,12 +90,12 @@ export function MapStep({ file, targets, auto, mapping, matched, onMatched, onMa
         ))}
       </ul>
       <div className={styles.foot}>
-        <button type="button" className={styles.ghost} onClick={onBack}>
+        <Button variant="secondary" size="sm" onClick={onBack}>
           <ArrowLeftIcon /> Back
-        </button>
-        <button type="button" className={styles.primary} disabled={!ready} onClick={onNext}>
+        </Button>
+        <Button variant="primary" size="sm" className={styles.next} disabled={!ready} onClick={onNext}>
           Review rows <ArrowRightIcon />
-        </button>
+        </Button>
       </div>
     </div>
   );

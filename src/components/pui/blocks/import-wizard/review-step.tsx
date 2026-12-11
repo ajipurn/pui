@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { Button, IconButton } from "../../button/button";
+import SegmentedControl from "../../segmented-control/segmented-control";
 import { AlertIcon, ArrowLeftIcon, CheckIcon, WandIcon, XIcon } from "./icons";
 import { EASE, SPRING, enter, prefersReduced, usePresence } from "./motion";
 import { checkCell, type CellIssue, type ImportTarget, type ParsedFile } from "./model";
@@ -20,6 +22,8 @@ interface Column {
 }
 
 const cellKey = (row: number, col: number) => `${row}:${col}`;
+
+type View = "issues" | "all";
 
 interface ReviewStepProps {
   file: ParsedFile;
@@ -55,7 +59,7 @@ export function ReviewStep({ values, mapping, targets, skipped, noun, onEdit, on
   const ready = live.length - issueRows.length;
   const fixable = issueRows.flatMap((r) => [...issues[r]].filter(([, i]) => i.fix !== null).map(([col, i]) => ({ row: r, col, fix: i.fix! })));
 
-  const [view, setView] = useState<"issues" | "all">("issues");
+  const [view, setView] = useState<View>("issues");
   const viewRef = useRef(view);
   viewRef.current = view;
   const [fixing, setFixing] = useState(false);
@@ -168,11 +172,23 @@ export function ReviewStep({ values, mapping, targets, skipped, noun, onEdit, on
         </p>
       </div>
       <div className={styles.reviewBar}>
-        <Filter view={view} onView={setView} issues={issueRows.reduce((n, r) => n + issues[r].size, 0)} all={live.length} />
+        <SegmentedControl
+          label="Rows"
+          size="sm"
+          value={view}
+          onValueChange={(v) => setView(v === "all" ? "all" : "issues")}
+          options={[
+            { value: "issues", label: "Issues", accessory: <Roll value={issueRows.reduce((n, r) => n + issues[r].size, 0)} /> },
+            { value: "all", label: "All rows", accessory: <Roll value={live.length} /> },
+          ]}
+        />
         {showFix && (
-          <button ref={fixRef} type="button" className={styles.fixButton} onClick={fixAll} disabled={fixing || fixable.length === 0}>
-            <WandIcon /> Fix <Roll value={lastFixCount.current} /> formatting {lastFixCount.current === 1 ? "issue" : "issues"}
-          </button>
+          <Button ref={fixRef} variant="secondary" size="sm" onClick={fixAll} disabled={fixing || fixable.length === 0}>
+            <WandIcon />
+            <span className={styles.buttonText}>
+              Fix <Roll value={lastFixCount.current} /> formatting {lastFixCount.current === 1 ? "issue" : "issues"}
+            </span>
+          </Button>
         )}
       </div>
       <div className={styles.tableScroll} role="region" aria-label="Rows to review" tabIndex={0}>
@@ -214,9 +230,9 @@ export function ReviewStep({ values, mapping, targets, skipped, noun, onEdit, on
                     />
                   ))}
                   <td className={styles.rowActions}>
-                    <button type="button" className={styles.icon} aria-label={`Skip row ${line}`} title="Skip row" onClick={() => skip(r)}>
+                    <IconButton variant="ghost" size="xs" aria-label={`Skip row ${line}`} title="Skip row" onClick={() => skip(r)}>
                       <XIcon size={14} />
-                    </button>
+                    </IconButton>
                   </td>
                 </tr>
               );
@@ -230,10 +246,10 @@ export function ReviewStep({ values, mapping, targets, skipped, noun, onEdit, on
         )}
       </div>
       <div className={styles.foot}>
-        <button type="button" className={styles.ghost} onClick={onBack}>
+        <Button variant="secondary" size="sm" onClick={onBack}>
           <ArrowLeftIcon /> Back
-        </button>
-        <button type="button" className={styles.primary} disabled={ready === 0} onClick={onImport}>
+        </Button>
+        <Button variant="primary" size="sm" className={styles.next} disabled={ready === 0} onClick={onImport}>
           <span className={styles.buttonText}>
             Import <Roll value={ready} /> {ready === 1 ? noun[0] : noun[1]}
             {issueCount > 0 && (
@@ -243,38 +259,8 @@ export function ReviewStep({ values, mapping, targets, skipped, noun, onEdit, on
               </span>
             )}
           </span>
-        </button>
+        </Button>
       </div>
-    </div>
-  );
-}
-
-/** Issues or all rows; the pill slides to the chosen option. */
-function Filter({ view, onView, issues, all }: { view: "issues" | "all"; onView: (v: "issues" | "all") => void; issues: number; all: number }) {
-  const pill = useRef<HTMLSpanElement>(null);
-  const last = useRef<DOMRect | null>(null);
-  useLayoutEffect(() => {
-    const el = pill.current;
-    if (!el) return;
-    const now = el.getBoundingClientRect();
-    const prev = last.current;
-    if (prev && Math.abs(prev.left - now.left) > 0.5) {
-      enter(el, { transformOrigin: "0 0", transform: `translateX(${prev.left - now.left}px) scaleX(${prev.width / now.width})` });
-    }
-    last.current = now;
-  }, [view]);
-  const option = (v: "issues" | "all", label: string, n: number) => (
-    <button type="button" role="radio" aria-checked={view === v} className={styles.filterOption} onClick={() => onView(v)}>
-      {view === v && <span ref={pill} className={styles.filterPill} />}
-      <span className={styles.filterLabel}>
-        {label} <Roll value={n} />
-      </span>
-    </button>
-  );
-  return (
-    <div className={styles.filter} role="radiogroup" aria-label="Rows">
-      {option("issues", "Issues", issues)}
-      {option("all", "All rows", all)}
     </div>
   );
 }

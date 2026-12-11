@@ -63,12 +63,6 @@ export const XIcon = ({ size = 16, ...p }: P) => (
   </Icon>
 );
 
-export const ChevronDownIcon = ({ size = 16, ...p }: P) => (
-  <Icon size={size} stroke={1.75} {...p}>
-    <path d="m6 9 6 6 6-6" />
-  </Icon>
-);
-
 export const CheckIcon = ({ size = 13, ...p }: P) => (
   <Icon size={size} {...p}>
     <path d="M20 6 9 17l-5-5" />

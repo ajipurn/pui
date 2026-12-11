@@ -285,50 +285,7 @@
   padding-top: 8px;
 }
 
-/* Buttons */
-
-.ghost,
-.primary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 16px;
-  border-radius: 9999px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s var(--ease),
-    opacity 0.15s var(--ease),
-    transform 0.15s var(--ease);
-}
-
-.ghost {
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.primary {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.ghost:active:not(:disabled),
-.primary:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) {
-  .ghost:hover:not(:disabled) {
-    background: var(--subtle);
-  }
-}
-
-.primary:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
+/* Buttons are pui's; the forward button fills the footer's row on phones. */
 
 .buttonText {
   white-space: nowrap;
@@ -336,33 +293,6 @@
 
 .skipNote {
   opacity: 0.65;
-}
-
-.inline {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.icon {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px;
-  color: var(--faint);
-  cursor: pointer;
-  transition:
-    background-color 0.15s var(--ease),
-    color 0.15s var(--ease);
-}
-
-@media (hover: hover) {
-  .icon:hover {
-    background: var(--subtle);
-    color: var(--fg);
-  }
 }
 
 /* Upload */
@@ -679,80 +609,6 @@
   gap: 12px;
 }
 
-.filter {
-  display: flex;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  background: var(--subtle);
-}
-
-.filterOption {
-  position: relative;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 9999px;
-  color: var(--muted);
-  font-size: 12px;
-  cursor: pointer;
-  transition: color 0.15s var(--ease);
-}
-
-.filterOption[aria-checked="true"] {
-  color: var(--strong);
-}
-
-.filterPill {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: var(--raised);
-  box-shadow:
-    0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18)),
-    0 0 0 1px var(--border);
-}
-
-.filterLabel {
-  position: relative;
-  display: inline-flex;
-  gap: 5px;
-}
-
-.filterLabel .roll {
-  color: var(--faint);
-}
-
-.fixButton {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
-  border-radius: 9999px;
-  background: var(--accent-soft);
-  color: var(--strong);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s var(--ease),
-    transform 0.15s var(--ease);
-}
-
-@media (hover: hover) {
-  .fixButton:hover {
-    background: color-mix(in oklab, var(--accent) 18%, transparent);
-  }
-}
-
-.fixButton:active {
-  transform: scale(0.97);
-}
-
-.fixButton:disabled {
-  cursor: progress;
-}
-
 .step > .tableScroll {
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -891,6 +747,7 @@
 .of {
   color: var(--faint);
   font-size: 20px;
+  white-space: pre;
 }
 
 .progressText {
@@ -915,11 +772,28 @@
   transition: transform 0.44s var(--spring);
 }
 
-.batch {
+.batch,
+.batchError {
+  max-width: 360px;
   margin-bottom: 16px;
   color: var(--faint);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+.batchError {
+  color: var(--danger);
+}
+
+.bar[data-failed] > span {
+  background: var(--danger);
+}
+
+.progressActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 .doneMark {
@@ -1031,7 +905,7 @@
     flex-wrap: wrap-reverse;
   }
 
-  .foot .primary {
+  .foot .next {
     flex: 1;
   }
 }

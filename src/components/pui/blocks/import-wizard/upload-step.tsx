@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type DragEvent } from "react";
+import { Button, IconButton } from "../../button/button";
 import { ArrowRightIcon, SheetIcon, UploadIcon, XIcon } from "./icons";
 import { EASE, enter, play, usePresence } from "./motion";
 import { formatSize, type ParsedFile } from "./model";
@@ -13,7 +14,8 @@ const PREVIEW_ROWS = 5;
 interface UploadStepProps {
   upload: Upload;
   onFile: (file: File) => void;
-  onSample: () => void;
+  /** Loads the app's sample file; the "Use sample file" button shows only when it is given. */
+  onSample?: () => void;
   onRemove: () => void;
   onNext: () => void;
 }
@@ -62,9 +64,9 @@ export function UploadStep({ upload, onFile, onSample, onRemove, onNext }: Uploa
               <span>{shownFile.current.name}</span>
               <small>{shownFile.current.detail}</small>
             </div>
-            <button type="button" className={styles.icon} aria-label="Remove file" onClick={onRemove}>
+            <IconButton variant="ghost" size="sm" aria-label="Remove file" onClick={onRemove}>
               <XIcon />
-            </button>
+            </IconButton>
           </div>
           {upload.kind === "reading" && <ReadingBar />}
           {shownFile.current.file && <Preview file={shownFile.current.file} />}
@@ -111,16 +113,16 @@ export function UploadStep({ upload, onFile, onSample, onRemove, onNext }: Uploa
         </p>
       )}
       <div className={styles.foot}>
-        {empty ? (
-          <button type="button" className={styles.ghost} onClick={onSample}>
+        {empty && onSample ? (
+          <Button variant="secondary" size="sm" onClick={onSample}>
             <SheetIcon /> Use sample file
-          </button>
+          </Button>
         ) : (
           <span />
         )}
-        <button type="button" className={styles.primary} disabled={upload.kind !== "ready"} onClick={onNext}>
+        <Button variant="primary" size="sm" className={styles.next} disabled={upload.kind !== "ready"} onClick={onNext}>
           Map columns <ArrowRightIcon />
-        </button>
+        </Button>
       </div>
     </div>
   );
