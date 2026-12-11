@@ -77,13 +77,6 @@ export function useReducedMotion() {
   return reduced;
 }
 
-/** Latest value in a ref, for callbacks that outlive the render that made them. */
-export function useLatest<T>(value: T) {
-  const ref = useRef(value);
-  ref.current = value;
-  return ref;
-}
-
 /**
  * Glides an absolutely positioned highlight to the selected child of a track, along x (segmented control) or
  * y (plan list). The first placement and every resize snap; a change of selection springs position and size.
@@ -97,7 +90,9 @@ export function useIndicator(
   axis: "x" | "y" = "x",
 ) {
   const state = useRef<{ pos: Spring; size: Spring; ticker: Ticker; placed: boolean } | null>(null);
-  const latest = useLatest({ selected, reduced });
+  // The latest selection, for the resize observer that outlives the render that made it.
+  const latest = useRef({ selected, reduced });
+  latest.current = { selected, reduced };
   if (!state.current) {
     const pos = new Spring(0);
     const size = new Spring(0);

@@ -153,32 +153,6 @@
   pointer-events: none;
 }
 
-.morphFrame {
-  position: relative;
-  display: inline-block;
-  margin: -0.5em -0.5em -0.5em -0.2em;
-  padding: 0.5em 0.5em 0.5em 0.2em;
-  white-space: nowrap;
-}
-
-.morphTrack {
-  position: relative;
-  display: inline-block;
-}
-
-.morphGlyph {
-  display: inline-block;
-  white-space: pre;
-}
-
-.morphGhost {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  pointer-events: none;
-}
-
 /* ---- Regions that spring to their content ---- */
 
 .region {
@@ -638,75 +612,6 @@
   padding-top: 16px;
 }
 
-.field {
-  display: grid;
-  min-width: 0;
-}
-
-.label {
-  margin-bottom: 8px;
-  font-weight: 500;
-  cursor: default;
-}
-
-.input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: 40px;
-  min-height: 40px;
-  margin: 0;
-  padding: 0 12px;
-  border: 1px solid var(--bo-control);
-  border-radius: 14px;
-  outline: none;
-  background: var(--bo-surface);
-  color: var(--bo-fg);
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  transition:
-    border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.input::placeholder {
-  color: var(--bo-muted);
-  opacity: 1;
-}
-
-.input:focus {
-  border-color: var(--bo-fg);
-}
-
-.input[aria-invalid="true"] {
-  border-color: var(--bo-danger);
-}
-
-.messageSlot {
-  display: block;
-  overflow: hidden;
-}
-
-.error {
-  display: block;
-  padding-top: 8px;
-  color: var(--bo-danger);
-  font-size: 12px;
-}
-
-.word {
-  display: inline-block;
-  white-space: pre;
-}
-
-/* Figures in a message sit in fixed-width columns, as the original draws them. */
-.column {
-  display: inline-flex;
-  font-variant-numeric: tabular-nums;
-}
-
 .formRow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -838,68 +743,6 @@
 
 /* ---- Badges ---- */
 
-.badge {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  min-height: 20px;
-  padding: 0 8px 0 6px;
-  overflow: clip;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.005em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  vertical-align: middle;
-  transition:
-    border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.badgeContent {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.badgeIcon {
-  position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
-  color: var(--badge-icon);
-}
-
-.badgeText {
-  display: block;
-  text-box: trim-both cap alphabetic;
-}
-
-.badge[data-tone="success"] {
-  --badge-icon: light-dark(oklab(0.458 -0.100432 0.0326322), oklab(0.8104 -0.11717 0.0380709));
-  background: light-dark(oklab(0.95 -0.0114127 0.00370821), oklab(0.284 -0.0159777 0.00519149));
-  color: light-dark(oklab(0.444 -0.0958665 0.0311489), oklab(0.8002 -0.125159 0.0406666));
-}
-
-.badge[data-tone="danger"] {
-  --badge-icon: light-dark(oklab(0.4844 0.155994 0.0275059), oklab(0.74 0.135073 0.0189832));
-  background: light-dark(oklab(0.953 0.0177265 0.00312567), oklab(0.2744 0.018419 0.00258862));
-  color: light-dark(oklab(0.4692 0.148903 0.0262556), oklab(0.725 0.144282 0.0202775));
-}
-
-.badge[data-tone="warning"] {
-  --badge-icon: light-dark(oklab(0.502 0.0395585 0.0979106), oklab(0.8456 0.0219555 0.103292));
-  background: light-dark(oklab(0.955 0.00449528 0.0111262), oklab(0.2888 0.00299393 0.0140853));
-  color: light-dark(oklab(0.454 0.0341641 0.0845592), oklab(0.8378 0.0234524 0.110335));
-}
-
 /* ---- Invoices ---- */
 
 .recipient {
@@ -935,6 +778,17 @@
   margin: 8px -12px -8px;
   padding: 0;
   list-style: none;
+}
+
+.emptyInvoices {
+  margin: 12px 0 0;
+  color: var(--bo-muted);
+}
+
+/* A long recipient name gives way before the heading does. */
+.recipient {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .invoice {
@@ -999,11 +853,6 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-}
-
-.iconButton {
-  width: 32px;
-  padding: 0;
 }
 
 .done {
@@ -1099,8 +948,7 @@
   .radio,
   .radio::after,
   .option,
-  .fill,
-  .badge {
+  .fill {
     transition: none;
   }
 
