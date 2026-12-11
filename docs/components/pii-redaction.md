@@ -79,5 +79,5 @@ function SupportDraft({ draft, agent, customer }: { draft: string; agent: Agent;
 - The sample is gone: `defaultMessage` defaults to `""`, `names` to `[]`, and `piiSampleMessage` is no longer exported. The gallery's sample conversation, the Claude mark, and the sample avatar live in `src/demos/data/pii-redaction.tsx`.
 - `autoPlay` is gone. The card no longer presses Scan, Send, and Reset on a loop; the gallery's tour lives in `src/demos/pii-redaction-simulation.ts` and drives the card through `ref`.
 - `onSend` is called as soon as Send is pressed. It used to start after the 460 ms hop to the model.
-- The buttons and the Show original switch are pui's `Button` (size `sm`) and `Switch`. The Show original row is 40px tall, the pui switch's touch height, instead of 28px.
+- The buttons and the Show original switch are pui's `Button` (size `sm`) and `Switch`. The Show original switch is pui's `size="sm"` (v0.4.0), on a 32px row.
 - Before the first reply, the reply well holds its 90px minimum instead of the height of the sample reply, so the card grows once when the first reply arrives.
