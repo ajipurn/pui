@@ -5,8 +5,6 @@
   --gm-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
   --gm-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
   --gm-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --gm-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --gm-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
   --gm-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   box-sizing: border-box;
@@ -116,76 +114,14 @@
   border-top: 1px solid var(--gm-divider);
 }
 
-.button {
+/* SegmentedControl scrolls the selected option into view from its offsetLeft. Positioning the control makes
+   that offset relative to the control instead of the page, so the first option starts in view. */
+.states {
   position: relative;
-  display: flex;
+}
+
+.play {
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--gm-secondary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 150ms var(--gm-ease),
-    background 150ms var(--gm-ease),
-    border-color 150ms var(--gm-ease),
-    transform 150ms var(--gm-ease);
-}
-
-@media (hover: hover) {
-  .button:hover {
-    background: var(--gm-hover);
-    color: var(--gm-fg);
-  }
-}
-
-.button:active {
-  transform: scale(0.97);
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--gm-ring);
-  outline-offset: 2px;
-}
-
-.labelSlot {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.labelPhase {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.labelPhase[data-entering] {
-  animation: rise 150ms var(--gm-ease) backwards;
-}
-
-.labelPhase[data-leaving] {
-  position: absolute;
-  left: 0;
-  animation: leave 90ms ease-out forwards;
-}
-
-@keyframes leave {
-  to {
-    opacity: 0;
-  }
 }
 
 /* The Ink sample and the Play label need room; below 460px of card they step aside. */
@@ -205,12 +141,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .captionText,
-  .labelPhase[data-entering] {
+  .captionText {
     animation: none;
-  }
-
-  .button {
-    transition: none;
   }
 }
