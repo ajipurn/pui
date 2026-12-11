@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";
 import { StatCard } from "../../stat-card/stat-card";
 import { Icon, SourceLogo, WedgeMark, type IconName } from "./icons";
-import { menuKeys, useDismiss } from "./menus";
 import { dayLabel, rangeLabel, rangeShort, type AccountOption, type MetricsUser, type Realtime, type SavedView, type Section, type Site } from "./model";
 import styles from "./metrics-dashboard.module.css";
 
@@ -51,20 +51,11 @@ interface Props {
 }
 
 export function Sidebar({ sites, site, onSite, section, onSection, goalCount, views, currentView, onOpenView, onSaveView, collapsed, onCollapse, realtime, user, accountOptions, onAccountOption }: Props) {
-  const [menu, setMenu] = useState<"workspace" | "account" | null>(null);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [viewsOpen, setViewsOpen] = useState(true);
   const [query, setQuery] = useState("");
-  const wsRef = useRef<HTMLButtonElement>(null);
-  const accRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const sectionId = useId();
-  const refs = useRef([wsRef, accRef, menuRef]).current;
-  useDismiss(menu !== null, (restore) => {
-    const from = menu === "workspace" ? wsRef : accRef;
-    setMenu(null);
-    if (restore) from.current?.focus();
-  }, refs);
 
   // ⌘K / Ctrl+K focuses the sidebar search, as the screen shell does.
   useEffect(() => {
@@ -79,70 +70,61 @@ export function Sidebar({ sites, site, onSite, section, onSection, goalCount, vi
     return () => window.removeEventListener("keydown", onKey);
   }, [collapsed, onCollapse]);
 
-  useEffect(() => {
-    if (menu) menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"], [role^="menuitem"]')?.focus();
-  }, [menu]);
-
   const q = query.trim().toLowerCase();
   const navShown = NAV.filter((n) => !q || n.label.toLowerCase().includes(q));
   const viewsShown = views.filter((v) => !q || v.label.toLowerCase().includes(q));
 
+  const workspaceItems: DropdownEntry[] = [
+    {
+      type: "radio",
+      label: "Switch workspace",
+      value: site.id,
+      onValueChange: onSite,
+      options: sites.map((s) => ({ value: s.id, label: s.name, description: s.detail || undefined, icon: <SiteMark site={s} /> })),
+    },
+  ];
+  const accountItems: DropdownEntry[] = [
+    { type: "label", label: user.name, description: user.email, icon: <Avatar user={user} inMenu /> },
+    ...accountOptions.map(
+      (o, i): DropdownEntry => ({
+        type: "checkbox",
+        label: o.label,
+        icon: o.icon,
+        checked: o.checked,
+        onCheckedChange: (checked) => onAccountOption?.(o.id, checked),
+        separatorBefore: i === 0,
+      }),
+    ),
+  ];
+
   return (
     <aside className={styles.sidebar} aria-label="Analytics">
       <div className={styles.top}>
-        <button
-          ref={wsRef}
-          type="button"
-          className={styles.workspace}
-          aria-haspopup="menu"
-          aria-expanded={menu === "workspace"}
-          data-open={menu === "workspace" ? "" : undefined}
-          onClick={() => (collapsed ? onCollapse(false) : setMenu((m) => (m === "workspace" ? null : "workspace")))}
-          aria-label={collapsed ? "Expand sidebar" : undefined}
-        >
-          <span className={styles.workspaceMark}>
-            <span className={styles.mark} aria-hidden="true">
-              {site.logo ?? <WedgeMark />}
-            </span>
-            <Icon name="panelLeft" size={16} className={styles.railExpand} />
-          </span>
-          <span className={styles.workspaceName}>{site.name}</span>
-          <Icon name="chevronDown" size={14} className={styles.workspaceChevron} />
-        </button>
+        <DropdownMenu
+          align="start"
+          items={workspaceItems}
+          open={workspaceOpen}
+          onOpenChange={(open) => {
+            // On the collapsed rail the button expands the sidebar instead of opening the menu.
+            if (open && collapsed) onCollapse(false);
+            else setWorkspaceOpen(open);
+          }}
+          trigger={
+            <button type="button" className={styles.workspace} aria-label={collapsed ? "Expand sidebar" : undefined}>
+              <span className={styles.workspaceMark}>
+                <span className={styles.mark} aria-hidden="true">
+                  {site.logo ?? <WedgeMark />}
+                </span>
+                <Icon name="panelLeft" size={16} className={styles.railExpand} />
+              </span>
+              <span className={styles.workspaceName}>{site.name}</span>
+              <Icon name="chevronDown" size={14} className={styles.workspaceChevron} />
+            </button>
+          }
+        />
         <button type="button" className={`${styles.iconButton} ${styles.topToggle}`} aria-label="Collapse sidebar" onClick={() => onCollapse(true)}>
           <Icon name="panelLeft" size={16} />
         </button>
-        {menu === "workspace" && (
-          <div ref={menuRef} className={`${styles.shellMenu} ${styles.workspaceMenu}`} role="menu" aria-label="Workspace" onKeyDown={(e) => menuKeys(e, '[role="menuitemradio"]')}>
-            <div className={styles.menuGroup} role="group" aria-label="Switch workspace">
-              {sites.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={s.id === site.id}
-                  className={styles.menuItem}
-                  data-tall=""
-                  tabIndex={-1}
-                  onClick={() => {
-                    setMenu(null);
-                    onSite(s.id);
-                    wsRef.current?.focus();
-                  }}
-                >
-                  <span className={styles.mark} aria-hidden="true">
-                    {s.logo ?? <WedgeMark />}
-                  </span>
-                  <span className={styles.menuText}>
-                    <span className={styles.menuLabel}>{s.name}</span>
-                    {s.detail && <span className={styles.menuDetail}>{s.detail}</span>}
-                  </span>
-                  {s.id === site.id && <Icon name="check" size={14} stroke={2} className={styles.menuCheck} />}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
       <div className={styles.searchRow}>
         <label className={styles.search} onClick={() => collapsed && onCollapse(false)}>
@@ -237,56 +219,37 @@ export function Sidebar({ sites, site, onSite, section, onSection, goalCount, vi
             />
           </div>
         )}
-        <button
-          ref={accRef}
-          type="button"
-          className={styles.account}
-          aria-haspopup="menu"
-          aria-expanded={menu === "account"}
-          data-open={menu === "account" ? "" : undefined}
-          onClick={() => setMenu((m) => (m === "account" ? null : "account"))}
-        >
-          <Avatar user={user} />
-          <span className={styles.accountText}>
-            <span className={styles.accountName}>{user.name}</span>
-            <span className={styles.accountDetail}>{user.email}</span>
-          </span>
-          <Icon name="chevronsUpDown" size={14} className={styles.accountChevron} />
-        </button>
-        {menu === "account" && (
-          <div ref={menuRef} className={`${styles.shellMenu} ${styles.accountMenu}`} role="menu" aria-label="Account" onKeyDown={(e) => menuKeys(e, '[role="menuitemcheckbox"]')}>
-            <div className={styles.menuHead}>
+        <DropdownMenu
+          side="top"
+          align="start"
+          items={accountItems}
+          trigger={
+            <button type="button" className={styles.account}>
               <Avatar user={user} />
-              <span className={styles.menuText}>
-                <span className={styles.menuLabel}>{user.name}</span>
-                <span className={styles.menuDetail}>{user.email}</span>
+              <span className={styles.accountText}>
+                <span className={styles.accountName}>{user.name}</span>
+                <span className={styles.accountDetail}>{user.email}</span>
               </span>
-            </div>
-            {accountOptions.map((o) => (
-              <div key={o.id} className={styles.menuGroup}>
-                <button
-                  type="button"
-                  role="menuitemcheckbox"
-                  aria-checked={o.checked}
-                  className={styles.menuItem}
-                  tabIndex={-1}
-                  onClick={() => onAccountOption?.(o.id, !o.checked)}
-                >
-                  {o.icon && <span className={styles.menuIcon}>{o.icon}</span>}
-                  <span className={styles.menuLabel}>{o.label}</span>
-                  {o.checked && <Icon name="check" size={14} stroke={2} className={styles.menuCheck} />}
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+              <Icon name="chevronsUpDown" size={14} className={styles.accountChevron} />
+            </button>
+          }
+        />
       </div>
     </aside>
   );
 }
 
+/** A site's mark in the workspace menu: 22px beside a detail line, icon-sized on a one-line row. */
+function SiteMark({ site }: { site: Site }) {
+  return (
+    <span className={`${styles.mark} ${styles.inMenu}`} data-compact={site.detail ? undefined : ""}>
+      {site.logo ?? <WedgeMark />}
+    </span>
+  );
+}
+
 /** The person's picture, or their initials on a tint. */
-function Avatar({ user }: { user: MetricsUser }) {
+function Avatar({ user, inMenu }: { user: MetricsUser; inMenu?: boolean }) {
   const initials = user.name
     .split(/\s+/)
     .filter(Boolean)
@@ -294,7 +257,7 @@ function Avatar({ user }: { user: MetricsUser }) {
     .map((w) => w[0].toUpperCase())
     .join("");
   return (
-    <span className={styles.avatar} aria-hidden="true">
+    <span className={inMenu ? `${styles.avatar} ${styles.inMenu}` : styles.avatar} aria-hidden="true">
       {user.avatar ? <img src={user.avatar} alt="" /> : <span className={styles.initials}>{initials}</span>}
     </span>
   );

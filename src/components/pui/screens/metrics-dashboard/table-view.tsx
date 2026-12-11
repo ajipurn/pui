@@ -53,7 +53,7 @@ export function TableView({ data, group, dim, onTab, openKey, onOpen, onRows }: 
   return (
     <section className={styles.tablePage} aria-label={g.label}>
       <div className={styles.tableTools}>
-        <SegmentedControl label={g.label} options={g.tabs} value={dim} onValueChange={(v) => onTab(group, v as Dim)} className={styles.cardTabs} />
+        <SegmentedControl label={g.label} options={g.tabs} value={dim} onValueChange={(v) => onTab(group, v)} className={styles.cardTabs} />
         <span className={styles.tableCount}>{`${shown.length} of ${all.length} ${all.length === 1 ? meta.one : meta.many}`}</span>
         <div className={styles.tableSearch}>
           <SearchField label={`Search ${meta.many}`} hideLabel placeholder={`Search ${meta.many}`} spellCheck={false} autoComplete="off" value={query} onValueChange={setQuery} />

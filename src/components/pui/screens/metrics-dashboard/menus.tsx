@@ -2,12 +2,12 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { Button } from "../../button/button";
 import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
 import { Icon } from "./icons";
-import { DIMS, FILTER_DIMS, filterKey, RANGES, rangeLabel, rangeShort, type Dim, type Filter, type FilterOption, type Range, type RangeKey } from "./model";
+import { DIMS, FILTER_DIMS, filterKey, RANGES, rangeKey, rangeLabel, rangeShort, type Dim, type Filter, type FilterOption, type Range, type RangeKey } from "./model";
 import { RowMarker } from "./parts";
 import styles from "./metrics-dashboard.module.css";
 
 /** Closes a popup on Escape or a press outside it, returning focus to its trigger on Escape. */
-export function useDismiss(open: boolean, close: (restore: boolean) => void, refs: RefObject<HTMLElement | null>[]) {
+function useDismiss(open: boolean, close: (restore: boolean) => void, refs: RefObject<HTMLElement | null>[]) {
   const latest = useRef(close);
   latest.current = close;
   useEffect(() => {
@@ -30,28 +30,20 @@ export function useDismiss(open: boolean, close: (restore: boolean) => void, ref
   }, [open, refs]);
 }
 
-/** Up, Down, Home and End move focus through a menu's items. */
-export function menuKeys(e: KeyboardEvent<HTMLElement>, selector: string) {
-  const items = [...e.currentTarget.querySelectorAll<HTMLElement>(selector)];
-  const i = items.indexOf(document.activeElement as HTMLElement);
-  const n = items.length;
-  const next =
-    e.key === "ArrowDown" ? (i + 1) % n : e.key === "ArrowUp" ? (i < 0 ? n - 1 : (i - 1 + n) % n) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-  if (next < 0) return;
-  e.preventDefault();
-  items[next]?.focus();
-}
-
-/** The date range: pui's dropdown menu with a check on the current preset. Narrow screens show the short label. */
+/** The date range: pui's dropdown menu with the presets as a radio group. Narrow screens show the short label. */
 export function DateMenu({ range, onChange }: { range: Range; onChange: (key: RangeKey) => void }) {
   return (
     <DropdownMenu
       align="end"
-      items={RANGES.map((r) => ({
-        label: r.label,
-        icon: r.key === range ? <Icon name="check" size={16} /> : <span />,
-        onSelect: () => onChange(r.key),
-      }))}
+      items={[
+        {
+          type: "radio",
+          // A zoomed or saved range is a pair of dates, which matches no preset.
+          value: rangeKey(range),
+          onValueChange: (key) => onChange(key as RangeKey),
+          options: RANGES.map((r) => ({ value: r.key, label: r.label })),
+        },
+      ]}
       trigger={
         <Button variant="secondary" size="sm" className={styles.trigger}>
           <Icon name="calendarDays" size={16} />

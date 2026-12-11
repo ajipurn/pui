@@ -149,7 +149,7 @@
   background: var(--md-hover);
 }
 
-.workspace[data-open] {
+.workspace[data-state="open"] {
   background: var(--md-active);
 }
 
@@ -197,7 +197,7 @@
   transition: opacity 0.15s var(--md-ease);
 }
 
-.workspace[data-open] .workspaceChevron {
+.workspace[data-state="open"] .workspaceChevron {
   color: var(--md-fg);
 }
 
@@ -566,7 +566,7 @@
 }
 
 .account:hover,
-.account[data-open] {
+.account[data-state="open"] {
   background: var(--md-hover);
 }
 
@@ -624,109 +624,19 @@
   color: var(--md-muted);
 }
 
-.shellMenu {
-  position: absolute;
-  z-index: 30;
-  left: 0;
-  right: 0;
-  padding: 4px;
-  border: 1px solid var(--md-edge);
-  border-radius: 14px;
-  background: var(--md-pop);
-  box-shadow: var(--md-shadow-pop);
-  animation: md-pop-down 0.16s var(--md-ease);
+/* The site mark and the avatar inside pui's menus, which render in a portal outside .screen: they take pui's colours. */
+.inMenu {
+  --md-fg: var(--pui-foreground);
+  --md-secondary: var(--pui-text-secondary);
+  --md-edge: var(--pui-border);
+  --md-fill: var(--pui-surface-muted);
 }
 
-.workspaceMenu {
-  top: 44px;
-  transform-origin: top;
-}
-
-.accountMenu {
-  bottom: 50px;
-  transform-origin: bottom;
-  animation-name: md-pop-up;
-}
-
-.menuGroup {
-  display: grid;
-  gap: 1px;
-}
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-width: 0;
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: 10px;
-  text-align: left;
-  outline: none;
-}
-
-.menuItem[data-tall] {
-  min-height: 44px;
-  padding: 0 10px 0 8px;
-}
-
-.menuItem:hover,
-.menuItem:focus-visible {
-  background: var(--md-fill);
-}
-
-.menuText {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-
-.menuLabel {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 500;
-  line-height: 1.35;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.menuDetail {
-  overflow: hidden;
-  color: var(--md-muted);
-  font-size: 12px;
-  line-height: 1.4;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.menuCheck {
-  color: var(--md-fg);
-}
-
-.menuIcon {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  color: var(--md-secondary);
-}
-
-.menuIcon + .menuLabel {
-  font-weight: 400;
-}
-
-.menuHead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-  padding: 6px 8px 10px;
-  border-bottom: 1px solid var(--md-divider);
-}
-
-.accountMenu .menuGroup + .menuGroup {
-  margin-top: 1px;
+/* A site without a detail line gets a one-line row, where its mark takes an icon's size. */
+.mark[data-compact],
+.mark[data-compact] svg {
+  width: 17px;
+  height: 17px;
 }
 
 /* Collapsed rail: icons only. */
@@ -905,13 +815,6 @@
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.97);
-  }
-}
-
-@keyframes md-pop-up {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.97);
   }
 }
 

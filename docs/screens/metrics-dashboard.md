@@ -11,10 +11,10 @@ Site, range, filters, metric, and section each take a controlled and uncontrolle
 | `sites` | `Site[]` | required | The sites in the workspace menu. Pass at least one. |
 | `site` | `string` | – | The selected site's id, when the app owns it. |
 | `defaultSite` | `string` | first site | The site the screen opens on when it owns the selection. |
-| `onSiteChange` | `(siteId: string) => void` | – | Called when the user picks a site. Filters stay. The detail panel closes. |
+| `onSiteChange` | `(siteId: string) => void` | – | Called when the user picks another site in the workspace menu. Filters stay. The detail panel closes. |
 | `range` | `Range` | – | The date range, when the app owns it. |
 | `defaultRange` | `Range` | `"30d"` | The first range when the screen owns it. |
-| `onRangeChange` | `(range: Range) => void` | – | Called with a preset from the date menu, `{ from, to }` after a zoom on the chart, the range before the zoom after **Reset zoom**, and a saved view's range. |
+| `onRangeChange` | `(range: Range) => void` | – | Called with a preset the user picks from the date menu (not the one already in effect), `{ from, to }` after a zoom on the chart, the range before the zoom after **Reset zoom**, and a saved view's range. |
 | `filters` | `Filter[]` | – | The filter chips, when the app owns them. |
 | `defaultFilters` | `Filter[]` | `[]` | The first filters when the screen owns them. |
 | `onFiltersChange` | `(filters: Filter[]) => void` | – | Called when the user adds a filter from the **Filter** popover or a detail panel, removes a chip, clicks **Clear all**, or opens a saved view. |
@@ -150,6 +150,6 @@ function Analytics({ sites, user }: { sites: Site[]; user: MetricsUser }) {
 - The saved views, the account menu's checkboxes, and the Goals count come from `views`, `accountOptions`, and `data.goals`. The screen keeps none of them in its own state.
 - **Export** no longer downloads a file. It calls `onExport` with the CSV and a file name, and it is hidden without `onExport`. The CSV dates and the file name now use the range's real first day. Before, they were one day early in time zones east of UTC.
 - **Copy URL** appears for rows with a `url`, instead of for every page and entry page. The URL is no longer built as `https://` plus the site name plus the path.
-- The breakdown tabs are pui's `SegmentedControl` (`md`), Compare is pui's `Switch`, the table search is pui's `SearchField` (`md`), and the date menu is pui's `DropdownMenu`. Export, Filter, **Clear all**, **Reset zoom**, the detail panel's actions, and its close button are pui `Button`s and `IconButton`s (`sm`). They take pui's radius, colors, weight, and label morph. Compare's track is pui's, so the chart sits 4px lower. Filter chips are as tall as an `sm` control (32px instead of 28px).
-- The private `segmented-control.tsx` and the hand-rolled button, switch, date menu, and search field styles are gone.
+- The breakdown tabs are pui's `SegmentedControl` (`md`), Compare is pui's `Switch`, the table search is pui's `SearchField` (`md`), and the date, workspace, and account menus are pui's `DropdownMenu`. The workspace menu is a radio group of two-line rows (the site's mark, name, and detail). The account menu opens with a header row (avatar, name, and email) over checkbox items. All three take pui's panel, rows, highlight, and motion, and name themselves after their trigger. Picking the site or the preset already in effect only closes the menu. Export, Filter, **Clear all**, **Reset zoom**, the detail panel's actions, and its close button are pui `Button`s and `IconButton`s (`sm`). They take pui's radius, colors, weight, and label morph. Compare's track is pui's, so the chart sits 4px lower. Filter chips are as tall as an `sm` control (32px instead of 28px).
+- The private `segmented-control.tsx` and the hand-rolled button, switch, date menu, workspace menu, account menu, and search field styles are gone.
 - A breakdown card with no rows reads "No pages in this range" and links to its table. The goals card and table read "No goals yet".
