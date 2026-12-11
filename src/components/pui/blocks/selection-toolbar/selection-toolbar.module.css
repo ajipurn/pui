@@ -73,23 +73,6 @@
   color: currentColor;
 }
 
-/* pui's Button has no ghost danger variant: the ghost button takes the danger color and a danger tint. */
-.actions .destructive {
-  color: var(--pui-danger);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .actions .destructive:hover:not(:disabled) {
-    color: var(--pui-danger);
-    background: color-mix(in oklab, var(--pui-danger) 9%, var(--pui-surface));
-  }
-}
-
-.actions .destructive:active:not(:disabled) {
-  color: var(--pui-danger);
-  background: color-mix(in oklab, var(--pui-danger) 12%, var(--pui-surface));
-}
-
 .clear {
   flex: 0 0 auto;
 }

@@ -137,9 +137,8 @@ export function SelectionToolbar({
             {actions.map((action) => (
               <Button
                 key={action.label}
-                variant="ghost"
+                variant={action.destructive ? "ghost-danger" : "ghost"}
                 size="sm"
-                className={action.destructive ? styles.destructive : undefined}
                 onClick={action.onClick}
               >
                 {action.icon && (
