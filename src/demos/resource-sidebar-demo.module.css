@@ -95,16 +95,16 @@
 
 /* The Customised header's search button, inside the sidebar so it reads the sidebar's tokens: grid size-7 cursor-pointer
    place-items-center rounded-[8px] text-foreground/60 transition-colors outline-none hover:bg-foreground/[0.05] hover:text-foreground
-   focus-visible:ring-2 focus-visible:ring-ring */
+   focus-visible:ring-2 focus-visible:ring-ring. pui: an sm control, like the header's hide button beside it. */
 .search {
   display: grid;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
   margin: 0;
   padding: 0;
   place-items: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--pui-radius-sm);
   background-color: transparent;
   color: color-mix(in oklab, var(--rs-foreground) 60%, transparent);
   cursor: pointer;

@@ -1,17 +1,16 @@
 // From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: Tailwind classes, including the ones cn() computes, are plain CSS in resource-sidebar.module.css, with Panelo's theme tokens scoped to the sidebar as --rs-*; popups portal into a layer at the sidebar's root (popup-layer.ts), and row ids are unique per sidebar.
+// pui: Tailwind classes, including the ones cn() computes, are plain CSS in resource-sidebar.module.css, with Panelo's theme tokens scoped to the sidebar as --rs-*;
+// every list comes from props (the sample lists live in src/demos/data/resource-sidebar.ts); tooltips and the More flyout are pui's Tooltip and
+// DropdownMenu; sizes follow pui's control scale; row ids are unique per sidebar.
 "use client";
 
-import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode, type SVGProps } from "react";
 import { MoreHorizontal, PanelLeft, PanelLeftOpen, Plus } from "@keyline-icons/react";
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu";
-import { PopupLayer } from "./popup-layer";
+import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
+import { Tooltip } from "../../tooltip/tooltip";
+import "../../lib/pui-foundation.css";
 import { ScrollArea } from "./scroll-area";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
-
-import * as sample from "./data";
-import type { ListItem, NavItem, RailItem, Section } from "./data";
 import s from "./resource-sidebar.module.css";
 
 /* -------------------------------------------------------------------------- */
@@ -29,7 +28,27 @@ import s from "./resource-sidebar.module.css";
 /*  Every list, label and size is a prop; either half can be left out.        */
 /* -------------------------------------------------------------------------- */
 
-export type { ListItem, NavItem, RailItem, Section } from "./data";
+export type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+
+/** An icon on the rail: a space of the app, or an action like "New". */
+export type RailItem = {
+  id: string;
+  label: string;
+  icon: Icon;
+  /** Shows a small unread dot. */
+  dot?: boolean;
+  /** Draws the icon on a round chip, for actions rather than spaces. */
+  action?: boolean;
+};
+
+/** A page in the panel's main navigation. */
+export type NavItem = { id: string; label: string; icon: Icon; count?: number };
+
+/** An entry in a section: a name with an emoji (or any short text) or an icon, and an optional count. */
+export type ListItem = { id: string; label: string; emoji?: string; icon?: Icon; count?: number };
+
+/** A titled, scrolling group of entries under the pages. `onAdd` replaces the default "add an untitled entry". */
+export type Section = { id: string; label: string; items: ListItem[]; addLabel?: string; onAdd?: () => void };
 
 type PanelState = "open" | "hidden";
 
@@ -38,7 +57,7 @@ export type ResourceSidebarProps = {
   title?: string;
   /** Extra buttons in the panel header, before the hide button. */
   headerActions?: ReactNode;
-  /** Rail icons in groups (a gap goes between groups), or `false` for no rail. */
+  /** Rail icons in groups (a gap goes between groups). Left out or `false`, there is no rail and the panel always shows. */
   rail?: RailItem[][] | false;
   /** Rail icons pinned to the bottom, above the account. */
   railFooter?: RailItem[];
@@ -64,11 +83,11 @@ export type ResourceSidebarProps = {
   onPanelChange?: (panel: PanelState) => void;
   /** Show the header's hide button. With a rail it defaults to on. */
   collapsible?: boolean;
-  /** The selected rail space. */
+  /** The selected rail space. Defaults to the first rail item that isn't an action. */
   defaultSpace?: string;
   space?: string;
   onSpaceChange?: (id: string) => void;
-  /** The selected page or entry. */
+  /** The selected page or entry. Defaults to the first page. */
   defaultActive?: string;
   active?: string;
   onActiveChange?: (id: string) => void;
@@ -84,7 +103,7 @@ export type ResourceSidebarProps = {
   layout?: "auto" | "docked" | "overlay";
   /** With `layout="auto"`, the viewport width (px) below which the panel floats over the page. */
   overlayBelow?: number;
-  /** Row height: 32px, or 28px when compact. */
+  /** Row height: pui's sm control height (32px), or xs (24px) when compact. */
   density?: "default" | "compact";
   /** Listen for "[" to show and hide the panel. Give it to one sidebar per page. */
   shortcuts?: boolean;
@@ -128,25 +147,25 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 export function ResourceSidebar({
   title = "Resources",
   headerActions,
-  rail = sample.railGroups,
-  railFooter = sample.railFooter,
+  rail = false,
+  railFooter = [],
   onRailAction,
   brand = <BrandMark />,
   account = <AccountMark />,
-  nav = sample.nav,
-  more = sample.more,
+  nav = [],
+  more = [],
   moreLabel = "More",
-  sections = sample.sections,
-  footer = sample.footer,
+  sections = false,
+  footer = false,
   onFooter,
   defaultPanel = "open",
   panel: panelProp,
   onPanelChange,
   collapsible,
-  defaultSpace = "resources",
+  defaultSpace,
   space: spaceProp,
   onSpaceChange,
-  defaultActive = "everything",
+  defaultActive,
   active: activeProp,
   onActiveChange,
   defaultWidth = 260,
@@ -164,13 +183,12 @@ export function ResourceSidebar({
   panelClassName,
 }: ResourceSidebarProps) {
   const [panel, setPanel] = useControllable(panelProp, defaultPanel, onPanelChange);
-  const [space, setSpace] = useControllable(spaceProp, defaultSpace, onSpaceChange);
-  const [active, setActiveState] = useControllable(activeProp, defaultActive, onActiveChange);
+  const [space, setSpace] = useControllable(spaceProp, defaultSpace ?? (rail ? rail.flat().find((item) => !item.action)?.id : undefined) ?? "", onSpaceChange);
+  const [active, setActiveState] = useControllable(activeProp, defaultActive ?? nav[0]?.id ?? "", onActiveChange);
   const [width, setWidth] = useControllable(widthProp, defaultWidth, onWidthChange);
   const [added, setAdded] = useState<Record<string, ListItem[]>>({});
   const [dragging, setDragging] = useState(false);
   const root = useRef<HTMLElement>(null);
-  const [layer, setLayer] = useState<HTMLElement | null>(null);
   // Row ids are per sidebar, so two sidebars with the same sections (like the preview's) never share one.
   const rowId = `resource-sidebar${useId()}`;
   const showButton = useRef<HTMLButtonElement>(null);
@@ -206,7 +224,8 @@ export function ResourceSidebar({
     if (!hasRail) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName));
-      if (overlay && open && e.key === "Escape") return hide(true);
+      // A menu or tooltip open in the sidebar takes Escape first (Radix marks it handled).
+      if (overlay && open && e.key === "Escape") return e.defaultPrevented ? undefined : hide(true);
       if (!shortcuts || typing || e.metaKey || e.ctrlKey || e.altKey || e.key !== "[") return;
       e.preventDefault();
       if (open) hide();
@@ -291,26 +310,28 @@ export function ResourceSidebar({
               ))}
               {more.length ? (
                 <li>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger aria-label={moreActive ? `${moreLabel}, ${moreActive.label} selected` : moreLabel} className={cx(s.row, s.more, moreActive && s.moreSelected)}>
-                      <Glyph>{moreActive ? <moreActive.icon className={s.icon} aria-hidden /> : <MoreHorizontal className={s.icon} aria-hidden />}</Glyph>
-                      <span className={s.truncate}>{moreActive ? moreActive.label : moreLabel}</span>
-                    </DropdownMenuTrigger>
-                    {/* Beside the row when there's room; under it in overlay mode, where the panel fills the screen. */}
-                    <DropdownMenuContent side={overlay ? "bottom" : "right"} align="start" sideOffset={overlay ? 4 : 9} alignOffset={overlay ? 0 : 4}>
-                      {more.map((group, i) => (
-                        <Fragment key={i}>
-                          {i > 0 ? <DropdownMenuSeparator /> : null}
-                          {group.map((item) => (
-                            <DropdownMenuItem key={item.id} onSelect={() => setActive(item.id)} className={active === item.id ? s.flyoutCurrent : undefined}>
-                              <item.icon className={s.icon} aria-hidden />
-                              {item.label}
-                            </DropdownMenuItem>
-                          ))}
-                        </Fragment>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  {/* Beside the row when there's room; under it in overlay mode, where the panel fills the screen. Not modal, so the list
+                      keeps scrolling and the rail keeps its hover and tooltips while the flyout is open. */}
+                  <DropdownMenu
+                    side={overlay ? "bottom" : "right"}
+                    align="start"
+                    modal={false}
+                    items={more.flatMap((group, i) =>
+                      group.map((item, j) => ({
+                        label: item.label,
+                        icon: <item.icon className={s.icon} aria-hidden />,
+                        current: active === item.id,
+                        onSelect: () => setActive(item.id),
+                        separatorBefore: i > 0 && j === 0,
+                      })),
+                    )}
+                    trigger={
+                      <button type="button" aria-label={moreActive ? `${moreLabel}, ${moreActive.label} selected` : moreLabel} className={cx(s.row, s.more, moreActive && s.moreSelected)}>
+                        <Glyph>{moreActive ? <moreActive.icon className={s.icon} aria-hidden /> : <MoreHorizontal className={s.icon} aria-hidden />}</Glyph>
+                        <span className={s.truncate}>{moreActive ? moreActive.label : moreLabel}</span>
+                      </button>
+                    }
+                  />
                 </li>
               ) : null}
             </ul>
@@ -379,84 +400,81 @@ export function ResourceSidebar({
   );
 
   return (
-    <PopupLayer.Provider value={layer}>
-      <aside ref={root} aria-label={`${title} navigation`} style={{ "--row": density === "compact" ? "28px" : "32px" } as CSSProperties} className={cx(s.root, !overlay && s.clipped, className)}>
-        {hasRail ? (
-          <nav aria-label="Spaces" style={{ width: RAIL }} className={cx(s.rail, railClassName)}>
-            <div className={s.railTop}>
-              {open ? (
-                brand
-              ) : (
-                <Tip label={shortcuts ? "Show panel · [" : "Show panel"}>
-                  <button ref={showButton} type="button" aria-label="Show panel" aria-expanded={false} onClick={show} className={cx(s.iconButton, s.showButton)}>
-                    <PanelLeftOpen className={s.icon} aria-hidden />
-                  </button>
-                </Tip>
-              )}
-            </div>
-            <div className={s.railGroups}>
-              {rail.map((group, i) => (
-                <ul key={i} className={s.railList}>
-                  {group.map((item) => (
-                    <li key={item.id}>
-                      <RailButton
-                        item={item}
-                        current={!item.action && space === item.id}
-                        onSelect={() => {
-                          if (item.action) return onRailAction?.(item.id);
-                          // Choosing a space always shows its panel.
-                          setSpace(item.id);
-                          if (!open) show();
-                        }}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-            <ul className={cx(s.railList, s.railFoot)}>
-              {railFooter.map((item) => (
-                <li key={item.id}>
-                  <RailButton
-                    item={item}
-                    current={!item.action && space === item.id}
-                    onSelect={() => {
-                      if (item.action) return onRailAction?.(item.id);
-                      setSpace(item.id);
-                      if (!open) show();
-                    }}
-                  />
-                </li>
-              ))}
-              <li>{account}</li>
-            </ul>
-          </nav>
-        ) : null}
+    <aside ref={root} aria-label={`${title} navigation`} className={cx(s.root, density === "compact" && s.compact, !overlay && s.clipped, className)}>
+      {hasRail ? (
+        <nav aria-label="Spaces" style={{ width: RAIL }} className={cx(s.rail, railClassName)}>
+          <div className={s.railTop}>
+            {open ? (
+              brand
+            ) : (
+              <Tip label={shortcuts ? "Show panel · [" : "Show panel"}>
+                <button ref={showButton} type="button" aria-label="Show panel" aria-expanded={false} onClick={show} className={cx(s.iconButton, s.showButton)}>
+                  <PanelLeftOpen className={s.icon} aria-hidden />
+                </button>
+              </Tip>
+            )}
+          </div>
+          <div className={s.railGroups}>
+            {rail.map((group, i) => (
+              <ul key={i} className={s.railList}>
+                {group.map((item) => (
+                  <li key={item.id}>
+                    <RailButton
+                      item={item}
+                      current={!item.action && space === item.id}
+                      onSelect={() => {
+                        if (item.action) return onRailAction?.(item.id);
+                        // Choosing a space always shows its panel.
+                        setSpace(item.id);
+                        if (!open) show();
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+          <ul className={cx(s.railList, s.railFoot)}>
+            {railFooter.map((item) => (
+              <li key={item.id}>
+                <RailButton
+                  item={item}
+                  current={!item.action && space === item.id}
+                  onSelect={() => {
+                    if (item.action) return onRailAction?.(item.id);
+                    setSpace(item.id);
+                    if (!open) show();
+                  }}
+                />
+              </li>
+            ))}
+            <li>{account}</li>
+          </ul>
+        </nav>
+      ) : null}
 
-        {!hasRail ? (
-          <div style={{ width: w }} className={cx(s.panel, s.panelAlone, panelClassName)}>
+      {!hasRail ? (
+        <div style={{ width: w }} className={cx(s.panel, s.panelAlone, panelClassName)}>
+          {body}
+        </div>
+      ) : overlay ? (
+        // Floats over the page from the rail's edge; kept mounted so it can animate, inert while closed.
+        <div
+          inert={!open}
+          style={{ width: `min(${w}px, calc(100vw - ${RAIL + 16}px))`, insetInlineStart: RAIL }}
+          className={cx(s.panel, s.railSurface, s.overlay, !open && s.overlayClosed, panelClassName)}
+        >
+          {body}
+        </div>
+      ) : (
+        // Docked: the wrapper's width animates between 0 and the panel's; the clip lets the shadow fall on the rail.
+        <div style={{ width: open ? w : 0 }} className={cx(s.dock, !dragging && s.dockAnimated)}>
+          <div inert={!open} style={{ width: w }} className={cx(s.panel, s.railSurface, s.docked, panelClassName)}>
             {body}
           </div>
-        ) : overlay ? (
-          // Floats over the page from the rail's edge; kept mounted so it can animate, inert while closed.
-          <div
-            inert={!open}
-            style={{ width: `min(${w}px, calc(100vw - ${RAIL + 16}px))`, insetInlineStart: RAIL }}
-            className={cx(s.panel, s.railSurface, s.overlay, !open && s.overlayClosed, panelClassName)}
-          >
-            {body}
-          </div>
-        ) : (
-          // Docked: the wrapper's width animates between 0 and the panel's; the clip lets the shadow fall on the rail.
-          <div style={{ width: open ? w : 0 }} className={cx(s.dock, !dragging && s.dockAnimated)}>
-            <div inert={!open} style={{ width: w }} className={cx(s.panel, s.railSurface, s.docked, panelClassName)}>
-              {body}
-            </div>
-          </div>
-        )}
-        <span ref={setLayer} className={s.layer} />
-      </aside>
-    </PopupLayer.Provider>
+        </div>
+      )}
+    </aside>
   );
 }
 
@@ -500,11 +518,10 @@ function RailButton({ item, current, onSelect }: { item: RailItem; current: bool
   );
 }
 
-function Tip({ label, side = "right", children }: { label: string; side?: "right" | "bottom"; children: ReactElement<{ children?: ReactNode }> }) {
+function Tip({ label, side = "right", children }: { label: string; side?: "right" | "bottom"; children: ReactElement }) {
   return (
-    <Tooltip>
-      <TooltipTrigger>{children}</TooltipTrigger>
-      <TooltipContent side={side}>{label}</TooltipContent>
+    <Tooltip content={label} side={side}>
+      {children}
     </Tooltip>
   );
 }

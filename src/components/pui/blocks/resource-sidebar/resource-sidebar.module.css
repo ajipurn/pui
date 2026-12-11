@@ -45,12 +45,15 @@
 }
 
 /* relative flex h-full rounded-[18px] bg-muted font-sans text-foreground ring-1 ring-border/70. Panelo's pages also give it Geist,
-   preflight's 1.5 line height and thin scrollbars in the theme's thumb colour. */
+   preflight's 1.5 line height and thin scrollbars in the theme's thumb colour. pui: a panel in the page, on pui's panel radius;
+   rows are pui's sm controls (xs when compact). */
 .root {
+  --row: var(--pui-control-height-sm);
+  --row-radius: var(--pui-radius-sm);
   position: relative;
   display: flex;
   height: 100%;
-  border-radius: 18px;
+  border-radius: var(--pui-radius-panel);
   background-color: var(--rs-muted);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--rs-border) 70%, transparent);
   color: var(--rs-foreground);
@@ -58,6 +61,11 @@
   line-height: 1.5;
   scrollbar-width: thin;
   scrollbar-color: var(--rs-scrollbar-thumb) transparent;
+}
+
+.compact {
+  --row: var(--pui-control-height-xs);
+  --row-radius: var(--pui-radius-xs);
 }
 
 /* Docked: clips the panel to the rounded corners. Overlay mode lets the panel float out. */
@@ -116,10 +124,10 @@
   align-items: center;
 }
 
-/* flex h-12 shrink-0 items-center justify-center pt-1 */
+/* flex h-12 shrink-0 items-center justify-center pt-1. pui: an sm button with 8px above and below, level with the panel's header. */
 .railTop {
   display: flex;
-  height: 3rem;
+  height: calc(var(--pui-control-height-sm) + 16px);
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -148,14 +156,15 @@
   padding-bottom: 3px;
 }
 
-/* group/rail relative grid size-10 cursor-pointer place-items-center rounded-[10px] text-foreground/60 transition-colors hover:text-foreground */
+/* group/rail relative grid size-10 cursor-pointer place-items-center rounded-[10px] text-foreground/60 transition-colors hover:text-foreground.
+   pui: an md control. */
 .railButton {
   position: relative;
   display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--pui-control-height-md);
+  height: var(--pui-control-height-md);
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--pui-radius-md);
   color: color-mix(in oklab, var(--rs-foreground) 60%, transparent);
   cursor: pointer;
 }
@@ -183,7 +192,7 @@
 .chip {
   display: grid;
   width: 22px;
-  height: 22px;
+  height: 22px; /* size-ok: the round chip that marks an action icon, not a control of its own */
   place-items: center;
   border-radius: 9999px;
   background-color: color-mix(in oklab, var(--rs-foreground) 9%, transparent);
@@ -225,13 +234,13 @@
   border-radius: 9999px;
 }
 
-/* grid size-10 cursor-pointer place-items-center rounded-[10px] transition-colors hover:bg-foreground/[0.05] */
+/* grid size-10 cursor-pointer place-items-center rounded-[10px] transition-colors hover:bg-foreground/[0.05]. pui: an md control. */
 .account {
   display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--pui-control-height-md);
+  height: var(--pui-control-height-md);
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--pui-radius-md);
   cursor: pointer;
 }
 
@@ -247,7 +256,7 @@
   width: 17px;
   height: 17px;
   place-items: center;
-  border-radius: 5px;
+  border-radius: 5px; /* size-ok: the default account mark's tile, an avatar-like mark */
   background-color: var(--rs-foreground);
 }
 
@@ -266,11 +275,11 @@
   background-color: var(--rs-background);
 }
 
-/* rounded-s-[16px] border-s border-border shadow-[-8px_0_20px_-8px_rgb(0_0_0/0.07)] */
+/* rounded-s-[16px] border-s border-border shadow-[-8px_0_20px_-8px_rgb(0_0_0/0.07)]. pui: pui's panel radius. */
 .railSurface {
   border-inline-start: 1px solid var(--rs-border);
-  border-start-start-radius: 16px;
-  border-end-start-radius: 16px;
+  border-start-start-radius: var(--pui-radius-panel);
+  border-end-start-radius: var(--pui-radius-panel);
   box-shadow: -8px 0 20px -8px rgb(0 0 0 / 0.07);
 }
 
@@ -311,8 +320,8 @@
   z-index: 30;
   inset-block: 0;
   border-inline-end: 1px solid var(--rs-border);
-  border-start-end-radius: 16px;
-  border-end-end-radius: 16px;
+  border-start-end-radius: var(--pui-radius-panel);
+  border-end-end-radius: var(--pui-radius-panel);
   box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.25);
   opacity: 1;
   translate: 0 0;
@@ -339,10 +348,10 @@
   }
 }
 
-/* Header: flex h-12 shrink-0 items-center gap-1 ps-[18px] pe-2 pt-1 */
+/* Header: flex h-12 shrink-0 items-center gap-1 ps-[18px] pe-2 pt-1. pui: an sm button with 8px above and below. */
 .header {
   display: flex;
-  height: 3rem;
+  height: calc(var(--pui-control-height-sm) + 16px);
   flex-shrink: 0;
   align-items: center;
   gap: 0.25rem;
@@ -379,25 +388,25 @@
   }
 }
 
-/* size-7 rounded-[8px] */
+/* size-7 rounded-[8px]. pui: an sm control, like the show button that replaces it on the rail. */
 .hideButton {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 8px;
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
+  border-radius: var(--pui-radius-sm);
 }
 
-/* size-6 rounded-[6px] */
+/* size-6 rounded-[6px]. pui: an xs control. */
 .addButton {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 6px;
+  width: var(--pui-control-height-xs);
+  height: var(--pui-control-height-xs);
+  border-radius: var(--pui-radius-xs);
 }
 
-/* size-8 rounded-[9px] */
+/* size-8 rounded-[9px]. pui: an sm control. */
 .showButton {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 9px;
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
+  border-radius: var(--pui-radius-sm);
 }
 
 /* min-h-0 flex-1 [mask-image:linear-gradient(to_bottom,black_calc(100%-40px),transparent)] */
@@ -421,7 +430,7 @@
 }
 
 /* A row: flex h-(--row) w-full min-w-0 cursor-pointer items-center gap-[7px] rounded-[9px] ps-[5px] pe-2 text-start text-[15px]
-   leading-5 font-medium tracking-[-0.006em] text-foreground transition-colors hover:bg-foreground/[0.05] */
+   leading-5 font-medium tracking-[-0.006em] text-foreground transition-colors hover:bg-foreground/[0.05]. pui: the density's control size. */
 .row {
   display: flex;
   width: 100%;
@@ -430,7 +439,7 @@
   align-items: center;
   gap: 7px;
   padding-inline: 5px 0.5rem;
-  border-radius: 9px;
+  border-radius: var(--row-radius);
   color: var(--rs-foreground);
   cursor: pointer;
   font-size: 15px;
@@ -523,20 +532,15 @@
   line-height: 1;
 }
 
-/* A page of More while it's the current one: bg-foreground/[0.05] */
-.flyoutCurrent {
-  background-color: color-mix(in oklab, var(--rs-foreground) 5%, transparent);
-}
-
 /* mt-2 */
 .section {
   margin-top: 0.5rem;
 }
 
-/* flex h-9 items-center justify-between ps-[7px] pe-1 */
+/* flex h-9 items-center justify-between ps-[7px] pe-1. pui: the xs add button with 6px above and below. */
 .sectionHead {
   display: flex;
-  height: 2.25rem;
+  height: calc(var(--pui-control-height-xs) + 12px);
   align-items: center;
   justify-content: space-between;
   padding-inline: 7px 0.25rem;
@@ -597,14 +601,4 @@
 
 .resize:focus-visible .resizeLine {
   background-color: var(--rs-ring);
-}
-
-/* pui: where tooltips and the flyout portal to (see popup-layer.ts). Fixed and empty, so it leaves the layout alone, escapes the
-   panel's clip-path and mask, and lifts its popups over the page. At the viewport's origin, Base UI's whole-pixel positions land on
-   whole pixels, as Panelo's top-layer popups do. */
-.layer {
-  position: fixed;
-  z-index: 50;
-  top: 0;
-  left: 0;
 }

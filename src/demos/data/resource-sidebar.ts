@@ -1,6 +1,5 @@
 // From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: unchanged apart from formatting.
-import type { ComponentType, SVGProps } from "react";
+// Sample content for the resource sidebar demo: Panelo's sidebars-3 preview. The sidebar takes every list as a prop.
 import {
   Buildings,
   CircleCheck,
@@ -21,33 +20,7 @@ import {
   Users,
   Zap,
 } from "@keyline-icons/react";
-
-/* -------------------------------------------------------------------------- */
-/*  Sample content for the resource sidebar. Every list is a prop, so swap     */
-/*  these for your own spaces, pages and collections.                         */
-/* -------------------------------------------------------------------------- */
-
-export type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-
-/** An icon on the rail: a space of the app, or an action like "New". */
-export type RailItem = {
-  id: string;
-  label: string;
-  icon: Icon;
-  /** Shows a small unread dot. */
-  dot?: boolean;
-  /** Draws the icon on a round chip, for actions rather than spaces. */
-  action?: boolean;
-};
-
-/** A page in the panel's main navigation. */
-export type NavItem = { id: string; label: string; icon: Icon; count?: number };
-
-/** An entry in a section: a name with an emoji (or any short text) or an icon, and an optional count. */
-export type ListItem = { id: string; label: string; emoji?: string; icon?: Icon; count?: number };
-
-/** A titled, scrolling group of entries under the pages. `onAdd` replaces the default "add an untitled entry". */
-export type Section = { id: string; label: string; items: ListItem[]; addLabel?: string; onAdd?: () => void };
+import type { ListItem, NavItem, RailItem, Section } from "@/components/pui/blocks/resource-sidebar/resource-sidebar";
 
 /** Rail groups, drawn with a gap between them. */
 export const railGroups: RailItem[][] = [
