@@ -39,16 +39,16 @@
 }
 
 /* Theme classes on an ancestor win over the page's color-scheme (shadcn / next-themes style). */
-:global(:is(.dark, [data-theme="dark"])) :is(.sidebar, .menu) {
+:global(:is(.dark, [data-theme="dark"])) .sidebar {
   color-scheme: dark;
 }
 
-:global(:is(.light, [data-theme="light"])) :is(.sidebar, .menu) {
+:global(:is(.light, [data-theme="light"])) .sidebar {
   color-scheme: light;
 }
 
 /* Zero-specificity reset, so pui's Button and SearchField keep their own look inside the sidebar. */
-:where(.sidebar, .menu) button {
+:where(.sidebar) button {
   margin: 0;
   padding: 0;
   border: 0;
@@ -60,7 +60,7 @@
   cursor: pointer;
 }
 
-:where(.sidebar, .menu) button:focus-visible {
+:where(.sidebar) button:focus-visible {
   outline: 2px solid var(--ws-ring);
   outline-offset: 2px;
 }
@@ -757,103 +757,9 @@
   opacity: 0;
 }
 
-/* ---------- Workspace menu ---------- */
-
-.menu {
-  --ws-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --ws-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --ws-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-
-  position: fixed;
-  z-index: 50;
-  width: 248px;
-  padding: 4px;
-  border: 1px solid light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  border-radius: 14px;
-  outline: none;
-  background: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  box-shadow:
-    0 20px 48px light-dark(oklch(0 0 0 / 0.105), transparent),
-    0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent),
-    0 22px 55px light-dark(transparent, oklch(0 0 0 / 0.34));
-  color: var(--ws-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  transform-origin: top left;
-}
-
-.menuHighlight {
-  position: absolute;
-  top: 0;
-  right: 4px;
-  left: 4px;
-  height: 44px;
-  border-radius: 10px;
-  background: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform 0.2s var(--ws-ease),
-    opacity 0.15s var(--ws-ease);
-}
-
-.menuLabel {
-  position: relative;
-  padding: 6px 10px;
-  color: var(--ws-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.menuItem {
-  position: relative;
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 10px;
-  height: 44px;
-  padding: 4px 10px 4px 8px;
-  border-radius: 10px;
-  font-size: 13px;
-  cursor: pointer;
-  outline: none;
-}
-
-.menuText {
-  display: grid;
-  min-width: 0;
-}
-
-.menuText span,
-.menuText small {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.menuText span {
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.menuText small {
-  color: var(--ws-muted);
-  font-size: 12px;
-}
-
-.menuCheck {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sidebar *,
-  .sidebar *::before,
-  .menu * {
+  .sidebar *::before {
     transition-duration: 0s;
     transition-delay: 0s;
   }

@@ -10,7 +10,7 @@ Four sidebars in one entry: `SidebarRail` (an app shell whose sidebar folds to a
 - **People.** Every person is a `SidebarPerson` (`{ name: string; avatar?: string }`). Without `avatar` the avatar draws the person's initials.
 - **Icons.** Icons that come from your data are `ReactNode`. The sidebar draws them in a 16px slot and sizes any `svg` to fit, so `<House size={16} strokeWidth={1.75} />` from lucide-react matches the built-in glyphs exactly.
 - **The `[` shortcut** folds a sidebar. With several sidebars on one page, one press folds one sidebar: the one holding focus, else the first on the page.
-- **pui parts.** Tooltips are pui's `Tooltip`; the New badge is pui's `Badge`; search fields are pui's `SearchField`; the workspace and status names morph with pui's `TextMorph`; the inbox's Send, Discard and Undo, and the "Clear search" and "Show all projects" buttons, are pui's `Button`.
+- **pui parts.** Tooltips are pui's `Tooltip`; the docs version menu, the workspace switcher and the inbox Move menu are pui's `DropdownMenu`; the New badge is pui's `Badge`; search fields are pui's `SearchField`; the workspace and status names morph with pui's `TextMorph`; the inbox's Send, Discard and Undo, and the "Clear search" and "Show all projects" buttons, are pui's `Button`.
 
 Exported types: `SidebarPerson`, `SidebarUser` (a `SidebarPerson` with an optional `detail` line), `SidebarTone` (`"blue" | "green" | "violet" | "amber" | "coral" | "slate"`), and each variant's types below.
 
@@ -19,6 +19,7 @@ Exported types: `SidebarPerson`, `SidebarUser` (a `SidebarPerson` with an option
 - Every variant now requires its data. v0.3.0 rendered built-in sample data and took only `defaultCollapsed` / `onCollapsedChange` (`SidebarRail` took no props; `WorkspaceSidebar` also took `className` and `onNavigate`). See each variant's section.
 - `SIDEBAR_VARIANTS` is gone from the barrel. It was the gallery's list of variant tabs and lives in the demo now.
 - Tooltips sit 8px from their trigger (pui's distance) instead of 14px on the rails and 6px on the inbox row actions.
+- The version menu, the workspace switcher and the Move menu are pui's `DropdownMenu`, so they take pui's panel, rows, highlight and motion. Their colours follow pui's theme on `<html>`, not the sidebar's `color-scheme`: a sidebar themed dark by a `.dark` ancestor on a light page opens a light menu. The version menu gains a "Documentation version" heading and, opened from the keyboard, starts on its first version rather than the checked one.
 
 ## SidebarRail
 

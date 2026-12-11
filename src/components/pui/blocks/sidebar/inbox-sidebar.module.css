@@ -34,16 +34,16 @@
 }
 
 /* Theme classes on an ancestor win over the page's color-scheme (shadcn / next-themes style). */
-:global(:is(.dark, [data-theme="dark"])) :is(.root, .menu, .ghost) {
+:global(:is(.dark, [data-theme="dark"])) :is(.root, .ghost) {
   color-scheme: dark;
 }
 
-:global(:is(.light, [data-theme="light"])) :is(.root, .menu, .ghost) {
+:global(:is(.light, [data-theme="light"])) :is(.root, .ghost) {
   color-scheme: light;
 }
 
 /* Element-level, so pui's Button and every classed control here keep their own box. */
-:where(.root, .menu) button {
+:where(.root) button {
   margin: 0;
   padding: 0;
   border: 0;
@@ -829,71 +829,7 @@
   border-top: 1px solid var(--ib-rule);
 }
 
-/* ---------- Move menu and drag ghost ---------- */
-
-.menu {
-  --ib-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --ib-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --ib-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-
-  position: fixed;
-  z-index: 50;
-  width: 208px;
-  padding: 4px;
-  border: 1px solid light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  border-radius: 12px;
-  outline: none;
-  background: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  box-shadow:
-    0 20px 48px light-dark(oklch(0 0 0 / 0.105), transparent),
-    0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent),
-    0 22px 55px light-dark(transparent, oklch(0 0 0 / 0.34));
-  color: var(--ib-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  transform-origin: top right;
-}
-
-.menuLabel {
-  padding: 6px 10px 4px;
-  color: var(--ib-muted);
-  font-size: 12px;
-}
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  color: var(--ib-fg);
-  font-size: 12px;
-  cursor: pointer;
-  outline: none;
-}
-
-.menuItem svg {
-  flex: 0 0 auto;
-  color: var(--ib-secondary);
-}
-
-.menuItem:focus {
-  background: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-}
-
-.menuItem[aria-disabled] {
-  color: var(--ib-muted);
-  cursor: default;
-}
-
-.menuSeparator {
-  height: 1px;
-  margin: 6px 4px;
-  background: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-}
+/* ---------- Drag ghost ---------- */
 
 .ghost {
   position: fixed;

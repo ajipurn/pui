@@ -38,16 +38,16 @@
 }
 
 /* Theme classes on an ancestor win over the page's color-scheme (shadcn / next-themes style). */
-:global(:is(.dark, [data-theme="dark"])) :is(.docs, .menu) {
+:global(:is(.dark, [data-theme="dark"])) .docs {
   color-scheme: dark;
 }
 
-:global(:is(.light, [data-theme="light"])) :is(.docs, .menu) {
+:global(:is(.light, [data-theme="light"])) .docs {
   color-scheme: light;
 }
 
 /* No specificity, so the classes of pui's Button and SearchField win over this reset. */
-:where(.docs, .menu) :where(button) {
+:where(.docs) :where(button) {
   margin: 0;
   padding: 0;
   border: 0;
@@ -841,44 +841,6 @@
   display: block;
   color: var(--dc-fg);
   font-weight: 500;
-}
-
-/* ---------- Version menu ---------- */
-
-.menu {
-  position: fixed;
-  z-index: 50;
-  min-width: 140px;
-  padding: 4px;
-  border: 1px solid light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  border-radius: 12px;
-  outline: none;
-  background: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  box-shadow:
-    0 20px 48px light-dark(oklch(0 0 0 / 0.105), transparent),
-    0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent),
-    0 22px 55px light-dark(transparent, oklch(0 0 0 / 0.34));
-  color: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 13px;
-  line-height: 1.4;
-  transform-origin: top right;
-}
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  outline: none;
-}
-
-.menuItem:focus {
-  background: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
 }
 
 /* ---------- Responsive ---------- */
