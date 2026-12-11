@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Drilldown, type TriageState } from "./drilldown";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SegmentedControl } from "../../segmented-control/segmented-control";
+import { Drilldown } from "./drilldown";
 import { changeOf, hasDrilldown } from "./eval-math";
 import { Mini } from "./grid";
-import { ArrowRightIcon, CheckIcon, ChevronDownIcon, LinearMark } from "./icons";
-import { useAutoHeight, useCollapse, useIndicator } from "./motion";
+import { ArrowRightIcon, CheckIcon, ChevronDownIcon } from "./icons";
+import { useAutoHeight, useCollapse } from "./motion";
 import type { Status } from "./summary";
-import type { EvalCase, EvalCaseResult, EvalFilter, EvalSuiteData, TriageAction } from "./types";
+import type { EvalCase, EvalCaseResult, EvalFilter, EvalSuiteData, EvalTriage, IssueTracker, TriageAction } from "./types";
 import styles from "./eval-suite.module.css";
 
 export const FILTERS: { value: EvalFilter; label: string }[] = [
@@ -63,22 +64,21 @@ interface CasesProps {
   onToggle: (id: string) => void;
   expanded: boolean;
   onExpanded: (v: boolean) => void;
-  triage: ReadonlyMap<string, TriageState>;
-  onTriage: (id: string, action: TriageAction) => void;
-  onUndo: (id: string) => void;
+  triage: Record<string, EvalTriage>;
+  /** Triage actions waiting on the app, by case id. */
+  busy: ReadonlyMap<string, TriageAction>;
+  onTriage?: (id: string, action: TriageAction) => void;
+  onUndo?: (id: string) => void;
+  tracker?: IssueTracker;
   /** Regressions triaged so far, shown on the Regressions filter once the run is done. */
   triaged: number;
 }
 
 export function Cases(props: CasesProps) {
-  const { uid, suite, status, filter, onFilter, counts, ids, results, open, onToggle, expanded, onExpanded, triage, onTriage, onUndo, triaged } = props;
+  const { uid, suite, status, filter, onFilter, counts, ids, results, open, onToggle, expanded, onExpanded, triage, busy, onTriage, onUndo, tracker, triaged } = props;
   const listId = `${uid}-list`;
-  const seg = useRef<HTMLDivElement>(null);
-  const highlight = useRef<HTMLSpanElement>(null);
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const selected = FILTERS.findIndex((f) => f.value === filter);
-  useIndicator(seg, highlight, '[role="radio"]', selected);
   useAutoHeight(outer, inner);
 
   const byId = new Map(suite.cases.map((c) => [c.id, c]));
@@ -96,52 +96,19 @@ export function Cases(props: CasesProps) {
     fresh.current = false;
   });
 
-  const onSegKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const moves: Record<string, (i: number) => number> = {
-      ArrowLeft: (i) => (i + FILTERS.length - 1) % FILTERS.length,
-      ArrowUp: (i) => (i + FILTERS.length - 1) % FILTERS.length,
-      ArrowRight: (i) => (i + 1) % FILTERS.length,
-      ArrowDown: (i) => (i + 1) % FILTERS.length,
-      Home: () => 0,
-      End: () => FILTERS.length - 1,
-    };
-    const move = moves[e.key];
-    if (!move) return;
-    e.preventDefault();
-    const next = move(selected);
-    onFilter(FILTERS[next].value);
-    seg.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
-  };
-
   const empty = !ran && filter !== "all" ? `Run the suite to compare every case with ${suite.baseline.version}.` : "None so far.";
 
   return (
     <div className={styles.cases}>
       <div className={styles.casesBar}>
-        <div ref={seg} className={styles.seg} role="radiogroup" aria-label="Filter cases" aria-controls={listId} onKeyDown={onSegKey}>
-          <span ref={highlight} className={styles.segHighlight} aria-hidden="true" />
-          {FILTERS.map((f) => {
-            const on = f.value === filter;
-            const n = counts[f.value];
-            return (
-              <button
-                key={f.value}
-                type="button"
-                className={styles.segOption}
-                role="radio"
-                aria-checked={on}
-                tabIndex={on ? 0 : -1}
-                data-on={on || undefined}
-                onClick={() => onFilter(f.value)}
-              >
-                <span className={styles.segLabel}>
-                  {f.label}
-                  {n > 0 && <span className={styles.segCount}>{n}</span>}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          label="Filter cases"
+          size="sm"
+          className={styles.seg}
+          options={FILTERS.map((f) => ({ ...f, accessory: counts[f.value] > 0 ? <span className={styles.segCount}>{counts[f.value]}</span> : undefined }))}
+          value={filter}
+          onValueChange={(value) => onFilter(value as EvalFilter)}
+        />
         {status === "done" && filter === "regressions" && counts.regressions > 0 && (
           <span className={styles.casesNote}>
             {triaged} of {counts.regressions} triaged
@@ -168,9 +135,11 @@ export function Cases(props: CasesProps) {
                         result={results.get(id)}
                         open={open.has(id)}
                         onToggle={() => onToggle(id)}
-                        triage={triage.get(id)}
-                        onTriage={(a) => onTriage(id, a)}
-                        onUndo={() => onUndo(id)}
+                        triage={triage[id]}
+                        busy={busy.get(id)}
+                        onTriage={onTriage && ((a) => onTriage(id, a))}
+                        onUndo={onUndo && (() => onUndo(id))}
+                        tracker={tracker}
                       />
                     </Item>
                   );
@@ -197,12 +166,14 @@ interface RowProps {
   result?: EvalCaseResult;
   open: boolean;
   onToggle: () => void;
-  triage?: TriageState;
-  onTriage: (action: TriageAction) => void;
-  onUndo: () => void;
+  triage?: EvalTriage;
+  busy?: TriageAction;
+  onTriage?: (action: TriageAction) => void;
+  onUndo?: () => void;
+  tracker?: IssueTracker;
 }
 
-function Row({ uid, suite, evalCase: c, result: r, open, onToggle, triage, onTriage, onUndo }: RowProps) {
+function Row({ uid, suite, evalCase: c, result: r, open, onToggle, triage, busy, onTriage, onUndo, tracker }: RowProps) {
   const id = `${uid}-row-${c.id}`;
   const change = changeOf(c, r);
   const tag = triage?.kind === "expected" ? "Expected" : triage?.kind === "issue" ? triage.key : null;
@@ -223,7 +194,7 @@ function Row({ uid, suite, evalCase: c, result: r, open, onToggle, triage, onTri
       </span>
       {tag && (
         <span className={styles.rowTag} aria-hidden="true">
-          {triage?.kind === "issue" ? <LinearMark className={styles.linear} /> : <CheckIcon />}
+          {triage?.kind === "issue" && tracker?.mark ? <span className={styles.trackerMark}>{tracker.mark}</span> : <CheckIcon />}
           <span className={styles.rowTagText}>{tag}</span>
         </span>
       )}
@@ -246,7 +217,7 @@ function Row({ uid, suite, evalCase: c, result: r, open, onToggle, triage, onTri
         <ChevronDownIcon className={styles.chevron} />
       </button>
       <Reveal open={open} id={`${id}-panel`} role="region" aria-labelledby={id} className={styles.detailWrap}>
-        <Drilldown suite={suite} evalCase={c} result={r} triage={triage} onTriage={onTriage} onUndo={onUndo} />
+        <Drilldown suite={suite} evalCase={c} result={r} triage={triage} busy={busy} onTriage={onTriage} onUndo={onUndo} tracker={tracker} />
       </Reveal>
     </>
   );

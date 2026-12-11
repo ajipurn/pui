@@ -1,15 +1,10 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
-import { Button } from "./button";
+import { Button } from "../../button/button";
 import { outcomeWord, wordDiff, type DiffSegment } from "./eval-math";
-import { AlertIcon, CheckIcon, Glyph, LinearMark, ModelMark, RotateIcon } from "./icons";
+import { AlertIcon, CheckIcon, Glyph, ModelMark, RotateIcon } from "./icons";
 import { Delta, toneOf } from "./summary";
-import type { EvalCase, EvalCaseResult, EvalModel, EvalSuiteData, Outcome, TriageAction } from "./types";
+import type { EvalCase, EvalCaseResult, EvalModel, EvalSuiteData, EvalTriage, IssueTracker, Outcome, TriageAction } from "./types";
 import styles from "./eval-suite.module.css";
-
-export type TriageState =
-  | { kind: "busy"; action: TriageAction }
-  | { kind: "expected" }
-  | { kind: "issue"; key: string; simulated: boolean };
 
 /** A reply with its changed words marked: struck through on the baseline side, highlighted on the new side. */
 function DiffText({ segments }: { segments: DiffSegment[] }) {
@@ -80,16 +75,19 @@ interface DrilldownProps {
   suite: EvalSuiteData;
   evalCase: EvalCase;
   result?: EvalCaseResult;
-  triage?: TriageState;
-  onTriage: (action: TriageAction) => void;
-  onUndo: () => void;
+  triage?: EvalTriage;
+  /** The triage action waiting on the app. */
+  busy?: TriageAction;
+  onTriage?: (action: TriageAction) => void;
+  onUndo?: () => void;
+  tracker?: IssueTracker;
 }
 
 /**
  * Input and expected behavior, both replies in one frame with a word diff, the judge's rubric and rationale, and
  * the triage buttons, which a confirmation replaces once the case is triaged.
  */
-export function Drilldown({ suite, evalCase: c, result: r, triage, onTriage, onUndo }: DrilldownProps) {
+export function Drilldown({ suite, evalCase: c, result: r, triage, busy, onTriage, onUndo, tracker }: DrilldownProps) {
   const { candidate, baseline, judge, rubric } = suite;
   const diff = useMemo(
     () => (c.baselineOutput && r?.output ? wordDiff(c.baselineOutput, r.output) : null),
@@ -105,9 +103,10 @@ export function Drilldown({ suite, evalCase: c, result: r, triage, onTriage, onU
     prev.current = triage?.kind;
     if (was === triage?.kind) return;
     const box = actions.current;
-    if (!box) return;
-    if (triage?.kind === "expected") box.querySelector<HTMLElement>("button")?.focus();
-    else if (triage?.kind === "issue") box.querySelector<HTMLElement>("p")?.focus();
+    // Only when focus was on the pressed button, which has just gone; a change from elsewhere leaves focus alone.
+    const focus = document.activeElement;
+    if (!box || (focus && focus !== document.body && !box.contains(focus))) return;
+    if (triage) (box.querySelector<HTMLElement>("button") ?? box.querySelector<HTMLElement>("p"))?.focus();
     else if (!triage && (was === "expected" || was === "issue")) box.querySelector<HTMLElement>("button")?.focus();
   }, [triage?.kind]);
 
@@ -180,37 +179,39 @@ export function Drilldown({ suite, evalCase: c, result: r, triage, onTriage, onU
           {rationale && <p className={styles.rationale}>{rationale}</p>}
         </div>
       </section>
-      <div ref={actions} className={styles.actions}>
-        {triage?.kind === "expected" || triage?.kind === "issue" ? (
-          <p className={styles.triaged} tabIndex={-1}>
-            <span className={styles.triagedMain}>
-              <span className={styles.triagedIcon}>{triage.kind === "expected" ? <CheckIcon /> : <LinearMark className={styles.linear} />}</span>
-              <span className={styles.triagedText}>
-                {triage.kind === "expected"
-                  ? "Marked as expected. Later runs will not count it as a regression."
-                  : `${triage.key} opened in Linear${triage.simulated ? " (simulated)" : ""}`}
+      {(triage || onTriage) && (
+        <div ref={actions} className={styles.actions}>
+          {triage ? (
+            <p className={styles.triaged} tabIndex={-1}>
+              <span className={styles.triagedMain}>
+                <span className={styles.triagedIcon}>
+                  {triage.kind === "issue" && tracker?.mark ? <span className={styles.trackerMark}>{tracker.mark}</span> : <CheckIcon />}
+                </span>
+                <span className={styles.triagedText}>
+                  {triage.kind === "expected" ? "Marked as expected. Later runs will not count it as a regression." : `${triage.key} opened${tracker ? ` in ${tracker.name}` : ""}`}
+                </span>
               </span>
-            </span>
-            {triage.kind === "expected" && (
-              <Button variant="ghost" className={styles.undo} onClick={onUndo}>
-                <RotateIcon />
-                Undo
+              {triage.kind === "expected" && onUndo && (
+                <Button variant="ghost" size="sm" className={`${styles.triageButton} ${styles.undo}`} onClick={onUndo}>
+                  <RotateIcon />
+                  Undo
+                </Button>
+              )}
+            </p>
+          ) : (
+            <>
+              <Button variant="secondary" size="sm" className={styles.triageButton} disabled={busy === "issue"} loading={busy === "expected"} onClick={() => onTriage?.("expected")}>
+                <CheckIcon />
+                Mark as expected
               </Button>
-            )}
-          </p>
-        ) : (
-          <>
-            <Button disabled={triage?.kind === "busy" && triage.action !== "expected"} loading={triage?.kind === "busy" && triage.action === "expected"} onClick={() => onTriage("expected")}>
-              <CheckIcon />
-              Mark as expected
-            </Button>
-            <Button disabled={triage?.kind === "busy" && triage.action !== "issue"} loading={triage?.kind === "busy" && triage.action === "issue"} onClick={() => onTriage("issue")}>
-              <LinearMark className={styles.linear} />
-              Open issue
-            </Button>
-          </>
-        )}
-      </div>
+              <Button variant="secondary" size="sm" className={styles.triageButton} disabled={busy === "expected"} loading={busy === "issue"} onClick={() => onTriage?.("issue")}>
+                {tracker?.mark && <span className={styles.trackerMark}>{tracker.mark}</span>}
+                Open issue
+              </Button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

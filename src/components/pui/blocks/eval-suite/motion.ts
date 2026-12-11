@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 /**
- * Every spring in the card is critically damped: heights, the filter highlight, the run pill's width and the
- * counting numbers. Fixed 240 Hz substeps keep the motion identical at any frame rate.
+ * Every spring in the card is critically damped: heights and the counting numbers. Fixed 240 Hz substeps keep the motion identical at any frame rate.
  */
 const DT = 1 / 240;
 
@@ -76,7 +75,7 @@ export function useReducedMotion() {
 }
 
 /** Mirrors a value into a ref so long-lived callbacks read the latest one. */
-export function useLatest<T>(value: T) {
+function useLatest<T>(value: T) {
   const ref = useRef(value);
   ref.current = value;
   return ref;
@@ -178,104 +177,4 @@ export function useAutoHeight(outer: RefObject<HTMLElement | null>, inner: RefOb
       ticker.stop();
     };
   }, [outer, inner]);
-}
-
-/**
- * Springs `el`'s width to the width of `content`, which is measured as it changes. The first placement snaps.
- */
-export function useWidthFollow(el: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>, key: unknown) {
-  const reduced = useReducedMotion();
-  const state = useRef<{ spring: Spring; ticker: Ticker } | null>(null);
-  useLayoutEffect(() => {
-    const box = el.current;
-    const c = content.current;
-    if (!box || !c) return;
-    const w = Math.round(c.getBoundingClientRect().width);
-    if (!state.current) {
-      const spring = new Spring(w, 17.4, 0.2);
-      const ticker = new Ticker((dt) => {
-        spring.step(dt);
-        if (el.current) el.current.style.width = `${spring.x}px`;
-        return !spring.resting;
-      });
-      state.current = { spring, ticker };
-      box.style.width = `${w}px`;
-      return;
-    }
-    const s = state.current;
-    if (reduced) {
-      s.ticker.stop();
-      s.spring.snap(w);
-      box.style.width = `${w}px`;
-      return;
-    }
-    s.spring.target = w;
-    s.ticker.kick();
-  }, [key, reduced]);
-  useEffect(() => () => state.current?.ticker.stop(), []);
-}
-
-/**
- * Slides an absolutely positioned indicator under the selected child of a track. The first placement and every
- * resize snap; a change of selection springs x and width together.
- */
-export function useIndicator(
-  track: RefObject<HTMLElement | null>,
-  indicator: RefObject<HTMLElement | null>,
-  selector: string,
-  selected: number,
-) {
-  const reduced = useReducedMotion();
-  const latest = useLatest({ selected, reduced });
-  const state = useRef<{ x: Spring; w: Spring; ticker: Ticker; placed: boolean } | null>(null);
-  const write = () => {
-    const el = indicator.current;
-    const s = state.current;
-    if (!el || !s) return;
-    el.style.width = `${s.w.x}px`;
-    el.style.transform = `translateX(${s.x.x}px)`;
-  };
-  if (!state.current) {
-    const x = new Spring(0, 17.4, 0.01);
-    const w = new Spring(0, 17.4, 0.01);
-    const ticker = new Ticker((dt) => {
-      x.step(dt);
-      w.step(dt);
-      write();
-      return !(x.resting && w.resting);
-    });
-    state.current = { x, w, ticker, placed: false };
-  }
-  const measure = (animate: boolean) => {
-    const s = state.current!;
-    const item = track.current?.querySelectorAll<HTMLElement>(selector)[latest.current.selected];
-    if (!item) return;
-    const box = track.current!.getBoundingClientRect();
-    const rect = item.getBoundingClientRect();
-    const x = rect.left - box.left - track.current!.clientLeft + track.current!.scrollLeft;
-    const w = rect.width;
-    if (!animate || latest.current.reduced || !s.placed) {
-      s.x.snap(x);
-      s.w.snap(w);
-      s.placed = true;
-      s.ticker.stop();
-      write();
-      return;
-    }
-    s.x.target = x;
-    s.w.target = w;
-    s.ticker.kick();
-  };
-  useLayoutEffect(() => measure(true));
-  useLayoutEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => measure(false));
-    ro.observe(el);
-    for (const child of el.querySelectorAll(selector)) ro.observe(child);
-    return () => {
-      ro.disconnect();
-      state.current?.ticker.stop();
-    };
-  }, [track, selector]);
 }

@@ -58,14 +58,26 @@ export type EvalFilter = "all" | "failed" | "regressions" | "improved";
 
 export type TriageAction = "expected" | "issue";
 
-export interface EvalRunContext {
-  signal: AbortSignal;
-  started: (caseId: string) => void;
+/** How a case was triaged: marked as an expected change, or an issue opened for it. */
+export type EvalTriage = { kind: "expected" } | { kind: "issue"; key: string };
+
+/** Where Open issue files issues: its name ("Linear") and, optionally, its mark. */
+export interface IssueTracker {
+  name: string;
+  mark?: ReactNode;
 }
 
-export type EvalRunner = (
-  suite: EvalSuiteData,
-  context: EvalRunContext,
-) => AsyncIterable<EvalCaseResult> | Promise<EvalCaseResult[]>;
-
-export type EvalTriageHandler = (caseId: string, action: TriageAction) => void | string | Promise<void | string>;
+/** The current run, as the app reports it. */
+export interface EvalRun {
+  /** Changes for every run, so the numbers jump to a new run's values instead of counting there. */
+  id: string;
+  status: "running" | "done" | "stopped" | "failed";
+  /** Results so far, in the order they arrived. A later result for the same case replaces the earlier one. */
+  results: EvalCaseResult[];
+  /** Cases being scored right now. */
+  inFlight?: string[];
+  /** How long the run has taken so far. */
+  seconds: number;
+  /** Why a failed run stopped. */
+  error?: string;
+}

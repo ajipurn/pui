@@ -35,7 +35,7 @@ interface GridProps {
   tally: Tally;
   regressions: number;
   status: Status;
-  run: number;
+  run: string;
   results: ReadonlyMap<string, EvalCaseResult>;
   inFlight: ReadonlySet<string>;
   /** Cases outside the list's current filter, dimmed once a run has stopped or finished. */

@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Count } from "./count";
-import { aboutDuration, duration, fixed1, money, runText, sparkScale } from "./eval-math";
+import { aboutDuration, duration, fixed1, money, plural, runText, sparkScale } from "./eval-math";
 import { ArrowDownIcon, ArrowUpIcon } from "./icons";
 import { TextShimmer } from "./text-shimmer";
 import type { EvalRunRecord } from "./types";
@@ -31,7 +31,7 @@ const pointsWords = (delta: number, against: string) =>
 
 interface ScoreProps {
   status: Status;
-  run: number;
+  run: string;
   score: number;
   baselineScore: number;
   scored: number;
@@ -82,7 +82,7 @@ export function ScoreStat({ status, run, score, baselineScore, scored, total, ba
 
 interface CostProps {
   status: Status;
-  run: number;
+  run: string;
   costUsd: number;
   seconds: number;
   estimate?: { costUsd: number; seconds: number };
@@ -125,7 +125,8 @@ const SHOWN = 7;
 export function Spark({ runs, version, current, baselineScore }: SparkProps) {
   const shown = runs.slice(-SHOWN);
   const slots = shown.length + 1;
-  const latest = current === null ? shown.length - 1 : shown.length;
+  // With no history yet, the only slot is this run's.
+  const latest = current === null ? Math.max(0, shown.length - 1) : shown.length;
   const [picked, setPicked] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const active = hover ?? picked;
@@ -156,7 +157,7 @@ export function Spark({ runs, version, current, baselineScore }: SparkProps) {
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    const reach = current === null ? shown.length - 1 : shown.length;
+    const reach = latest;
     const i = Math.round(((e.clientX - box.left) / box.width) * (slots - 1));
     setHover(Math.min(reach, Math.max(0, i)));
   };
@@ -164,7 +165,7 @@ export function Spark({ runs, version, current, baselineScore }: SparkProps) {
   return (
     <div className={styles.spark}>
       <div className={styles.statLabel}>
-        <span>Last {slots} runs</span>
+        <span>Last {plural(slots, "run", "runs")}</span>
         <span className={styles.sparkReadout} aria-hidden="true">
           {text(index)}
         </span>
@@ -190,9 +191,6 @@ export function Spark({ runs, version, current, baselineScore }: SparkProps) {
               data-tone={tone}
               d={`M${last[0].toFixed(2)} ${last[1].toFixed(2)} L${x(shown.length).toFixed(2)} ${y(current).toFixed(2)}`}
               vectorEffect="non-scaling-stroke"
-              pathLength={1}
-              strokeDasharray="1 1"
-              strokeDashoffset={0}
             />
           )}
         </svg>

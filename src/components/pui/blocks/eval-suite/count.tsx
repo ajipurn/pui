@@ -6,7 +6,7 @@ interface CountProps {
   value: number;
   format: (n: number) => string;
   /** Changes when a new run starts; the number then jumps to its value instead of counting. */
-  run: number;
+  run: string;
   /** The smallest step worth drawing, so the spring rests once the text stops changing. */
   step?: number;
 }
@@ -18,7 +18,7 @@ interface CountProps {
 export function Count({ value, format, run, step = 0.01 }: CountProps) {
   const text = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
-  const state = useRef<{ spring: Spring; ticker: Ticker; run: number } | null>(null);
+  const state = useRef<{ spring: Spring; ticker: Ticker; run: string } | null>(null);
   if (!state.current) {
     const spring = new Spring(value, 14, step / 2);
     const ticker = new Ticker((dt) => {
