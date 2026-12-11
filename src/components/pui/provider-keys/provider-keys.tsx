@@ -423,7 +423,7 @@ function Row({ provider: p, entry, now, revealed, copied, testing, removal, edit
           </svg>
         )}
       </span>
-      <Tooltip content={copied ? "Copied" : "Copy key"}>
+      <Tooltip content={copied ? "Copied" : "Copy key"} closeOnClick={false}>
         <IconButton
           type="button"
           variant="ghost"

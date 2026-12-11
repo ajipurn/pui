@@ -82,5 +82,5 @@ function Keys({ workspaceId }: { workspaceId: string }) {
 - With neither `keys` nor `defaultKeys`, the list starts empty. It used to show a sample workspace.
 - `footer` has no default. The AES-256 note was product copy, so pass your own.
 - **Use sample key** shows only when you pass `sampleKey`.
-- The icon buttons, **Add key**, **Undo**, the form's field, **Cancel**, and **Save key** are pui's `IconButton`, `Button`, and `Input`, and the hints are pui's `Tooltip`. They take pui's sizes and radii. The tooltip closes on click, so **Copied** no longer shows in a tooltip. The copy button's check mark and the screen reader announcement still confirm the copy.
+- The icon buttons, **Add key**, **Undo**, the form's field, **Cancel**, and **Save key** are pui's `IconButton`, `Button`, and `Input`, and the hints are pui's `Tooltip`. They take pui's sizes and radii. The copy button's tooltip stays open on click (`closeOnClick={false}`, v0.4.0), so it crossfades to **Copied**, next to the check mark and the screen reader announcement.
 - The field no longer turns green when the format is right. The help line still says **Format looks right**.
