@@ -107,7 +107,7 @@ export function Cases(props: CasesProps) {
           className={styles.seg}
           options={FILTERS.map((f) => ({ ...f, accessory: counts[f.value] > 0 ? <span className={styles.segCount}>{counts[f.value]}</span> : undefined }))}
           value={filter}
-          onValueChange={(value) => onFilter(value as EvalFilter)}
+          onValueChange={onFilter}
         />
         {status === "done" && filter === "regressions" && counts.regressions > 0 && (
           <span className={styles.casesNote}>

@@ -21,7 +21,7 @@ export function AgentStatusDemo() {
         <AgentStatus {...run} />
       </div>
       <div className={styles.controls}>
-        <SegmentedControl label="Scenario" options={SCENARIOS} value={scenarioId} onValueChange={(value) => setScenarioId(value as AgentScenarioId)} />
+        <SegmentedControl label="Scenario" options={SCENARIOS} value={scenarioId} onValueChange={setScenarioId} />
         <Button variant="secondary" onClick={replay}>
           <RotateCcwIcon />
           Replay

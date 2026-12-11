@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { AiWorkflow, type WorkflowStep } from "@/components/pui/ai-workflow/ai-workflow";
-import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
+import { SegmentedControl, type Segment } from "@/components/pui/segmented-control/segmented-control";
 import { WORKFLOW_CATALOG, WORKFLOW_DESCRIPTION, WORKFLOW_FAILING_STEPS, WORKFLOW_STEPS, WORKFLOW_TITLE } from "./data/ai-workflow";
 import { useWorkflowSimulation } from "./ai-workflow-simulation";
 
-const STATES = [
+const STATES: Segment<State>[] = [
   { value: "passes", label: "Passes" },
   { value: "fails", label: "Fails" },
   { value: "loading", label: "Loading" },
@@ -42,7 +42,7 @@ export function AiWorkflowDemo() {
   const [state, setState] = useState<State>("passes");
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, width: "min(744px, 100%)", fontSize: 15, lineHeight: "21px", letterSpacing: "-0.15px" }}>
-      <SegmentedControl label="Preview state" options={STATES} value={state} onValueChange={(value) => setState(value as State)} />
+      <SegmentedControl label="Preview state" options={STATES} value={state} onValueChange={setState} />
       <Preview key={state} state={state} />
     </div>
   );
