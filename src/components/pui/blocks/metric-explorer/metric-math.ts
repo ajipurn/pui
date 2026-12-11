@@ -1,37 +1,48 @@
-import { FIRST_DAY, METRICS, type Metric, type Range } from "./metric-data";
+import type { Metric, Range } from "./model";
 
-/** Index of "today", the last day of every series. */
-export const LAST = METRICS[0].series.length - 1;
+/** The days every series covers: index 0 falls on `first` (UTC ms), and `last` is the index of today. */
+export interface Timeline {
+  first: number;
+  last: number;
+}
 
 const DAY = 86_400_000;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export const dateOf = (i: number) => new Date(FIRST_DAY + i * DAY);
-
-export function dayLabel(i: number, withYear = false) {
-  const d = dateOf(i);
-  const day = `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
-  return withYear ? `${day}, ${d.getUTCFullYear()}` : day;
+/** The timeline of `length` daily values whose last one falls on `endDate`'s UTC day. */
+export function timelineOf(endDate: Date, length: number): Timeline {
+  const last = length - 1;
+  const end = Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate());
+  return { first: end - last * DAY, last };
 }
 
-export const windowStart = (range: Range) => LAST - range.days + 1;
+export const dateOf = (t: Timeline, i: number) => new Date(t.first + i * DAY);
+
+const shortDay = (d: Date) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+
+export function dayLabel(t: Timeline, i: number, withYear = false) {
+  const d = dateOf(t, i);
+  return withYear ? `${shortDay(d)}, ${d.getUTCFullYear()}` : shortDay(d);
+}
+
+export const windowStart = (t: Timeline, range: Range) => t.last - range.days + 1;
 
 /** The points a scrubber stops at and the table lists: every day, or every week back from today. */
-export function scrubPoints(range: Range) {
-  const start = windowStart(range);
+export function scrubPoints(t: Timeline, range: Range) {
+  const start = windowStart(t, range);
   const out: number[] = [];
-  for (let i = LAST; i >= start; i -= range.step) out.unshift(i);
+  for (let i = t.last; i >= start; i -= range.step) out.unshift(i);
   return out;
 }
 
 /** Card sparklines: the window's points, with the comparison day in front for the weekly view. */
-export const sparkPoints = (range: Range) =>
-  range.step === 1 ? scrubPoints(range) : [LAST - range.days, ...scrubPoints(range)];
+export const sparkPoints = (t: Timeline, range: Range) =>
+  range.step === 1 ? scrubPoints(t, range) : [t.last - range.days, ...scrubPoints(t, range)];
 
-export function windowLabel(range: Range) {
-  const start = windowStart(range);
-  const years = dateOf(start).getUTCFullYear() !== dateOf(LAST).getUTCFullYear();
-  return `${dayLabel(start, years)} – ${dayLabel(LAST, years)}`;
+export function windowLabel(t: Timeline, range: Range) {
+  const start = windowStart(t, range);
+  const years = dateOf(t, start).getUTCFullYear() !== dateOf(t, t.last).getUTCFullYear();
+  return `${dayLabel(t, start, years)} – ${dayLabel(t, t.last, years)}`;
 }
 
 export type Tone = "good" | "bad" | "flat";
@@ -59,8 +70,8 @@ export function compare(metric: Metric, value: number, base: number): Comparison
 }
 
 /** The window's comparison: today against the same day one window earlier. */
-export const windowChange = (metric: Metric, range: Range) =>
-  compare(metric, metric.series[LAST], metric.series[LAST - range.days]);
+export const windowChange = (t: Timeline, metric: Metric, range: Range) =>
+  compare(metric, metric.series[t.last], metric.series[t.last - range.days]);
 
 export const agoLabel = (range: Range) => `${range.span} ago`;
 
@@ -78,11 +89,11 @@ const PAD = 0.03;
  * A y domain of five evenly spaced ticks on a readable step that covers the window and its
  * comparison line with a little air. Steps the tick format would have to round are skipped.
  */
-export function niceDomain(metric: Metric, range: Range): Domain {
+export function niceDomain(t: Timeline, metric: Metric, range: Range): Domain {
   const s = metric.series;
   let min = Infinity;
   let max = -Infinity;
-  for (let i = windowStart(range); i <= LAST; i++) {
+  for (let i = windowStart(t, range); i <= t.last; i++) {
     for (const v of [s[i], s[i - range.days]]) {
       if (v < min) min = v;
       if (v > max) max = v;
@@ -115,14 +126,14 @@ interface TickLevel {
   /** Typical days between ticks, for spacing. */
   days: number;
   at: (d: Date, i: number, monday: number) => boolean;
-  label: (d: Date, i: number) => string;
+  label: (d: Date) => string;
 }
 
 const firstOf = (d: Date) => d.getUTCDate() === 1;
 const LEVELS: Record<string, TickLevel> = {
-  week: { days: 7, at: (_, i, monday) => (monday - i) % 7 === 0, label: (_, i) => dayLabel(i) },
-  fortnight: { days: 14, at: (_, i, monday) => (monday - i) % 14 === 0, label: (_, i) => dayLabel(i) },
-  half: { days: 365.25 / 24, at: (d) => d.getUTCDate() === 1 || d.getUTCDate() === 15, label: (_, i) => dayLabel(i) },
+  week: { days: 7, at: (_, i, monday) => (monday - i) % 7 === 0, label: shortDay },
+  fortnight: { days: 14, at: (_, i, monday) => (monday - i) % 14 === 0, label: shortDay },
+  half: { days: 365.25 / 24, at: (d) => d.getUTCDate() === 1 || d.getUTCDate() === 15, label: shortDay },
   month: { days: 365.25 / 12, at: firstOf, label: (d) => MONTHS[d.getUTCMonth()] },
   quarter: {
     days: 365.25 / 4,
@@ -139,18 +150,18 @@ const ROOM = 2;
  * The finest tick level whose labels have room at this plot width: Mondays every week or two,
  * the 1st and 15th, month starts, then quarters. The coarsest level is the fallback.
  */
-export function xTicks(range: Range, plotWidth: number, measure: (label: string) => number): Tick[] {
-  const start = windowStart(range);
-  const perDay = plotWidth / (LAST - start);
-  let monday = LAST;
-  while (dateOf(monday).getUTCDay() !== 1) monday--;
+export function xTicks(t: Timeline, range: Range, plotWidth: number, measure: (label: string) => number): Tick[] {
+  const start = windowStart(t, range);
+  const perDay = plotWidth / (t.last - start);
+  let monday = t.last;
+  while (dateOf(t, monday).getUTCDay() !== 1) monday--;
   const levels = range.step === 7 ? WEEKLY : DAILY;
   let ticks: Tick[] = [];
   for (const level of levels) {
     ticks = [];
-    for (let i = start; i <= LAST; i++) {
-      const d = dateOf(i);
-      if (level.at(d, i, monday)) ticks.push({ index: i, label: level.label(d, i) });
+    for (let i = start; i <= t.last; i++) {
+      const d = dateOf(t, i);
+      if (level.at(d, i, monday)) ticks.push({ index: i, label: level.label(d) });
     }
     const widest = Math.max(0, ...ticks.map((t) => measure(t.label)));
     if (level.days * perDay >= ROOM * widest - 0.5) break;

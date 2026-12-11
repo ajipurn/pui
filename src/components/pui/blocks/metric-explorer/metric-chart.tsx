@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import type { Metric, Range } from "./metric-data";
+import type { Metric, Range } from "./model";
 import {
-  LAST,
   agoLabel,
   dayLabel,
   niceDomain,
@@ -11,6 +10,7 @@ import {
   windowStart,
   xTicks,
   type Domain,
+  type Timeline,
 } from "./metric-math";
 import { Spring, Ticker } from "./motion";
 import styles from "./metric-explorer.module.css";
@@ -39,12 +39,12 @@ function daily(series: readonly number[], i: number) {
   return series[a] + (series[b] - series[a]) * (f - a);
 }
 
-/** The same, read only at the weekly points that end today and drawn straight between them. */
-function weekly(series: readonly number[], i: number) {
-  const b = LAST - 7 * Math.floor((LAST - i) / 7);
+/** The same, read only at the weekly points that end today (`last`) and drawn straight between them. */
+function weekly(series: readonly number[], i: number, last: number) {
+  const b = last - 7 * Math.floor((last - i) / 7);
   const a = Math.max(0, b - 7);
   if (b === a) return series[a];
-  return series[a] + (series[Math.min(LAST, b)] - series[a]) * clamp((i - a) / (b - a), 0, 1);
+  return series[a] + (series[Math.min(last, b)] - series[a]) * clamp((i - a) / (b - a), 0, 1);
 }
 
 interface Label {
@@ -54,6 +54,7 @@ interface Label {
 }
 
 interface View {
+  timeline: Timeline;
   series: readonly number[];
   domain: Domain;
   range: Range;
@@ -108,7 +109,7 @@ class ChartEngine {
       this.lo.target = next.domain.lo;
       this.hi.target = next.domain.hi;
     }
-    this.start.target = windowStart(next.range);
+    this.start.target = windowStart(next.timeline, next.range);
     this.smooth.target = next.range.step === 7 ? 1 : 0;
     if (!animate) {
       this.start.snap();
@@ -142,7 +143,7 @@ class ChartEngine {
   private setTicks(animate: boolean) {
     const axis = this.el.axis;
     if (!axis || !this.view || !this.w) return;
-    const ticks = xTicks(this.view.range, this.w - RIGHT_PAD - LEFT, this.measure);
+    const ticks = xTicks(this.view.timeline, this.view.range, this.w - RIGHT_PAD - LEFT, this.measure);
     const keep = new Set(ticks.map((t) => t.index));
     for (const [index, label] of this.labels) {
       if (keep.has(index)) label.target = 1;
@@ -223,13 +224,14 @@ class ChartEngine {
     const right = w - RIGHT_PAD;
     const bottom = h - BOTTOM_PAD;
     const s = this.start.x;
-    const xOf = (i: number) => LEFT + ((i - s) / (LAST - s)) * (right - LEFT);
+    const last = this.view.timeline.last;
+    const xOf = (i: number) => LEFT + ((i - s) / (last - s)) * (right - LEFT);
     const yIn = (v: number, lo: number, hi: number) => TOP + (1 - (v - lo) / (hi - lo)) * (bottom - TOP);
     const m = this.mix.x;
     const from = m < 1 ? this.from : null;
     const k = this.smooth.x;
     const at = (series: readonly number[], i: number) =>
-      k <= 0 ? daily(series, i) : k >= 1 ? weekly(series, i) : daily(series, i) + (weekly(series, i) - daily(series, i)) * k;
+      k <= 0 ? daily(series, i) : k >= 1 ? weekly(series, i, last) : daily(series, i) + (weekly(series, i, last) - daily(series, i)) * k;
     const yAt = (i: number) => {
       const to = yIn(at(this.series, i), this.lo.x, this.hi.x);
       if (!from) return to;
@@ -238,11 +240,11 @@ class ChartEngine {
     };
     // The dashed line is the same position one window earlier; during a range change the
     // offset follows the animated window.
-    const back = LAST - s + 1;
+    const back = last - s + 1;
     const first = Math.max(Math.ceil(back), Math.floor(s) - 1);
     let cur = "";
     let prev = "";
-    for (let i = first; i <= LAST; i++) {
+    for (let i = first; i <= last; i++) {
       const x = xOf(i).toFixed(1);
       cur += `${cur ? "L" : "M"}${x} ${yAt(i).toFixed(1)}`;
       prev += `${prev ? "L" : "M"}${x} ${yAt(i - back).toFixed(1)}`;
@@ -251,7 +253,7 @@ class ChartEngine {
     el.prev?.setAttribute("d", prev);
     if (el.end) {
       el.end.setAttribute("cx", String(right));
-      el.end.setAttribute("cy", String(yAt(LAST)));
+      el.end.setAttribute("cy", String(yAt(last)));
     }
 
     for (const [index, label] of this.labels) {
@@ -283,11 +285,11 @@ class ChartEngine {
   }
 
   /** The scrub point under a pointer, snapped to the range's daily or weekly points. */
-  pointAt(fraction: number, range: Range) {
+  pointAt(fraction: number, timeline: Timeline, range: Range) {
     const s = this.start.x;
-    const raw = s + clamp(fraction, 0, 1) * (LAST - s);
-    const first = scrubPoints(range)[0];
-    return clamp(first + range.step * Math.round((raw - first) / range.step), first, LAST);
+    const raw = s + clamp(fraction, 0, 1) * (timeline.last - s);
+    const first = scrubPoints(timeline, range)[0];
+    return clamp(first + range.step * Math.round((raw - first) / range.step), first, timeline.last);
   }
 }
 
@@ -334,6 +336,7 @@ function Swap({ text, reduced }: { text: string; reduced: boolean }) {
 }
 
 interface MetricChartProps {
+  timeline: Timeline;
   metric: Metric;
   range: Range;
   scrub: number | null;
@@ -342,19 +345,20 @@ interface MetricChartProps {
   id: string;
 }
 
-export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: MetricChartProps) {
+export function MetricChart({ timeline, metric, range, scrub, onScrub, reduced, id }: MetricChartProps) {
   const chart = useRef<HTMLDivElement>(null);
   const engineRef = useRef<ChartEngine | null>(null);
   if (!engineRef.current) engineRef.current = new ChartEngine();
   const engine = engineRef.current;
   const [size, setSize] = useState({ w: 0, h: 0 });
 
-  const domain = niceDomain(metric, range);
-  const points = scrubPoints(range);
+  const last = timeline.last;
+  const domain = niceDomain(timeline, metric, range);
+  const points = scrubPoints(timeline, range);
   const tableId = `${id}-table`;
-  const change = windowChange(metric, range);
+  const change = windowChange(timeline, metric, range);
   const s = metric.series;
-  const now = scrub ?? LAST;
+  const now = scrub ?? last;
 
   const right = size.w - RIGHT_PAD;
   const bottom = size.h - BOTTOM_PAD;
@@ -386,8 +390,8 @@ export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: Metr
   }, [engine]);
 
   useLayoutEffect(() => {
-    engine.setView({ series: metric.series, domain: niceDomain(metric, range), range });
-  }, [engine, metric, range]);
+    engine.setView({ timeline, series: metric.series, domain: niceDomain(timeline, metric, range), range });
+  }, [engine, timeline, metric, range]);
 
   useLayoutEffect(() => {
     engine.scrub = scrub;
@@ -404,7 +408,7 @@ export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: Metr
     if (e.key === "ArrowRight") next = step(1);
     else if (e.key === "ArrowLeft") next = step(-1);
     else if (e.key === "Home") next = points[0];
-    else if (e.key === "End") next = LAST;
+    else if (e.key === "End") next = last;
     else if (e.key === "Escape" && scrub !== null) {
       e.preventDefault();
       e.stopPropagation();
@@ -418,7 +422,7 @@ export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: Metr
 
   const onPointer = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    onScrub(engine.pointAt((e.clientX - r.left) / r.width, range));
+    onScrub(engine.pointAt((e.clientX - r.left) / r.width, timeline, range));
   };
 
   const set = <K extends keyof ChartEngine["el"]>(key: K) => (node: ChartEngine["el"][K] | null) => {
@@ -426,7 +430,7 @@ export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: Metr
   };
 
   const valueText = (i: number) =>
-    `${dayLabel(i, true)}: ${metric.format(s[i])}. ${dayLabel(i - range.days, true)}: ${metric.format(s[i - range.days])}`;
+    `${dayLabel(timeline, i, true)}: ${metric.format(s[i])}. ${dayLabel(timeline, i - range.days, true)}: ${metric.format(s[i - range.days])}`;
 
   return (
     <>
@@ -437,7 +441,7 @@ export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: Metr
           height={size.h}
           viewBox={`0 0 ${size.w} ${size.h}`}
           role="img"
-          aria-label={`Line chart of ${metric.label} over the last ${range.span}, from ${metric.format(s[points[0]])} on ${dayLabel(points[0], true)} to ${metric.format(s[LAST])} today, ${change.words} from ${agoLabel(range)}. A dashed line shows the previous ${range.span}.`}
+          aria-label={`Line chart of ${metric.label} over the last ${range.span}, from ${metric.format(s[points[0]])} on ${dayLabel(timeline, points[0], true)} to ${metric.format(s[last])} today, ${change.words} from ${agoLabel(range)}. A dashed line shows the previous ${range.span}.`}
           aria-describedby={tableId}
         >
           <defs>
@@ -488,7 +492,7 @@ export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: Metr
           aria-label={`Scrub ${metric.label}`}
           aria-orientation="horizontal"
           aria-valuemin={points[0]}
-          aria-valuemax={LAST}
+          aria-valuemax={last}
           aria-valuenow={now}
           aria-valuetext={valueText(now)}
           style={{ left: LEFT, right: RIGHT_PAD, height: Math.max(0, bottom) }}
@@ -498,21 +502,21 @@ export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: Metr
           onPointerCancel={() => onScrub(null)}
           onFocus={(e) => {
             // Keyboard focus shows today's point; a click has already placed the scrubber.
-            if (scrub === null && e.currentTarget.matches(":focus-visible")) onScrub(LAST);
+            if (scrub === null && e.currentTarget.matches(":focus-visible")) onScrub(last);
           }}
           onBlur={() => onScrub(null)}
           onKeyDown={onKeyDown}
         />
         {scrub !== null && (
           <div ref={set("pill")} className={styles.pillAnchor} aria-hidden="true">
-            <span className={styles.pill}>{dayLabel(scrub, true)}</span>
+            <span className={styles.pill}>{dayLabel(timeline, scrub, true)}</span>
           </div>
         )}
       </div>
       <div className={styles.srOnly}>
         <table id={tableId}>
           <caption>
-            {metric.label}, {windowLabel(range)}, with the same day in the previous period
+            {metric.label}, {windowLabel(timeline, range)}, with the same day in the previous period
           </caption>
           <thead>
             <tr>
@@ -524,7 +528,7 @@ export function MetricChart({ metric, range, scrub, onScrub, reduced, id }: Metr
           <tbody>
             {points.map((i) => (
               <tr key={i}>
-                <th scope="row">{dayLabel(i, true)}</th>
+                <th scope="row">{dayLabel(timeline, i, true)}</th>
                 <td>{metric.format(s[i])}</td>
                 <td>{metric.format(s[i - range.days])}</td>
               </tr>

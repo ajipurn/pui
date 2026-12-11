@@ -1,26 +1,48 @@
-import { Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import SegmentedControl from "../../segmented-control/segmented-control";
 import { AnimatedCounter } from "./animated-counter";
-import { METRICS, RANGES, SUBTITLE, TITLE, type Metric, type Range, type RangeId } from "./metric-data";
 import { MetricChart } from "./metric-chart";
 import {
-  LAST,
   agoLabel,
   compare,
   dayLabel,
   sparkPoints,
+  timelineOf,
   windowChange,
   windowLabel,
   type Comparison,
+  type Timeline,
 } from "./metric-math";
+import { DEFAULT_RANGES, type Metric, type Range } from "./model";
 import { Spring, Ticker, useIndicator, useReducedMotion } from "./motion";
-import { SegmentedControl } from "./segmented-control";
 import styles from "./metric-explorer.module.css";
 
-const RADIUS = 16;
-const RANGE_OPTIONS = RANGES.map((r) => ({ value: r.id, label: r.label }));
+export { DEFAULT_RANGES } from "./model";
+export type { Metric, Range } from "./model";
 
-const summary = (metric: Metric, range: Range) =>
-  `${metric.label}, last ${range.span}: ${metric.format(metric.series[LAST])}, ${windowChange(metric, range).words} from ${agoLabel(range)}`;
+export interface MetricExplorerProps {
+  /** The heading over the cards. */
+  title: string;
+  /** A line under the title, such as the source and when it was updated. */
+  subtitle?: string;
+  /** The metrics, one card each. Every series holds one value per day and ends on `endDate`; each must reach back twice the longest range. */
+  metrics: readonly Metric[];
+  /** The UTC day of every series' last value: "today" on the cards and the chart. */
+  endDate: Date;
+  /** The windows the range control offers. */
+  ranges?: readonly Range[];
+  /** The selected range's id (controlled). */
+  range?: string;
+  /** The range the explorer starts on (uncontrolled). Defaults to the first range. */
+  defaultRange?: string;
+  onRangeChange?: (range: string) => void;
+  className?: string;
+}
+
+const RADIUS = 16;
+
+const summary = (t: Timeline, metric: Metric, range: Range) =>
+  `${metric.label}, last ${range.span}: ${metric.format(metric.series[t.last])}, ${windowChange(t, metric, range).words} from ${agoLabel(range)}`;
 
 function ArrowUpRight() {
   return (
@@ -65,8 +87,8 @@ function Layers({ active, children }: { active: number; children: ReactNode[] })
   );
 }
 
-function Spark({ metric, range }: { metric: Metric; range: Range }) {
-  const points = sparkPoints(range);
+function Spark({ timeline, metric, range }: { timeline: Timeline; metric: Metric; range: Range }) {
+  const points = sparkPoints(timeline, range);
   const values = points.map((i) => metric.series[i]);
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -88,16 +110,35 @@ interface Morph {
   headerTop: number;
 }
 
-export function MetricExplorer() {
+/**
+ * Metric cards with a sparkline and the change over the chosen window. A card opens a chart of its metric with the
+ * previous period dashed behind it, a scrubber, and tabs to the other metrics; the card's surface morphs into the panel.
+ */
+export function MetricExplorer({
+  title,
+  subtitle,
+  metrics,
+  endDate,
+  ranges = DEFAULT_RANGES,
+  range: rangeProp,
+  defaultRange,
+  onRangeChange,
+  className,
+}: MetricExplorerProps) {
   const id = useId();
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
-  const [rangeId, setRangeId] = useState<RangeId>("30d");
+  const [chosen, setActive] = useState(0);
+  const [ownRange, setOwnRange] = useState(defaultRange ?? ranges[0].id);
   const [scrub, setScrub] = useState<number | null>(null);
   const [live, setLive] = useState("");
-  const range = RANGES.find((r) => r.id === rangeId)!;
-  const metric = METRICS[active];
+  const rangeId = rangeProp ?? ownRange;
+  const range = ranges.find((r) => r.id === rangeId) ?? ranges[0];
+  const active = Math.max(0, Math.min(chosen, metrics.length - 1));
+  const metric = metrics[active];
+  const end = endDate.getTime();
+  const length = metrics[0]?.series.length ?? 1;
+  const timeline = useMemo(() => timelineOf(new Date(end), length), [end, length]);
 
   const header = useRef<HTMLElement>(null);
   const panelSurface = useRef<HTMLDivElement>(null);
@@ -122,27 +163,28 @@ export function MetricExplorer() {
     setActive(k);
     setScrub(null);
     setOpen(true);
-    setLive(summary(METRICS[k], range));
+    setLive(summary(timeline, metrics[k], range));
   };
 
   const closeChart = () => {
     capture(panelSurface.current);
     setScrub(null);
     setOpen(false);
-    setLive(`Chart closed. ${METRICS.length} metrics shown.`);
+    setLive(`Chart closed. ${metrics.length} metrics shown.`);
   };
 
   const selectMetric = (k: number) => {
     setActive(k);
     setScrub(null);
-    setLive(summary(METRICS[k], range));
+    setLive(summary(timeline, metrics[k], range));
   };
 
-  const selectRange = (id: RangeId) => {
-    const next = RANGES.find((r) => r.id === id)!;
-    setRangeId(id);
+  const selectRange = (id: string) => {
+    const next = ranges.find((r) => r.id === id) ?? range;
+    if (rangeProp === undefined) setOwnRange(id);
+    onRangeChange?.(id);
     setScrub(null);
-    setLive(summary(metric, next));
+    setLive(summary(timeline, metric, next));
   };
 
   // The card's surface and the panel's surface are one shape: after the swap, the new surface
@@ -198,7 +240,7 @@ export function MetricExplorer() {
   useLayoutEffect(() => () => morphing.current?.ticker.stop(), []);
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const n = METRICS.length;
+    const n = metrics.length;
     const next =
       e.key === "ArrowRight"
         ? (active + 1) % n
@@ -223,19 +265,19 @@ export function MetricExplorer() {
   };
 
   return (
-    <section className={styles.root} aria-labelledby={`${id}-title`}>
+    <section className={[styles.root, className].filter(Boolean).join(" ")} aria-labelledby={`${id}-title`}>
       <header ref={header} className={styles.header}>
-        <h2 id={`${id}-title`}>{TITLE}</h2>
-        <p>{SUBTITLE}</p>
+        <h2 id={`${id}-title`}>{title}</h2>
+        {subtitle && <p>{subtitle}</p>}
       </header>
 
-      {open ? (
+      {open && metric ? (
         <div className={styles.panel} onKeyDown={onPanelKeyDown}>
           <div ref={panelSurface} className={styles.surface} aria-hidden="true" />
           <div className={styles.panelBody}>
             <div ref={tablist} className={styles.tabs} role="tablist" aria-label="Metric" onKeyDown={onTabKeyDown}>
               <span ref={highlight} className={styles.tabHighlight} aria-hidden="true" />
-              {METRICS.map((m, k) => (
+              {metrics.map((m, k) => (
                 <button
                   key={m.id}
                   id={`${id}-tab-${m.id}`}
@@ -248,7 +290,7 @@ export function MetricExplorer() {
                   onClick={() => selectMetric(k)}
                 >
                   <span>{m.tab}</span>
-                  <span className={styles.tabValue}>{m.format(m.series[LAST])}</span>
+                  <span className={styles.tabValue}>{m.format(m.series[timeline.last])}</span>
                 </button>
               ))}
             </div>
@@ -260,23 +302,23 @@ export function MetricExplorer() {
               <div className={styles.readout}>
                 <div className={styles.figures}>
                   <h3 className={styles.panelLabel}>
-                    <Layers active={active}>{METRICS.map((m) => m.label)}</Layers>
+                    <Layers active={active}>{metrics.map((m) => m.label)}</Layers>
                   </h3>
                   <p className={styles.panelValue}>
                     <Layers active={active}>
-                      {METRICS.map((m, k) => m.format(m.series[k === active && scrub !== null ? scrub : LAST]))}
+                      {metrics.map((m, k) => m.format(m.series[k === active && scrub !== null ? scrub : timeline.last]))}
                     </Layers>
                   </p>
                   <p className={styles.panelChange}>
                     <Layers active={active}>
-                      {METRICS.map((m, k) => {
+                      {metrics.map((m, k) => {
                         const scrubbed = k === active && scrub !== null;
-                        const change = scrubbed ? compare(m, m.series[scrub], m.series[scrub - range.days]) : windowChange(m, range);
+                        const change = scrubbed ? compare(m, m.series[scrub], m.series[scrub - range.days]) : windowChange(timeline, m, range);
                         return (
                           <Fragment key={m.id}>
                             <Change change={change} counter={k === active && !scrubbed} reduced={reduced} />
                             <span className={styles.muted}>
-                              {scrubbed ? `${dayLabel(scrub)} vs ${dayLabel(scrub - range.days)}` : `vs ${agoLabel(range)}`}
+                              {scrubbed ? `${dayLabel(timeline, scrub)} vs ${dayLabel(timeline, scrub - range.days)}` : `vs ${agoLabel(range)}`}
                             </span>
                           </Fragment>
                         );
@@ -285,7 +327,12 @@ export function MetricExplorer() {
                   </p>
                 </div>
                 <div>
-                  <SegmentedControl label="Chart range" options={RANGE_OPTIONS} value={rangeId} onValueChange={selectRange} reduced={reduced} />
+                  <SegmentedControl
+                    label="Chart range"
+                    options={ranges.map((r) => ({ value: r.id, label: r.label }))}
+                    value={range.id}
+                    onValueChange={selectRange}
+                  />
                 </div>
               </div>
 
@@ -299,40 +346,40 @@ export function MetricExplorer() {
                   Previous period
                 </span>
                 <span className={styles.window}>
-                  <Layers active={RANGES.indexOf(range)}>{RANGES.map(windowLabel)}</Layers>
+                  <Layers active={ranges.indexOf(range)}>{ranges.map((r) => windowLabel(timeline, r))}</Layers>
                 </span>
               </p>
 
-              <MetricChart metric={metric} range={range} scrub={scrub} onScrub={setScrub} reduced={reduced} id={id} />
+              <MetricChart timeline={timeline} metric={metric} range={range} scrub={scrub} onScrub={setScrub} reduced={reduced} id={id} />
 
               <p className={styles.definition}>
-                <Layers active={active}>{METRICS.map((m) => m.definition)}</Layers>
+                <Layers active={active}>{metrics.map((m) => m.definition)}</Layers>
               </p>
             </div>
           </div>
         </div>
       ) : (
         <ul className={styles.grid}>
-          {METRICS.map((m, k) => {
-            const change = windowChange(m, range);
+          {metrics.map((m, k) => {
+            const change = windowChange(timeline, m, range);
             return (
               <li key={m.id} ref={(el) => void (cells.current[k] = el)} className={styles.cell}>
                 <button
                   ref={(el) => void (cards.current[k] = el)}
                   type="button"
                   className={styles.card}
-                  aria-label={`${m.label}: ${m.format(m.series[LAST])}, ${change.words} over ${range.span}. Open chart`}
+                  aria-label={`${m.label}: ${m.format(m.series[timeline.last])}, ${change.words} over ${range.span}. Open chart`}
                   onClick={() => openChart(k)}
                 >
                   <span ref={(el) => void (cardSurfaces.current[k] = el)} className={styles.surface} aria-hidden="true" />
                   <span className={styles.cardBody}>
                     <span className={styles.cardLabel}>{m.label}</span>
-                    <span className={styles.cardValue}>{m.format(m.series[LAST])}</span>
+                    <span className={styles.cardValue}>{m.format(m.series[timeline.last])}</span>
                     <span className={styles.cardChange}>
                       <Change change={change} reduced={reduced} />
                       <span className={styles.muted}>{range.span}</span>
                     </span>
-                    <Spark metric={m} range={range} />
+                    <Spark timeline={timeline} metric={m} range={range} />
                   </span>
                 </button>
               </li>

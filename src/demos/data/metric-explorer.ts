@@ -1,43 +1,13 @@
+import type { Metric } from "@/components/pui/blocks/metric-explorer/metric-explorer";
+
 /**
- * Sample data for the metric explorer: two years of daily values per metric, index 0 = Sep 23, 2024
- * and the last index = Sep 22, 2026 ("today"). Replace the series with daily values from your
- * warehouse or metrics API; the range and comparison math in metric-math.ts stays the same.
+ * The gallery's metrics: two years of daily values per metric, from Sep 23, 2024 to Sep 22, 2026 ("today").
  */
-
-export type MetricId = "mrr" | "accounts" | "activation" | "nrr";
-export type RangeId = "30d" | "90d" | "12m";
-
-export interface Metric {
-  id: MetricId;
-  /** Full name on cards, the readout and in announcements. */
-  label: string;
-  /** Short name on the metric tabs. */
-  tab: string;
-  definition: string;
-  /** "relative" compares as a percentage, "points" as a difference in percentage points. */
-  change: "relative" | "points";
-  /** Smallest axis step the tick format can show without rounding. */
-  tickUnit: number;
-  format: (value: number) => string;
-  formatTick: (value: number, step: number) => string;
-  series: readonly number[];
-}
-
-export interface Range {
-  id: RangeId;
-  label: string;
-  /** Days in the window; the comparison looks this many days back. */
-  days: number;
-  /** Days between scrub points: daily, or weekly for the 12-month view. */
-  step: 1 | 7;
-  /** "30 days", "12 months" */
-  span: string;
-}
 
 export const TITLE = "Growth metrics";
 export const SUBTITLE = "Parcelwise · updated Sep 22, 2026 at 09:00 UTC";
-/** The date of index 0, in UTC. */
-export const FIRST_DAY = Date.UTC(2024, 8, 23);
+/** The day of every series' last value, in UTC. */
+export const END_DATE = new Date(Date.UTC(2026, 8, 22));
 
 const decimalsOf = (step: number) => {
   const s = String(+step.toFixed(6));
@@ -256,8 +226,41 @@ export const METRICS: readonly Metric[] = [
   },
 ];
 
-export const RANGES: readonly Range[] = [
-  { id: "30d", label: "30D", days: 30, step: 1, span: "30 days" },
-  { id: "90d", label: "90D", days: 90, step: 1, span: "90 days" },
-  { id: "12m", label: "12M", days: 364, step: 7, span: "12 months" },
+/* Examples: a support team's two metrics, made from a formula instead of a warehouse, ending a year earlier. */
+
+export const SUPPORT_END_DATE = new Date(Date.UTC(2025, 2, 31));
+
+const DAYS = 730;
+/** A repeatable wobble in [-1, 1] for day i. */
+const jitter = (i: number) => {
+  const x = Math.sin(i * 12.9898) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1;
+};
+const series = (start: number, perDay: number, weekly: number, noise: number, round: (v: number) => number) =>
+  Array.from({ length: DAYS }, (_, i) => round(start + perDay * i + weekly * Math.sin((i / 7) * 2 * Math.PI) + noise * jitter(i)));
+const conversations = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+export const SUPPORT_METRICS: Metric[] = [
+  {
+    id: "resolved",
+    label: "Conversations resolved without a handoff to a second-line specialist",
+    tab: "Resolved",
+    definition: "Closed conversations in all queues where the first agent who replied also closed it, per day.",
+    change: "relative",
+    tickUnit: 1,
+    format: (v) => `${conversations.format(v)} conversations`,
+    formatTick: (v) => conversations.format(v),
+    series: series(1180, 0.9, 60, 45, Math.round),
+  },
+  {
+    id: "csat",
+    label: "CSAT",
+    tab: "CSAT",
+    definition: "Share of rated conversations scored 4 or 5, trailing 14 days.",
+    change: "points",
+    tickUnit: 0.1,
+    format: (v) => `${v.toFixed(1)}%`,
+    formatTick: (v) => `${v.toFixed(1)}%`,
+    series: series(91, -0.004, 0.4, 0.6, (v) => Math.round(v * 10) / 10),
+  },
 ];
