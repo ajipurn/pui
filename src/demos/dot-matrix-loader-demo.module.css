@@ -2,10 +2,7 @@
   --demo-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
   --demo-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
   --demo-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --demo-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
   --demo-rule: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --demo-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --demo-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
   --demo-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
   --demo-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
   --demo-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -37,47 +34,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.ghost {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--demo-edge);
-  color: var(--demo-secondary);
-  font: inherit;
-  font-weight: 500;
-  letter-spacing: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    transform 150ms var(--demo-ease),
-    background-color 150ms var(--demo-ease),
-    color 150ms var(--demo-ease);
-}
-
-.ghost:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ghost:hover {
-    background: var(--demo-hover);
-    color: var(--demo-fg);
-  }
-}
-
-.ghost:focus-visible {
-  outline: 2px solid var(--demo-ring);
-  outline-offset: 2px;
 }
 
 .frame {
@@ -154,7 +110,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ghost,
   .dot {
     transition-duration: 100ms;
   }
