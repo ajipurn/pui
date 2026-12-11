@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import type { StepKind, WorkflowApp, WorkflowCatalogItem } from "./data";
+import { Button } from "../button/button";
+import type { StepKind, WorkflowApp, WorkflowCatalogItem } from "./model";
 import { APP_MARKS, Plus, Search } from "./marks";
 import { Fold } from "./motion";
 import styles from "./ai-workflow.module.css";
@@ -88,9 +89,11 @@ export function AddMenu({ label, items, disabled, onAdd }: { label: string; item
 
   return (
     <>
-      <button
+      <Button
         ref={button}
         type="button"
+        variant="ghost"
+        size="sm"
         className={styles.addButton}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -100,7 +103,7 @@ export function AddMenu({ label, items, disabled, onAdd }: { label: string; item
       >
         <Plus />
         <span className={styles.addLabel}>{label}</span>
-      </button>
+      </Button>
       {open &&
         createPortal(
           <div ref={menu} className={styles.menu} role="dialog" aria-label={label} onKeyDown={onKeyDown}>

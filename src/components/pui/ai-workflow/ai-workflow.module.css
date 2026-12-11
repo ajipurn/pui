@@ -11,11 +11,9 @@
   --aw-hover-soft: color-mix(in oklab, var(--aw-hover) 70%, transparent);
   --aw-fill: light-dark(oklab(0.572 0 0), oklab(0.596 0 0));
   --aw-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --aw-on-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
   --aw-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
   --aw-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
   --aw-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-  --aw-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
   --aw-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
   --aw-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -93,61 +91,17 @@
 }
 
 .runButton {
-  position: relative;
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
   min-width: 96px;
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--aw-fg);
-  border-radius: 10px;
-  background: var(--aw-fg);
-  color: var(--aw-on-fg);
-  font-weight: 500;
-  line-height: 16.8px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 0.15s var(--aw-ease),
-    background 0.15s var(--aw-ease),
-    border-color 0.15s var(--aw-ease),
-    opacity 0.15s var(--aw-ease),
-    box-shadow 0.15s var(--aw-ease);
 }
 
-.runButtonStop {
-  border-color: var(--aw-border);
-  background: var(--aw-surface);
-  color: var(--aw-fg);
-}
-
-.runButton:disabled {
-  opacity: 0.52;
-  cursor: not-allowed;
-}
-
-.runLabel {
-  justify-items: center;
-}
-
-.runPhase {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.runPhase svg {
-  display: block;
-  flex: none;
+.runButton svg {
   width: 12px;
   height: 12px;
   stroke-width: 2.2;
 }
 
-.runButtonStop .runPhase svg {
+.runButtonStop svg {
   width: 10px;
   height: 10px;
   stroke-width: 2.4;
@@ -272,7 +226,9 @@
   min-width: 0;
 }
 
+/* Positioned, so the hidden status text after a long title stays inside the clipped title. */
 .stepTitle {
+  position: relative;
   overflow: hidden;
   font-weight: 500;
   white-space: nowrap;
@@ -380,31 +336,17 @@
   top: 4px;
   right: 4px;
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: var(--pui-control-height-xs);
+  height: var(--pui-control-height-xs);
 }
 
+/* The remove button appears on hover and focus, over the status. */
 .remove {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--aw-muted);
   opacity: 0;
-  cursor: pointer;
-  transition:
-    opacity 0.15s var(--aw-ease),
-    background-color 0.15s var(--aw-ease),
-    color 0.15s var(--aw-ease),
-    transform 0.15s var(--aw-ease);
+  transition: opacity 0.15s var(--aw-ease);
 }
 
 .remove svg {
-  display: block;
   width: 14px;
   height: 14px;
   stroke-width: 1.75;
@@ -430,11 +372,6 @@
   .row:has(.remove):hover .status {
     opacity: 0;
   }
-
-  .remove:hover {
-    background: var(--aw-hover);
-    color: var(--aw-fg);
-  }
 }
 
 @media (hover: none) {
@@ -447,50 +384,10 @@
   }
 }
 
-/* Branch path tabs */
+/* Branch path picker */
 .tabs {
-  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
   padding: 2px 8px 2px 34px;
-}
-
-.tab {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--aw-muted);
-  line-height: 16px;
-  cursor: pointer;
-  transition: color 0.15s var(--aw-ease);
-}
-
-.tab[data-selected] {
-  color: var(--aw-fg);
-}
-
-.tabHighlight {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: 6px;
-  background: var(--aw-hover);
-  box-shadow: inset 0 0 0 1px var(--aw-border-subtle);
-  pointer-events: none;
-  transition:
-    transform 0.3s cubic-bezier(0.25, 1, 0.5, 1),
-    width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.tabLabel {
-  position: relative;
-  white-space: nowrap;
 }
 
 .pathSwap {
@@ -617,28 +514,10 @@
 }
 
 .retry {
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 8px;
-  border: 1px solid var(--aw-border);
-  border-radius: 8px;
-  background: var(--aw-surface);
-  color: var(--aw-fg);
-  font-weight: 500;
-  line-height: 16.8px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background 0.15s var(--aw-ease),
-    box-shadow 0.15s var(--aw-ease);
 }
 
 .retry svg {
-  display: block;
   width: 12px;
   height: 12px;
   stroke-width: 2.2;
@@ -710,40 +589,18 @@
 }
 
 .addButton {
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px 0 8px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--aw-secondary);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s var(--aw-ease),
-    color 0.15s var(--aw-ease),
-    opacity 0.15s var(--aw-ease);
 }
 
 .addButton svg {
-  display: block;
-  flex: none;
   width: 14px;
   height: 14px;
   stroke-width: 1.75;
 }
 
 .addButton[data-state="open"] {
-  background: var(--aw-hover);
-  color: var(--aw-fg);
-}
-
-.addButton:disabled {
-  opacity: 0.4;
-  cursor: default;
+  background: var(--pui-surface-muted);
+  color: var(--pui-foreground);
 }
 
 .addLabel {
@@ -753,27 +610,12 @@
 }
 
 @media (hover: hover) {
-  .addButton:not(:disabled):hover {
-    background: var(--aw-hover-soft);
-    color: var(--aw-fg);
-  }
-
   .triggerOption:hover {
     background: var(--aw-hover-soft);
   }
-
-  .retry:hover {
-    background: var(--aw-hover);
-    box-shadow: 0 1px 2px var(--aw-shadow);
-  }
-
-  .runButton:not(:disabled):hover {
-    opacity: 0.91;
-    box-shadow: 0 1px 2px var(--aw-shadow);
-  }
 }
 
-:is(.runButton, .remove, .tab, .retry, .addButton, .triggerOption):focus-visible {
+.triggerOption:focus-visible {
   outline: 2px solid var(--aw-ring);
   outline-offset: 2px;
 }
@@ -1064,7 +906,6 @@
     padding-top: 4px;
   }
 
-  .summarySuffix,
   .triggerDetail {
     display: none;
   }

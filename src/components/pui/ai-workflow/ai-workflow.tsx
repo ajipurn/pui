@@ -1,56 +1,54 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Button, IconButton } from "../button/button";
+import { SegmentedControl } from "../segmented-control/segmented-control";
 import { AddMenu } from "./add-menu";
-import {
-  workflowSampleCatalog,
-  workflowSampleSteps,
-  type StepKind,
-  type WorkflowApp,
-  type WorkflowCatalogItem,
-  type WorkflowOutput,
-  type WorkflowStep,
-} from "./data";
 import { APP_MARKS, Check, CircleAlert, Play, RotateCcw, Spinner, Square, X } from "./marks";
+import type { RunStatus, StepKind, StepRun, StepStatus, WorkflowApp, WorkflowCatalogItem, WorkflowOutput, WorkflowRun, WorkflowStep } from "./model";
 import { Fold, Stream, Swap, cx, prefersReducedMotion } from "./motion";
 import styles from "./ai-workflow.module.css";
 
-export { workflowSampleCatalog, workflowSampleSteps, workflowFailingSteps } from "./data";
-export type { WorkflowApp, WorkflowCatalogItem, WorkflowOutput, WorkflowPath, WorkflowStep } from "./data";
-
-type RunResult = { status: "passed" | "failed"; durationMs: number; outputs: Record<string, WorkflowOutput>; failedStepId?: string };
+export type {
+  AppId,
+  RunStatus,
+  StepKind,
+  StepRun,
+  StepStatus,
+  WorkflowApp,
+  WorkflowCatalogItem,
+  WorkflowOutput,
+  WorkflowPath,
+  WorkflowRun,
+  WorkflowStep,
+} from "./model";
 
 export interface AiWorkflowProps {
-  title?: string;
+  title: string;
   description?: string;
+  /** The flow, when the app owns it. */
   steps?: WorkflowStep[];
+  /** The first flow, when the card owns it. */
   defaultSteps?: WorkflowStep[];
+  /** Called with the whole flow after the user adds or removes a step. */
   onStepsChange?: (steps: WorkflowStep[]) => void;
+  /** What the add menu and the empty state offer. */
   catalog?: WorkflowCatalogItem[];
-  onRunStep?: (step: WorkflowStep, context: { signal: AbortSignal; previous: Record<string, WorkflowOutput>; attempt: number }) => Promise<WorkflowOutput | void>;
-  onRunComplete?: (result: RunResult) => void;
+  /** The current test run. The card animates each step as its status changes. */
+  run?: WorkflowRun;
+  /** Test run and Run again. The button shows only with this. */
+  onRun?: () => void;
+  /** Stop, while a run is in progress. */
+  onStop?: () => void;
+  /** Retry on a failed step. */
+  onRetry?: (step: WorkflowStep) => void;
   loading?: boolean;
-  autoPlay?: boolean;
   editable?: boolean;
   className?: string;
 }
 
-type StepStatus = "idle" | "running" | "done" | "error" | "skipped";
-type StepRun = { status: StepStatus; ms?: number; output?: WorkflowOutput; error?: string };
-type RunPhase = "idle" | "running" | "passed" | "failed" | "stopped";
-type RunState = {
-  phase: RunPhase;
-  steps: Record<string, StepRun>;
-  /** The step whose incoming connector the dot is travelling down. */
-  travel: string | null;
-  totalMs: number;
-  failedId?: string;
-};
-
-const IDLE: RunState = { phase: "idle", steps: {}, travel: null, totalMs: 0 };
+const IDLE_RUN: WorkflowRun = { status: "idle", steps: {} };
 const KIND_LABEL: Record<StepKind, string> = { trigger: "Trigger", ai: "AI step", action: "Action", branch: "Branch" };
-const PAUSE_MS = 120;
+/** How long the dot takes down a connector before the step it reaches shows as running. */
 const TRAVEL_MS = 240;
-const AUTOPLAY_DELAY = 600;
-const AUTOPLAY_REPEAT = 4100;
 
 const formatMs = (ms: number) => (ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`);
 const appOf = (app: WorkflowApp) => (typeof app === "string" ? APP_MARKS[app] : app);
@@ -59,14 +57,12 @@ function countSteps(steps: WorkflowStep[]): number {
   return steps.reduce((n, s) => n + 1 + (s.paths?.reduce((m, p) => m + countSteps(p.steps), 0) ?? 0), 0);
 }
 
-function wait(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => {
-      clearTimeout(t);
-      reject(signal.reason);
-    });
-  });
+function findStep(steps: WorkflowStep[], id: string): WorkflowStep | undefined {
+  for (const s of steps) {
+    if (s.id === id) return s;
+    const hit = s.paths && findStep(s.paths.flatMap((p) => p.steps), id);
+    if (hit) return hit;
+  }
 }
 
 /** What the live region says when a step finishes. */
@@ -89,180 +85,86 @@ function summarize(output: WorkflowOutput | undefined, pathLabel: (id: string) =
   }
 }
 
+const totalMs = (run: WorkflowRun) => Object.values(run.steps).reduce((ms, r) => ms + (r.status === "done" ? (r.durationMs ?? 0) : 0), 0);
+
+/** What changed between two runs, for the live region: the run starting or ending, a step finishing or failing. */
+function announce(before: WorkflowRun, after: WorkflowRun, steps: WorkflowStep[], pathLabel: (id: string) => string): string | null {
+  if (after.status !== before.status) {
+    if (after.status === "running") return before.status === "failed" ? "Retrying the failed step." : "Test run started.";
+    if (after.status === "passed") return `Test run passed in ${formatMs(totalMs(after))}.`;
+    if (after.status === "stopped") return "Test run stopped.";
+  }
+  for (const [id, r] of Object.entries(after.steps)) {
+    if (before.steps[id]?.status === r.status) continue;
+    const title = findStep(steps, id)?.title ?? id;
+    if (r.status === "done") return `${title}: ${summarize(r.output, pathLabel)}`;
+    if (r.status === "error") return `${title} failed. ${r.error ?? ""}`.trim();
+  }
+  return null;
+}
+
+/** The step that just started running, when it has a connector above it for the dot to travel down. */
+function startedStep(before: WorkflowRun, after: WorkflowRun, firstId: string | undefined) {
+  for (const [id, r] of Object.entries(after.steps)) if (r.status === "running" && before.steps[id]?.status !== "running" && id !== firstId) return id;
+  return null;
+}
+
 export function AiWorkflow({
-  title = "Escalate urgent support email",
-  description = "Runs on every new email to support@northwind.dev",
+  title,
+  description,
   steps: controlled,
   defaultSteps,
   onStepsChange,
-  catalog = workflowSampleCatalog,
-  onRunStep,
-  onRunComplete,
+  catalog = [],
+  run = IDLE_RUN,
+  onRun,
+  onStop,
+  onRetry,
   loading = false,
-  autoPlay = true,
   editable = true,
   className,
 }: AiWorkflowProps) {
-  const [inner, setInner] = useState<WorkflowStep[]>(() => defaultSteps ?? workflowSampleSteps);
+  const [inner, setInner] = useState<WorkflowStep[]>(() => defaultSteps ?? []);
   const steps = controlled ?? inner;
-  const [run, setRun] = useState<RunState>(IDLE);
   const [paths, setPaths] = useState<Record<string, string>>({});
   const [live, setLive] = useState("");
-  const root = useRef<HTMLElement>(null);
-  const abort = useRef<AbortController | null>(null);
-  const autoplay = useRef({ off: !autoPlay, visible: false, timer: 0 });
-  const latest = useRef({ steps, run });
-  latest.current = { steps, run };
-  const simulated = !onRunStep;
-  const ids = useRef(0);
-  /** Attempts per step in the current run; a simulated failure only fails attempt one. */
-  const attemptsRef = useRef<Record<string, number>>({});
-
-  const setSteps = (next: WorkflowStep[]) => {
-    if (controlled === undefined) setInner(next);
-    onStepsChange?.(next);
-    // An edited flow no longer matches the last outcome, so the footer goes back to the step count.
-    setRun((r) => (r.phase === "passed" || r.phase === "failed" || r.phase === "stopped" ? { ...r, phase: "idle" } : r));
-  };
+  /** An edit after a run ends puts the footer back on the step count until the next run. */
+  const [edited, setEdited] = useState(false);
+  /** The step whose incoming connector the dot is travelling down; it shows as idle until the dot arrives. */
+  const [travel, setTravel] = useState<string | null>(null);
+  const [seen, setSeen] = useState(run);
 
   const branch = steps.at(-1)?.paths ? steps.at(-1)! : null;
   const pathOf = (b: WorkflowStep) => paths[b.id] ?? b.paths![0].id;
   const pathLabel = (id: string) => branch?.paths?.find((p) => p.id === id)?.label ?? id;
 
-  /** Runs from `start` (a step id) or from the top. Each step: dot travels in, step runs, output opens. */
-  const execute = async (resume?: { from: string; state: RunState }) => {
-    abort.current?.abort();
-    const ctrl = new AbortController();
-    abort.current = ctrl;
-    const { signal } = ctrl;
-    const flow = latest.current.steps;
-    let state: RunState = resume ? { ...resume.state, phase: "running", failedId: undefined } : { phase: "running", steps: {}, travel: null, totalMs: 0 };
-    const commit = (patch: Partial<RunState>) => setRun((state = { ...state, ...patch }));
-    const mark = (id: string, r: StepRun) => commit({ steps: { ...state.steps, [id]: r } });
-    commit({});
-    setLive(resume ? "Retrying the failed step." : `Test run started.${simulated ? " Simulated, nothing is sent." : ""}`);
-    const outputs: Record<string, WorkflowOutput> = {};
-    for (const [id, r] of Object.entries(state.steps)) if (r.output) outputs[id] = r.output;
-    const attempts = attemptsRef.current;
-
-    // The executed order: top-level steps, then the chosen path's steps once the branch decides.
-    const queue = [...flow];
-    let started = !resume;
-    let first = true;
-    try {
-      while (queue.length) {
-        const step = queue.shift()!;
-        if (!started) {
-          if (step.id !== resume!.from) {
-            if (step.paths) queue.push(...(step.paths.find((p) => p.id === (state.steps[step.id]?.output as { pathId?: string } | undefined)?.pathId)?.steps ?? []));
-            continue;
-          }
-          started = true;
-        }
-        if (!(first && !resume)) {
-          if (!resume || !first) await wait(PAUSE_MS, signal);
-          commit({ travel: step.id });
-          await wait(prefersReducedMotion() ? 0 : TRAVEL_MS, signal);
-        }
-        first = false;
-        mark(step.id, { status: "running" });
-        commit({ travel: null });
-        const attempt = (attempts[step.id] = (attempts[step.id] ?? 0) + 1);
-        const t0 = performance.now();
-        let output: WorkflowOutput | undefined;
-        try {
-          if (onRunStep) output = (await onRunStep(step, { signal, previous: { ...outputs }, attempt })) ?? undefined;
-          else {
-            await wait(step.durationMs ?? 400, signal);
-            if (step.error && attempt === 1) throw new Error(step.error);
-            output = step.output;
-          }
-        } catch (e) {
-          if (signal.aborted) throw e;
-          const message = e instanceof Error ? e.message : String(e);
-          mark(step.id, { status: "error", error: message, ms: performance.now() - t0 });
-          commit({ phase: "failed", failedId: step.id });
-          setLive(`${step.title} failed. ${message}`);
-          onRunComplete?.({ status: "failed", durationMs: state.totalMs, outputs, failedStepId: step.id });
-          return;
-        }
-        const ms = performance.now() - t0;
-        if (output) outputs[step.id] = output;
-        mark(step.id, { status: "done", ms, output });
-        commit({ totalMs: state.totalMs + ms });
-        setLive(`${step.title}: ${summarize(output, pathLabel)}`);
-        if (step.paths) {
-          const chosen = output?.type === "route" ? output.pathId : step.paths[0].id;
-          setPaths((p) => ({ ...p, [step.id]: chosen }));
-          const skipped = Object.fromEntries(step.paths.filter((p) => p.id !== chosen).flatMap((p) => p.steps.map((s) => [s.id, { status: "skipped" as const }])));
-          commit({ steps: { ...state.steps, ...skipped } });
-          queue.push(...(step.paths.find((p) => p.id === chosen)?.steps ?? []));
-        }
-      }
-    } catch {
-      return;
+  // A new run from the app: announce what changed, start the dot toward a step that just began, and follow a branch's decision.
+  if (seen !== run) {
+    setSeen(run);
+    setEdited(false);
+    const said = announce(seen, run, steps, pathLabel);
+    if (said) setLive(said);
+    const started = prefersReducedMotion() ? null : startedStep(seen, run, steps[0]?.id);
+    if (started) setTravel(started);
+    if (branch) {
+      const route = run.steps[branch.id]?.output;
+      if (route?.type === "route" && seen.steps[branch.id]?.output !== route && paths[branch.id] !== route.pathId) setPaths((p) => ({ ...p, [branch.id]: route.pathId }));
     }
-    commit({ phase: "passed", travel: null });
-    setLive(`Test run passed in ${formatMs(state.totalMs)}.${simulated ? " Simulated, nothing was sent." : ""}`);
-    onRunComplete?.({ status: "passed", durationMs: state.totalMs, outputs });
-  };
-  const start = () => {
-    attemptsRef.current = {};
-    void execute();
-  };
-  const stop = () => {
-    abort.current?.abort();
-    abort.current = null;
-    setRun((r) => ({
-      ...r,
-      phase: "stopped",
-      travel: null,
-      steps: Object.fromEntries(Object.entries(r.steps).filter(([, s]) => s.status !== "running")),
-    }));
-    setLive("Test run stopped. Nothing was sent.");
-  };
-  const retry = (id: string) => void execute({ from: id, state: latest.current.run });
-
-  // Autoplay: only while the card is on screen, until someone presses or types inside it.
+  }
   useEffect(() => {
-    const a = autoplay.current;
-    a.off = !autoPlay;
-    const el = root.current;
-    if (!el || !autoPlay) return;
-    const io = new IntersectionObserver(([e]) => {
-      a.visible = e.isIntersecting;
-      schedule(AUTOPLAY_DELAY);
-    });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      clearTimeout(a.timer);
-    };
-  }, [autoPlay]);
-  const schedule = (ms: number) => {
-    const a = autoplay.current;
-    clearTimeout(a.timer);
-    if (a.off || !a.visible || loading || latest.current.steps.length === 0) return;
-    if (latest.current.run.phase === "running") return;
-    a.timer = window.setTimeout(() => {
-      if (!a.off && a.visible && latest.current.run.phase !== "running") start();
-    }, ms);
-  };
-  useEffect(() => {
-    if (run.phase === "passed" || run.phase === "failed") schedule(AUTOPLAY_REPEAT);
-  }, [run.phase]);
-  const stopAutoplay = () => {
-    autoplay.current.off = true;
-    clearTimeout(autoplay.current.timer);
-  };
+    if (!travel) return;
+    const timer = setTimeout(() => setTravel(null), TRAVEL_MS);
+    return () => clearTimeout(timer);
+  }, [travel]);
 
-  useEffect(() => () => abort.current?.abort(), []);
-
-  const running = run.phase === "running";
-  const disabled = loading || steps.length === 0;
+  const setSteps = (next: WorkflowStep[]) => {
+    if (controlled === undefined) setInner(next);
+    onStepsChange?.(next);
+    setEdited(true);
+  };
 
   const add = (item: WorkflowCatalogItem) => {
-    const step: WorkflowStep = { ...item, id: `step-${Date.now().toString(36)}-${++ids.current}` };
+    const step: WorkflowStep = { ...item, id: `step-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}` };
     if (steps.length === 0) {
       setSteps([step]);
       setLive(`Added ${step.title}.`);
@@ -281,20 +183,19 @@ export function AiWorkflow({
   const remove = (id: string) => {
     const drop = (list: WorkflowStep[]): WorkflowStep[] =>
       list.filter((s) => s.id !== id).map((s) => (s.paths ? { ...s, paths: s.paths.map((p) => ({ ...p, steps: drop(p.steps) })) } : s));
-    const found = (function find(list: WorkflowStep[]): WorkflowStep | undefined {
-      for (const s of list) {
-        if (s.id === id) return s;
-        const inner = s.paths?.flatMap((p) => p.steps);
-        const hit = inner && find(inner);
-        if (hit) return hit;
-      }
-    })(steps);
+    const found = findStep(steps, id);
     setSteps(drop(steps));
     if (found) setLive(`Removed ${found.title}.`);
   };
 
+  const running = run.status === "running";
+  /** After an edit, a finished run no longer describes the flow. */
+  const status: RunStatus = edited && !running ? "idle" : run.status;
+  const failedId = Object.entries(run.steps).find(([, r]) => r.status === "error")?.[0];
+  const disabled = loading || steps.length === 0;
+
   const count = countSteps(steps);
-  const runLabel = running ? "stop" : run.phase === "passed" || run.phase === "failed" ? "again" : "test";
+  const runLabel = running ? "stop" : status === "passed" || status === "failed" ? "again" : "test";
   const summary: { id: string; node: ReactNode } = loading
     ? { id: "loading", node: <span className={styles.summaryText}>Loading steps</span> }
     : steps.length === 0
@@ -309,7 +210,7 @@ export function AiWorkflow({
               </>
             ),
           }
-        : run.phase === "passed"
+        : status === "passed"
           ? {
               id: "passed",
               node: (
@@ -318,13 +219,12 @@ export function AiWorkflow({
                     <Check />
                   </span>
                   <span className={styles.summaryText}>
-                    Passed in <span className={styles.tabular}>{formatMs(run.totalMs)}</span>
-                    {simulated && <span className={styles.summarySuffix}>, simulated, nothing was sent</span>}
+                    Passed in <span className={styles.tabular}>{formatMs(totalMs(run))}</span>
                   </span>
                 </>
               ),
             }
-          : run.phase === "failed"
+          : status === "failed"
             ? {
                 id: "failed",
                 node: (
@@ -332,11 +232,11 @@ export function AiWorkflow({
                     <span className={cx(styles.summaryIcon, styles.bad)}>
                       <CircleAlert />
                     </span>
-                    <span className={styles.summaryText}>Failed at {findTitle(steps, run.failedId)}</span>
+                    <span className={styles.summaryText}>Failed at {failedId ? findStep(steps, failedId)?.title : ""}</span>
                   </>
                 ),
               }
-            : run.phase === "stopped"
+            : status === "stopped"
               ? {
                   id: "stopped",
                   node: (
@@ -344,10 +244,7 @@ export function AiWorkflow({
                       <span className={styles.summaryIcon}>
                         <Square />
                       </span>
-                      <span className={styles.summaryText}>
-                        Stopped
-                        {simulated && <span className={styles.summarySuffix}>, nothing was sent</span>}
-                      </span>
+                      <span className={styles.summaryText}>Stopped</span>
                     </>
                   ),
                 }
@@ -356,7 +253,6 @@ export function AiWorkflow({
                 node: (
                   <span className={styles.summaryText}>
                     <span className={styles.tabular}>{count}</span> {count === 1 ? "step" : "steps"}
-                    {simulated && <span className={styles.summarySuffix}>, test runs are simulated</span>}
                   </span>
                 ),
               };
@@ -373,17 +269,21 @@ export function AiWorkflow({
             head={nested || i > 0}
             tail={i < list.length - 1 || !!step.paths}
             run={run.steps[step.id]}
-            travelling={run.travel === step.id}
+            travelling={travel === step.id}
             removable={editable && !running && step.kind !== "trigger"}
             onRemove={() => remove(step.id)}
-            onRetry={() => retry(step.id)}
+            onRetry={onRetry && (() => onRetry(step))}
             tabs={
               step.paths ? (
-                <PathTabs
-                  step={step}
-                  selected={pathOf(step)}
-                  onSelect={(id) => setPaths((p) => ({ ...p, [step.id]: id }))}
-                />
+                <div className={styles.tabs}>
+                  <SegmentedControl
+                    size="xs"
+                    label={`Paths for ${step.title}`}
+                    options={step.paths.map((path) => ({ value: path.id, label: path.label }))}
+                    value={pathOf(step)}
+                    onValueChange={(id) => setPaths((p) => ({ ...p, [step.id]: id }))}
+                  />
+                </div>
               ) : null
             }
           />
@@ -405,32 +305,25 @@ export function AiWorkflow({
   );
 
   return (
-    <section
-      ref={root}
-      className={cx(styles.root, className)}
-      aria-label={title}
-      aria-busy={running || loading || undefined}
-      onPointerDownCapture={stopAutoplay}
-      onKeyDownCapture={stopAutoplay}
-    >
+    <section className={cx(styles.root, className)} aria-label={title} aria-busy={running || loading || undefined}>
       <header className={styles.header}>
         <div className={styles.headText}>
           <h3 className={styles.title}>{title}</h3>
           {description && <p className={styles.description}>{description}</p>}
         </div>
-        <button
-          type="button"
-          className={cx(styles.runButton, running && styles.runButtonStop)}
-          disabled={disabled}
-          onClick={() => (running ? stop() : start())}
-        >
-          <Swap id={runLabel} className={styles.runLabel}>
-            <span className={styles.runPhase}>
-              {runLabel === "stop" ? <Square /> : runLabel === "again" ? <RotateCcw /> : <Play />}
-              {runLabel === "stop" ? "Stop" : runLabel === "again" ? "Run again" : "Test run"}
-            </span>
-          </Swap>
-        </button>
+        {onRun && (
+          <Button
+            type="button"
+            variant={running ? "secondary" : "primary"}
+            size="sm"
+            className={cx(styles.runButton, running && styles.runButtonStop)}
+            disabled={disabled || (running && !onStop)}
+            onClick={() => (running ? onStop?.() : onRun())}
+          >
+            {runLabel === "stop" ? <Square /> : runLabel === "again" ? <RotateCcw /> : <Play />}
+            {runLabel === "stop" ? "Stop" : runLabel === "again" ? "Run again" : "Test run"}
+          </Button>
+        )}
       </header>
       <div className={styles.canvas}>
         {loading ? (
@@ -489,17 +382,6 @@ export function AiWorkflow({
   );
 }
 
-function findTitle(steps: WorkflowStep[], id?: string): string {
-  for (const s of steps) {
-    if (s.id === id) return s.title;
-    for (const p of s.paths ?? []) {
-      const t = findTitle(p.steps, id);
-      if (t) return t;
-    }
-  }
-  return "";
-}
-
 interface StepProps {
   step: WorkflowStep;
   head: boolean;
@@ -508,16 +390,17 @@ interface StepProps {
   travelling: boolean;
   removable: boolean;
   onRemove: () => void;
-  onRetry: () => void;
+  onRetry?: () => void;
   tabs: ReactNode;
 }
 
-function Step({ step, head, tail, run, travelling, removable, onRemove, onRetry, tabs }: StepProps) {
+function Step({ step, head, tail, run: given, travelling, removable, onRemove, onRetry, tabs }: StepProps) {
   const app = appOf(step.app);
+  const run: StepRun | undefined = travelling ? undefined : given;
   const status: StepStatus = run?.status ?? "idle";
   const started = status !== "idle" && status !== "skipped";
   const statusText =
-    status === "running" ? "Running" : status === "done" ? `Done in ${formatMs(run!.ms!)}` : status === "error" ? "Failed" : status === "skipped" ? "Skipped" : KIND_LABEL[step.kind];
+    status === "running" ? "Running" : status === "done" ? `Done in ${formatMs(run?.durationMs ?? 0)}` : status === "error" ? "Failed" : status === "skipped" ? "Skipped" : KIND_LABEL[step.kind];
   const fill = (on: boolean) => (on ? "done" : "idle");
   const showOutput = (status === "done" && run?.output && run.output.type !== "route") || status === "error";
   return (
@@ -554,7 +437,7 @@ function Step({ step, head, tail, run, travelling, removable, onRemove, onRetry,
               </p>
             </div>
             <span className={styles.status} aria-hidden="true">
-              <Swap id={status === "done" ? `done:${formatMs(run!.ms!)}` : status} className={styles.statusSwap} itemClassName={styles.statusInner}>
+              <Swap id={status === "done" ? `done:${formatMs(run?.durationMs ?? 0)}` : status} className={styles.statusSwap} itemClassName={styles.statusInner}>
                 <span className={styles.statusContent} data-status={status}>
                   {status === "running" ? (
                     <>
@@ -564,7 +447,7 @@ function Step({ step, head, tail, run, travelling, removable, onRemove, onRetry,
                   ) : status === "done" ? (
                     <>
                       <Check className={styles.ok} />
-                      <span className={styles.tabular}>{formatMs(run!.ms!)}</span>
+                      <span className={styles.tabular}>{formatMs(run?.durationMs ?? 0)}</span>
                     </>
                   ) : status === "error" ? (
                     <>
@@ -579,9 +462,9 @@ function Step({ step, head, tail, run, travelling, removable, onRemove, onRetry,
             </span>
             <span className={styles.removeSlot}>
               {removable && (
-                <button type="button" className={styles.remove} aria-label={`Remove ${step.title}`} onClick={onRemove}>
+                <IconButton type="button" variant="ghost" size="xs" className={styles.remove} aria-label={`Remove ${step.title}`} onClick={onRemove}>
                   <X />
-                </button>
+                </IconButton>
               )}
             </span>
           </div>
@@ -590,10 +473,12 @@ function Step({ step, head, tail, run, travelling, removable, onRemove, onRetry,
             {status === "error" ? (
               <div className={cx(styles.output, styles.errorOut)}>
                 <p className={styles.errorText}>{run?.error}</p>
-                <button type="button" className={styles.retry} aria-label={`Retry ${step.title}`} onClick={onRetry}>
-                  <RotateCcw />
-                  Retry
-                </button>
+                {onRetry && (
+                  <Button type="button" variant="secondary" size="xs" className={styles.retry} aria-label={`Retry ${step.title}`} onClick={onRetry}>
+                    <RotateCcw />
+                    Retry
+                  </Button>
+                )}
               </div>
             ) : run?.output ? (
               <Output output={run.output} />
@@ -661,55 +546,4 @@ function Output({ output }: { output: WorkflowOutput }) {
     default:
       return null;
   }
-}
-
-/** Branch paths as a radio group with roving focus; the highlight slides between tabs. */
-function PathTabs({ step, selected, onSelect }: { step: WorkflowStep; selected: string; onSelect: (id: string) => void }) {
-  const list = step.paths!;
-  const track = useRef<HTMLDivElement>(null);
-  const hl = useRef<HTMLSpanElement>(null);
-  const placed = useRef(false);
-  useEffect(() => {
-    const el = track.current?.querySelector<HTMLElement>(`[data-path="${selected}"]`);
-    const h = hl.current;
-    if (!el || !h) return;
-    if (!placed.current) h.style.transition = "none";
-    h.style.width = `${el.offsetWidth}px`;
-    h.style.height = `${el.offsetHeight}px`;
-    h.style.transform = `translate(${el.offsetLeft}px, ${el.offsetTop}px)`;
-    if (!placed.current) {
-      void h.offsetWidth;
-      h.style.transition = "";
-      placed.current = true;
-    }
-  });
-  const onKeyDown = (e: KeyboardEvent) => {
-    const i = list.findIndex((p) => p.id === selected);
-    const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    const p = list[(next + list.length) % list.length];
-    onSelect(p.id);
-    track.current?.querySelector<HTMLElement>(`[data-path="${p.id}"]`)?.focus();
-  };
-  return (
-    <div ref={track} className={styles.tabs} role="radiogroup" aria-label={`Paths for ${step.title}`} onKeyDown={onKeyDown}>
-      <span ref={hl} className={styles.tabHighlight} aria-hidden="true" />
-      {list.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          role="radio"
-          aria-checked={p.id === selected}
-          tabIndex={p.id === selected ? 0 : -1}
-          className={styles.tab}
-          data-selected={p.id === selected || undefined}
-          data-path={p.id}
-          onClick={() => onSelect(p.id)}
-        >
-          <span className={styles.tabLabel}>{p.label}</span>
-        </button>
-      ))}
-    </div>
-  );
 }
