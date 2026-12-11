@@ -119,9 +119,7 @@ export function SettingsPopover({ settings, onChange, models, reindexCount, need
                   <Switch aria-label="Reranking" checked={settings.rerank} onCheckedChange={(rerank) => onChange({ rerank })} />
                 </label>
               </div>
-              <div className={parts.field}>
-                <Select label="Embedding model" size="sm" value={settings.embeddingModel} options={models} onValueChange={(embeddingModel) => onChange({ embeddingModel })} />
-              </div>
+              <Select rootClassName={parts.field} label="Embedding model" size="sm" value={settings.embeddingModel} options={models} onValueChange={(embeddingModel) => onChange({ embeddingModel })} />
               <Collapse open={showPrompt} className={parts.collapse}>
                 <div className={parts.reindex}>
                   <p>
