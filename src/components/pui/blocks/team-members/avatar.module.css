@@ -42,3 +42,9 @@
 .online {
   background: var(--tm-online);
 }
+
+.initials {
+  color: var(--tm-fg-2);
+  font-size: 12px;
+  line-height: 1;
+}

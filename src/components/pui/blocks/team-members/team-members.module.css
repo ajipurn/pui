@@ -159,7 +159,8 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--tm-border);
-  border-radius: 14px;
+  /* Sized and rounded like pui's sm controls beside it, so the row lines up. */
+  border-radius: calc(var(--pui-radius-control) - 2px);
   background: var(--tm-surface);
   cursor: text;
   transition:
@@ -182,8 +183,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  min-height: 34px;
-  padding: 3px 4px;
+  min-height: calc(var(--pui-control-height-sm) - 2px);
+  padding: 2px 4px;
 }
 
 .draft {
@@ -281,6 +282,11 @@
   display: flex;
   flex: 0 0 auto;
   gap: 8px;
+}
+
+/* The invite row's role: pui's Select, at a width that fits the longest role. */
+.inviteRole {
+  width: 128px;
 }
 
 .messageSlot {
@@ -480,12 +486,6 @@
 
 .spacer {
   display: block;
-}
-
-.iconButton {
-  width: 32px;
-  padding: 0;
-  color: var(--tm-muted);
 }
 
 .confirm {

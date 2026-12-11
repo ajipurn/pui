@@ -22,8 +22,6 @@ export function springEase(omega: number) {
 export const SPRING = springEase(17);
 /** Rows opening and a view rising into place: a touch softer. */
 export const ENTER = springEase(16);
-/** The spinner popping in. */
-export const POP = springEase(20);
 /** A sent address flying from its chip into the pending list. */
 export const FLIGHT = springEase(11);
 

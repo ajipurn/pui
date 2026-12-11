@@ -20,12 +20,6 @@ const Svg = ({ size, stroke = 2, children }: IconProps & { children: ReactNode }
   </svg>
 );
 
-export const ChevronDown = () => (
-  <Svg size={14} stroke={1.75}>
-    <path d="m6 9 6 6 6-6" />
-  </Svg>
-);
-
 export const Check = ({ size = 16 }: { size?: number }) => (
   <Svg size={size}>
     <path d="M20 6 9 17l-5-5" />
@@ -44,13 +38,6 @@ export const UserMinus = () => (
     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
     <circle cx="9" cy="7" r="4" />
     <line x1="22" x2="16" y1="11" y2="11" />
-  </Svg>
-);
-
-export const Search = () => (
-  <Svg size={18}>
-    <path d="m21 21-4.34-4.34" />
-    <circle cx="11" cy="11" r="8" />
   </Svg>
 );
 

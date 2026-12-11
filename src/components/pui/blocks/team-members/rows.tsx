@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { Button, IconButton } from "../../button/button";
+import { Select } from "../../select/select";
 import { Avatar } from "./avatar";
-import { Button } from "./button";
 import { Check, UserMinus } from "./icons";
+import { initials, roleLabel, type Invite, type Member, type RoleOption } from "./model";
 import { EASE_OUT, FLIGHT } from "./motion";
 import { PresenceRow } from "./presence";
-import { RoleSelect } from "./role-select";
 import { TextSwap, useSwap } from "./swap";
-import { WORKSPACE, initials, roleLabel, type Invite, type Member, type Role } from "./team-data";
 import styles from "./team-members.module.css";
 
 const CONFIRM_SWAP = { settle: "spring" } as const;
@@ -21,9 +21,13 @@ interface Presence {
 
 interface MemberRowProps extends Presence {
   member: Member;
+  /** The role to show: the member's own, or one picked while its change is pending. */
+  role: string;
+  roles: RoleOption[];
+  workspace: string;
   confirming: boolean;
-  layerClass: string;
-  onRoleChange: (role: Role) => void;
+  removing: boolean;
+  onRoleChange: (role: string) => void;
   onAskRemove: () => void;
   onCancel: () => void;
   onConfirm: () => void;
@@ -33,7 +37,7 @@ interface MemberRowProps extends Presence {
  * A member: avatar, name and email, last active, role and remove. Remove swaps the row in place for a
  * confirmation (Cancel takes focus); Escape or Cancel swaps back and returns focus to the remove button.
  */
-export function MemberRow({ member, confirming, layerClass, onRoleChange, onAskRemove, onCancel, onConfirm, ...presence }: MemberRowProps) {
+export function MemberRow({ member, role, roles, workspace, confirming, removing, onRoleChange, onAskRemove, onCancel, onConfirm, ...presence }: MemberRowProps) {
   const body = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const remove = useRef<HTMLButtonElement>(null);
@@ -71,13 +75,13 @@ export function MemberRow({ member, confirming, layerClass, onRoleChange, onAskR
               <div key="confirm" data-swap="" className={styles.confirm}>
                 <div className={styles.identity}>
                   <span className={styles.name}>Remove {member.name}?</span>
-                  <span className={styles.detail}>They lose access to {WORKSPACE} right away</span>
+                  <span className={styles.detail}>They lose access to {workspace} right away</span>
                 </div>
                 <div className={styles.confirmActions}>
-                  <Button ref={cancel} variant="secondary" onClick={onCancel}>
+                  <Button ref={cancel} variant="secondary" size="sm" disabled={removing} onClick={onCancel}>
                     Cancel
                   </Button>
-                  <Button variant="danger" onClick={onConfirm}>
+                  <Button variant="danger" size="sm" loading={removing} onClick={onConfirm}>
                     Remove
                   </Button>
                 </div>
@@ -93,30 +97,31 @@ export function MemberRow({ member, confirming, layerClass, onRoleChange, onAskR
                   <span className={`${styles.detail} ${styles.activeInline}`}>{member.active}</span>
                 </div>
                 <span className={styles.active}>{member.active}</span>
-                {member.role === "owner" ? (
+                {member.owner ? (
                   <>
                     <span className={styles.owner}>Owner</span>
                     <span className={styles.spacer} aria-hidden="true" />
                   </>
                 ) : (
                   <>
-                    <RoleSelect
-                      aria-label={`Role for ${member.name}`}
-                      value={member.role}
+                    <Select
+                      label={`Role for ${member.name}`}
+                      hideLabel
+                      size="sm"
+                      value={role}
                       onValueChange={onRoleChange}
-                      reduced={presence.reduced}
-                      layerClass={layerClass}
+                      options={roles.map((r) => ({ value: r.value, label: r.label, description: r.description }))}
                     />
-                    <Button
+                    <IconButton
                       ref={remove}
                       variant="ghost"
-                      className={styles.iconButton}
+                      size="sm"
                       aria-label={`Remove ${member.name}`}
                       data-remove={member.id}
                       onClick={onAskRemove}
                     >
                       <UserMinus />
-                    </Button>
+                    </IconButton>
                   </>
                 )}
               </div>
@@ -136,7 +141,9 @@ export interface Flight {
 
 interface PendingRowProps extends Presence {
   invite: Invite;
+  roles: RoleOption[];
   resend?: "busy" | "sent";
+  revoking: boolean;
   onResend: () => void;
   onRevoke: () => void;
 }
@@ -172,11 +179,11 @@ export function launchFlight(li: HTMLElement, flight: Flight) {
 }
 
 /** A pending invite: dashed initials, the address, its role and when it went out, Resend and Revoke. */
-export function PendingRow({ invite, resend, onResend, onRevoke, ...presence }: PendingRowProps) {
-  const role = roleLabel(invite.role);
+export function PendingRow({ invite, roles, resend, revoking, onResend, onRevoke, ...presence }: PendingRowProps) {
+  const role = roleLabel(roles, invite.role);
 
   return (
-    <PresenceRow {...presence} className={styles.row} data-invite={invite.id}>
+    <PresenceRow {...presence} className={styles.row} data-invite={invite.email}>
       <div>
         <div className={styles.rowInner}>
           <span className={styles.pendingAvatar} aria-hidden="true">
@@ -195,8 +202,8 @@ export function PendingRow({ invite, resend, onResend, onRevoke, ...presence }: 
             <div className={styles.pendingActions}>
               <Button
                 variant="ghost"
-                busy={resend === "busy"}
-                labelKey={resend === "sent" ? "sent" : "resend"}
+                size="sm"
+                loading={resend === "busy"}
                 aria-label={resend === "sent" ? `Sent, invite to ${invite.email} resent` : `Resend invite to ${invite.email}`}
                 data-resend={invite.id}
                 onClick={onResend}
@@ -209,7 +216,14 @@ export function PendingRow({ invite, resend, onResend, onRevoke, ...presence }: 
                   "Resend"
                 )}
               </Button>
-              <Button variant="ghost" aria-label={`Revoke invite to ${invite.email}`} data-revoke={invite.id} onClick={onRevoke}>
+              <Button
+                variant="ghost"
+                size="sm"
+                loading={revoking}
+                aria-label={`Revoke invite to ${invite.email}`}
+                data-revoke={invite.id}
+                onClick={onRevoke}
+              >
                 Revoke
               </Button>
             </div>

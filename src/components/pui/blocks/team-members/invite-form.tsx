@@ -1,14 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent, type RefObject } from "react";
-import { Button } from "./button";
+import { Button } from "../../button/button";
+import { Select } from "../../select/select";
 import { CircleAlert, X } from "./icons";
+import { failure, isEmail, text, type Invite, type Member, type RoleOption } from "./model";
 import { EASE_OUT, SPRING } from "./motion";
-import { RoleSelect } from "./role-select";
 import { useAutoHeight, useSwap } from "./swap";
-import { HINT, isEmail, text, type Invite, type Member, type Role } from "./team-data";
 import styles from "./team-members.module.css";
-
-/** How long the simulated invite request takes. */
-const SEND_MS = 700;
 
 type Check = { email: string } | { error: string; keep: boolean } | { skip: true };
 
@@ -16,12 +13,17 @@ interface InviteFormProps {
   id: string;
   members: Member[];
   invites: Invite[];
+  seats: number;
   seatsLeft: number;
+  roles: RoleOption[];
+  defaultRole: string;
+  hint: string;
   reduced: boolean;
-  layerClass: string;
   onStatus: (status: string) => void;
-  /** Called when the simulated request lands, with where each chip stood so its address can fly from there. */
-  onInvited: (emails: string[], role: Role, from: Map<string, DOMRect>) => void;
+  /** The app's send; the button is busy until it settles. */
+  onInvite: (emails: string[], role: string) => void | Promise<void>;
+  /** Called once onInvite went through, with where each chip stood so its address can fly from there. */
+  onInvited: (emails: string[], role: string, from: Map<string, DOMRect>) => void;
 }
 
 /**
@@ -29,11 +31,11 @@ interface InviteFormProps {
  * field takes the last chip back; Enter on an empty field sends. Validation and seat warnings sit in a polite
  * live region under the row.
  */
-export function InviteForm({ id, members, invites, seatsLeft, reduced, layerClass, onStatus, onInvited }: InviteFormProps) {
+export function InviteForm({ id, members, invites, seats, seatsLeft, roles, defaultRole, hint, reduced, onStatus, onInvite, onInvited }: InviteFormProps) {
   const [chips, setChips] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [role, setRole] = useState<Role>("member");
+  const [role, setRole] = useState(defaultRole);
   const [sending, setSending] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -44,9 +46,9 @@ export function InviteForm({ id, members, invites, seatsLeft, reduced, layerClas
   const sent = useRef(false);
 
   const over = chips.length - seatsLeft;
-  const warning = seatsLeft <= 0 ? (chips.length ? text.fullWithChips : text.full) : over > 0 ? text.overSeats(seatsLeft, over) : null;
+  const warning = seatsLeft <= 0 ? (chips.length ? text.fullWithChips(seats) : text.full(seats)) : over > 0 ? text.overSeats(seatsLeft, over) : null;
   const tone = error ? "error" : warning ? "warning" : "hint";
-  const note = error ?? warning ?? HINT;
+  const note = error ?? warning ?? hint;
   const count = chips.length + (isEmail(draft.trim().toLowerCase()) ? 1 : 0);
   const blocked = sending || over > 0 || (chips.length === 0 && !draft.trim());
 
@@ -59,9 +61,9 @@ export function InviteForm({ id, members, invites, seatsLeft, reduced, layerClas
     const email = raw.trim().toLowerCase();
     if (!email) return { skip: true };
     if (!isEmail(email)) return { error: text.incomplete(raw.trim()), keep: true };
-    const member = members.find((m) => m.email === email);
+    const member = members.find((m) => m.email.toLowerCase() === email);
     if (member) return { error: text.alreadyMember(member.name), keep: false };
-    if (invites.some((i) => i.email === email)) return { error: text.alreadyInvited(email), keep: false };
+    if (invites.some((i) => i.email.toLowerCase() === email)) return { error: text.alreadyInvited(email), keep: false };
     if (taken.includes(email)) return { skip: true };
     return { email };
   };
@@ -88,23 +90,29 @@ export function InviteForm({ id, members, invites, seatsLeft, reduced, layerClas
     onStatus(text.chipRemoved(email));
   };
 
-  const send = () => {
+  const send = async () => {
     if (sending) return;
     const list = draft.trim() ? commit() : chips;
     if (!list || list.length === 0 || list.length > seatsLeft) return;
     setSending(true);
-    window.setTimeout(() => {
-      const from = new Map<string, DOMRect>();
-      for (const email of list) {
-        const el = chipEls.current.get(email);
-        if (el?.isConnected) from.set(email, el.getBoundingClientRect());
-      }
-      sent.current = true;
-      setChips([]);
+    try {
+      await onInvite(list, role);
+    } catch (reason) {
+      // The chips stay, so the same invites can go again.
       setSending(false);
-      onInvited(list, role, from);
-      input.current?.focus({ preventScroll: true });
-    }, SEND_MS);
+      setError(failure(reason, text.inviteFailed));
+      return;
+    }
+    const from = new Map<string, DOMRect>();
+    for (const email of list) {
+      const el = chipEls.current.get(email);
+      if (el?.isConnected) from.set(email, el.getBoundingClientRect());
+    }
+    sent.current = true;
+    setChips([]);
+    setSending(false);
+    onInvited(list, role, from);
+    input.current?.focus({ preventScroll: true });
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -224,16 +232,18 @@ export function InviteForm({ id, members, invites, seatsLeft, reduced, layerClas
           </div>
         </div>
         <div className={styles.inviteActions}>
-          <RoleSelect
-            field
-            aria-label="Invite as"
-            value={role}
-            onValueChange={setRole}
-            disabled={sending}
-            reduced={reduced}
-            layerClass={layerClass}
-          />
-          <Button variant="primary" type="submit" busy={sending} disabled={blocked && !sending}>
+          <div className={styles.inviteRole}>
+            <Select
+              label="Invite as"
+              hideLabel
+              size="sm"
+              value={role}
+              onValueChange={setRole}
+              disabled={sending}
+              options={roles.map((r) => ({ value: r.value, label: r.label, description: r.description }))}
+            />
+          </div>
+          <Button variant="primary" size="sm" type="submit" loading={sending} disabled={blocked && !sending}>
             {text.sendLabel(count)}
           </Button>
         </div>
