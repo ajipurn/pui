@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { MeterView } from "./billing-math";
 import { AlertIcon } from "./icons";
 import { Spring, Ticker } from "./motion";
-import { TextMorph } from "./text-morph";
+import { TextMorph } from "../../text-morph/text-morph";
 import styles from "./usage-billing.module.css";
 
 const STAGGER = 0.06;
@@ -84,7 +84,7 @@ export function MeterList({ views, reduced }: { views: MeterView[]; reduced: boo
             <span className={styles.meterValue}>
               <strong>{v.usedLabel}</strong> of{" "}
               <span>
-                <TextMorph text={v.limitLabel} reduced={reduced} />
+                <TextMorph>{v.limitLabel}</TextMorph>
               </span>
             </span>
           </div>
@@ -117,7 +117,7 @@ export function MeterList({ views, reduced }: { views: MeterView[]; reduced: boo
           <div className={styles.meterFoot}>
             <span className={styles.meterNote}>
               <span>
-                <TextMorph text={v.note} reduced={reduced} />
+                <TextMorph>{v.note}</TextMorph>
               </span>
             </span>
             <span>{v.meter.overage}</span>

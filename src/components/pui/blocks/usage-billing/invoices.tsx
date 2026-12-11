@@ -1,30 +1,31 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
-import type { Invoice, InvoiceStatus, PaymentMethod } from "./billing-data";
+import { useEffect, useId, useRef, useState } from "react";
+import { IconButton } from "../../button/button";
 import { money, shortDate } from "./billing-math";
 import { CardIcon, CheckIcon, DownloadIcon } from "./icons";
-import { EASE } from "./motion";
+import type { Invoice, InvoiceStatus, PaymentMethod } from "./model";
 import styles from "./usage-billing.module.css";
 
 const STATUS: Record<InvoiceStatus, string> = { paid: "Paid", open: "Open", refunded: "Refunded", failed: "Failed" };
 
 type DownloadState = "idle" | "loading" | "done";
 
-const SIMULATED_MS = 600;
+/** How long the check stays after a download. */
 const DONE_MS = 1800;
 
 interface InvoicesProps {
   invoices: Invoice[];
   payment: PaymentMethod;
   currency: string;
+  /** Without it the rows have no download button. */
   onDownload?: (invoice: Invoice) => Promise<void> | void;
-  reduced: boolean;
 }
 
-export function InvoiceTable({ invoices, payment, currency, onDownload, reduced }: InvoicesProps) {
+export function InvoiceTable({ invoices, payment, currency, onDownload }: InvoicesProps) {
+  const headingId = useId();
   return (
-    <section className={`${styles.panel} ${styles.invoices}`} aria-labelledby="usage-billing-invoices">
+    <section className={`${styles.panel} ${styles.invoices}`} aria-labelledby={headingId}>
       <div className={styles.panelHead}>
-        <h3 id="usage-billing-invoices">Invoices</h3>
+        <h3 id={headingId}>Invoices</h3>
         <span className={styles.muted}>
           <CardIcon />
           {payment.brand} ending {payment.last4}
@@ -49,6 +50,13 @@ export function InvoiceTable({ invoices, payment, currency, onDownload, reduced 
           </tr>
         </thead>
         <tbody>
+          {invoices.length === 0 && (
+            <tr>
+              <td colSpan={5} className={styles.emptyRow}>
+                No invoices yet
+              </td>
+            </tr>
+          )}
           {invoices.map((inv) => (
             <tr key={inv.id}>
               <td>
@@ -68,7 +76,7 @@ export function InvoiceTable({ invoices, payment, currency, onDownload, reduced 
                 </span>
               </td>
               <td className={styles.action}>
-                <DownloadButton invoice={inv} onDownload={onDownload} reduced={reduced} />
+                {onDownload && <DownloadButton invoice={inv} onDownload={onDownload} />}
               </td>
             </tr>
           ))}
@@ -78,40 +86,14 @@ export function InvoiceTable({ invoices, payment, currency, onDownload, reduced 
   );
 }
 
-const ICONS: Record<DownloadState, () => ReactElement> = {
-  idle: () => <DownloadIcon />,
-  loading: () => <span className={styles.spinner} />,
-  done: () => <CheckIcon size={15} />,
-};
-
-/** The icon swaps for a spinner, then a check, inside a fixed box so the row never shifts. */
-function DownloadButton({ invoice, onDownload, reduced }: { invoice: Invoice; onDownload?: InvoicesProps["onDownload"]; reduced: boolean }) {
+/** The icon gives way to a spinner while the app fetches the file, then a check for a moment. */
+function DownloadButton({ invoice, onDownload }: { invoice: Invoice; onDownload: NonNullable<InvoicesProps["onDownload"]> }) {
   const [state, setState] = useState<DownloadState>("idle");
-  const [leaving, setLeaving] = useState<{ state: DownloadState; key: number } | null>(null);
-  const prev = useRef(state);
-  const entering = useRef<HTMLSpanElement>(null);
-  const exiting = useRef<HTMLSpanElement>(null);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
     return () => void (alive.current = false);
   }, []);
-
-  if (prev.current !== state) {
-    setLeaving({ state: prev.current, key: Date.now() });
-    prev.current = state;
-  }
-
-  useLayoutEffect(() => {
-    if (!leaving) return;
-    const hidden = { opacity: 0, transform: "scale(0.6)", filter: "blur(2px)" };
-    const shown = { opacity: 1, transform: "none", filter: "blur(0px)" };
-    const duration = reduced ? 120 : 260;
-    const motion = (from: Keyframe, to: Keyframe) => (reduced ? [{ opacity: from.opacity }, { opacity: to.opacity }] : [from, to]);
-    entering.current?.animate(motion(hidden, shown), { duration, easing: EASE });
-    const out = exiting.current?.animate(motion(shown, hidden), { duration: duration * 0.8, easing: EASE, fill: "forwards" });
-    if (out) out.onfinish = () => setLeaving(null);
-  }, [leaving, reduced]);
 
   useEffect(() => {
     if (state !== "done") return;
@@ -123,32 +105,24 @@ function DownloadButton({ invoice, onDownload, reduced }: { invoice: Invoice; on
     if (state !== "idle") return;
     setState("loading");
     try {
-      if (onDownload) await onDownload(invoice);
-      else await new Promise((r) => setTimeout(r, SIMULATED_MS));
+      await onDownload(invoice);
       if (alive.current) setState("done");
     } catch {
       if (alive.current) setState("idle");
     }
   };
 
-  const Icon = ICONS[state];
-  const Old = leaving ? ICONS[leaving.state] : null;
   return (
-    <button
-      type="button"
+    <IconButton
+      variant="ghost"
+      size="sm"
       className={styles.download}
       data-state={state}
+      loading={state === "loading"}
       aria-label={state === "done" ? `${invoice.number} downloaded` : `Download ${invoice.number} as PDF`}
       onClick={start}
     >
-      {Old && (
-        <span key={`out-${leaving!.key}`} ref={exiting} className={styles.downloadIcon} aria-hidden="true">
-          <Old />
-        </span>
-      )}
-      <span key={state} ref={entering} className={styles.downloadIcon} aria-hidden="true">
-        <Icon />
-      </span>
-    </button>
+      {state === "done" ? <CheckIcon size={15} /> : <DownloadIcon />}
+    </IconButton>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import type { BillingPeriod, Meter, PaymentMethod, Plan } from "./billing-data";
+import { Button, IconButton } from "../../button/button";
 import { money, prorate, quantity } from "./billing-math";
-import { Button } from "./button";
+import type { BillingPeriod, Meter, PaymentMethod, Plan } from "./model";
 import { ArrowRightIcon, CloseIcon } from "./icons";
 import { EASE, Spring, Ticker } from "./motion";
 import styles from "./usage-billing.module.css";
@@ -10,7 +10,6 @@ type SheetStep = "review" | "paying" | "declined" | "done";
 
 const WIDTH = 440;
 const MARGIN = 12;
-const SIMULATED_PAY_MS = 1150;
 const DONE_HOLD_MS = 1100;
 
 interface Rect {
@@ -40,7 +39,7 @@ interface UpgradeSheetProps {
   payment: PaymentMethod;
   currency: string;
   reduced: boolean;
-  onUpgrade?: (plan: Plan) => Promise<void> | void;
+  onUpgrade: (plan: Plan) => Promise<void> | void;
   announce: (message: string) => void;
   /** The sheet has folded back into the card; `upgraded` says whether the plan changed. */
   onClosed: (upgraded: boolean) => void;
@@ -70,7 +69,7 @@ const rectIn = (el: Element, root: DOMRect): Rect => {
 /**
  * The plan card grows into this confirm sheet on one spring (position and size of one element) and folds
  * back into the card when it closes or once the upgrade lands. The sheet is a modal dialog: it traps Tab,
- * focuses its heading, closes on Escape unless a payment is running, and says that the preview takes no payment.
+ * focuses its heading, and closes on Escape unless a payment is running.
  */
 export function UpgradeSheet(props: UpgradeSheetProps) {
   const { root, card, plan, upgrade, meters, period, payment, currency, reduced, onUpgrade, announce } = props;
@@ -215,8 +214,7 @@ export function UpgradeSheet(props: UpgradeSheetProps) {
     setStep("paying");
     announce(`Upgrading to ${upgrade.name}`);
     try {
-      if (onUpgrade) await onUpgrade(upgrade);
-      else await new Promise((r) => window.setTimeout(r, SIMULATED_PAY_MS));
+      await onUpgrade(upgrade);
       setStep("done");
       announce(`You are on ${upgrade.name}. New limits apply right away.`);
     } catch {
@@ -264,9 +262,9 @@ export function UpgradeSheet(props: UpgradeSheetProps) {
                 <h3 id={headingId} ref={heading} tabIndex={-1}>
                   Upgrade to {upgrade.name}
                 </h3>
-                <button type="button" className={styles.iconButton} aria-label="Close" disabled={busy} onClick={() => close(false)}>
+                <IconButton variant="ghost" size="sm" aria-label="Close" disabled={busy} onClick={() => close(false)}>
                   <CloseIcon size={16} />
-                </button>
+                </IconButton>
               </div>
               <table className={styles.limits}>
                 <caption className={styles.srOnly}>Limits before and after the upgrade</caption>
@@ -308,18 +306,13 @@ export function UpgradeSheet(props: UpgradeSheetProps) {
                 <p className={styles.declined}>The payment was declined. Nothing was charged.</p>
               )}
               <div className={styles.sheetActions}>
-                <Button variant="ghost" label="Cancel" labelKey="cancel" reduced={reduced} disabled={busy} onClick={() => close(false)} />
-                <Button
-                  variant="primary"
-                  label={busy ? "Upgrading" : `Pay ${money(bill.due, currency)}`}
-                  labelKey={busy ? "busy" : "pay"}
-                  loading={busy}
-                  aria-disabled={busy || undefined}
-                  reduced={reduced}
-                  onClick={pay}
-                />
+                <Button variant="ghost" size="sm" disabled={busy} onClick={() => close(false)}>
+                  Cancel
+                </Button>
+                <Button variant="primary" size="sm" loading={busy} onClick={pay}>
+                  {busy ? "Upgrading" : `Pay ${money(bill.due, currency)}`}
+                </Button>
               </div>
-              {!onUpgrade && <p className={styles.simulated}>Preview only. No payment is taken.</p>}
             </div>
           )}
         </div>

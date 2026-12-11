@@ -1,58 +1,4 @@
-/** The billing period: its first day (ISO date), its length in days and which day it is now (1-based). */
-export interface BillingPeriod {
-  label: string;
-  start: string;
-  days: number;
-  today: number;
-}
-
-export type MeterUnit = "requests" | "gigabytes" | "minutes" | "invocations" | "seats";
-
-export interface Meter {
-  id: string;
-  name: string;
-  unit: MeterUnit;
-  used: number;
-  limit: number;
-  /** Shown beside the projection, for example "€2 per extra million". */
-  overage: string;
-}
-
-export interface Plan {
-  id: string;
-  name: string;
-  /** Monthly price in the block's currency. */
-  price: number;
-  /** Limits keyed by meter id; an upgrade recomputes every bar from these. */
-  limits: Record<string, number>;
-  perks: string[];
-}
-
-export interface SpendAlert {
-  id: string;
-  amount: number;
-  email: boolean;
-  slack: boolean;
-}
-
-export type InvoiceStatus = "paid" | "open" | "refunded" | "failed";
-
-export interface Invoice {
-  id: string;
-  number: string;
-  /** The usage month the invoice covers, for example "August 2026". */
-  period: string;
-  /** ISO date the invoice was issued. */
-  issued: string;
-  amount: number;
-  status: InvoiceStatus;
-}
-
-export interface PaymentMethod {
-  brand: string;
-  last4: string;
-  expires: string;
-}
+import type { BillingPeriod, Invoice, Meter, PaymentMethod, Plan, SpendAlert } from "../../components/pui/blocks/usage-billing/usage-billing";
 
 export const billingPeriod: BillingPeriod = { label: "Sep", start: "2026-09-01", days: 30, today: 24 };
 
@@ -100,3 +46,31 @@ export const invoices: Invoice[] = [
 ];
 
 export const paymentMethod: PaymentMethod = { brand: "Visa", last4: "4242", expires: "08/28" };
+
+/** A second account for the examples: three days into October, no invoices yet, long names. */
+export const exampleBillingPeriod: BillingPeriod = { label: "Oct", start: "2026-10-01", days: 31, today: 3 };
+
+export const exampleDailySpend: number[] = [4.1, 6.8, 5.2];
+
+export const exampleMeters: Meter[] = [
+  { id: "requests", name: "Inference API requests across every regional deployment", unit: "requests", used: 182_000, limit: 1_000_000, overage: "$4 per extra million" },
+  { id: "seats", name: "Seats", unit: "seats", used: 3, limit: 3, overage: "$12 per extra seat" },
+];
+
+export const exampleCurrentPlan: Plan = {
+  id: "hobby",
+  name: "Hobby",
+  price: 20,
+  limits: { requests: 1_000_000, seats: 3 },
+  perks: ["Community support"],
+};
+
+export const exampleUpgradePlan: Plan = {
+  id: "team-annual",
+  name: "Team (annual commitment, invoiced)",
+  price: 180,
+  limits: { requests: 20_000_000, seats: 25 },
+  perks: ["Shared workspaces with role-based access for every project"],
+};
+
+export const examplePaymentMethod: PaymentMethod = { brand: "Mastercard", last4: "0057", expires: "11/29" };

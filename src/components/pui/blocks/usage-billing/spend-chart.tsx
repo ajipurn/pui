@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import type { BillingPeriod, SpendAlert } from "./billing-data";
+import type { BillingPeriod, SpendAlert } from "./model";
 import { dayTicks, money, niceMax, periodDate, type SpendModel } from "./billing-math";
 import { EASE, Spring, Ticker } from "./motion";
 import styles from "./usage-billing.module.css";

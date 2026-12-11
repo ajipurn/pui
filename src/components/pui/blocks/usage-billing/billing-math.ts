@@ -1,4 +1,4 @@
-import type { BillingPeriod, Meter, MeterUnit, Plan, SpendAlert } from "./billing-data";
+import type { BillingPeriod, Meter, MeterUnit, Plan, SpendAlert } from "./model";
 
 type Tone = "ok" | "warning" | "critical";
 

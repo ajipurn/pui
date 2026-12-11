@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { BillingPeriod, SpendAlert } from "./billing-data";
+import type { BillingPeriod, SpendAlert } from "./model";
 import { alertStatus, currencyName, currencySymbol, money, nextAlertAmount, type SpendModel } from "./billing-math";
 import { CheckIcon, CloseIcon, MailIcon, PlusIcon, SlackIcon } from "./icons";
 import { EASE } from "./motion";
@@ -53,6 +53,14 @@ export function AlertsEditor({ alerts, onChange, model, period, budget, currency
   const symbol = currencySymbol(currency);
   const unitName = currencyName(currency);
 
+  // A row plays out when its alert leaves the list the block is given, whoever removed it.
+  const [prev, setPrev] = useState(alerts);
+  if (prev !== alerts) {
+    const gone = prev.flatMap((alert, index) => (alerts.some((a) => a.id === alert.id) ? [] : [{ alert, index }]));
+    if (gone.length) setLeaving((l) => [...l, ...gone]);
+    setPrev(alerts);
+  }
+
   const update = (id: string, patch: Partial<SpendAlert>) => onChange(alerts.map((a) => (a.id === id ? { ...a, ...patch } : a)));
 
   const commit = (id: string) => {
@@ -65,8 +73,6 @@ export function AlertsEditor({ alerts, onChange, model, period, budget, currency
   };
 
   const remove = (alert: SpendAlert) => {
-    const index = alerts.findIndex((a) => a.id === alert.id);
-    setLeaving((l) => [...l, { alert, index }]);
     onChange(alerts.filter((a) => a.id !== alert.id));
     announce(`Removed the ${money(alert.amount, currency)} alert`);
     // Focus would fall to the page with the row; it lands on Add alert, enabled again by the removal.

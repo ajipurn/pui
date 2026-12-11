@@ -1,63 +1,68 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Button } from "../../button/button";
+import { TextMorph } from "../../text-morph/text-morph";
 import { AlertsEditor } from "./alerts";
 import { AnimatedCounter } from "./animated-counter";
-import {
-  billingPeriod,
-  currentPlan,
-  dailySpend,
-  invoices as sampleInvoices,
-  meters as sampleMeters,
-  paymentMethod,
-  spendAlerts,
-  upgradePlan,
-  type BillingPeriod,
-  type Invoice,
-  type Meter,
-  type PaymentMethod,
-  type Plan,
-  type SpendAlert,
-} from "./billing-data";
 import { meterView, money, offerLead, offerPerks, pace, periodDate, spendModel } from "./billing-math";
-import { Button } from "./button";
 import { AlertIcon, CheckIcon, MailIcon, SlackIcon } from "./icons";
 import { InvoiceTable } from "./invoices";
 import { MeterList } from "./meters";
+import type { BillingPeriod, Invoice, Meter, PaymentMethod, Plan, SpendAlert } from "./model";
 import { EASE, useReducedMotion } from "./motion";
 import { SpendChart } from "./spend-chart";
-import { TextMorph } from "./text-morph";
 import { UpgradeSheet } from "./upgrade-sheet";
 import styles from "./usage-billing.module.css";
 
-export type { BillingPeriod, Invoice, Meter, PaymentMethod, Plan, SpendAlert } from "./billing-data";
+export type { BillingPeriod, Invoice, InvoiceStatus, Meter, MeterUnit, PaymentMethod, Plan, SpendAlert } from "./model";
 
-export interface UsageBillingProps {
+interface UsageBillingDataProps {
   /** The current billing period and which day it is. */
-  period?: BillingPeriod;
+  period: BillingPeriod;
   /** Usage charges per day so far. Its length is the number of days elapsed. */
-  daily?: number[];
+  daily: number[];
   /** Monthly budget drawn on the chart. */
-  budget?: number;
+  budget: number;
   /** Metered resources: id, name, unit, used, limit, and an overage price label. */
-  meters?: Meter[];
+  meters: Meter[];
   /** The current plan: name, monthly price, limits keyed by meter id, and perks. */
-  plan?: Plan;
-  /** The plan offered in the upgrade card. Pass null to hide the offer. */
-  upgrade?: Plan | null;
-  /** Initial alerts: amount, email, and slack. */
+  plan: Plan;
+  /** Spend alerts. Controlled with `onAlertsChange`; leave it out to let the block keep them. */
+  alerts?: SpendAlert[];
+  /** Starting alerts when `alerts` is not set. */
   defaultAlerts?: SpendAlert[];
-  /** Called whenever alerts are added, edited, or removed. */
+  /** Called whenever alerts are added, edited, re-sorted, or removed, with the whole list. */
   onAlertsChange?: (alerts: SpendAlert[]) => void;
   /** Past invoices with number, period, issue date, amount, and status. */
-  invoices?: Invoice[];
+  invoices: Invoice[];
   /** Card shown on the plan card, the invoices header, and the confirm sheet. */
-  payment?: PaymentMethod;
-  /** Runs the upgrade. Resolve to switch plans, reject to show a declined message. Without it the upgrade is simulated. */
-  onUpgrade?: (plan: Plan) => Promise<void> | void;
-  /** Fetches an invoice PDF. Without it the download is simulated. */
+  payment: PaymentMethod;
+  /** Fetches an invoice PDF. The row's button spins until the promise settles and shows a check when it fulfills. Without it rows have no download button. */
   onDownloadInvoice?: (invoice: Invoice) => Promise<void> | void;
   /** ISO currency code for every amount. */
   currency?: string;
   className?: string;
+}
+
+/** The upgrade offer and the handler that runs it come together, or not at all. */
+type UpgradeOfferProps =
+  | {
+      /** The plan offered in the upgrade card. */
+      upgrade: Plan;
+      /** Runs the upgrade from the confirm sheet. Resolve once the plan has changed (then pass the new `plan`); reject to show a declined message. */
+      onUpgrade: (plan: Plan) => Promise<void> | void;
+    }
+  | { upgrade?: null; onUpgrade?: undefined };
+
+export type UsageBillingProps = UsageBillingDataProps & UpgradeOfferProps;
+
+function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
+  const [own, setOwn] = useState(initial);
+  const current = value ?? own;
+  const set = (next: T) => {
+    if (value === undefined) setOwn(next);
+    onChange?.(next);
+  };
+  return [current, set] as const;
 }
 
 /** Every digit of a figure as zero, so the spend counter can roll up from it on mount. */
@@ -66,22 +71,24 @@ const zeroed = (text: string) => text.replace(/\d/g, "0");
 /**
  * A usage based billing dashboard: spend so far with a projected line and live alert rules on the chart,
  * per meter usage against limits with warning states, a spend alerts editor, invoice history with
- * downloads, and a plan card that grows into an upgrade confirm sheet.
+ * downloads, and a plan card that grows into an upgrade confirm sheet. The app runs the upgrade and the
+ * downloads; the block shows their progress and the plan it is given.
  */
 export function UsageBilling({
-  period = billingPeriod,
-  daily = dailySpend,
-  budget = 2000,
-  meters = sampleMeters,
-  plan: initialPlan = currentPlan,
-  upgrade: initialUpgrade = upgradePlan,
-  defaultAlerts = spendAlerts,
+  period,
+  daily,
+  budget,
+  meters,
+  plan: currentPlan,
+  upgrade,
+  alerts: alertsProp,
+  defaultAlerts = [],
   onAlertsChange,
-  invoices = sampleInvoices,
-  payment = paymentMethod,
+  invoices,
+  payment,
   onUpgrade,
   onDownloadInvoice,
-  currency = "EUR",
+  currency = "USD",
   className,
 }: UsageBillingProps) {
   const reduced = useReducedMotion();
@@ -89,10 +96,10 @@ export function UsageBilling({
   const root = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
   const offer = useRef<HTMLDivElement>(null);
-  const [alerts, setAlerts] = useState(defaultAlerts);
-  const [plan, setPlan] = useState(initialPlan);
-  const [upgraded, setUpgraded] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [alerts, changeAlerts] = useControllable(alertsProp, defaultAlerts, onAlertsChange);
+  // While the sheet is open the card keeps the plans it opened with, so the new plan lands as the sheet folds back.
+  const [sheet, setSheet] = useState<{ plan: Plan; upgrade: Plan } | null>(null);
+  const [upgradedTo, setUpgradedTo] = useState<string | null>(null);
   const [live, setLive] = useState("");
   const [compact, setCompact] = useState(false);
 
@@ -105,23 +112,17 @@ export function UsageBilling({
     return () => ro.disconnect();
   }, []);
 
+  const sheetOpen = sheet !== null;
+  const plan = sheet?.plan ?? currentPlan;
+  const offerPlan = sheet?.upgrade ?? (upgrade && upgrade.id !== currentPlan.id ? upgrade : null);
   const model = useMemo(() => spendModel(daily, period), [daily, period]);
   const views = meters.map((m) => meterView(m, plan.limits[m.id] ?? m.limit, period));
-  const offerPlan = upgraded ? null : initialUpgrade;
   const status = pace(model, period, alerts, currency);
   const ids = { spend: `${uid}-spend`, plan: `${uid}-plan`, meters: `${uid}-meters`, alerts: `${uid}-alerts` };
 
-  const changeAlerts = (next: SpendAlert[]) => {
-    setAlerts(next);
-    onAlertsChange?.(next);
-  };
-
   const closeSheet = (didUpgrade: boolean) => {
-    if (didUpgrade && initialUpgrade) {
-      setPlan(initialUpgrade);
-      setUpgraded(true);
-    }
-    setSheetOpen(false);
+    if (didUpgrade && sheet) setUpgradedTo(sheet.upgrade.id);
+    setSheet(null);
     returnFocus.current = true;
   };
 
@@ -133,15 +134,16 @@ export function UsageBilling({
     card.current?.focus({ preventScroll: true });
   }, [sheetOpen]);
 
-  // The offer area cross-fades when the upgrade lands.
+  // The offer area cross-fades when the offer changes, as when the upgrade lands.
   const firstOffer = useRef(true);
+  const offerId = offerPlan?.id ?? null;
   useLayoutEffect(() => {
     if (firstOffer.current) {
       firstOffer.current = false;
       return;
     }
     offer.current?.animate([{ opacity: 0, filter: "blur(2px)" }, { opacity: 1, filter: "blur(0px)" }], { duration: reduced ? 160 : 320, easing: EASE });
-  }, [upgraded, reduced]);
+  }, [offerId]);
 
   const spent = money(model.spent, currency);
   const renews = periodDate(period, period.days + 1);
@@ -186,11 +188,11 @@ export function UsageBilling({
             <h3 id={ids.plan}>Plan</h3>
             <p className={styles.planName}>
               <span>
-                <TextMorph text={plan.name} reduced={reduced} />
+                <TextMorph>{plan.name}</TextMorph>
               </span>
               <span className={styles.planPrice}>
                 <span>
-                  <TextMorph text={`${money(plan.price, currency, 0)} a month`} reduced={reduced} />
+                  <TextMorph>{`${money(plan.price, currency, 0)} a month`}</TextMorph>
                 </span>
               </span>
             </p>
@@ -203,11 +205,15 @@ export function UsageBilling({
               <>
                 <p className={styles.offerLead}>{offerLead(views, offerPlan)}</p>
                 <Perks items={offerPerks(meters, plan.limits, offerPlan)} />
-                <Button variant="primary" className={styles.offerButton} label={`Upgrade to ${offerPlan.name}`} labelKey="offer" reduced={reduced} onClick={() => setSheetOpen(true)} />
+                {onUpgrade && (
+                  <Button variant="primary" size="sm" className={styles.offerButton} onClick={() => setSheet({ plan, upgrade: offerPlan })}>
+                    {`Upgrade to ${offerPlan.name}`}
+                  </Button>
+                )}
               </>
             ) : (
               <>
-                {upgraded && <p className={styles.offerLead}>Every limit is raised for the rest of {period.label}.</p>}
+                {upgradedTo === plan.id && <p className={styles.offerLead}>Every limit is raised for the rest of {period.label}.</p>}
                 <Perks items={plan.perks} />
               </>
             )}
@@ -244,15 +250,15 @@ export function UsageBilling({
           />
         </section>
 
-        <InvoiceTable invoices={invoices} payment={payment} currency={currency} onDownload={onDownloadInvoice} reduced={reduced} />
+        <InvoiceTable invoices={invoices} payment={payment} currency={currency} onDownload={onDownloadInvoice} />
       </div>
 
-      {sheetOpen && offerPlan && (
+      {sheet && onUpgrade && (
         <UpgradeSheet
           root={root}
           card={card}
-          plan={plan}
-          upgrade={offerPlan}
+          plan={sheet.plan}
+          upgrade={sheet.upgrade}
           meters={meters}
           period={period}
           payment={payment}
@@ -295,7 +301,7 @@ function PaceLine({ tone, text, compact, reduced }: { tone: "ok" | "warning"; te
         </span>
       ) : (
         <span>
-          <TextMorph text={text} reduced={reduced} />
+          <TextMorph>{text}</TextMorph>
         </span>
       )}
     </p>
