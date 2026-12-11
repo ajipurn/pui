@@ -99,6 +99,7 @@ Every file copied from Panelo UI starts with the comment `From Panelo UI (https:
 
 - `src/components/pui/blocks/app-sidebar/` (the theme tokens only; the rest of this block is pui's own code)
 - `src/components/pui/blocks/resource-sidebar/`
+- `src/components/pui/nav-sidebar/`
 - `src/components/pui/screens/crm-company/`
 - `src/demos/resource-sidebar-demo.tsx` and `src/demos/resource-sidebar-demo.module.css`
 

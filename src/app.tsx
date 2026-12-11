@@ -136,6 +136,7 @@ const DEMOS = {
   "app-sidebar": { kind: "block", label: "App sidebar", Demo: demo(() => import("./demos/app-sidebar-demo"), "AppSidebarDemo") },
   "resource-sidebar": { kind: "block", label: "Resource sidebar", Demo: demo(() => import("./demos/resource-sidebar-demo"), "ResourceSidebarDemo") },
   "crm-company": { kind: "screen", label: "CRM company", Demo: demo(() => import("./demos/crm-company-demo"), "CrmCompanyDemo") },
+  "nav-sidebar": { kind: "component", label: "Nav sidebar", Demo: demo(() => import("./demos/nav-sidebar-demo"), "NavSidebarDemo") },
 } as const;
 
 type DemoKey = keyof typeof DEMOS;
@@ -164,7 +165,7 @@ const CATEGORIES: { [K in Kind]?: { label: string; keys: KeyOfKind<K>[] }[] } = 
     { label: "Sliders", keys: ["lens-range", "elastic-slider", "ruler-slider"] },
     { label: "Pickers", keys: ["calendar", "date-picker", "date-range-picker", "date-reel", "color-picker"] },
     { label: "Inputs", keys: ["signature-pad", "file-dropzone"] },
-    { label: "Menus and navigation", keys: ["breadcrumb", "dropdown-menu", "user-menu", "gooey-menu", "liquid-tab-bar", "pagination"] },
+    { label: "Menus and navigation", keys: ["breadcrumb", "dropdown-menu", "user-menu", "gooey-menu", "liquid-tab-bar", "pagination", "nav-sidebar"] },
     { label: "Overlays", keys: ["dialog", "drawer", "tooltip"] },
     { label: "Disclosure", keys: ["accordion", "tabs"] },
     { label: "Feedback", keys: ["progress", "badge", "undo-toast", "morph-loader", "dot-matrix-loader", "skeleton-morph"] },

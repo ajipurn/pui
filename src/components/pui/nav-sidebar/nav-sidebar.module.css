@@ -1,0 +1,705 @@
+/* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
+/* pui: the sidebar rules of the CRM company screen's crm-company.module.css, drawn on the --pui-* tokens instead of the screen's own;
+   each part resets what it needs (no page preflight); focus draws pui's outline. Sizes and spacing are the CRM sidebar's. */
+
+/* The ground is pui's muted surface and the current row its surface, the pairing SegmentedControl draws. A raised thing takes
+   a hairline of --pui-border and the resting shadow, so it reads in both themes and follows a :root override. */
+.sidebar,
+.switcher,
+.menu {
+  --hover: color-mix(in oklab, var(--pui-foreground) 4.5%, transparent);
+  --raise: 0 0 0 1px var(--pui-border), var(--pui-shadow-resting);
+  --focus: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent));
+  --press: var(--pui-duration-fast) var(--pui-ease-standard);
+}
+
+.sidebar {
+  box-sizing: border-box;
+  display: flex;
+  width: var(--nav-sidebar-width, 248px);
+  height: 100%;
+  min-height: 0;
+  flex-shrink: 0;
+  flex-direction: column;
+  --ground: var(--pui-surface-muted);
+  background-color: var(--ground);
+  color: var(--pui-foreground);
+  font-family: var(--pui-font-body);
+  font-size: 13.5px;
+  letter-spacing: var(--pui-tracking-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sidebar:dir(rtl) {
+  --dir: -1;
+}
+
+.sidebar *,
+.sidebar ::before,
+.sidebar ::after {
+  box-sizing: border-box;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Header ---------- */
+
+.head {
+  display: flex;
+  height: calc(var(--pui-control-height-sm) + 20px);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 12px 8px;
+}
+
+.iconButton {
+  display: grid;
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
+  flex-shrink: 0;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--pui-radius-sm);
+  background: transparent;
+  color: var(--pui-text-muted);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--press), color var(--press), scale var(--press);
+}
+
+.iconButton:hover {
+  background-color: color-mix(in oklab, var(--pui-foreground) 6%, transparent);
+  color: var(--pui-foreground);
+}
+
+.iconButton:active {
+  scale: 0.96;
+}
+
+.iconButton:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--pui-focus-outline-offset, 2px);
+}
+
+.iconButton svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.hide svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.hide:dir(rtl) svg {
+  scale: -1 1;
+}
+
+/* ---------- Search ---------- */
+
+.search {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0 8px 8px;
+}
+
+.searchIcon {
+  pointer-events: none;
+  position: absolute;
+  top: calc((var(--pui-control-height-sm) - 1rem) / 2);
+  inset-inline-start: 10px;
+  width: 1rem;
+  height: 1rem;
+  color: var(--pui-text-muted);
+}
+
+.searchInput {
+  display: block;
+  width: 100%;
+  height: var(--pui-control-height-sm);
+  margin: 0;
+  padding: 0;
+  padding-inline: 32px 44px;
+  border: 0;
+  border-radius: var(--pui-radius-sm);
+  background-color: var(--pui-surface);
+  color: var(--pui-foreground);
+  font: inherit;
+  letter-spacing: inherit;
+  box-shadow: var(--raise);
+  outline: none;
+  appearance: none;
+  transition: box-shadow var(--press);
+}
+
+.searchInput::placeholder {
+  color: var(--pui-text-muted);
+  opacity: 1;
+}
+
+.searchInput:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--pui-focus-outline, var(--pui-accent-strong)) 60%, transparent), var(--raise);
+}
+
+.searchInput::-webkit-search-cancel-button,
+.searchInput::-webkit-search-decoration {
+  appearance: none;
+}
+
+/* Inside the field, 4px in from its edge: an xs button on the field's radius less that inset. */
+.searchClear {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: calc(var(--pui-control-height-sm) - 8px);
+  height: calc(var(--pui-control-height-sm) - 8px);
+  border-radius: max(2px, calc(var(--pui-radius-sm) - 4px));
+}
+
+.searchClear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.searchKbd {
+  pointer-events: none;
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 8px;
+  display: grid;
+  height: calc(var(--pui-control-height-sm) - 12px);
+  place-items: center;
+  border-radius: max(2px, calc(var(--pui-radius-sm) - 6px));
+  background-color: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  padding-inline: 6px;
+  color: var(--pui-text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.resultsStatus {
+  margin: 0;
+  padding: 0 8px 4px;
+  color: var(--pui-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultsClear {
+  margin: 4px 8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px; /* size-ok: a text link; the radius only rounds its focus outline */
+  background: transparent;
+  color: var(--pui-accent-strong);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.resultsClear:hover {
+  text-decoration-line: underline;
+}
+
+.resultsClear:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Views and the scrolling list ---------- */
+
+/* SegmentedControl's track is the muted surface, which is the ground here: fill it a step darker, so it reads as a control. */
+.views {
+  --pui-surface-muted: color-mix(in oklab, var(--pui-foreground) 5%, var(--ground));
+  flex-shrink: 0;
+  margin: 0 8px 8px;
+}
+
+.scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px 12px;
+  scrollbar-width: none;
+}
+
+.group + .group {
+  margin-top: 16px;
+}
+
+.links,
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- Rows ---------- */
+
+/* One row per link or folder. The page you're on is the one raised row; focus draws inside the row. */
+.row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: var(--pui-control-height-sm);
+  margin: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--pui-radius-sm);
+  background: transparent;
+  color: color-mix(in oklab, var(--pui-foreground) 75%, transparent);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--press), color var(--press), box-shadow var(--press);
+}
+
+.row:hover {
+  background-color: var(--hover);
+  color: var(--pui-foreground);
+}
+
+.row[aria-current="page"] {
+  background-color: var(--pui-surface);
+  color: var(--pui-foreground);
+  font-weight: 500;
+  box-shadow: var(--raise);
+}
+
+.row:focus-visible {
+  outline: var(--focus);
+  outline-offset: -2px;
+}
+
+.icon {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  place-items: center;
+  color: color-mix(in oklab, var(--pui-foreground) 55%, transparent);
+}
+
+.icon > :is(svg, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count,
+.meta,
+.trail {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--pui-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.trail {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* pui's Badge as the accent pill; two classes, so these win over the Badge's own size rules. */
+.row .unread {
+  --badge-background: var(--pui-accent);
+  --badge-foreground: var(--pui-accent-foreground);
+  --badge-height: 18px;
+  --badge-pad: 6px;
+  min-width: 18px;
+  margin-inline-start: auto;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  border-radius: 9999px;
+  background-color: var(--pui-accent);
+}
+
+:is(.count, .trail) + .dot {
+  margin-inline-start: 0;
+}
+
+/* ---------- Folding: folders and titled groups ---------- */
+
+.chevronBox {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.chevron {
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: var(--pui-text-muted);
+  transition: rotate 250ms var(--pui-ease-standard);
+}
+
+:is(.row, .sectionTrigger):not([data-panel-open]) .chevron {
+  rotate: calc(var(--dir, 1) * -90deg);
+}
+
+/* A folding panel animates its measured height. */
+.fold {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 250ms var(--pui-ease-standard);
+}
+
+.fold[data-starting-style] {
+  height: 0;
+}
+
+.fold[data-ending-style] {
+  height: 0;
+  transition-duration: 200ms;
+}
+
+.sectionTrigger {
+  display: flex;
+  height: var(--pui-control-height-xs);
+  margin: 0 0 4px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--pui-radius-xs);
+  background: transparent;
+  color: var(--pui-text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: color var(--press);
+}
+
+.sectionTrigger:hover {
+  color: var(--pui-foreground);
+}
+
+.sectionTrigger:focus-visible {
+  outline: var(--focus);
+  outline-offset: -2px;
+}
+
+/* A folder's links hang off a hairline trunk that drops from its icon, each on a rounded elbow. The line is a solid mix
+   (not an alpha), so the trunk and an elbow never double up. */
+.tree {
+  --tree: color-mix(in oklab, var(--pui-foreground) 18%, var(--pui-surface-muted));
+  margin-inline-start: 15.5px;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+
+.treeItem {
+  position: relative;
+  padding-inline-start: 12px;
+  padding-bottom: 2px;
+}
+
+.treeItem::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 8px;
+  height: calc(var(--pui-control-height-sm) / 2);
+  border-end-start-radius: 6px;
+  border-inline-start: 1px solid var(--tree);
+  border-bottom: 1px solid var(--tree);
+}
+
+.treeItem:first-child::before {
+  top: -6px;
+  height: calc(var(--pui-control-height-sm) / 2 + 6px);
+}
+
+.treeItem:not(:last-child)::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid var(--tree);
+}
+
+/* ---------- Footer ---------- */
+
+.foot {
+  flex-shrink: 0;
+  border-top: 1px solid var(--pui-border);
+  padding: 8px;
+}
+
+.foot > * + * {
+  margin-top: 8px;
+}
+
+/* ---------- Switcher ---------- */
+
+.switcher {
+  display: flex;
+  height: var(--pui-control-height-sm);
+  min-width: 0;
+  margin: 0;
+  margin-inline-start: -4px;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  padding-inline: 6px 8px;
+  border: 0;
+  border-radius: var(--pui-radius-sm);
+  background: transparent;
+  color: var(--pui-foreground);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--press);
+}
+
+.switcher:hover {
+  background-color: var(--hover);
+}
+
+.switcher[data-open] {
+  background-color: color-mix(in oklab, var(--pui-foreground) 6%, transparent);
+}
+
+.switcher:focus-visible {
+  outline: var(--focus);
+  outline-offset: -2px;
+}
+
+/* A mark fills its rounded square, whatever node the app passes. */
+.switcherMark,
+.workspaceMark {
+  display: grid;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.switcherMark > *,
+.workspaceMark > * {
+  width: 100%;
+  height: 100%;
+}
+
+.switcherMark {
+  width: 1.25rem;
+  height: 1.25rem; /* size-ok: logo tile */
+  border-radius: 6px; /* size-ok: the workspace's logo tile, an avatar-like mark */
+}
+
+.switcherName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.switcherChevron {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--pui-text-muted);
+}
+
+/* Popups grow from their trigger and leave faster than they came. */
+.menu {
+  box-sizing: border-box;
+  width: 16rem;
+  transform-origin: var(--transform-origin);
+  border-radius: var(--pui-radius-menu);
+  background-color: var(--pui-surface-raised);
+  padding: 4px;
+  color: var(--pui-foreground);
+  font-family: var(--pui-font-body);
+  font-size: 13.5px;
+  letter-spacing: var(--pui-tracking-body);
+  line-height: 1.5;
+  box-shadow: 0 0 0 1px var(--pui-border), var(--pui-shadow-floating);
+  outline: none;
+  transition: opacity 150ms var(--pui-ease-standard), scale 150ms var(--pui-ease-standard);
+}
+
+.menu[data-starting-style],
+.menu[data-ending-style] {
+  scale: 0.96;
+  opacity: 0;
+}
+
+.menu[data-ending-style] {
+  transition-duration: 100ms;
+}
+
+.menuLabel {
+  margin: 0;
+  padding: 6px 8px 4px;
+  color: var(--pui-text-muted);
+  font-size: 12px;
+  line-height: 1rem;
+}
+
+.menuHeader {
+  overflow: hidden;
+  padding: 6px 8px;
+  color: var(--pui-text-muted);
+  font-size: 12px;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuSeparator {
+  height: 1px;
+  margin: 4px -4px;
+  background-color: var(--pui-border);
+}
+
+/* Items are sm controls, rounded to the menu's radius less its 4px padding. */
+.menuItem {
+  display: flex;
+  height: var(--pui-control-height-sm);
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: max(2px, calc(var(--pui-radius-menu) - 4px));
+  color: color-mix(in oklab, var(--pui-foreground) 85%, transparent);
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.menuItem[data-highlighted] {
+  background-color: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  color: var(--pui-foreground);
+}
+
+.menuItem > svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--pui-text-muted);
+}
+
+/* Two lines, so an md row; it keeps the menu item's radius. */
+.workspace {
+  height: var(--pui-control-height-md);
+}
+
+.workspaceMark {
+  width: 1.5rem;
+  height: 1.5rem; /* size-ok: logo tile */
+  border-radius: 7px; /* size-ok: the workspace's logo tile, an avatar-like mark */
+}
+
+.workspaceText {
+  min-width: 0;
+  flex: 1;
+}
+
+.workspaceName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pui-foreground);
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.workspaceDescription {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pui-text-muted);
+  font-size: 12px;
+  line-height: 1rem;
+}
+
+.menuItem > .workspaceCheck {
+  color: var(--pui-accent-strong);
+  opacity: 0;
+  transition: opacity var(--press);
+}
+
+.menuItem[aria-checked="true"] > .workspaceCheck {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .iconButton,
+  .chevron,
+  .fold,
+  .menu,
+  .workspaceCheck {
+    transition-property: none;
+  }
+}
