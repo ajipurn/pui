@@ -1,19 +1,27 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: the stylesheet gives the portal bubble Arc's body type and lets left and right bubbles travel sideways.
+// pui adds disabled, closeOnClick, and passes other props and the ref through to the trigger, so a Tooltip can sit inside another trigger (a DropdownMenu's, say).
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./tooltip.module.css";
 
-export interface TooltipProps {
+export interface TooltipProps extends Omit<
+  ComponentPropsWithRef<typeof TooltipPrimitive.Trigger>,
+  "content" | "children" | "asChild"
+> {
   content: ReactNode;
   children: ReactElement;
   side?: "top" | "bottom" | "left" | "right";
+  /** pui: keeps the bubble shut, and closes it if it is open. The trigger stays mounted, so it keeps its focus when this flips. */
+  disabled?: boolean;
+  /** pui: `false` keeps the bubble open when its trigger is pressed, so new content (say "Copied") shows in it. Defaults to `true`. */
+  closeOnClick?: boolean;
 }
 
 const DELAY = 250;
@@ -60,19 +68,40 @@ function TooltipText({ text }: { text: string }) {
   </motion.span>;
 }
 
-export function Tooltip({ content, children, side = "top" }: TooltipProps) {
+export function Tooltip({ content, children, side = "top", disabled = false, closeOnClick = true, onPointerDown, onClick, onFocus, ...triggerProps }: TooltipProps) {
   const isWarm = useSyncExternalStore(warmth.subscribe, warmth.get, () => false);
   // Controlled so the instant flag lands in the same render that mounts the content (Radix reports uncontrolled changes a frame late).
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
+  // pui: Radix closes the bubble from the trigger's pointerdown and click; while this is set, closeOnClick={false} ignores that close.
+  const pressing = useRef(false);
+  /* pui: Radix opens the bubble on any focus. Focus that comes from nowhere (a menu or dialog handing focus back to its
+     trigger once it unmounts, the window regaining focus) leaves it shut; focus moved by Tab or a click still opens it. */
+  const unprompted = useRef(false);
+  const shown = open && !disabled;
   useEffect(() => {
-    if (!open) return;
+    if (!shown) return;
     warmth.opened();
     return warmth.closed;
-  }, [open]);
+  }, [shown]);
+  const press = () => {
+    if (closeOnClick) return;
+    pressing.current = true;
+    window.setTimeout(() => { pressing.current = false; });
+  };
   return <TooltipPrimitive.Provider delayDuration={DELAY} skipDelayDuration={0}>
-    <TooltipPrimitive.Root open={open} delayDuration={isWarm ? 0 : DELAY} onOpenChange={next => { if (next) setInstant(warmth.get()); setOpen(next); }}>
-      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+    <TooltipPrimitive.Root open={shown} delayDuration={isWarm ? 0 : DELAY} onOpenChange={next => {
+      if (next && (disabled || unprompted.current)) return;
+      if (!next && pressing.current) return;
+      if (next) setInstant(warmth.get());
+      setOpen(next);
+    }}>
+      <TooltipPrimitive.Trigger asChild {...triggerProps} onPointerDown={event => { onPointerDown?.(event); press(); }} onClick={event => { onClick?.(event); press(); }} onFocus={event => {
+        onFocus?.(event);
+        if (event.relatedTarget !== null) return;
+        unprompted.current = true;
+        window.setTimeout(() => { unprompted.current = false; });
+      }}>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content className={styles.tooltip} data-instant={instant || undefined} side={side} sideOffset={8} collisionPadding={12}>
           {typeof content === "string" || typeof content === "number" ? <TooltipText text={String(content)}/> : content}
