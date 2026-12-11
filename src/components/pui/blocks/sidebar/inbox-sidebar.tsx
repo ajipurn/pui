@@ -9,89 +9,176 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "../../button/button";
 import { AnimatedCounter } from "./animated-counter";
 import { Avatar } from "./avatar";
 import { Icon, PanelIcon, type IconName } from "./icons";
-import {
-  EMPTY,
-  FOLDERS,
-  LABELS,
-  MESSAGES,
-  MORE,
-  inView,
-  viewName,
-  type FolderId,
-  type LabelId,
-  type Message,
-  type ViewId,
-} from "./inbox-sidebar-data";
+import type { SidebarPerson, SidebarTone, SidebarUser } from "./model";
 import { Spring, Ticker, useReducedMotion } from "./motion";
-import { isTypingTarget, useHeightToggle } from "./shared";
+import { useControllable, useFoldShortcut, useHeightToggle } from "./shared";
 import { Swap, TextSwap } from "./swap";
-import { Tooltip } from "./tooltip";
+import { Tip } from "./tip";
 import s from "./inbox-sidebar.module.css";
 
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-const HINT = "Drag a message onto a folder, or use Move to";
-/** Below this root width the sidebar stays on its icon rail. */
-const LOCK = 720;
+export type InboxFolderId = "inbox" | "snoozed" | "sent" | "drafts" | "archive" | "spam" | "trash";
+/** A folder, a computed view (starred, all mail), or a label's id. Label ids must not reuse these names. */
+export type InboxViewId = InboxFolderId | "starred" | "all" | (string & {});
+export interface InboxLabel {
+  id: string;
+  name: string;
+  tone: SidebarTone;
+}
+export interface InboxMessage {
+  id: string;
+  /** The sender; for mail in Sent, the recipient (drawn as "To …"). */
+  from: SidebarPerson;
+  folder: InboxFolderId;
+  labelId?: string;
+  time: string;
+  subject: string;
+  preview: string;
+  unread?: boolean;
+  starred?: boolean;
+}
+export type InboxMessageChanges = Partial<Pick<InboxMessage, "folder" | "labelId" | "starred" | "unread">>;
+export interface InboxDraft {
+  to: string;
+  subject: string;
+  body: string;
+}
+export interface InboxEmptyState {
+  title: string;
+  body?: string;
+}
 
 export interface InboxSidebarProps {
+  messages: InboxMessage[];
+  labels: InboxLabel[];
+  /** The signed-in person in the footer; `detail` is the email under the name. */
+  user: SidebarUser;
+  /** The open folder, view, or label. */
+  activeId?: InboxViewId;
+  /** The view to open first when `activeId` is not set. Default "inbox". */
+  defaultActiveId?: InboxViewId;
+  onActiveIdChange?: (id: InboxViewId) => void;
+  /** Every change the reader makes to a message: star, archive, move, label, read, and Undo, which sends back the old values. */
+  onMessageChange?: (message: InboxMessage, changes: InboxMessageChanges) => void;
+  onSend?: (draft: InboxDraft) => void;
+  /** Called when the composer closes with something in it (Escape or the close button). */
+  onSaveDraft?: (draft: InboxDraft) => void;
+  /** What an empty view says. Default: { trash: { title: "Trash is empty" } }. */
+  emptyStates?: Partial<Record<InboxViewId, InboxEmptyState>>;
+  className?: string;
   /** Start with the sidebar collapsed to its icon rail. */
   defaultCollapsed?: boolean;
   /** Called when the sidebar collapses or expands, from the toggle or the [ shortcut. */
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
-const quote = (m: Message) => `“${m.subject}”`;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const HINT = "Drag a message onto a folder, or use Move to";
+/** Below this root width the sidebar stays on its icon rail. */
+const LOCK = 720;
+const EMPTY_STATES: Partial<Record<InboxViewId, InboxEmptyState>> = { trash: { title: "Trash is empty" } };
+
+type Count = "unread" | "all" | null;
+/** The mail client's own structure: the folder rows, their icons, and how each counts (unread, every message, or nothing). */
+const FOLDERS: { id: InboxFolderId | "starred"; name: string; icon: IconName; count: Count }[] = [
+  { id: "inbox", name: "Inbox", icon: "inbox", count: "unread" },
+  { id: "starred", name: "Starred", icon: "star", count: "all" },
+  { id: "snoozed", name: "Snoozed", icon: "clock-3", count: "all" },
+  { id: "sent", name: "Sent", icon: "send", count: null },
+  { id: "drafts", name: "Drafts", icon: "file-text", count: "all" },
+  { id: "archive", name: "Archive", icon: "archive", count: null },
+];
+const MORE: { id: "all" | "spam" | "trash"; name: string; icon: IconName; count: Count }[] = [
+  { id: "all", name: "All mail", icon: "mail", count: null },
+  { id: "spam", name: "Spam", icon: "shield-alert", count: "unread" },
+  { id: "trash", name: "Trash", icon: "trash", count: null },
+];
+
+const isLabel = (labels: InboxLabel[], view: InboxViewId) => labels.some((l) => l.id === view);
+
+/** Which messages a view lists. Starred, labels and All mail look across the mailbox but never into drafts, spam or trash. */
+function inView(view: InboxViewId, m: InboxMessage, labels: InboxLabel[]) {
+  const kept = m.folder !== "drafts" && m.folder !== "spam" && m.folder !== "trash";
+  if (view === "starred") return kept && !!m.starred;
+  if (view === "all") return kept;
+  if (isLabel(labels, view)) return kept && m.labelId === view;
+  return m.folder === view;
+}
+
+const viewName = (view: InboxViewId, labels: InboxLabel[]) =>
+  FOLDERS.find((f) => f.id === view)?.name ??
+  MORE.find((f) => f.id === view)?.name ??
+  labels.find((l) => l.id === view)?.name ??
+  view;
+
+/** The old values of the fields a change touches, so Undo can send them back. */
+const previous = (m: InboxMessage, changes: InboxMessageChanges) =>
+  Object.fromEntries(Object.keys(changes).map((k) => [k, m[k as keyof InboxMessageChanges]])) as InboxMessageChanges;
+
+const quote = (m: InboxMessage) => `“${m.subject}”`;
 /** Folders whose quick action sends mail back to the inbox instead of archiving it. */
-const RETURNS: FolderId[] = ["archive", "spam", "trash"];
+const RETURNS: InboxFolderId[] = ["archive", "spam", "trash"];
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
  * A mail shell with folders, labels, a message list you can drag onto folders, row quick actions,
- * and a Compose button that grows into a composer. Folders, messages, and sending are simulated.
+ * and a Compose button that grows into a composer. The app owns the messages: every change the reader
+ * makes comes back through `onMessageChange`, and the list shows whatever `messages` holds next.
  */
 export function InboxSidebar({
+  messages,
+  labels,
+  user,
+  activeId,
+  defaultActiveId = "inbox",
+  onActiveIdChange,
+  onMessageChange,
+  onSend,
+  onSaveDraft,
+  emptyStates = EMPTY_STATES,
+  className,
   defaultCollapsed = false,
   onCollapsedChange,
 }: InboxSidebarProps) {
   const reduced = useReducedMotion();
   const ids = useId();
-  const [messages, setMessages] = useState(MESSAGES);
-  const [view, setView] = useState<ViewId>("inbox");
+  const [view, setOwnView] = useControllable(activeId, defaultActiveId);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [locked, setLocked] = useState(false);
   const [labelsOpen, setLabelsOpen] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
   const [status, setStatus] = useState(HINT);
-  const [undo, setUndo] = useState<Message[] | null>(null);
+  /** The last undoable change: which message, and the old values of the fields it changed. */
+  const [undo, setUndo] = useState<{ id: string; old: InboxMessageChanges } | null>(null);
   const [composing, setComposing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [drag, setDrag] = useState<{
     id: string;
     x: number;
     y: number;
-    over: ViewId | null;
+    over: InboxViewId | null;
   } | null>(null);
-  const [pulse, setPulse] = useState<{ view: ViewId; n: number } | null>(null);
+  const [pulse, setPulse] = useState<{ view: InboxViewId; n: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const sidebar = useRef<HTMLDivElement>(null);
   const focusMessage = useRef<string | null>(null);
   const focusCompose = useRef(false);
   const rail = collapsed || locked;
 
-  // A restored message takes focus back once its row is in the list again; a closed composer hands it to Compose.
+  // A restored message takes focus back once its row is in the list again, which may be a render or more
+  // after Undo if the app applies the change late; a closed composer hands focus to Compose.
   useLayoutEffect(() => {
-    if (focusMessage.current)
-      root.current
-        ?.querySelector<HTMLButtonElement>(
-          `[data-message="${focusMessage.current}"]`,
-        )
-        ?.focus();
-    if (focusCompose.current)
-      root.current?.querySelector<HTMLButtonElement>("[data-compose]")?.focus();
-    focusMessage.current = null;
+    if (focusMessage.current) {
+      const row = root.current?.querySelector<HTMLButtonElement>(`[data-message="${focusMessage.current}"]`);
+      if (row) {
+        row.focus();
+        focusMessage.current = null;
+      }
+    }
+    if (focusCompose.current) root.current?.querySelector<HTMLButtonElement>("[data-compose]")?.focus();
     focusCompose.current = false;
   });
 
@@ -140,99 +227,79 @@ export function InboxSidebar({
     onCollapsedChange?.(next);
   }, [collapsed, locked, onCollapsedChange]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (
-        e.key !== "[" ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey ||
-        e.defaultPrevented ||
-        isTypingTarget(e.target)
-      )
-        return;
-      e.preventDefault();
-      toggle();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
+  useFoldShortcut(root, toggle);
 
-  const announce = (text: string, undoable?: Message[]) => {
+  const announce = (text: string, undoable?: { id: string; old: InboxMessageChanges }) => {
     setStatus(text);
     setUndo(undoable ?? null);
   };
 
-  const patch = (id: string, fn: (m: Message) => Message) =>
-    setMessages((all) => all.map((m) => (m.id === id ? fn(m) : m)));
+  /** Reports a change to the app; the list shows it once `messages` comes back with it applied. */
+  const change = (m: InboxMessage, changes: InboxMessageChanges, text: string, undoable = false) => {
+    onMessageChange?.(m, changes);
+    announce(text, undoable ? { id: m.id, old: previous(m, changes) } : undefined);
+  };
 
-  const toggleStar = (m: Message) => {
-    patch(m.id, (x) => ({ ...x, starred: !x.starred }));
-    announce(
-      m.starred ? `Removed the star from ${quote(m)}` : `Starred ${quote(m)}`,
-    );
-  };
-  const moveTo = (m: Message, folder: FolderId) => {
+  const toggleStar = (m: InboxMessage) =>
+    change(m, { starred: !m.starred }, m.starred ? `Removed the star from ${quote(m)}` : `Starred ${quote(m)}`);
+  const moveTo = (m: InboxMessage, folder: InboxFolderId) => {
     if (m.folder === folder) return;
-    patch(m.id, (x) => ({ ...x, folder }));
     setPulse((p) => ({ view: folder, n: (p?.n ?? 0) + 1 }));
-    announce(
-      folder === "archive"
-        ? `Archived ${quote(m)}`
-        : `Moved ${quote(m)} to ${viewName(folder)}`,
-      [m],
+    change(
+      m,
+      { folder },
+      folder === "archive" ? `Archived ${quote(m)}` : `Moved ${quote(m)} to ${viewName(folder, labels)}`,
+      true,
     );
   };
-  const labelAs = (m: Message, label: LabelId) => {
-    patch(m.id, (x) => ({ ...x, label }));
-    setPulse((p) => ({ view: label, n: (p?.n ?? 0) + 1 }));
-    announce(`Labeled ${quote(m)} ${viewName(label)}`);
+  const labelAs = (m: InboxMessage, labelId: string) => {
+    setPulse((p) => ({ view: labelId, n: (p?.n ?? 0) + 1 }));
+    change(m, { labelId }, `Labeled ${quote(m)} ${viewName(labelId, labels)}`);
   };
   /** The quick action: archive, or back to the inbox for mail already archived, flagged as spam, or deleted. */
-  const quick = (m: Message) =>
-    moveTo(m, RETURNS.includes(m.folder) ? "inbox" : "archive");
-  const dropOn = (m: Message, target: ViewId) => {
+  const quick = (m: InboxMessage) => moveTo(m, RETURNS.includes(m.folder) ? "inbox" : "archive");
+  const dropOn = (m: InboxMessage, target: InboxViewId) => {
     if (target === "starred") {
       if (!m.starred) toggleStar(m);
-    } else if (LABELS.some((l) => l.id === target))
-      labelAs(m, target as LabelId);
-    else if (target !== "all") moveTo(m, target as FolderId);
+    } else if (isLabel(labels, target)) labelAs(m, target);
+    else if (target !== "all") moveTo(m, target as InboxFolderId);
   };
-  const read = (m: Message) => {
+  const read = (m: InboxMessage) => {
     if (!m.unread) return;
-    patch(m.id, (x) => ({ ...x, unread: false }));
-    announce(`Marked ${quote(m)} as read`, [m]);
+    change(m, { unread: false }, `Marked ${quote(m)} as read`, true);
   };
   const restore = () => {
-    if (!undo) return;
-    const back = new Map(undo.map((m) => [m.id, m]));
-    setMessages((all) => all.map((m) => back.get(m.id) ?? m));
-    announce(`Restored ${undo.map(quote).join(", ")}`);
-    focusMessage.current = undo[0].id;
+    const m = undo && messages.find((x) => x.id === undo.id);
+    if (!undo || !m) return;
+    onMessageChange?.(m, undo.old);
+    announce(`Restored ${quote(m)}`);
+    focusMessage.current = m.id;
   };
-  const open = (v: ViewId) => {
-    setView(v);
+  const open = (v: InboxViewId) => {
+    setOwnView(v);
+    onActiveIdChange?.(v);
+    focusMessage.current = null;
     announce(HINT);
   };
 
-  const list = messages.filter((m) => inView(view, m));
+  const list = messages.filter((m) => inView(view, m, labels));
   const unread = list.filter((m) => m.unread).length;
-  const count = (v: ViewId, kind: "unread" | "all" | null) => {
+  const count = (v: InboxViewId, kind: Count) => {
     if (!kind) return null;
-    const ms = messages.filter((m) => inView(v, m));
+    const ms = messages.filter((m) => inView(v, m, labels));
     return kind === "unread" ? ms.filter((m) => m.unread).length : ms.length;
   };
 
   // A drag runs on window listeners: the ghost follows the pointer and the folder under it lights up.
-  const startDrag = (e: ReactPointerEvent, m: Message) => {
+  const startDrag = (e: ReactPointerEvent, m: InboxMessage) => {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
     const x0 = e.clientX;
     const y0 = e.clientY;
     let started = false;
-    let over: ViewId | null = null;
+    let over: InboxViewId | null = null;
     const target = (x: number, y: number) =>
       (document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop]")
-        ?.dataset.drop as ViewId | undefined) ?? null;
+        ?.dataset.drop as InboxViewId | undefined) ?? null;
     const move = (ev: PointerEvent) => {
       if (!started && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
       started = true;
@@ -245,10 +312,11 @@ export function InboxSidebar({
       window.removeEventListener("keydown", key, true);
       if (!started) return;
       setDrag(null);
-      window.addEventListener("click", (ev) => ev.stopPropagation(), {
-        capture: true,
-        once: true,
-      });
+      // The click that ends a drag must not reach the row. When the browser sends none (the row left the
+      // list under the pointer), the guard goes with this task, so the next real click is not swallowed.
+      const swallow = (ev: MouseEvent) => ev.stopPropagation();
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", swallow, { capture: true }));
       if (drop && over) dropOn(m, over);
       else if (!drop) announce("Drag cancelled");
     };
@@ -265,16 +333,16 @@ export function InboxSidebar({
   };
 
   const navItem = (
-    v: ViewId,
+    v: InboxViewId,
     name: string,
-    lead: IconName | LabelId,
-    kind: "unread" | "all" | null,
+    /** A folder's glyph, or a label's swatch colour. */
+    lead: { icon: IconName } | { tone: SidebarTone },
+    kind: Count,
   ) => {
     const n = count(v, kind);
-    const icon = LABELS.some((l) => l.id === lead) ? null : (lead as IconName);
     return (
       <li key={v}>
-        <Tooltip label={name} enabled={rail}>
+        <Tip label={name} enabled={rail}>
           <button
             type="button"
             className={s.navItem}
@@ -302,11 +370,7 @@ export function InboxSidebar({
                 }
               }}
             >
-              {icon ? (
-                <Icon name={icon} />
-              ) : (
-                <i className={s.swatch} data-tone={lead} />
-              )}
+              {"icon" in lead ? <Icon name={lead.icon} /> : <i className={s.swatch} data-tone={lead.tone} />}
             </span>
             <span className={s.navLabel}>{name}</span>
             <span className={s.navTrail}>
@@ -335,7 +399,7 @@ export function InboxSidebar({
               </span>
             ) : null}
           </button>
-        </Tooltip>
+        </Tip>
       </li>
     );
   };
@@ -343,7 +407,7 @@ export function InboxSidebar({
   const dragged = drag && messages.find((m) => m.id === drag.id);
 
   return (
-    <div ref={root} className={s.root} data-dragging={drag ? "" : undefined}>
+    <div ref={root} data-fold-shortcut="" className={className ? `${s.root} ${className}` : s.root} data-dragging={drag ? "" : undefined}>
       <section className={s.shell} aria-label="Mail">
         <div
           ref={sidebar}
@@ -353,7 +417,7 @@ export function InboxSidebar({
           aria-hidden={menuOpen || undefined}
         >
           <div className={s.composeSlot}>
-            <Tooltip label="Compose" enabled={rail && !composing}>
+            <Tip label="Compose" enabled={rail && !composing}>
               <button
                 type="button"
                 className={s.compose}
@@ -367,11 +431,11 @@ export function InboxSidebar({
                   <span className={s.composeText}>Compose</span>
                 </span>
               </button>
-            </Tooltip>
+            </Tip>
           </div>
           <nav className={s.nav} aria-label="Mailboxes">
             <ul className={s.navList}>
-              {FOLDERS.map((f) => navItem(f.id, f.name, f.icon, f.count))}
+              {FOLDERS.map((f) => navItem(f.id, f.name, f, f.count))}
             </ul>
             <Section
               id={`${ids}-labels`}
@@ -383,7 +447,7 @@ export function InboxSidebar({
               onToggle={() => setLabelsOpen((o) => !o)}
             >
               <ul className={s.navList}>
-                {LABELS.map((l) => navItem(l.id, l.name, l.id, "all"))}
+                {labels.map((l) => navItem(l.id, l.name, l, "all"))}
               </ul>
             </Section>
             <Section
@@ -396,15 +460,15 @@ export function InboxSidebar({
               onToggle={() => setMoreOpen((o) => !o)}
             >
               <ul className={s.navList}>
-                {MORE.map((f) => navItem(f.id, f.name, f.icon, f.count))}
+                {MORE.map((f) => navItem(f.id, f.name, f, f.count))}
               </ul>
             </Section>
           </nav>
           <div className={s.account}>
-            <Avatar person="Sofia Ramirez" presence="online" />
+            <Avatar person={user} presence="online" />
             <span className={s.accountText}>
-              <span>Sofia Ramirez</span>
-              <span>sofia@fieldnote.studio</span>
+              <span>{user.name}</span>
+              {user.detail && <span>{user.detail}</span>}
             </span>
           </div>
         </div>
@@ -425,7 +489,7 @@ export function InboxSidebar({
               </button>
               <h2 className={s.title} id={`${ids}-title`} tabIndex={-1}>
                 <TextSwap
-                  text={viewName(view)}
+                  text={viewName(view, labels)}
                   reduced={reduced}
                   className={s.titleText}
                 />
@@ -458,14 +522,15 @@ export function InboxSidebar({
           <div className={s.viewport} aria-hidden={menuOpen || undefined}>
             <Swap swapKey={view} reduced={reduced}>
               <div className={s.page} data-swap-item="0">
-                {list.length === 0 && EMPTY[view] ? (
+                {list.length === 0 && emptyStates[view] ? (
                   <div className={s.empty}>
-                    <p>{EMPTY[view]![0]}</p>
-                    <span>{EMPTY[view]![1]}</span>
+                    <p>{emptyStates[view].title}</p>
+                    {emptyStates[view].body && <span>{emptyStates[view].body}</span>}
                   </div>
                 ) : (
                   <MessageList
                     messages={list}
+                    labels={labels}
                     labelledBy={`${ids}-title`}
                     draggingId={drag?.id}
                     reduced={reduced}
@@ -489,15 +554,16 @@ export function InboxSidebar({
               {status}
             </p>
             {undo && (
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="sm"
                 className={s.undo}
                 aria-hidden={menuOpen || undefined}
                 onClick={restore}
               >
                 <Icon name="undo-2" />
                 Undo
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -507,22 +573,12 @@ export function InboxSidebar({
             onClose={(result) => {
               setComposing(false);
               focusCompose.current = true;
-              if (result.kind === "sent")
-                announce(
-                  `Sent ${result.subject ? `“${result.subject}”` : "your message"}`,
-                );
+              if (result.kind === "sent") {
+                onSend?.(result.draft);
+                announce(`Sent ${result.draft.subject ? `“${result.draft.subject}”` : "your message"}`);
+              }
               if (result.kind === "draft") {
-                setMessages((all) => [
-                  ...all,
-                  {
-                    id: `d${Date.now()}`,
-                    from: "Sofia Ramirez",
-                    folder: "drafts",
-                    time: "Now",
-                    subject: result.subject || "(No subject)",
-                    preview: result.body || "",
-                  },
-                ]);
+                onSaveDraft?.(result.draft);
                 announce("Draft saved");
               }
               if (result.kind === "discarded") announce("Draft discarded");
@@ -587,7 +643,7 @@ function Section({
   return (
     <div className={s.section}>
       <span className={s.sectionRule} aria-hidden="true" />
-      <Tooltip label={title} enabled={rail}>
+      <Tip label={title} enabled={rail}>
         <button
           type="button"
           className={s.sectionToggle}
@@ -599,7 +655,7 @@ function Section({
           <span className={s.sectionTitle}>{title}</span>
           <Icon name="chevron-right" size={14} className={s.chevron} />
         </button>
-      </Tooltip>
+      </Tip>
       <div ref={body} className={s.sectionBody} id={id}>
         {mounted && children}
       </div>
@@ -608,23 +664,28 @@ function Section({
 }
 
 interface ListProps {
-  messages: Message[];
+  messages: InboxMessage[];
+  labels: InboxLabel[];
   labelledBy: string;
   draggingId?: string;
   reduced: boolean;
-  onRead: (m: Message) => void;
-  onStar: (m: Message) => void;
-  onQuick: (m: Message) => void;
-  onMove: (m: Message, folder: FolderId) => void;
-  onLabel: (m: Message, label: LabelId) => void;
-  onDragStart: (e: ReactPointerEvent, m: Message) => void;
+  onRead: (m: InboxMessage) => void;
+  onStar: (m: InboxMessage) => void;
+  onQuick: (m: InboxMessage) => void;
+  onMove: (m: InboxMessage, folder: InboxFolderId) => void;
+  onLabel: (m: InboxMessage, labelId: string) => void;
+  onDragStart: (e: ReactPointerEvent, m: InboxMessage) => void;
   /** A Move menu is modal: while it is open the rest of the shell leaves the accessibility tree. */
   onMenuChange: (open: boolean) => void;
 }
 
-/** Rows that leave the list fold away by height while the rest close the gap. */
+/**
+ * Rows that leave the list fold away by height while the rest close the gap. A row leaves when the app
+ * sends back `messages` without it, so the fold and the focus hand-off wait for that, however late it comes.
+ */
 function MessageList({
   messages,
+  labels,
   labelledBy,
   draggingId,
   reduced,
@@ -636,37 +697,42 @@ function MessageList({
   onDragStart,
   onMenuChange,
 }: ListProps) {
-  const [leaving, setLeaving] = useState<{ m: Message; at: number }[]>([]);
+  const [leaving, setLeaving] = useState<{ m: InboxMessage; at: number }[]>([]);
   const shown = useRef(messages);
   const list = useRef<HTMLUListElement>(null);
-  const focusNext = useRef<string | null>(null);
+  /** After a quick action: once row `from` leaves, focus moves to its neighbour `to`. */
+  const focusNext = useRef<{ from: string; to: string | null } | null>(null);
+  const has = (ms: InboxMessage[], id: string) => ms.some((x) => x.id === id);
 
   useLayoutEffect(() => {
     const before = shown.current;
     shown.current = messages;
-    const gone = before.filter((m) => !messages.some((x) => x.id === m.id));
-    if (gone.length && !reduced)
+    const gone = before.filter((m) => !has(messages, m.id));
+    // A row that comes back (Undo) stops leaving.
+    if (gone.length || leaving.some((x) => has(messages, x.m.id)))
       setLeaving((l) => [
-        ...l,
-        ...gone.map((m) => ({ m, at: before.indexOf(m) })),
+        ...l.filter((x) => !has(messages, x.m.id)),
+        ...(reduced ? [] : gone.map((m) => ({ m, at: before.indexOf(m) }))),
       ]);
-    if (focusNext.current) {
-      list.current
-        ?.querySelector<HTMLButtonElement>(
-          `[data-message="${focusNext.current}"]`,
-        )
-        ?.focus();
+    const next = focusNext.current;
+    if (next && !has(messages, next.from)) {
       focusNext.current = null;
+      if (next.to) list.current?.querySelector<HTMLButtonElement>(`[data-message="${next.to}"]`)?.focus();
     }
-  }, [messages, reduced]);
+  }, [messages, leaving, reduced]);
 
   // Keep leaving rows in their old slots so the fold happens in place.
   const order = [...messages];
   for (const { m, at } of leaving)
-    if (!order.some((x) => x.id === m.id))
-      order.splice(Math.min(at, order.length), 0, m);
+    if (!has(order, m.id)) order.splice(Math.min(at, order.length), 0, m);
 
-  const keyed = (e: ReactKeyboardEvent, m: Message, i: number) => {
+  /** Archive or return the row, and hand focus to its neighbour once it leaves. */
+  const quick = (m: InboxMessage, i: number) => {
+    focusNext.current = { from: m.id, to: (messages[i + 1] ?? messages[i - 1])?.id ?? null };
+    onQuick(m);
+  };
+
+  const keyed = (e: ReactKeyboardEvent, m: InboxMessage, i: number) => {
     const key = e.key.toLowerCase();
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (key === "s") {
@@ -674,16 +740,16 @@ function MessageList({
       onStar(m);
     } else if (key === "e") {
       e.preventDefault();
-      focusNext.current = (messages[i + 1] ?? messages[i - 1])?.id ?? null;
-      onQuick(m);
+      quick(m, i);
     }
   };
 
   return (
     <ul ref={list} className={s.list} aria-labelledby={labelledBy}>
       {order.map((m) => {
-        const gone = !messages.some((x) => x.id === m.id);
+        const gone = !has(messages, m.id);
         const i = messages.findIndex((x) => x.id === m.id);
+        const label = labels.find((l) => l.id === m.labelId);
         return (
           <li
             key={m.id}
@@ -693,7 +759,16 @@ function MessageList({
             inert={gone || undefined}
             aria-hidden={gone || undefined}
             ref={(el) => {
-              if (!el || !gone || el.dataset.leaving) return;
+              if (!el) return;
+              if (!gone) {
+                // Back before its fold finished: drop the fold so the row stands at full height again.
+                if (el.dataset.leaving) {
+                  delete el.dataset.leaving;
+                  el.getAnimations().forEach((a) => a.cancel());
+                }
+                return;
+              }
+              if (el.dataset.leaving) return;
               el.dataset.leaving = "1";
               el.animate(
                 [
@@ -701,8 +776,7 @@ function MessageList({
                   { height: "0px", opacity: 0 },
                 ],
                 { duration: 320, easing: EASE, fill: "forwards" },
-              ).onfinish = () =>
-                setLeaving((l) => l.filter((x) => x.m.id !== m.id));
+              ).onfinish = () => setLeaving((l) => l.filter((x) => x.m.id !== m.id));
             }}
           >
             <button
@@ -715,20 +789,12 @@ function MessageList({
               onPointerDown={(e) => onDragStart(e, m)}
             >
               {m.unread && <span className={s.dot} />}
-              {m.from === "Design Awards Guild" ? (
-                <span className={s.initials} role="img" aria-label={m.from}>
-                  <span aria-hidden="true">DA</span>
-                </span>
-              ) : (
-                <Avatar person={m.from} size={36} />
-              )}
+              <Avatar person={m.from} size={36} />
               <span className={s.rowText}>
                 <span className={s.rowTop}>
-                  <span className={s.sender}>
-                    {m.folder === "sent" ? `To ${m.from}` : m.from}
-                  </span>
+                  <span className={s.sender}>{m.folder === "sent" ? `To ${m.from.name}` : m.from.name}</span>
                   <span className={s.rowLabels} aria-hidden="true">
-                    {m.label && <i className={s.swatch} data-tone={m.label} />}
+                    {label && <i className={s.swatch} data-tone={label.tone} />}
                   </span>
                   <span className={s.meta}>
                     {m.starred && (
@@ -745,23 +811,14 @@ function MessageList({
                 </span>
               </span>
               <span className={s.srOnly}>
-                {[
-                  m.unread && "unread",
-                  m.starred && "starred",
-                  m.label &&
-                    `labeled ${LABELS.find((l) => l.id === m.label)!.name}`,
-                ]
+                {[m.unread && "unread", m.starred && "starred", label && `labeled ${label.name}`]
                   .filter(Boolean)
                   .map((t) => `, ${t}`)
                   .join("")}
               </span>
             </button>
             <div className={s.actions}>
-              <Tooltip
-                label={m.starred ? "Unstar" : "Star"}
-                side="top"
-                offset={6}
-              >
+              <Tip label={m.starred ? "Unstar" : "Star"} side="top">
                 <button
                   type="button"
                   className={s.action}
@@ -771,12 +828,8 @@ function MessageList({
                 >
                   <Icon name="star" />
                 </button>
-              </Tooltip>
-              <Tooltip
-                label={RETURNS.includes(m.folder) ? "Move to Inbox" : "Archive"}
-                side="top"
-                offset={6}
-              >
+              </Tip>
+              <Tip label={RETURNS.includes(m.folder) ? "Move to Inbox" : "Archive"} side="top">
                 <button
                   type="button"
                   className={s.action}
@@ -785,19 +838,16 @@ function MessageList({
                       ? `Move to Inbox: ${quote(m)}`
                       : `Archive: ${quote(m)}`
                   }
-                  onClick={() => {
-                    focusNext.current =
-                      (messages[i + 1] ?? messages[i - 1])?.id ?? null;
-                    onQuick(m);
-                  }}
+                  onClick={() => quick(m, i)}
                 >
                   <Icon
                     name={RETURNS.includes(m.folder) ? "inbox" : "archive"}
                   />
                 </button>
-              </Tooltip>
+              </Tip>
               <MoveMenu
                 message={m}
+                labels={labels}
                 reduced={reduced}
                 onMove={onMove}
                 onLabel={onLabel}
@@ -813,16 +863,17 @@ function MessageList({
 }
 
 interface MoveMenuProps {
-  message: Message;
+  message: InboxMessage;
+  labels: InboxLabel[];
   reduced: boolean;
-  onMove: (m: Message, folder: FolderId) => void;
-  onLabel: (m: Message, label: LabelId) => void;
-  onStar: (m: Message) => void;
+  onMove: (m: InboxMessage, folder: InboxFolderId) => void;
+  onLabel: (m: InboxMessage, labelId: string) => void;
+  onStar: (m: InboxMessage) => void;
   onOpenChange: (open: boolean) => void;
 }
 
 const MOVE_TARGETS: {
-  id: FolderId | "starred";
+  id: InboxFolderId | "starred";
   name: string;
   icon: IconName;
 }[] = [
@@ -837,6 +888,7 @@ const MOVE_TARGETS: {
 /** The keyboard and touch alternative to dragging: move to a folder or relabel. */
 function MoveMenu({
   message: m,
+  labels,
   reduced,
   onMove,
   onLabel,
@@ -921,7 +973,7 @@ function MoveMenu({
   );
   return (
     <>
-      <Tooltip label="Move to" side="top" offset={6} enabled={!open}>
+      <Tip label="Move to" side="top" enabled={!open}>
         <button
           ref={button}
           type="button"
@@ -934,7 +986,7 @@ function MoveMenu({
         >
           <Icon name="folder-input" />
         </button>
-      </Tooltip>
+      </Tip>
       {open &&
         createPortal(
           <div
@@ -965,7 +1017,7 @@ function MoveMenu({
                     run(() =>
                       t.id === "starred"
                         ? onStar(m)
-                        : onMove(m, t.id as FolderId),
+                        : onMove(m, t.id as InboxFolderId),
                     )
                   }
                 >
@@ -974,28 +1026,26 @@ function MoveMenu({
                 </div>
               );
             })}
-            <div
-              role="separator"
-              aria-orientation="horizontal"
-              className={s.menuSeparator}
-            />
-            <div className={s.menuLabel}>Label as</div>
-            {LABELS.map((l) => (
-              <div
-                key={l.id}
-                role="menuitem"
-                tabIndex={-1}
-                className={s.menuItem}
-                aria-disabled={m.label === l.id || undefined}
-                onPointerMove={(e) =>
-                  m.label !== l.id && e.currentTarget.focus()
-                }
-                onClick={() => m.label !== l.id && run(() => onLabel(m, l.id))}
-              >
-                <i className={s.swatch} data-tone={l.id} aria-hidden="true" />
-                <span>{l.name}</span>
-              </div>
-            ))}
+            {labels.length > 0 && (
+              <>
+                <div role="separator" aria-orientation="horizontal" className={s.menuSeparator} />
+                <div className={s.menuLabel}>Label as</div>
+                {labels.map((l) => (
+                  <div
+                    key={l.id}
+                    role="menuitem"
+                    tabIndex={-1}
+                    className={s.menuItem}
+                    aria-disabled={m.labelId === l.id || undefined}
+                    onPointerMove={(e) => m.labelId !== l.id && e.currentTarget.focus()}
+                    onClick={() => m.labelId !== l.id && run(() => onLabel(m, l.id))}
+                  >
+                    <i className={s.swatch} data-tone={l.tone} aria-hidden="true" />
+                    <span>{l.name}</span>
+                  </div>
+                ))}
+              </>
+            )}
           </div>,
           document.body,
         )}
@@ -1003,11 +1053,7 @@ function MoveMenu({
   );
 }
 
-type ComposeResult = {
-  kind: "sent" | "draft" | "discarded" | "closed";
-  subject?: string;
-  body?: string;
-};
+type ComposeResult = { kind: "sent" | "draft"; draft: InboxDraft } | { kind: "discarded" | "closed" };
 
 /** The composer grows out of the Compose button; Escape or the close button keeps a draft. */
 function Composer({
@@ -1044,12 +1090,14 @@ function Composer({
   }, [reduced]);
 
   const finish = (kind: ComposeResult["kind"]) => {
-    const empty =
-      !fields.to.trim() && !fields.subject.trim() && !fields.body.trim();
+    const draft = { to: fields.to.trim(), subject: fields.subject.trim(), body: fields.body.trim() };
+    const empty = !draft.to && !draft.subject && !draft.body;
     const result: ComposeResult =
-      kind === "draft" && empty
-        ? { kind: "closed" }
-        : { kind, subject: fields.subject.trim(), body: fields.body.trim() };
+      kind === "discarded" || kind === "closed"
+        ? { kind }
+        : kind === "draft" && empty
+          ? { kind: "closed" }
+          : { kind, draft };
     const el = card.current;
     const done = () => onClose(result);
     if (!el || reduced) return done();
@@ -1130,17 +1178,13 @@ function Composer({
           onChange={(e) => setFields((f) => ({ ...f, body: e.target.value }))}
         />
         <footer className={s.composerFooter}>
-          <button type="submit" className={s.primary}>
+          <Button type="submit" variant="primary" size="sm">
             <Icon name="send" size={15} />
             Send
-          </button>
-          <button
-            type="button"
-            className={s.ghostButton}
-            onClick={() => finish("discarded")}
-          >
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => finish("discarded")}>
             Discard
-          </button>
+          </Button>
         </footer>
       </form>
     </div>

@@ -19,6 +19,15 @@
   user-select: none;
 }
 
+/* Without a photo the circle holds the person's initials. */
+.initials {
+  color: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  user-select: none;
+}
+
 /* Presence sits on the lower right, ringed in the surface colour so it reads on any photo. */
 .status {
   position: absolute;

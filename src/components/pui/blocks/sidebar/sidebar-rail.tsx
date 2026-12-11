@@ -1,15 +1,66 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatedCounter } from "./animated-counter";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Avatar } from "./avatar";
-import { Badge } from "./badge";
 import { Icon, PanelIcon } from "./icons";
+import type { SidebarPerson, SidebarUser } from "./model";
 import { Spring, Ticker, useReducedMotion } from "./motion";
-import type { Person } from "./people";
-import { FOOTER, PAGES, SECTIONS, peopleOn, type PageId, type RailGroup, type RailItem } from "./sidebar-rail-data";
-import { Swap, TextSwap } from "./swap";
-import { Tooltip } from "./tooltip";
-import { isTypingTarget, useHeightToggle } from "./shared";
+import { TextSwap } from "./swap";
+import { Tip } from "./tip";
+import { useControllable, useFoldShortcut, useHeightToggle } from "./shared";
 import s from "./sidebar-rail.module.css";
+
+/** A destination in the nav. */
+export interface SidebarRailItem {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  /** Unread count: a number in the full sidebar, a dot on the rail. */
+  count?: number;
+}
+
+/** A row that folds open to its items; it carries the highlight while folded over the active one. */
+export interface SidebarRailGroup {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  items: SidebarRailItem[];
+}
+
+export type SidebarRailEntry = SidebarRailItem | SidebarRailGroup;
+
+export interface SidebarRailSection {
+  id: string;
+  /** Without a heading the section is a plain list. A heading is also the breadcrumb above its items. */
+  heading?: string;
+  entries: SidebarRailEntry[];
+}
+
+export interface SidebarRailBrand {
+  name: string;
+  /** The line under the name, such as the team or plan. */
+  description?: string;
+  /** The mark in the dark tile. Defaults to the name's first letter. */
+  logo?: ReactNode;
+}
+
+export interface SidebarRailProps {
+  brand: SidebarRailBrand;
+  /** The signed-in person in the footer; `detail` is the line under the name. */
+  user: SidebarUser;
+  sections: SidebarRailSection[];
+  /** Items pinned to the bottom of the nav, such as Settings. */
+  footer?: SidebarRailItem[];
+  /** The open item. Connect `onActiveIdChange` to your router: it is how the nav navigates. */
+  activeId?: string;
+  defaultActiveId?: string;
+  onActiveIdChange?: (id: string, item: SidebarRailItem) => void;
+  /** Faces in the topbar, such as the people on the open page. */
+  people?: SidebarPerson[];
+  /** People beyond `people`, drawn as "+N". */
+  morePeople?: number;
+  /** The open page, in the main area beside the sidebar. */
+  children?: ReactNode;
+  className?: string;
+}
 
 const FULL = 240;
 const RAIL = 64;
@@ -18,19 +69,47 @@ const AUTO_FOLD = 760;
 /** Below this the sidebar leaves the layout and opens as a sheet from the menu button. */
 const SHEET = 480;
 
-const isGroup = (entry: RailItem | RailGroup): entry is RailGroup => "children" in entry;
+const isGroup = (entry: SidebarRailEntry): entry is SidebarRailGroup => "items" in entry;
+
+/** Where an item sits: the item, and the breadcrumb above it (its group's label, else its section's heading). */
+function locate(sections: SidebarRailSection[], footer: SidebarRailItem[], id: string | undefined) {
+  for (const section of sections)
+    for (const entry of section.entries) {
+      if (!isGroup(entry)) {
+        if (entry.id === id) return { item: entry, parent: section.heading ?? null };
+      } else {
+        const item = entry.items.find((x) => x.id === id);
+        if (item) return { item, parent: entry.label };
+      }
+    }
+  const item = footer.find((x) => x.id === id);
+  return item ? { item, parent: null } : null;
+}
 
 /**
  * An app shell whose sidebar folds into an icon rail and slides in as a sheet on phones.
- * Sections and page content are sample data.
+ * The app passes the nav, the brand, the signed-in user, and the open page as children.
  */
-export function SidebarRail() {
+export function SidebarRail({
+  brand,
+  user,
+  sections,
+  footer = [],
+  activeId: activeIdProp,
+  defaultActiveId,
+  onActiveIdChange,
+  people = [],
+  morePeople = 0,
+  children,
+  className,
+}: SidebarRailProps) {
   const reduced = useReducedMotion();
   const ids = useId();
-  const [current, setCurrent] = useState<PageId>("checkout");
+  const [activeId, setOwnActiveId] = useControllable(activeIdProp, defaultActiveId);
   const [folded, setFolded] = useState(false);
   const [narrow, setNarrow] = useState(false);
-  const [projectsOpen, setProjectsOpen] = useState(true);
+  /** Groups folded shut by hand; every group starts open. */
+  const [shut, setShut] = useState<Record<string, boolean>>({});
   const [sheetOpen, setSheetOpen] = useState(false);
   const [status, setStatus] = useState("");
   const shell = useRef<HTMLElement>(null);
@@ -38,7 +117,7 @@ export function SidebarRail() {
   const sidebar = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const highlightFrom = useRef<DOMRect | null>(null);
-  const page = PAGES[current];
+  const here = locate(sections, footer, activeId);
   const rail = folded && !narrow;
 
   // Width rides one spring; the lists never re-render while it moves.
@@ -105,23 +184,14 @@ export function SidebarRail() {
     else fold(!folded);
   }, [narrow, folded, fold]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
-      if (isTypingTarget(e.target)) return;
-      if (narrow && sheetOpen) return;
-      e.preventDefault();
-      toggle();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggle, narrow, sheetOpen]);
+  useFoldShortcut(shell, toggle, !(narrow && sheetOpen));
 
-  const open = (id: PageId) => {
+  const open = (item: SidebarRailItem) => {
     const hl = shell.current?.querySelector<HTMLElement>(`[data-highlight="${sheetOpen ? "sheet" : "side"}"]`);
     highlightFrom.current = hl?.getBoundingClientRect() ?? null;
-    setCurrent(id);
-    setStatus(`${PAGES[id].title} opened`);
+    setOwnActiveId(item.id);
+    onActiveIdChange?.(item.id, item);
+    setStatus(`${item.label} opened`);
     if (sheetOpen) setSheetOpen(false);
   };
 
@@ -140,34 +210,38 @@ export function SidebarRail() {
       ],
       { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     );
-  }, [current, reduced, rail]);
+  }, [activeId, reduced, rail]);
 
   const nav = (where: "side" | "sheet") => (
     <Nav
       where={where}
       ids={ids}
-      current={current}
+      label={brand.name}
+      sections={sections}
+      footer={footer}
+      activeId={activeId}
       rail={where === "side" && rail}
-      projectsOpen={projectsOpen}
+      shut={shut}
       reduced={reduced}
       onOpen={open}
-      onToggleProjects={() => setProjectsOpen((o) => !o)}
+      onToggleGroup={(id) => setShut((all) => ({ ...all, [id]: !all[id] }))}
     />
   );
 
   return (
     <section
       ref={shell}
-      className={s.shell}
-      aria-label="Northline workspace"
+      data-fold-shortcut=""
+      className={`${s.shell}${className ? ` ${className}` : ""}`}
+      aria-label={brand.name}
       data-rail={rail || undefined}
       data-narrow={narrow || undefined}
     >
       <div ref={slot} className={s.slot} style={{ width: FULL }}>
         <div ref={sidebar} className={s.sidebar} id={`${ids}-sidebar`} style={{ width: FULL }}>
-          <Brand />
+          <Brand brand={brand} />
           {nav("side")}
-          <Profile />
+          <Profile user={user} />
         </div>
       </div>
       <div className={s.main}>
@@ -195,59 +269,20 @@ export function SidebarRail() {
           >
             <PanelIcon folded={false} />
           </button>
-          <Crumbs parent={page.parent} title={page.title} reduced={reduced} />
-          <div className={s.team}>
-            <AvatarGroup people={peopleOn(page)} extra={"extra" in page ? page.extra : 0} reduced={reduced} />
-          </div>
+          <Crumbs root={brand.name} parent={here?.parent ?? null} title={here?.item.label ?? ""} reduced={reduced} />
+          {(people.length > 0 || morePeople > 0) && (
+            <div className={s.team}>
+              <AvatarGroup people={people} extra={morePeople} reduced={reduced} />
+            </div>
+          )}
         </header>
-        <div className={s.content}>
-          <Swap swapKey={current} reduced={reduced}>
-            <div data-swap-item="0">
-              <h2 className={s.title}>{page.title}</h2>
-              <p className={s.summary}>{page.summary}</p>
-            </div>
-          </Swap>
-          <div className={s.stats}>
-            {page.stats.map(([label, value], i) => (
-              <div key={i} className={s.stat}>
-                <span className={s.counter}>
-                  <span className={s.statLabel}>
-                    <TextSwap text={label} reduced={reduced} />
-                  </span>
-                  <span className={s.statValue}>
-                    <AnimatedCounter value={value} reduced={reduced} />
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
-          <Swap swapKey={current} reduced={reduced}>
-            <div className={s.listBlock}>
-              <h3 className={s.listTitle} data-swap-item="0">
-                {page.listTitle}
-              </h3>
-              <ul className={s.rows} role="list">
-                {page.rows.map((row, i) => (
-                  <li key={i} className={s.row} data-swap-item={i + 1}>
-                    <Avatar person={row.person} />
-                    <span className={s.rowText}>
-                      <strong>{row.title}</strong>
-                      <span>{row.detail}</span>
-                    </span>
-                    <Badge tone={row.tone}>{row.status}</Badge>
-                    <span className={s.when}>{row.when}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Swap>
-        </div>
+        <div className={s.content}>{children}</div>
       </div>
       <p className={s.srOnly} role="status" aria-live="polite">
         {status}
       </p>
       {narrow && (
-        <Sheet open={sheetOpen} reduced={reduced} returnFocus={menuButton} onClose={() => setSheetOpen(false)} ids={ids}>
+        <Sheet open={sheetOpen} reduced={reduced} returnFocus={menuButton} onClose={() => setSheetOpen(false)} ids={ids} brand={brand} user={user}>
           {nav("sheet")}
         </Sheet>
       )}
@@ -255,18 +290,15 @@ export function SidebarRail() {
   );
 }
 
-function Brand({ onClose }: { onClose?: () => void }) {
+function Brand({ brand, onClose }: { brand: SidebarRailBrand; onClose?: () => void }) {
   return (
     <div className={onClose ? s.sheetHead : s.brand}>
       <span className={s.mark} data-logo="" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 3.5 5.5 19.5 12 15.6z" fill="currentColor" />
-          <path d="M12 3.5l6.5 16-6.5-3.9z" fill="currentColor" opacity=".55" />
-        </svg>
+        {brand.logo ?? [...brand.name][0]}
       </span>
       <span className={s.stack}>
-        <strong>Northline</strong>
-        <span>Product design</span>
+        <strong>{brand.name}</strong>
+        {brand.description && <span>{brand.description}</span>}
       </span>
       {onClose && (
         <button type="button" className={`${s.iconButton} ${s.close}`} aria-label="Close navigation" onClick={onClose}>
@@ -277,13 +309,13 @@ function Brand({ onClose }: { onClose?: () => void }) {
   );
 }
 
-function Profile() {
+function Profile({ user }: { user: SidebarUser }) {
   return (
     <div className={s.profile}>
-      <Avatar person="Emma Collins" presence="online" />
+      <Avatar person={user} presence="online" />
       <span className={s.stack}>
-        <strong>Emma Collins</strong>
-        <span>Product designer</span>
+        <strong>{user.name}</strong>
+        {user.detail && <span>{user.detail}</span>}
       </span>
     </div>
   );
@@ -292,32 +324,35 @@ function Profile() {
 interface NavProps {
   where: "side" | "sheet";
   ids: string;
-  current: PageId;
+  label: string;
+  sections: SidebarRailSection[];
+  footer: SidebarRailItem[];
+  activeId: string | undefined;
   rail: boolean;
-  projectsOpen: boolean;
+  shut: Record<string, boolean>;
   reduced: boolean;
-  onOpen: (id: PageId) => void;
-  onToggleProjects: () => void;
+  onOpen: (item: SidebarRailItem) => void;
+  onToggleGroup: (id: string) => void;
 }
 
-function Nav({ where, ids, current, rail, projectsOpen, reduced, onOpen, onToggleProjects }: NavProps) {
+function Nav({ where, ids, label, sections, footer, activeId, rail, shut, reduced, onOpen, onToggleGroup }: NavProps) {
   const prefix = `${ids}-${where}`;
-  const item = (entry: RailItem) => (
+  const item = (entry: SidebarRailItem) => (
     <li key={entry.id}>
       <NavButton
-        label={PAGES[entry.id].title}
+        label={entry.label}
         icon={entry.icon}
         count={entry.count}
-        current={current === entry.id}
+        current={activeId === entry.id}
         rail={rail}
         where={where}
-        onClick={() => onOpen(entry.id)}
+        onClick={() => onOpen(entry)}
       />
     </li>
   );
   return (
-    <nav className={s.nav} aria-label="Northline">
-      {SECTIONS.map((section) => (
+    <nav className={s.nav} aria-label={label}>
+      {sections.map((section) => (
         <div
           key={section.id}
           className={s.section}
@@ -339,13 +374,13 @@ function Nav({ where, ids, current, rail, projectsOpen, reduced, onOpen, onToggl
                   key={entry.id}
                   group={entry}
                   listId={`${prefix}-${entry.id}-list`}
-                  current={current}
-                  open={projectsOpen && !rail}
+                  activeId={activeId}
+                  open={!shut[entry.id] && !rail}
                   rail={rail}
                   where={where}
                   reduced={reduced}
                   onOpen={onOpen}
-                  onToggle={onToggleProjects}
+                  onToggle={() => onToggleGroup(entry.id)}
                 />
               ) : (
                 item(entry)
@@ -354,29 +389,31 @@ function Nav({ where, ids, current, rail, projectsOpen, reduced, onOpen, onToggl
           </ul>
         </div>
       ))}
-      <ul className={`${s.list} ${s.footerList}`} role="list">
-        {item(FOOTER)}
-      </ul>
+      {footer.length > 0 && (
+        <ul className={`${s.list} ${s.footerList}`} role="list">
+          {footer.map(item)}
+        </ul>
+      )}
     </nav>
   );
 }
 
 interface GroupProps {
-  group: RailGroup;
+  group: SidebarRailGroup;
   listId: string;
-  current: PageId;
+  activeId: string | undefined;
   open: boolean;
   rail: boolean;
   where: "side" | "sheet";
   reduced: boolean;
-  onOpen: (id: PageId) => void;
+  onOpen: (item: SidebarRailItem) => void;
   onToggle: () => void;
 }
 
-function Group({ group, listId, current, open, rail, where, reduced, onOpen, onToggle }: GroupProps) {
+function Group({ group, listId, activeId, open, rail, where, reduced, onOpen, onToggle }: GroupProps) {
   const list = useRef<HTMLUListElement>(null);
   useHeightToggle(list, open, reduced);
-  const holdsCurrent = group.children.includes(current);
+  const holdsCurrent = group.items.some((item) => item.id === activeId);
   return (
     <li>
       <NavButton
@@ -390,9 +427,9 @@ function Group({ group, listId, current, open, rail, where, reduced, onOpen, onT
         onClick={onToggle}
       />
       <ul ref={list} className={s.children} id={listId} role="list">
-        {group.children.map((id) => (
-          <li key={id}>
-            <NavButton label={PAGES[id].title} nested current={current === id} rail={rail} where={where} onClick={() => onOpen(id)} />
+        {group.items.map((item) => (
+          <li key={item.id}>
+            <NavButton label={item.label} nested current={activeId === item.id} rail={rail} where={where} onClick={() => onOpen(item)} />
           </li>
         ))}
       </ul>
@@ -402,7 +439,7 @@ function Group({ group, listId, current, open, rail, where, reduced, onOpen, onT
 
 interface NavButtonProps {
   label: string;
-  icon?: RailItem["icon"];
+  icon?: ReactNode;
   count?: number;
   current?: boolean;
   /** Carries the highlight for a folded group that holds the current page. */
@@ -418,7 +455,7 @@ interface NavButtonProps {
 function NavButton({ label, icon, count, current, lit, nested, rail, where, expanded, controls, onClick }: NavButtonProps) {
   const highlighted = current || lit;
   return (
-    <Tooltip label={label} enabled={rail}>
+    <Tip label={label} enabled={rail}>
       <button
         type="button"
         className={`${s.item}${nested ? ` ${s.nested}` : ""}${highlighted ? ` ${s.lit}` : ""}`}
@@ -428,7 +465,11 @@ function NavButton({ label, icon, count, current, lit, nested, rail, where, expa
         onClick={onClick}
       >
         {highlighted && <span className={s.highlight} data-highlight={where} />}
-        {icon && <Icon name={icon} className={s.icon} />}
+        {icon && (
+          <span className={s.icon} aria-hidden="true">
+            {icon}
+          </span>
+        )}
         <span className={s.label}>
           {label}
           {count !== undefined && <span className={s.srOnly}>, {count} unread</span>}
@@ -447,11 +488,11 @@ function NavButton({ label, icon, count, current, lit, nested, rail, where, expa
           </span>
         )}
       </button>
-    </Tooltip>
+    </Tip>
   );
 }
 
-function Crumbs({ parent, title, reduced }: { parent: string | null; title: string; reduced: boolean }) {
+function Crumbs({ root, parent, title, reduced }: { root: string; parent: string | null; title: string; reduced: boolean }) {
   const li = useRef<HTMLLIElement>(null);
   // The middle crumb stays mounted while it closes, then leaves the DOM.
   const [shown, setShown] = useState(parent);
@@ -488,7 +529,7 @@ function Crumbs({ parent, title, reduced }: { parent: string | null; title: stri
   return (
     <nav className={s.crumbs} aria-label="Breadcrumb">
       <ol>
-        <li className={s.crumbRoot}>Northline</li>
+        <li className={s.crumbRoot}>{root}</li>
         {shown && (
           <li ref={li} className={s.crumbParent} aria-hidden={parent ? undefined : true}>
             <span className={s.crumbSwap}>
@@ -506,7 +547,7 @@ function Crumbs({ parent, title, reduced }: { parent: string | null; title: stri
   );
 }
 
-function AvatarGroup({ people, extra, reduced }: { people: Person[]; extra: number; reduced: boolean }) {
+function AvatarGroup({ people, extra, reduced }: { people: SidebarPerson[]; extra: number; reduced: boolean }) {
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -527,10 +568,10 @@ function AvatarGroup({ people, extra, reduced }: { people: Person[]; extra: numb
   return (
     <div className={s.group} role="group" aria-label="People on this page">
       {people.map((person) => (
-        <span key={person} className={s.lift} ref={pop}>
+        <span key={person.name} className={s.lift} ref={pop}>
           <Avatar person={person} className={s.groupAvatar} />
           <span className={s.tip} aria-hidden="true">
-            {person}
+            {person.name}
           </span>
         </span>
       ))}
@@ -547,13 +588,15 @@ interface SheetProps {
   open: boolean;
   reduced: boolean;
   ids: string;
+  brand: SidebarRailBrand;
+  user: SidebarUser;
   returnFocus: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 /** The phone navigation: a modal sheet from the left that drags closed and gives focus back. */
-function Sheet({ open, reduced, ids, returnFocus, onClose, children }: SheetProps) {
+function Sheet({ open, reduced, ids, brand, user, returnFocus, onClose, children }: SheetProps) {
   const panel = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
@@ -646,9 +689,9 @@ function Sheet({ open, reduced, ids, returnFocus, onClose, children }: SheetProp
         <h2 className={s.srOnly} id={`${ids}-sheet-title`}>
           Navigation
         </h2>
-        <Brand onClose={onClose} />
+        <Brand brand={brand} onClose={onClose} />
         {children}
-        <Profile />
+        <Profile user={user} />
       </div>
     </>
   );

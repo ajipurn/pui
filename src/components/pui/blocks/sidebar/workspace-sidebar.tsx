@@ -11,62 +11,130 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "../../button/button";
+import { SearchField } from "../../search-field/search-field";
+import { TextMorph } from "../../text-morph/text-morph";
 import { AnimatedCounter } from "./animated-counter";
 import { Avatar } from "./avatar";
 import { Icon, PanelIcon } from "./icons";
+import type { SidebarPerson, SidebarTone } from "./model";
 import { Spring, Ticker, useReducedMotion } from "./motion";
-import { PEOPLE } from "./people";
-import { isTypingTarget } from "./shared";
+import { useControllable, useFoldShortcut } from "./shared";
 import { Swap, TextSwap } from "./swap";
-import { TextMorph } from "./text-morph";
-import { Tooltip } from "./tooltip";
-import { STORAGE_WARNING, TONES, WORKSPACES, type Favorite, type Project, type Workspace } from "./workspace-sidebar-data";
+import { Tip } from "./tip";
 import s from "./workspace-sidebar.module.css";
 
-const ROW = 32;
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+export interface WorkspaceFavorite {
+  id: string;
+  name: string;
+  icon: ReactNode;
+}
+
+export interface WorkspaceProject {
+  id: string;
+  name: string;
+  tone: SidebarTone;
+  /** New activity: a dot after the name. */
+  unread?: boolean;
+}
+
+/** A photo, or a glyph on a coloured tile. */
+export type WorkspaceLogo = { image: string } | { icon: ReactNode; color: string };
+
+export interface Workspace {
+  id: string;
+  name: string;
+  /** Plan name, shortened in the switcher ("Business") and spelled out in the menu ("Business plan"). */
+  plan: string;
+  /** Shown after the plan, such as "24 members". */
+  members: string;
+  logo: WorkspaceLogo;
+  favorites: WorkspaceFavorite[];
+  projects: WorkspaceProject[];
+  /** Storage in GB; leave it out to hide the meter. */
+  storage?: { used: number; total: number };
+}
+
+export type WorkspacePresence = "active" | "away";
 
 export interface WorkspaceSidebarProps {
+  /** Every workspace the switcher offers. Pass at least one. */
+  workspaces: Workspace[];
+  /** The signed-in person in the footer. */
+  user: SidebarPerson;
+  /** The workspace on show. */
+  workspaceId?: string;
+  /** The workspace on show at first, when `workspaceId` is not set. Default: the first. */
+  defaultWorkspaceId?: string;
+  /** Called when the switcher picks another workspace. */
+  onWorkspaceIdChange?: (id: string, workspace: Workspace) => void;
+  /** The open favorite or project. Switching workspace does not change it; the app decides where a switch lands. */
+  activeId?: string;
+  defaultActiveId?: string;
+  /** Called when a favorite or project is opened. Connect it to your router. */
+  onActiveIdChange?: (id: string, item: WorkspaceFavorite | WorkspaceProject, workspace: Workspace) => void;
+  /** The user's status, toggled from the footer. */
+  presence?: WorkspacePresence;
+  /** Default "active". */
+  defaultPresence?: WorkspacePresence;
+  onPresenceChange?: (presence: WorkspacePresence) => void;
+  /** Called while favorites are dragged or moved with Alt and an arrow, with the new order. Without it favorites do not reorder. Update `favorites` synchronously. */
+  onFavoritesReorder?: (workspaceId: string, favorites: WorkspaceFavorite[]) => void;
+  /** Called when "New project" is submitted with the name and the next colour in the cycle. Without it there is no "New project" row. The new project's row takes focus once it appears in `projects`. */
+  onProjectCreate?: (project: { workspaceId: string; name: string; tone: SidebarTone }) => void;
   /** Extra class on the root element. */
   className?: string;
-  /** Called when a favorite or project is opened. Connect it to your router. */
-  onNavigate?: (target: { workspace: string; id: string; name: string }) => void;
   /** Start as the narrow icon rail. */
   defaultCollapsed?: boolean;
   /** Called when the sidebar collapses or expands, from the toggle or the [ shortcut. */
   onCollapsedChange?: (collapsed: boolean) => void;
 }
 
-/** What each workspace keeps while you look at another one. */
-interface WorkspaceState {
-  favorites: Favorite[];
-  projects: Project[];
-  current: string;
-}
-
-const initialState = (): Record<string, WorkspaceState> =>
-  Object.fromEntries(WORKSPACES.map((w) => [w.id, { favorites: w.favorites, projects: w.projects, current: w.projects[0].id }]));
+const ROW = 32;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+/** New projects take the next colour in this cycle. */
+const TONES: SidebarTone[] = ["blue", "green", "violet", "amber", "coral", "slate"];
+/** Storage turns into a warning from this share up. */
+const STORAGE_WARNING = 0.9;
 
 const matches = (name: string, query: string) => name.toLowerCase().includes(query.toLowerCase());
 
 /**
  * A product sidebar with a workspace switcher, live search, draggable favorites, inline project
- * creation, and a collapsible icon rail. Workspaces, favorites, and projects are sample data.
+ * creation, and a collapsible icon rail. The app passes the workspaces and hears every change.
  */
-export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = false, onCollapsedChange }: WorkspaceSidebarProps) {
+export function WorkspaceSidebar({
+  workspaces,
+  user,
+  workspaceId: workspaceIdProp,
+  defaultWorkspaceId,
+  onWorkspaceIdChange,
+  activeId: activeIdProp,
+  defaultActiveId,
+  onActiveIdChange,
+  presence: presenceProp,
+  defaultPresence = "active",
+  onPresenceChange,
+  onFavoritesReorder,
+  onProjectCreate,
+  className,
+  defaultCollapsed = false,
+  onCollapsedChange,
+}: WorkspaceSidebarProps) {
   const reduced = useReducedMotion();
   const ids = useId();
-  const [workspaceId, setWorkspaceId] = useState(WORKSPACES[0].id);
-  const [lists, setLists] = useState(initialState);
+  const [workspaceId, setOwnWorkspaceId] = useControllable(workspaceIdProp, defaultWorkspaceId ?? workspaces[0]?.id);
+  const [activeId, setOwnActiveId] = useControllable(activeIdProp, defaultActiveId);
+  const [presence, setOwnPresence] = useControllable(presenceProp, defaultPresence);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [query, setQuery] = useState("");
-  const [away, setAway] = useState(false);
   const [status, setStatus] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const nav = useRef<HTMLElement>(null);
-  const focusRow = useRef<string | null>(null);
-  const workspace = WORKSPACES.find((w) => w.id === workspaceId)!;
-  const state = lists[workspaceId];
+  /** The project ids a workspace had when "New project" was submitted; the first new one takes focus. */
+  const created = useRef<{ workspaceId: string; known: Set<string> } | null>(null);
+  const workspace = workspaces.find((w) => w.id === workspaceId) ?? workspaces[0];
+  const away = presence === "away";
   const searching = query.trim() !== "";
 
   // The open share springs between rail and full width through one CSS variable; nothing re-renders.
@@ -101,66 +169,95 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
     onCollapsedChange?.(next);
   }, [collapsed, onCollapsedChange]);
 
-  // A newly created project takes focus once its row exists.
+  // A newly created project takes focus once the app adds its row.
   useLayoutEffect(() => {
-    if (!focusRow.current) return;
-    nav.current?.querySelector<HTMLButtonElement>(`[data-row-id="${focusRow.current}"]`)?.focus();
-    focusRow.current = null;
+    const c = created.current;
+    if (!c || c.workspaceId !== workspace.id) return;
+    const project = workspace.projects.find((p) => !c.known.has(p.id));
+    if (!project) return;
+    created.current = null;
+    nav.current?.querySelector<HTMLButtonElement>(`[data-row-id="${CSS.escape(project.id)}"]`)?.focus();
+    setStatus(`Created ${project.name}`);
   });
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || isTypingTarget(e.target)) return;
-      e.preventDefault();
-      toggle();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
+  useFoldShortcut(nav, toggle);
 
-  const update = (fn: (st: WorkspaceState) => WorkspaceState) => setLists((all) => ({ ...all, [workspaceId]: fn(all[workspaceId]) }));
-
-  const open = (id: string, name: string) => {
-    update((st) => ({ ...st, current: id, projects: st.projects.map((p) => (p.id === id ? { ...p, unread: false } : p)) }));
-    onNavigate?.({ workspace: workspaceId, id, name });
+  const open = (item: WorkspaceFavorite | WorkspaceProject) => {
+    setOwnActiveId(item.id);
+    onActiveIdChange?.(item.id, item, workspace);
   };
 
-  const switchTo = (id: string) => {
-    if (id === workspaceId) return;
-    setWorkspaceId(id);
+  const switchTo = (next: Workspace) => {
+    if (next.id === workspace.id) return;
+    setOwnWorkspaceId(next.id);
+    onWorkspaceIdChange?.(next.id, next);
     setQuery("");
-    setStatus(`Switched to ${WORKSPACES.find((w) => w.id === id)!.name}`);
+    created.current = null;
+    setStatus(`Switched to ${next.name}`);
   };
 
-  const favorites = searching ? state.favorites.filter((f) => matches(f.name, query)) : state.favorites;
-  const projects = searching ? state.projects.filter((p) => matches(p.name, query)) : state.projects;
+  const setPresence = (next: WorkspacePresence) => {
+    setOwnPresence(next);
+    onPresenceChange?.(next);
+    setStatus(`Status set to ${next}`);
+  };
+
+  const favorites = searching ? workspace.favorites.filter((f) => matches(f.name, query)) : workspace.favorites;
+  const projects = searching ? workspace.projects.filter((p) => matches(p.name, query)) : workspace.projects;
   const results = favorites.length + projects.length;
+  const reorderable = !!onFavoritesReorder && !searching;
+  const composing = !!onProjectCreate && !searching;
 
   const search = (value: string) => {
     setQuery(value);
     if (value.trim()) {
-      const n = state.favorites.filter((f) => matches(f.name, value)).length + state.projects.filter((p) => matches(p.name, value)).length;
+      const n = workspace.favorites.filter((f) => matches(f.name, value)).length + workspace.projects.filter((p) => matches(p.name, value)).length;
       setStatus(n ? `${n} result${n === 1 ? "" : "s"}` : `No results for ${value.trim()}`);
     } else if (query) setStatus("Showing all favorites and projects");
   };
 
-  const used = workspace.storage.used / workspace.storage.total;
+  const moveFavorite = (from: number, to: number) => {
+    const next = [...workspace.favorites];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    onFavoritesReorder?.(workspace.id, next);
+    setStatus(`${item.name} moved to position ${to + 1} of ${next.length}`);
+  };
+
+  const storage = workspace.storage;
+  const used = storage && storage.total > 0 ? Math.min(1, Math.max(0, storage.used / storage.total)) : 0;
   const percent = Math.round(used * 100);
   const full = used >= STORAGE_WARNING;
 
   return (
     <nav
       ref={nav}
+      data-fold-shortcut=""
       id={`${ids}-sidebar`}
       className={`${s.sidebar}${className ? ` ${className}` : ""}`}
       aria-label="Workspace"
       data-rail={collapsed || undefined}
     >
       <div className={s.header} aria-hidden={menuOpen || undefined}>
-        <Switcher workspace={workspace} rail={collapsed} reduced={reduced} onSelect={switchTo} onOpenChange={setMenuOpen} />
+        <Switcher workspaces={workspaces} workspace={workspace} rail={collapsed} reduced={reduced} onSelect={switchTo} onOpenChange={setMenuOpen} />
         <div className={s.searchRow}>
           <div className={s.searchClip} data-rail-hidden="" inert={collapsed || undefined}>
-            <SearchField id={`${ids}-search`} value={query} onChange={search} />
+            <SearchField
+              id={`${ids}-search`}
+              label="Search favorites and projects"
+              hideLabel
+              size="sm"
+              placeholder="Search"
+              autoComplete="off"
+              value={query}
+              onValueChange={search}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && query) {
+                  e.preventDefault();
+                  search("");
+                }
+              }}
+            />
           </div>
           <button
             type="button"
@@ -176,47 +273,41 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
         </div>
       </div>
       <div className={s.scroll} aria-hidden={menuOpen || undefined}>
-        <Swap swapKey={workspaceId} reduced={reduced} className={s.stack}>
+        <Swap swapKey={workspace.id} reduced={reduced} className={s.stack}>
           <div className={s.panel} data-swap-item="0">
             {searching && results === 0 ? (
               <div className={s.empty}>
                 <p>Nothing matches “{query.trim()}”</p>
                 <span>Search looks at favorites and projects in {workspace.name}.</span>
-                <button type="button" className={s.secondary} onClick={() => search("")}>
+                <Button variant="secondary" size="sm" className={s.showAll} onClick={() => search("")}>
                   Show all projects
-                </button>
+                </Button>
               </div>
             ) : (
               <>
                 {favorites.length > 0 && (
-                  <Section id={`${ids}-${workspaceId}-favorites`} title="Favorites">
-                    <p className={s.srOnly} id={`${ids}-hint`}>
-                      Drag, or press Alt with the up and down arrows, to reorder.
-                    </p>
+                  <Section id={`${ids}-${workspace.id}-favorites`} title="Favorites">
+                    {reorderable && (
+                      <p className={s.srOnly} id={`${ids}-hint`}>
+                        Drag, or press Alt with the up and down arrows, to reorder.
+                      </p>
+                    )}
                     <Favorites
-                      key={workspaceId}
+                      key={workspace.id}
                       items={favorites}
-                      current={state.current}
+                      current={activeId}
                       hint={`${ids}-hint`}
                       query={query}
                       rail={collapsed}
-                      reorderable={!searching}
+                      reorderable={reorderable}
                       reduced={reduced}
-                      onOpen={(f) => open(f.id, f.name)}
-                      onMove={(from, to) => {
-                        const item = state.favorites[from];
-                        update((st) => {
-                          const next = [...st.favorites];
-                          next.splice(to, 0, ...next.splice(from, 1));
-                          return { ...st, favorites: next };
-                        });
-                        setStatus(`${item.name} moved to position ${to + 1} of ${state.favorites.length}`);
-                      }}
+                      onOpen={open}
+                      onMove={moveFavorite}
                     />
                   </Section>
                 )}
-                {projects.length > 0 && (
-                  <Section id={`${ids}-${workspaceId}-projects`} title="Projects">
+                {(projects.length > 0 || composing) && (
+                  <Section id={`${ids}-${workspace.id}-projects`} title="Projects">
                     <ul className={s.list}>
                       {projects.map((p) => (
                         <li key={p.id} className={s.item}>
@@ -225,27 +316,24 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
                             name={p.name}
                             query={query}
                             rail={collapsed}
-                            current={state.current === p.id}
+                            current={activeId === p.id}
                             unread={p.unread}
                             lead={<span className={s.dot} data-tone={p.tone} />}
-                            onClick={() => open(p.id, p.name)}
+                            onClick={() => open(p)}
                           />
                         </li>
                       ))}
                     </ul>
-                    {!searching && (
+                    {composing && (
                       <Composer
-                        id={`${ids}-${workspaceId}-composer`}
-                        tone={TONES[state.projects.length % TONES.length]}
-                        taken={state.projects.map((p) => p.name)}
+                        id={`${ids}-${workspace.id}-composer`}
+                        tone={TONES[workspace.projects.length % TONES.length]}
+                        taken={workspace.projects.map((p) => p.name)}
                         rail={collapsed}
                         reduced={reduced}
-                        onCreate={(name) => {
-                          const project: Project = { id: `new-${Date.now()}`, name, tone: TONES[state.projects.length % TONES.length] };
-                          update((st) => ({ ...st, projects: [...st.projects, project], current: project.id }));
-                          focusRow.current = project.id;
-                          setStatus(`Created ${name}`);
-                          onNavigate?.({ workspace: workspaceId, id: project.id, name });
+                        onCreate={(name, tone) => {
+                          created.current = { workspaceId: workspace.id, known: new Set(workspace.projects.map((p) => p.id)) };
+                          onProjectCreate?.({ workspaceId: workspace.id, name, tone });
                         }}
                       />
                     )}
@@ -257,54 +345,53 @@ export function WorkspaceSidebar({ className, onNavigate, defaultCollapsed = fal
         </Swap>
       </div>
       <div className={s.footer} aria-hidden={menuOpen || undefined}>
-        <div className={s.storageFold} data-rail-hidden="" inert={collapsed || undefined}>
-          <div className={s.storage}>
-            <div className={s.storageHead}>
-              <span className={s.storageLabel} data-full={full || undefined}>
-                <TextSwap text={full ? "Storage almost full" : "Storage"} reduced={reduced} />
-              </span>
-              <span className={s.percent}>
-                <AnimatedCounter value={`${percent}%`} reduced={reduced} />
+        {storage && (
+          <div className={s.storageFold} data-rail-hidden="" inert={collapsed || undefined}>
+            <div className={s.storage}>
+              <div className={s.storageHead}>
+                <span className={s.storageLabel} data-full={full || undefined}>
+                  <TextSwap text={full ? "Storage almost full" : "Storage"} reduced={reduced} />
+                </span>
+                <span className={s.percent}>
+                  <AnimatedCounter value={`${percent}%`} reduced={reduced} />
+                </span>
+              </div>
+              <div
+                className={s.track}
+                role="meter"
+                aria-label="Storage used"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                aria-valuetext={`${percent}%, ${storage.used} of ${storage.total} GB`}
+              >
+                <span className={s.fill} data-full={full || undefined} style={{ transform: `scaleX(${used})` }} />
+              </div>
+              <span className={s.storageDetail}>
+                <TextSwap text={`${storage.used} GB of ${storage.total} GB`} reduced={reduced} />
               </span>
             </div>
-            <div
-              className={s.track}
-              role="meter"
-              aria-label="Storage used"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-              aria-valuetext={`${percent}%, ${workspace.storage.used} of ${workspace.storage.total} GB`}
-            >
-              <span className={s.fill} data-full={full || undefined} style={{ transform: `scaleX(${used})` }} />
-            </div>
-            <span className={s.storageDetail}>
-              <TextSwap text={`${workspace.storage.used} GB of ${workspace.storage.total} GB`} reduced={reduced} />
-            </span>
           </div>
-        </div>
-        <Tooltip label={away ? "Emma Collins, away" : "Emma Collins, active"} enabled={collapsed}>
+        )}
+        <Tip label={`${user.name}, ${away ? "away" : "active"}`} enabled={collapsed}>
           <button
             type="button"
             className={s.user}
-            aria-label={away ? "Emma Collins, away. Set status to active" : "Emma Collins, active. Set status to away"}
-            onClick={() => {
-              setAway((a) => !a);
-              setStatus(away ? "Status set to active" : "Status set to away");
-            }}
+            aria-label={away ? `${user.name}, away. Set status to active` : `${user.name}, active. Set status to away`}
+            onClick={() => setPresence(away ? "active" : "away")}
           >
-            <Avatar person="Emma Collins" size={36} presence={away ? "away" : "online"} />
+            <Avatar person={user} size={36} presence={away ? "away" : "online"} />
             <span className={s.userText}>
-              <span className={s.userName}>Emma Collins</span>
+              <span className={s.userName}>{user.name}</span>
               <span className={s.userStatus}>
-                <TextMorph text={away ? "Away" : "Active"} reduced={reduced} />
+                <TextMorph>{away ? "Away" : "Active"}</TextMorph>
               </span>
             </span>
             <span className={s.userHint}>
               <TextSwap text={away ? "Set active" : "Set away"} reduced={reduced} />
             </span>
           </button>
-        </Tooltip>
+        </Tip>
       </div>
       <p className={s.srOnly} role="status" aria-live="polite">
         {status}
@@ -354,7 +441,7 @@ interface RowProps {
 
 function Row({ id, name, query, rail, current, unread, lead, describedBy, onClick, onKeyDown }: RowProps) {
   return (
-    <Tooltip label={name} enabled={rail}>
+    <Tip label={name} enabled={rail}>
       <button
         type="button"
         className={s.row}
@@ -378,19 +465,19 @@ function Row({ id, name, query, rail, current, unread, lead, describedBy, onClic
         </span>
         <span className={s.railDot} aria-hidden="true" data-on={unread || undefined} />
       </button>
-    </Tooltip>
+    </Tip>
   );
 }
 
 interface FavoritesProps {
-  items: Favorite[];
-  current: string;
+  items: WorkspaceFavorite[];
+  current: string | undefined;
   hint: string;
   query: string;
   rail: boolean;
   reorderable: boolean;
   reduced: boolean;
-  onOpen: (item: Favorite) => void;
+  onOpen: (item: WorkspaceFavorite) => void;
   onMove: (from: number, to: number) => void;
 }
 
@@ -417,7 +504,7 @@ function Favorites({ items, current, hint, query, rail, reorderable, reduced, on
     const d = drag.current;
     if (d?.moved) d.el.style.transform = `translateY(${d.startY + d.pointer - d.el.offsetTop}px)`;
     if (refocus.current) {
-      ul.querySelector<HTMLButtonElement>(`li[data-id="${refocus.current}"] button`)?.focus();
+      ul.querySelector<HTMLButtonElement>(`li[data-id="${CSS.escape(refocus.current)}"] button`)?.focus();
       refocus.current = null;
     }
   });
@@ -484,7 +571,7 @@ function Favorites({ items, current, hint, query, rail, reorderable, reduced, on
             rail={rail}
             current={current === f.id}
             describedBy={reorderable ? hint : undefined}
-            lead={<Icon name={f.icon} />}
+            lead={f.icon}
             onClick={() => onOpen(f)}
             onKeyDown={(e) => keys(e, i, f.id)}
           />
@@ -494,58 +581,13 @@ function Favorites({ items, current, hint, query, rail, reorderable, reduced, on
   );
 }
 
-function SearchField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <div className={s.field}>
-      <label className={s.srOnly} htmlFor={id}>
-        Search favorites and projects
-      </label>
-      <div className={s.fieldShell}>
-        <Icon name="search" strokeWidth={2} />
-        <input
-          ref={input}
-          id={id}
-          className={s.input}
-          type="search"
-          placeholder="Search"
-          autoComplete="off"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" && value) {
-              e.preventDefault();
-              onChange("");
-            }
-          }}
-        />
-        <span className={s.clearSlot}>
-          {value && (
-            <button
-              type="button"
-              className={s.clear}
-              aria-label="Clear search"
-              onClick={() => {
-                onChange("");
-                input.current?.focus();
-              }}
-            >
-              <Icon name="x" strokeWidth={2} />
-            </button>
-          )}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 interface ComposerProps {
   id: string;
-  tone: Project["tone"];
+  tone: SidebarTone;
   taken: string[];
   rail: boolean;
   reduced: boolean;
-  onCreate: (name: string) => void;
+  onCreate: (name: string, tone: SidebarTone) => void;
 }
 
 /** "New project" opens into a name field in place; Enter creates, Escape or an empty Enter cancels. */
@@ -578,7 +620,7 @@ function Composer({ id, tone, taken, rail, reduced, onCreate }: ComposerProps) {
       return;
     }
     close(false);
-    onCreate(value);
+    onCreate(value, tone);
   };
 
   return (
@@ -631,7 +673,7 @@ function Composer({ id, tone, taken, rail, reduced, onCreate }: ComposerProps) {
           {error ? "Name taken" : ""}
         </span>
         {!open && (
-          <Tooltip label="New project" enabled={rail}>
+          <Tip label="New project" enabled={rail}>
             <button
               ref={trigger}
               type="button"
@@ -643,7 +685,7 @@ function Composer({ id, tone, taken, rail, reduced, onCreate }: ComposerProps) {
             >
               New project
             </button>
-          </Tooltip>
+          </Tip>
         )}
         <span className={s.srOnly} id={`${id}-help`}>
           Press Enter to create the project or Escape to cancel.
@@ -656,27 +698,16 @@ function Composer({ id, tone, taken, rail, reduced, onCreate }: ComposerProps) {
   );
 }
 
-function Logo({ workspace, small }: { workspace: Workspace; small?: boolean }) {
-  const { logo } = workspace;
+function Logo({ logo, small }: { logo: WorkspaceLogo; small?: boolean }) {
   return (
     <span className={`${s.mark}${small ? ` ${s.markSmall}` : ""}`} aria-hidden="true">
-      {logo.kind === "photo" ? (
+      {"image" in logo ? (
         <span className={s.markFace} data-photo="">
-          <img src={PEOPLE["Emma Collins"]} alt="" draggable={false} />
+          <img src={logo.image} alt="" draggable={false} />
         </span>
       ) : (
         <span className={s.markFace} data-logo="" style={{ background: logo.color }}>
-          {logo.kind === "wind" ? (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M4 9h9.5a2.75 2.75 0 1 0-2.6-3.6" />
-              <path d="M4 12.5h13a2.75 2.75 0 1 1-2.6 3.6" />
-              <path d="M4 16h5" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19.5 4.5C10.5 4.5 5 9 5 15.2c0 1.3.25 2.5.7 3.6 1.3-5 4.8-8.3 9.3-10.3-3.8 2.4-6.6 5.8-7.9 11 1.1.3 2.2.5 3.4.5 5.4 0 9-4.6 9-15.5z" />
-            </svg>
-          )}
+          {logo.icon}
         </span>
       )}
     </span>
@@ -684,16 +715,17 @@ function Logo({ workspace, small }: { workspace: Workspace; small?: boolean }) {
 }
 
 interface SwitcherProps {
+  workspaces: Workspace[];
   workspace: Workspace;
   rail: boolean;
   reduced: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (workspace: Workspace) => void;
   /** The menu is modal: while it is open the rest of the sidebar leaves the accessibility tree. */
   onOpenChange: (open: boolean) => void;
 }
 
 /** The workspace switcher: a menu button whose menu lists every workspace as a radio item. */
-function Switcher({ workspace, rail, reduced, onSelect, onOpenChange }: SwitcherProps) {
+function Switcher({ workspaces, workspace, rail, reduced, onSelect, onOpenChange }: SwitcherProps) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -767,26 +799,26 @@ function Switcher({ workspace, rail, reduced, onSelect, onOpenChange }: Switcher
     setActive(-1);
     if (focus) button.current?.focus();
   };
-  const choose = (wid: string) => {
+  const choose = (w: Workspace) => {
     close();
-    onSelect(wid);
+    onSelect(w);
   };
   const onMenuKey = (e: ReactKeyboardEvent) => {
-    const n = WORKSPACES.length;
+    const n = workspaces.length;
     if (e.key === "ArrowDown") setActive((a) => (a + 1) % n);
     else if (e.key === "ArrowUp") setActive((a) => (a <= 0 ? n - 1 : a - 1));
     else if (e.key === "Home") setActive(0);
     else if (e.key === "End") setActive(n - 1);
     else if (e.key === "Escape") close();
     else if (e.key === "Tab") close(false);
-    else if ((e.key === "Enter" || e.key === " ") && active >= 0) choose(WORKSPACES[active].id);
+    else if ((e.key === "Enter" || e.key === " ") && active >= 0) choose(workspaces[active]);
     else return;
     if (e.key !== "Tab") e.preventDefault();
   };
 
   return (
     <>
-      <Tooltip label={workspace.name} enabled={rail && !open}>
+      <Tip label={workspace.name} enabled={rail && !open}>
         <button
           ref={button}
           type="button"
@@ -812,12 +844,12 @@ function Switcher({ workspace, rail, reduced, onSelect, onOpenChange }: Switcher
         >
           <Swap swapKey={workspace.id} reduced={reduced} className={s.markSwap}>
             <span data-swap-item="0">
-              <Logo workspace={workspace} />
+              <Logo logo={workspace.logo} />
             </span>
           </Swap>
           <span className={s.switcherText}>
             <span className={s.workspaceName}>
-              <TextMorph text={workspace.name} reduced={reduced} />
+              <TextMorph>{workspace.name}</TextMorph>
             </span>
             <span className={s.workspaceMeta}>
               <TextSwap text={`${workspace.plan} · ${workspace.members}`} reduced={reduced} />
@@ -825,7 +857,7 @@ function Switcher({ workspace, rail, reduced, onSelect, onOpenChange }: Switcher
           </span>
           <Icon name="chevrons-up-down" className={s.chevron} />
         </button>
-      </Tooltip>
+      </Tip>
       {open &&
         createPortal(
           <div
@@ -842,7 +874,7 @@ function Switcher({ workspace, rail, reduced, onSelect, onOpenChange }: Switcher
             <span ref={highlight} className={s.menuHighlight} aria-hidden="true" />
             <div className={s.menuLabel}>Switch workspace</div>
             <div role="group">
-              {WORKSPACES.map((w, i) => (
+              {workspaces.map((w, i) => (
                 <div
                   key={w.id}
                   role="menuitemradio"
@@ -851,9 +883,9 @@ function Switcher({ workspace, rail, reduced, onSelect, onOpenChange }: Switcher
                   className={s.menuItem}
                   onPointerMove={() => active !== i && setActive(i)}
                   onPointerLeave={() => setActive(-1)}
-                  onClick={() => choose(w.id)}
+                  onClick={() => choose(w)}
                 >
-                  <Logo workspace={w} small />
+                  <Logo logo={w.logo} small />
                   <span className={s.menuText}>
                     <span>{w.name}</span>
                     <small>

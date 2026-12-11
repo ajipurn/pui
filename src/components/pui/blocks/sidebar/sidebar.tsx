@@ -1,15 +1,44 @@
 /**
  * Sidebar: four app and docs sidebars that share avatars, counters, tooltips and motion helpers.
- * Each variant is a complete, self-contained block with sample data.
+ * Each variant takes its records through props and reports what the reader does through callbacks.
  */
-export { SidebarRail } from "./sidebar-rail";
-export { WorkspaceSidebar, type WorkspaceSidebarProps } from "./workspace-sidebar";
-export { InboxSidebar, type InboxSidebarProps } from "./inbox-sidebar";
-export { DocsSidebar, type DocsSidebarProps } from "./docs-sidebar";
-
-export const SIDEBAR_VARIANTS = [
-  { id: "sidebar-rail", label: "App rail" },
-  { id: "workspace-sidebar", label: "Workspace" },
-  { id: "inbox-sidebar", label: "Inbox" },
-  { id: "docs-sidebar", label: "Docs" },
-] as const;
+export type { SidebarPerson, SidebarTone, SidebarUser } from "./model";
+export {
+  SidebarRail,
+  type SidebarRailBrand,
+  type SidebarRailEntry,
+  type SidebarRailGroup,
+  type SidebarRailItem,
+  type SidebarRailProps,
+  type SidebarRailSection,
+} from "./sidebar-rail";
+export {
+  WorkspaceSidebar,
+  type Workspace,
+  type WorkspaceFavorite,
+  type WorkspaceLogo,
+  type WorkspacePresence,
+  type WorkspaceProject,
+  type WorkspaceSidebarProps,
+} from "./workspace-sidebar";
+export {
+  InboxSidebar,
+  type InboxDraft,
+  type InboxEmptyState,
+  type InboxFolderId,
+  type InboxLabel,
+  type InboxMessage,
+  type InboxMessageChanges,
+  type InboxSidebarProps,
+  type InboxViewId,
+} from "./inbox-sidebar";
+export {
+  DocsSidebar,
+  type DocsBlock,
+  type DocsBrand,
+  type DocsGroup,
+  type DocsInline,
+  type DocsPage,
+  type DocsSidebarProps,
+  type DocsToken,
+} from "./docs-sidebar";

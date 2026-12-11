@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CreditCard, Settings, UserRound } from "lucide-react";
-import emmaCollins from "@/components/pui/blocks/sidebar/avatars/emma-collins.svg";
+import emmaCollins from "./sidebar-avatars/emma-collins.svg";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import { Button } from "@/components/pui/button/button";
 import { UserMenu, type ThemePreference } from "@/components/pui/user-menu/user-menu";

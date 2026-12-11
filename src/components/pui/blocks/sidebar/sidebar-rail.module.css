@@ -133,6 +133,13 @@
   height: 16.8px;
 }
 
+/* Without a logo the tile holds the name's first letter. */
+.mark:not(:has(svg, img)) {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
 .stack {
   display: grid;
   gap: 2px;
@@ -261,9 +268,19 @@
 }
 
 .icon {
+  display: grid;
   flex: 0 0 auto;
+  place-items: center;
+  width: 16px;
+  height: 16px;
   color: var(--sr-muted);
   transition: color 0.15s var(--sr-ease);
+}
+
+.icon > svg {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 
 .item:hover .icon,
@@ -557,138 +574,6 @@
   padding: 24px 28px 28px;
   overflow: hidden auto;
   container-type: inline-size;
-}
-
-.title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-.summary {
-  max-width: 60ch;
-  margin: 4px 0 0;
-  color: var(--sr-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 20px;
-  border: 1px solid var(--sr-edge);
-  border-radius: 12px;
-}
-
-.stat {
-  display: flex;
-  padding: 14px 16px;
-}
-
-.stat + .stat {
-  border-left: 1px solid var(--sr-edge);
-}
-
-.counter {
-  display: flex;
-  flex: 1 1 0%;
-  flex-direction: column;
-  justify-content: space-between;
-  min-width: 0;
-}
-
-.statLabel {
-  position: relative;
-  display: block;
-  margin-bottom: 8px;
-  color: var(--sr-muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.statLabel > span {
-  display: inline-block;
-}
-
-.statValue {
-  display: flex;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.listBlock {
-  padding-top: 24px;
-}
-
-.listTitle {
-  margin: 0 0 8px;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto 76px;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  border-top: 1px solid var(--sr-rule);
-}
-
-.row:last-child {
-  border-bottom: 1px solid var(--sr-rule);
-}
-
-.rowText {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.rowText strong,
-.rowText span {
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 1.35;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.rowText strong {
-  font-weight: 500;
-}
-
-.rowText span {
-  color: var(--sr-muted);
-}
-
-.when {
-  color: var(--sr-muted);
-  font-size: 12px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-
-@container (width < 420px) {
-  .row {
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-  }
-
-  .when {
-    display: none;
-  }
 }
 
 /* ---------- Phone: the sidebar leaves the layout for a sheet ---------- */

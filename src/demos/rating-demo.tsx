@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
-import emmaCollins from "@/components/pui/blocks/sidebar/avatars/emma-collins.svg";
+import emmaCollins from "./sidebar-avatars/emma-collins.svg";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import { Rating } from "@/components/pui/rating/rating";
 import { Textarea } from "@/components/pui/textarea/textarea";

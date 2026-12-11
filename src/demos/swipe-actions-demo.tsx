@@ -12,10 +12,10 @@ import {
   SwipeActionsRow,
 } from "@/components/pui/swipe-actions/swipe-actions";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
-import avaMitchell from "@/components/pui/blocks/sidebar/avatars/ava-mitchell.svg";
-import emmaCollins from "@/components/pui/blocks/sidebar/avatars/emma-collins.svg";
-import marcusJohnson from "@/components/pui/blocks/sidebar/avatars/marcus-johnson.svg";
-import sofiaRamirez from "@/components/pui/blocks/sidebar/avatars/sofia-ramirez.svg";
+import avaMitchell from "./sidebar-avatars/ava-mitchell.svg";
+import emmaCollins from "./sidebar-avatars/emma-collins.svg";
+import marcusJohnson from "./sidebar-avatars/marcus-johnson.svg";
+import sofiaRamirez from "./sidebar-avatars/sofia-ramirez.svg";
 import styles from "./swipe-actions-demo.module.css";
 
 // uiarc's page typography, which its preview inherits: 15px body text, tracking and leading.

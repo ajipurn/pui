@@ -1,25 +1,90 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Badge } from "../../badge/badge";
+import { Button } from "../../button/button";
+import { SearchField } from "../../search-field/search-field";
 import { Avatar } from "./avatar";
-import { Badge } from "./badge";
-import { GROUPS, ORDER, VERSIONS, type Block, type Inline } from "./docs-sidebar-data";
-import { PAGES } from "./docs-sidebar-pages";
 import { Icon, PanelIcon } from "./icons";
+import type { SidebarPerson } from "./model";
 import { Spring, Ticker, useReducedMotion } from "./motion";
-import { isTypingTarget, useHeightToggle } from "./shared";
+import { useControllable, useFoldShortcut, useHeightToggle } from "./shared";
 import { Swap, TextSwap } from "./swap";
-import { Tooltip } from "./tooltip";
+import { Tip } from "./tip";
 import s from "./docs-sidebar.module.css";
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 /** Below this width the navigation starts folded to its rail, and folds again when the frame shrinks past it. */
 const AUTO_FOLD = 880;
 
+/** The colour classes a code token can take; untyped text draws in the body colour. */
+export type DocsToken = "punctuation" | "keyword" | "string" | "function" | "number" | "comment";
+/** Running text, or a span of inline code. */
+export type DocsInline = string | { code: string };
+/** One block of a section: a paragraph, an info note, numbered steps, or a highlighted code sample. */
+export type DocsBlock =
+  | { kind: "p"; text: DocsInline[] }
+  | { kind: "note"; text: DocsInline[] }
+  | { kind: "steps"; items: DocsInline[][] }
+  /** `title` is the file name in the header; "Source code" names the block by its language instead. */
+  | { kind: "code"; title: string; lang: string; tokens: [DocsToken | null, string][] };
+
+export interface DocsPage {
+  id: string;
+  title: string;
+  /** Exists only in the latest version, and carries a New badge. */
+  isNew?: boolean;
+  lede: string;
+  author: SidebarPerson;
+  /** Shown as "Updated {updated}". */
+  updated: string;
+  /** Each section is a heading in the article and an entry in On this page. A page needs at least one. */
+  sections: { id: string; title: string; blocks: DocsBlock[] }[];
+}
+
+export interface DocsGroup {
+  id: string;
+  title: string;
+  icon: ReactNode;
+  pages: DocsPage[];
+  /** Starts open. The group holding the active page opens whatever this says. */
+  defaultOpen?: boolean;
+}
+
+export interface DocsBrand {
+  name: string;
+  /** The lighter word after the name, such as "docs". */
+  suffix?: string;
+}
+
 export interface DocsSidebarProps {
+  brand: DocsBrand;
+  /** Accessible name of the whole layout. Default "Documentation". */
+  label?: string;
+  /** The nav tree. Page ids must be unique across groups. */
+  groups: DocsGroup[];
+  /** Newest first. Leave it out to hide the version menu. */
+  versions?: string[];
+  version?: string;
+  /** Default: the newest, `versions[0]`. */
+  defaultVersion?: string;
+  onVersionChange?: (version: string) => void;
+  /** What the newest version adds, told to readers of an older one: "Version 4.12 adds disputes and the Go SDK." */
+  latestNote?: string;
+  /** The open page. */
+  activeId?: string;
+  /** Default: the first page. */
+  defaultActiveId?: string;
+  /** Called when the reader opens a page, including the page a version switch lands on. */
+  onActiveIdChange?: (id: string, page: DocsPage) => void;
+  /** The address "Copy link" copies. Without it there is no Copy link button. */
+  pageUrl?: (page: DocsPage) => string;
+  /** The line under "No pages match …". Default: "Check the spelling, or try a broader word." */
+  searchHint?: string;
   /** Start with the navigation collapsed to its icon rail. */
   defaultCollapsed?: boolean;
   /** Called when the navigation collapses or expands, from the toggle or the [ shortcut. */
   onCollapsedChange?: (collapsed: boolean) => void;
+  className?: string;
 }
 
 interface Match {
@@ -29,19 +94,14 @@ interface Match {
   section?: string;
 }
 
-const LATEST = VERSIONS[0];
-
-/** Pages marked New exist only in the latest version. */
-const inVersion = (page: { isNew?: boolean }, version: string) => version === LATEST || !page.isNew;
-
-function search(query: string): Match[] {
+function search(groups: DocsGroup[], query: string): Match[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   // A page matches by its own title, its group's title, or one of its section headings; only a heading match is shown.
-  return GROUPS.flatMap((g) =>
+  return groups.flatMap((g) =>
     g.pages.flatMap((p) => {
       const named = p.title.toLowerCase().includes(q) || g.title.toLowerCase().includes(q);
-      const section = named ? undefined : PAGES[p.id].sections.find((x) => x.title.toLowerCase().includes(q))?.title;
+      const section = named ? undefined : p.sections.find((x) => x.title.toLowerCase().includes(q))?.title;
       return named || section ? [{ page: p.id, title: p.title, section }] : [];
     }),
   );
@@ -49,29 +109,65 @@ function search(query: string): Match[] {
 
 /**
  * A docs layout with a filterable nav tree, version switcher, page content with code blocks, and an
- * on this page outline that tracks scroll. The tree, pages, and versions are sample content.
+ * on this page outline that tracks scroll. The app passes the tree, pages, and versions.
  */
-export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: DocsSidebarProps) {
+export function DocsSidebar({
+  brand,
+  label = "Documentation",
+  groups,
+  versions,
+  version: versionProp,
+  defaultVersion,
+  onVersionChange,
+  latestNote,
+  activeId,
+  defaultActiveId,
+  onActiveIdChange,
+  pageUrl,
+  searchHint = "Check the spelling, or try a broader word.",
+  defaultCollapsed = false,
+  onCollapsedChange,
+  className,
+}: DocsSidebarProps) {
   const reduced = useReducedMotion();
   const ids = useId();
-  const [current, setCurrent] = useState("verify-signatures");
-  const [open, setOpen] = useState<Record<string, boolean>>({ start: true, webhooks: true });
+  const pages = groups.flatMap((g) => g.pages);
+  const groupOf = (id: string) => groups.find((g) => g.pages.some((p) => p.id === id))!;
+  const latest = versions?.[0];
+  const [current, setOwnCurrent] = useControllable(activeId, defaultActiveId ?? pages[0].id);
+  const [version, setOwnVersion] = useControllable(versionProp, defaultVersion ?? latest);
+  /** Pages marked New exist only in the latest version. */
+  const visible = (p: DocsPage) => version === latest || !p.isNew;
+  const [open, setOpen] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(groups.filter((g) => g.defaultOpen || g.pages.some((p) => p.id === current)).map((g) => [g.id, true])),
+  );
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [query, setQuery] = useState("");
   /** Groups folded by hand while a filter is on; every matching group starts open. */
   const [shut, setShut] = useState<Record<string, boolean>>({});
-  const [version, setVersion] = useState(VERSIONS[0]);
-  /** Why the reader landed here after a version switch, shown until they move on. */
-  const [moved, setMoved] = useState("");
+  /** Why the reader landed on this page after a version switch, shown until they move on. */
+  const [moved, setMoved] = useState<{ page: string; text: string } | null>(null);
   const [filterStatus, setFilterStatus] = useState("");
   const [status, setStatus] = useState("");
-  const [active, setActive] = useState(PAGES["verify-signatures"].sections[0].id);
+  /** The section in view, measured by the scroll spy; a page it hasn't measured starts at its first section. */
+  const [spy, setSpy] = useState<{ page: string; section: string } | null>(null);
   const root = useRef<HTMLElement>(null);
   const sidebar = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const page = PAGES[current];
-  const matches = search(query);
+  const page = pages.find((p) => p.id === current)!;
+  const active = spy?.page === current ? spy.section : page.sections[0].id;
+  const matches = search(groups, query);
   const filtering = query.trim() !== "";
+
+  // Whoever opens a page, the reader or the app, its group unfolds and the article starts at the top.
+  const [shown, setShown] = useState(current);
+  if (shown !== current) {
+    setShown(current);
+    setOpen((o) => ({ ...o, [groupOf(current).id]: true }));
+  }
+  useLayoutEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [current]);
 
   const width = useRef<{ spring: Spring; ticker: Ticker } | null>(null);
   if (!width.current) {
@@ -119,46 +215,36 @@ export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: Doc
     onCollapsedChange?.(next);
   }, [collapsed, onCollapsedChange]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || isTypingTarget(e.target)) return;
-      e.preventDefault();
-      toggle();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
+  useFoldShortcut(root, toggle);
 
   const go = (id: string) => {
-    setMoved("");
-    setCurrent(id);
-    setActive(PAGES[id].sections[0].id);
-    setStatus(PAGES[id].title);
-    const group = GROUPS.find((g) => g.pages.some((p) => p.id === id))!;
-    setOpen((o) => ({ ...o, [group.id]: true }));
-    scroller.current?.scrollTo({ top: 0 });
+    const to = pages.find((p) => p.id === id)!;
+    setMoved(null);
+    setOwnCurrent(id);
+    setStatus(to.title);
+    onActiveIdChange?.(id, to);
   };
 
   // An older version drops the pages it lacks; reading one of them moves you to its group's first page.
   const pickVersion = (v: string) => {
-    setVersion(v);
-    const group = GROUPS.find((g) => g.pages.some((p) => p.id === current))!;
-    const here = group.pages.find((p) => p.id === current)!;
-    if (inVersion(here, v)) {
-      setMoved("");
+    setOwnVersion(v);
+    onVersionChange?.(v);
+    const inV = (p: DocsPage) => v === latest || !p.isNew;
+    if (inV(page)) {
+      setMoved(null);
       return setStatus(`Showing ${v}`);
     }
-    const fallback = group.pages.find((p) => inVersion(p, v))!;
+    const fallback = groupOf(current).pages.find(inV) ?? pages.find(inV)!;
     go(fallback.id);
-    const why = `${here.title} isn't part of ${v}, so you're on ${fallback.title}.`;
-    setMoved(why);
+    const why = `${page.title} isn't part of ${v}, so you're on ${fallback.title}.`;
+    setMoved({ page: fallback.id, text: why });
     setStatus(`Showing ${v}. ${why}`);
   };
 
   const filter = (value: string) => {
     setQuery(value);
     setShut({});
-    const n = search(value).length;
+    const n = search(groups, value).length;
     setFilterStatus(value.trim() ? (n ? `${n} ${n === 1 ? "page matches" : "pages match"} ${value.trim()}` : `No pages match ${value.trim()}`) : "");
   };
 
@@ -176,7 +262,7 @@ export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: Doc
         if (h && h.getBoundingClientRect().top <= top) id = sec.id;
       }
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) id = page.sections[page.sections.length - 1].id;
-      setActive(id);
+      setSpy({ page: page.id, section: id });
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(measure);
@@ -196,22 +282,30 @@ export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: Doc
     h.querySelector("h3")?.focus({ preventScroll: true });
   };
 
-  const order = ORDER.filter((p) => inVersion(p, version));
+  const order = pages.filter(visible);
   const index = order.findIndex((p) => p.id === current);
   const prev = order[index - 1];
   const next = order[index + 1];
 
   return (
-    <section ref={root} className={s.docs} aria-label="Halden API documentation">
+    <section ref={root} data-fold-shortcut="" className={className ? `${s.docs} ${className}` : s.docs} aria-label={label}>
       <div className={s.frame}>
         <div ref={sidebar} className={s.sidebar} data-rail={collapsed || undefined}>
           <div className={s.brand} data-rail-hidden="" inert={collapsed || undefined}>
             <span className={s.wordmark}>
-              Halden <span>docs</span>
+              {brand.name}
+              {brand.suffix && (
+                <>
+                  {" "}
+                  <span>{brand.suffix}</span>
+                </>
+              )}
             </span>
-            <div className={s.brandActions}>
-              <VersionMenu version={version} reduced={reduced} onSelect={pickVersion} />
-            </div>
+            {versions && version && (
+              <div className={s.brandActions}>
+                <VersionMenu versions={versions} version={version} reduced={reduced} onSelect={pickVersion} />
+              </div>
+            )}
           </div>
           <div className={s.navPanel}>
             <div className={s.navInner}>
@@ -219,14 +313,29 @@ export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: Doc
                 <div className={s.searchClip} data-rail-hidden="" inert={collapsed || undefined}>
                   <SearchField
                     id={`${ids}-search`}
-                    tree={`${ids}-tree`}
+                    label="Search docs"
+                    hideLabel
+                    size="sm"
+                    placeholder="Search docs"
+                    aria-controls={`${ids}-tree`}
+                    autoComplete="off"
                     value={query}
-                    onChange={filter}
-                    onEnter={() => matches[0] && go(matches[0].page)}
-                    onDown={() => root.current?.querySelector<HTMLElement>("[data-nav-item]")?.focus()}
+                    onValueChange={filter}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (matches[0]) go(matches[0].page);
+                      } else if (e.key === "Escape" && query) {
+                        e.preventDefault();
+                        filter("");
+                      } else if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        root.current?.querySelector<HTMLElement>("[data-nav-item]")?.focus();
+                      }
+                    }}
                   />
                 </div>
-                <Tooltip label={collapsed ? "Expand sidebar" : "Collapse sidebar"} enabled={collapsed}>
+                <Tip label={collapsed ? "Expand sidebar" : "Collapse sidebar"} enabled={collapsed}>
                   <button
                     type="button"
                     className={s.railToggle}
@@ -237,16 +346,18 @@ export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: Doc
                   >
                     <PanelIcon folded={collapsed} />
                   </button>
-                </Tooltip>
+                </Tip>
               </div>
               <Tree
                 id={`${ids}-tree`}
+                groups={groups}
                 current={current}
                 open={open}
                 rail={collapsed}
                 matches={filtering ? matches : null}
-                version={version}
+                visible={visible}
                 query={query}
+                searchHint={searchHint}
                 reduced={reduced}
                 onOpen={go}
                 shut={shut}
@@ -267,16 +378,16 @@ export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: Doc
           <div ref={scroller} className={s.scroller}>
             <Swap swapKey={current} reduced={reduced}>
               <article key={current} className={s.article} aria-labelledby={`${ids}-${current}-title`} data-swap-item="0">
-                {version !== LATEST && (
+                {latest && version !== latest && (
                   <aside className={s.versionNote}>
                     <Icon name="info" />
                     <p>
-                      {moved && <span className={s.moved}>{moved}</span>}
-                      You're reading {version}. Version {LATEST.slice(1)} adds disputes and the Go SDK.
+                      {moved?.page === current && <span className={s.moved}>{moved.text}</span>}
+                      You're reading {version}.{latestNote && ` ${latestNote}`}
                     </p>
-                    <button type="button" className={s.secondary} onClick={() => pickVersion(LATEST)}>
-                      Use {LATEST}
-                    </button>
+                    <Button size="sm" variant="secondary" onClick={() => pickVersion(latest)}>
+                      Use {latest}
+                    </Button>
                   </aside>
                 )}
                 <h2 id={`${ids}-${current}-title`} tabIndex={-1}>
@@ -286,10 +397,10 @@ export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: Doc
                 <div className={s.byline}>
                   <Avatar person={page.author} />
                   <span className={s.bylineText}>
-                    <strong>{page.author}</strong>
+                    <strong>{page.author.name}</strong>
                     <span>Updated {page.updated}</span>
                   </span>
-                  <CopyButton label="Copy link" plain text={`https://docs.halden.dev/${current}`} />
+                  {pageUrl && <CopyButton label="Copy link" plain text={pageUrl(page)} />}
                 </div>
                 {page.sections.map((sec) => (
                   <section key={sec.id} className={s.section} data-section={sec.id} aria-labelledby={`${ids}-${current}-${sec.id}`}>
@@ -333,7 +444,7 @@ export function DocsSidebar({ defaultCollapsed = false, onCollapsedChange }: Doc
   );
 }
 
-function InlineText({ parts }: { parts: Inline[] }) {
+function InlineText({ parts }: { parts: DocsInline[] }) {
   return (
     <>
       {parts.map((part, i) =>
@@ -349,7 +460,7 @@ function InlineText({ parts }: { parts: Inline[] }) {
   );
 }
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block }: { block: DocsBlock }) {
   if (block.kind === "p")
     return (
       <p>
@@ -442,76 +553,17 @@ function CopyButton({ label, text, plain }: { label: string; text: string; plain
   );
 }
 
-interface SearchProps {
-  id: string;
-  tree: string;
-  value: string;
-  onChange: (v: string) => void;
-  onEnter: () => void;
-  onDown: () => void;
-}
-
-function SearchField({ id, tree, value, onChange, onEnter, onDown }: SearchProps) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <div className={s.field}>
-      <label className={s.srOnly} htmlFor={id}>
-        Search docs
-      </label>
-      <div className={s.fieldShell}>
-        <Icon name="search" size={18} strokeWidth={2} />
-        <input
-          ref={input}
-          id={id}
-          className={s.input}
-          type="search"
-          placeholder="Search docs"
-          aria-controls={tree}
-          autoComplete="off"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              onEnter();
-            } else if (e.key === "Escape" && value) {
-              e.preventDefault();
-              onChange("");
-            } else if (e.key === "ArrowDown") {
-              e.preventDefault();
-              onDown();
-            }
-          }}
-        />
-        <span className={s.clearSlot}>
-          {value && (
-            <button
-              type="button"
-              className={s.clear}
-              aria-label="Clear search"
-              onClick={() => {
-                onChange("");
-                input.current?.focus();
-              }}
-            >
-              <Icon name="x" strokeWidth={2} />
-            </button>
-          )}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 interface TreeProps {
   id: string;
+  groups: DocsGroup[];
   current: string;
   open: Record<string, boolean>;
   rail: boolean;
   matches: Match[] | null;
-  version: string;
+  visible: (page: DocsPage) => boolean;
   shut: Record<string, boolean>;
   query: string;
+  searchHint: string;
   reduced: boolean;
   onOpen: (page: string) => void;
   onToggle: (group: string, value?: boolean) => void;
@@ -520,7 +572,7 @@ interface TreeProps {
 }
 
 /** The nav tree: arrows move between visible rows, Left and Right fold and unfold groups. */
-function Tree({ id, current, open, rail, matches, version, shut, query, reduced, onOpen, onToggle, onExpand, onClear }: TreeProps) {
+function Tree({ id, groups, current, open, rail, matches, visible, shut, query, searchHint, reduced, onOpen, onToggle, onExpand, onClear }: TreeProps) {
   const nav = useRef<HTMLElement>(null);
   const onKey = (e: ReactKeyboardEvent) => {
     const items = [...(nav.current?.querySelectorAll<HTMLElement>("[data-nav-item]") ?? [])].filter((el) => !el.closest("[inert]"));
@@ -549,19 +601,19 @@ function Tree({ id, current, open, rail, matches, version, shut, query, reduced,
       <nav ref={nav} className={s.nav} id={id} aria-label="Documentation">
         <div className={s.empty}>
           <p>No pages match “{query.trim()}”</p>
-          <span>Check the spelling, or try a broader word like orders or refunds.</span>
-          <button type="button" className={s.secondary} onClick={onClear}>
+          <span>{searchHint}</span>
+          <Button size="sm" variant="secondary" className={s.emptyAction} onClick={onClear}>
             Clear search
-          </button>
+          </Button>
         </div>
       </nav>
     );
 
   return (
     <nav ref={nav} className={s.nav} id={id} aria-label="Documentation" onKeyDown={onKey}>
-      {GROUPS.map((g) => {
-        const pages = (matches ? g.pages.filter((p) => matches.some((m) => m.page === p.id)) : g.pages).filter((p) => inVersion(p, version));
-        if (matches && pages.length === 0) return null;
+      {groups.map((g) => {
+        const pages = (matches ? g.pages.filter((p) => matches.some((m) => m.page === p.id)) : g.pages).filter(visible);
+        if (pages.length === 0) return null;
         const holds = g.pages.some((p) => p.id === current);
         const expanded = matches ? !shut[g.id] : !!open[g.id];
         return (
@@ -598,7 +650,11 @@ function Tree({ id, current, open, rail, matches, version, shut, query, reduced,
                         </span>
                       )}
                     </span>
-                    {p.isNew && <Badge tone="info">New</Badge>}
+                    {p.isNew && (
+                      <Badge tone="info" size="sm">
+                        New
+                      </Badge>
+                    )}
                   </button>
                 </li>
               );
@@ -627,7 +683,7 @@ interface GroupProps {
   id: string;
   group: string;
   title: string;
-  icon: (typeof GROUPS)[number]["icon"];
+  icon: ReactNode;
   expanded: boolean;
   lit: boolean;
   rail: boolean;
@@ -644,7 +700,7 @@ function Group({ id, group, title, icon, expanded, lit, rail, reduced, onToggle,
   useHeightToggle(body, expanded, reduced, 420, (open) => !open && setMounted(false));
   return (
     <div className={s.groupInner} data-group-wrap="">
-      <Tooltip label={title} enabled={rail}>
+      <Tip label={title} enabled={rail}>
         <button
           type="button"
           className={s.groupButton}
@@ -655,7 +711,9 @@ function Group({ id, group, title, icon, expanded, lit, rail, reduced, onToggle,
           onClick={onToggle}
         >
           {lit && <span className={s.groupHighlight} />}
-          <Icon name={icon} className={s.groupIcon} />
+          <span className={s.groupIcon} aria-hidden="true">
+            {icon}
+          </span>
           <span className={s.groupLabel}>{title}</span>
           {lit && (
             <>
@@ -665,7 +723,7 @@ function Group({ id, group, title, icon, expanded, lit, rail, reduced, onToggle,
           )}
           <Icon name="chevron-right" size={14} className={s.chevron} />
         </button>
-      </Tooltip>
+      </Tip>
       <div ref={body}>
         {mounted && (
           <ul className={s.pages} id={id}>
@@ -757,7 +815,7 @@ function Outline({ ids, page, sections, active, reduced, onJump }: OutlineProps)
 }
 
 /** The version switcher: a small menu of builds with the current one checked. */
-function VersionMenu({ version, reduced, onSelect }: { version: string; reduced: boolean; onSelect: (v: string) => void }) {
+function VersionMenu({ versions, version, reduced, onSelect }: { versions: string[]; version: string; reduced: boolean; onSelect: (v: string) => void }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -808,7 +866,7 @@ function VersionMenu({ version, reduced, onSelect }: { version: string; reduced:
       {open &&
         createPortal(
           <div ref={menu} id={id} className={s.menu} role="menu" aria-label="Documentation version" tabIndex={-1} style={{ colorScheme: scheme }} onKeyDown={onKey}>
-            {VERSIONS.map((v) => (
+            {versions.map((v) => (
               <div
                 key={v}
                 role="menuitemradio"

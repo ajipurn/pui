@@ -47,7 +47,8 @@
   color-scheme: light;
 }
 
-:is(.sidebar, .menu) :where(button) {
+/* Zero-specificity reset, so pui's Button and SearchField keep their own look inside the sidebar. */
+:where(.sidebar, .menu) button {
   margin: 0;
   padding: 0;
   border: 0;
@@ -59,7 +60,7 @@
   cursor: pointer;
 }
 
-:is(.sidebar, .menu) :where(button):focus-visible {
+:where(.sidebar, .menu) button:focus-visible {
   outline: 2px solid var(--ws-ring);
   outline-offset: 2px;
 }
@@ -226,89 +227,15 @@
   overflow: hidden;
 }
 
-.field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.fieldShell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 0 8px 0 10px;
-  border: 1px solid var(--ws-edge);
-  border-radius: 8px;
-  background: var(--ws-surface);
-  transition: border-color 0.15s var(--ws-ease);
-}
-
-.fieldShell:focus-within {
-  border-color: var(--ws-fg);
-}
-
-.fieldShell > svg {
-  flex: 0 0 auto;
-  color: var(--ws-muted);
-}
-
-.input {
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-}
-
-.input::placeholder {
-  color: var(--ws-muted);
-}
-
-.input::-webkit-search-cancel-button {
-  appearance: none;
-}
-
-.clearSlot {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-}
-
-.clear {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 14px;
-  color: var(--ws-muted);
-  transition:
-    background-color 0.15s var(--ws-ease),
-    color 0.15s var(--ws-ease);
-}
-
-.clear:hover {
-  background: var(--ws-fill);
-  color: var(--ws-fg);
-}
-
 .toggle {
   position: absolute;
   top: 0;
   right: 3px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
+  border-radius: calc(var(--pui-radius-control) - 2px);
   color: var(--ws-secondary);
   transition:
     background-color 0.15s var(--ws-ease),
@@ -468,6 +395,12 @@
   height: 16px;
   color: var(--ws-muted);
   transition: color 0.15s var(--ws-ease);
+}
+
+.lead > svg {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 
 .row:hover .lead {
@@ -683,29 +616,9 @@
   font-size: 12px;
 }
 
-.secondary {
+.showAll {
   justify-self: start;
-  display: flex;
-  align-items: center;
-  height: 32px;
   margin-top: 10px;
-  padding: 0 12px;
-  border: 1px solid var(--ws-edge);
-  border-radius: 12px;
-  background: var(--ws-surface);
-  color: var(--ws-muted);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition:
-    color 0.15s var(--ws-ease),
-    background-color 0.15s var(--ws-ease),
-    border-color 0.15s var(--ws-ease);
-}
-
-.secondary:hover {
-  background: var(--ws-fill);
-  color: var(--ws-fg);
 }
 
 /* ---------- Footer ---------- */

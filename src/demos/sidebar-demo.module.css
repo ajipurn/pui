@@ -1,0 +1,175 @@
+/* The sample page the gallery shows inside SidebarRail. App content, not part of the block. */
+.page {
+  animation: pageIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.summary {
+  max-width: 60ch;
+  margin: 4px 0 0;
+  color: var(--pui-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 20px;
+  border: 1px solid var(--pui-border);
+  border-radius: 12px;
+}
+
+.stat {
+  display: flex;
+  padding: 14px 16px;
+}
+
+.stat + .stat {
+  border-left: 1px solid var(--pui-border);
+}
+
+.counter {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.statLabel {
+  position: relative;
+  display: block;
+  margin-bottom: 8px;
+  color: var(--pui-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.statLabel > span {
+  display: inline-block;
+}
+
+.statValue {
+  display: flex;
+  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.listBlock {
+  padding-top: 24px;
+}
+
+.listTitle {
+  margin: 0 0 8px;
+  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto 76px;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  border-top: 1px solid var(--pui-border-subtle);
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--pui-border-subtle);
+}
+
+.rowText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowText strong,
+.rowText span {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rowText strong {
+  font-weight: 500;
+}
+
+.rowText span {
+  color: var(--pui-text-muted);
+}
+
+.when {
+  color: var(--pui-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@container (width < 420px) {
+  .row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+
+  .when {
+    display: none;
+  }
+}
+
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.face {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--pui-border);
+  border-radius: 9999px;
+  background: var(--pui-surface-muted);
+  object-fit: cover;
+}
+
+/* The examples' second rail: a short note in place of a page. */
+.note {
+  margin: 0;
+  color: var(--pui-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
