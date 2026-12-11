@@ -21,7 +21,22 @@ New export `SelectOption`:
 | `description` | `ReactNode` | New. A muted 12px second line under the label in the list; that row grows from 32px to the lg height (48px) for one line. The option reads it as its accessible description (`aria-describedby`), not as part of its name. The trigger, typeahead and the hidden form `<option>` use the label only. Options without it keep Arc's single-line markup. |
 | `disabled` | `boolean` | |
 
-Unchanged and still forwarded to Radix `Select.Root`: `value`, `defaultValue`, `onValueChange`, `name`, `required` (also `aria-required` on the trigger), `disabled`, `autoComplete`, `form`, `open`, `defaultOpen`, `onOpenChange`, `dir`. `ref`, `id` and `className` go on the trigger. Inside a `<form>` with a `name`, Radix renders a hidden native `<select>`, so the value is in the form data. `value=""` shows the placeholder.
+Unchanged and still forwarded to Radix `Select.Root`: `value`, `defaultValue`, `onValueChange`, `name`, `required` (also `aria-required` on the trigger), `disabled`, `autoComplete`, `form`, `open`, `defaultOpen`, `onOpenChange`, `dir`. `ref`, `id` and `className` go on the trigger. Inside a `<form>` with a `name`, Radix renders a hidden native `<select>`, so the value is in the form data. `value=""` shows the placeholder unless an option has the value `""` (v0.4.0).
+
+## Added in v0.4.0
+| Prop | Type | Default | Note |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "quiet"` | `"default"` | pui. `quiet` drops the trigger's border and fill until hover, press or open, for a select inside a table row or a toolbar. Focus still draws the keyboard outline. |
+| `rootClassName` | `string` | | pui. Lands on the field around the label, trigger and messages, for layout (grid placement, width, margins). `className` stays on the trigger, as in Arc. |
+| `placeholder` | `string` | `"Select an option"` | Now shows only while no option's value matches `value`, so an option may use the value `""` (a "None" or "Do not import" choice). Radix reserves `""`, so pui maps that option to a stand-in internally; `onValueChange` still receives `""`. With `name`, a form gets the real value from a hidden input. |
+
+```tsx
+<Select label={`Role for ${member.name}`} hideLabel size="sm" variant="quiet" value={role} onValueChange={setRole} options={roles} />
+<Select label="Map to" rootClassName={styles.cell} value={target ?? ""} onValueChange={(v) => setTarget(v || null)}
+  options={[{ value: "", label: "Do not import" }, ...fields]} />
+```
+
+Breaking changes from v0.3.0: a `value` that matches no option now shows the placeholder instead of an empty trigger. A value of `""` selects an option whose value is `""` when there is one.
 
 ## Usage
 ```tsx

@@ -2,6 +2,7 @@
 // pui: the stylesheet gives the trigger its surroundings' tracking and its own keyboard focus outline, and the portal menu Arc's body type.
 // pui: adds hideLabel (the label stays for screen readers), error, and size (xs, sm, md, lg); md is Arc's trigger.
 // pui: an option may carry a description, a second line in the list that the option reads as its description; the trigger shows the label only.
+// pui adds the quiet variant, rootClassName, and options whose value is "": the placeholder shows only while no option matches the value.
 "use client";
 
 import { forwardRef, useId, useState } from "react";
@@ -35,11 +36,22 @@ export interface SelectProps extends Omit<
   error?: string;
   /** pui: trigger height from --pui-control-height-*. */
   size?: "xs" | "sm" | "md" | "lg";
+  /** pui: `quiet` drops the trigger's border and fill until hover, for a select inside a row or a toolbar. */
+  variant?: "default" | "quiet";
+  /** Shown while no option's value matches the value. An option may use the value "". */
   placeholder?: string;
   id?: string;
+  /** Lands on the trigger, as in Arc. */
   className?: string;
+  /** pui: lands on the field around the label, trigger and messages, for layout such as grid placement or width. */
+  rootClassName?: string;
   options: SelectOption[];
 }
+
+/* pui: Radix keeps "" to mean "no value", so an option whose value is "" travels through Radix under this stand-in. */
+const EMPTY = "__pui-select-empty__";
+const toRadix = (value: string) => (value === "" ? EMPTY : value);
+const fromRadix = (value: string) => (value === EMPTY ? "" : value);
 
 /** The shown value rolls in the direction of the list: a later option rises from below, an earlier one drops from above. */
 const valueRoll: Variants = {
@@ -87,12 +99,17 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
       description,
       error,
       size = "md",
+      variant = "default",
       placeholder = "Select an option",
       options,
       id,
       className,
+      rootClassName,
       disabled,
+      value,
+      defaultValue,
       onValueChange,
+      name,
       ...rootProps
     },
     ref,
@@ -102,12 +119,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
     const hintId = description ? `${controlId}-description` : undefined;
     const errorId = error ? `${controlId}-error` : undefined;
     const reduceMotion = useReducedMotion();
-    const [uncontrolledValue, setUncontrolledValue] = useState(
-      rootProps.defaultValue ?? "",
-    );
-    const currentValue = rootProps.value ?? uncontrolledValue;
+    const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+    const currentValue = value ?? uncontrolledValue;
     const index = options.findIndex((option) => option.value === currentValue);
-    const shown = currentValue ? (options[index]?.label ?? "") : placeholder;
+    const selected = options[index];
+    const shown = selected ? selected.label : placeholder;
+    // Radix's hidden native select would submit the stand-in, so a form gets the real value from a hidden input instead.
+    const hasEmpty = options.some((option) => option.value === "");
     const [previousIndex, setPreviousIndex] = useState(index);
     const [direction, setDirection] = useState(1);
     if (previousIndex !== index) {
@@ -116,7 +134,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
     }
 
     return (
-      <div className={styles.field}>
+      <div
+        className={[styles.field, rootClassName].filter(Boolean).join(" ")}
+      >
         <label
           htmlFor={controlId}
           className={hideLabel ? styles.srOnly : undefined}
@@ -125,10 +145,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
         </label>
         <SelectPrimitive.Root
           {...rootProps}
+          name={hasEmpty ? undefined : name}
+          value={selected ? toRadix(selected.value) : ""}
           disabled={disabled}
           onValueChange={(next) => {
-            setUncontrolledValue(next);
-            onValueChange?.(next);
+            const picked = fromRadix(next);
+            setUncontrolledValue(picked);
+            onValueChange?.(picked);
           }}
         >
           <SelectPrimitive.Trigger
@@ -138,7 +161,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
               [hintId, errorId].filter(Boolean).join(" ") || undefined
             }
             aria-invalid={error ? true : undefined}
-            className={[styles.trigger, styles[size], className]
+            className={[
+              styles.trigger,
+              styles[size],
+              variant === "quiet" && styles.quiet,
+              className,
+            ]
               .filter(Boolean)
               .join(" ")}
           >
@@ -149,8 +177,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
             <span className={styles.valueText} aria-hidden="true">
               <AnimatePresence initial={false} custom={direction}>
                 <motion.span
-                  key={currentValue ? `value-${currentValue}` : "placeholder"}
-                  data-placeholder={currentValue ? undefined : ""}
+                  key={selected ? `value-${selected.value}` : "placeholder"}
+                  data-placeholder={selected ? undefined : ""}
                   custom={direction}
                   variants={reduceMotion ? valueFade : valueRoll}
                   initial="enter"
@@ -184,7 +212,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
                   return (
                     <SelectPrimitive.Item
                       key={option.value}
-                      value={option.value}
+                      value={toRadix(option.value)}
                       disabled={option.disabled}
                       aria-describedby={optionHintId}
                       className={
@@ -214,6 +242,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
             </SelectPrimitive.Content>
           </SelectPrimitive.Portal>
         </SelectPrimitive.Root>
+        {hasEmpty && name !== undefined && (
+          <input type="hidden" name={name} value={currentValue ?? ""} />
+        )}
         {description && (
           <span id={hintId} className={styles.hint}>
             {description}

@@ -52,3 +52,7 @@
 /* pui: an option with a description stacks it under the label as a muted second line, and the row grows to fit, like Combobox's renderOption rows. Two lines take the lg height. The check stays centred on the row. */
 .described { min-height: var(--pui-control-height-lg); flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 6px; }
 .optionHint { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+/* pui: the quiet trigger has no border or fill at rest; hover, press and open bring the muted fill back. */
+.quiet { border-color: transparent; background: transparent; }
+@media (hover: hover) and (pointer: fine) { .quiet:hover:not([data-disabled]) { border-color: transparent; } }
+.quiet:active:not([data-disabled]), .quiet[data-state="open"], .quiet:focus-visible { border-color: transparent; }
