@@ -1,5 +1,6 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: tokens carry the --pui- prefix, and the stylesheet gives the switch its surroundings' tracking and its own keyboard focus outline.
+// pui adds the sm size.
 "use client";
 
 import { forwardRef, useEffect, useRef, useState } from "react";
@@ -20,11 +21,12 @@ export interface SwitchProps extends ComponentPropsWithoutRef<
   typeof SwitchPrimitive.Root
 > {
   label?: string;
+  /** pui: `sm` is a smaller track (34 by 20) on a --pui-control-height-sm row, for dense lists and toolbars. Defaults to md, Arc's switch. */
+  size?: "sm" | "md";
 }
 
-/** Track inner width (42 - 6 padding) minus the 18px thumb; keep in sync with switch.module.css. */
-const size = 18;
-const travel = 18;
+/** Thumb size and travel: the track's inner width (42 - 6 padding, or 34 - 6 at sm) minus the thumb; keep in sync with switch.module.css. */
+const metrics = { md: { thumb: 18, travel: 18 }, sm: { thumb: 14, travel: 14 } };
 /** How far the thumb widens toward the other side while pressed. */
 const stretch = 5;
 /** Critically damped: the thumb lands on its end without overshooting the state it reports. */
@@ -36,6 +38,7 @@ export const Switch = forwardRef<
 >(function Switch(
   {
     label,
+    size = "md",
     className,
     checked,
     defaultChecked,
@@ -74,7 +77,10 @@ export const Switch = forwardRef<
     return () => controls.stop();
   }, [on, reduceMotion, scaleX]);
   const extra = pressed && !reduceMotion && !props.disabled ? stretch : 0;
-  const classes = [styles.switch, className].filter(Boolean).join(" ");
+  const { thumb, travel } = metrics[size];
+  const classes = [styles.switch, size === "sm" && styles.sm, className]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <SwitchPrimitive.Root
@@ -124,7 +130,7 @@ export const Switch = forwardRef<
           className={styles.thumb}
           style={{ scaleX }}
           initial={false}
-          animate={{ x: on ? travel - extra : 0, width: size + extra }}
+          animate={{ x: on ? travel - extra : 0, width: thumb + extra }}
           transition={
             reduceMotion
               ? { duration: 0 }

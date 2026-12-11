@@ -16,3 +16,7 @@
 .switch { letter-spacing: inherit; }
 /* pui: on Arc's pages the global keyboard focus outline wins over the `outline: none` above; pui's foundation leaves that outline out, so the switch draws it here. */
 .switch:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+/* pui: the sm size, a 34 by 20 track with a 14px thumb on a --pui-control-height-sm row. */
+.sm { min-height: var(--pui-control-height-sm); gap: var(--pui-space-2); }
+.sm .track { width: 34px; height: 20px; } /* size-ok: the switch track */
+.sm .thumb { width: 14px; height: 14px; }
