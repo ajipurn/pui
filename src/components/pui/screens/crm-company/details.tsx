@@ -1,11 +1,11 @@
 // From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: classes from crm-company.module.css.
+// pui: classes from crm-company.module.css; the company and its people come from the screen's props.
 
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { ArrowUpRight, Calendar, CircleDollarSign, Globe, MapPin, Tag, User, Users, X, Zap } from "@keyline-icons/react";
 import { List } from "@keyline-icons/react/fill";
-import { company, PEOPLE, usd } from "./data";
-import { cx, Face, Signal } from "./parts";
+import { type CrmCompanyRecord, type PersonId, type Strength, usd } from "./model";
+import { cx, Face, Signal, usePerson } from "./parts";
 import { StageToken } from "./timeline";
 import s from "./crm-company.module.css";
 
@@ -41,8 +41,8 @@ function Section({ title, children, aside }: { title: string; children: ReactNod
 }
 
 /** `onClose` adds a close button, for the sheet below 1280px. */
-export function Details({ onClose }: { onClose?: () => void }) {
-  const owner = PEOPLE[company.owner];
+export function Details({ company, onClose }: { company: CrmCompanyRecord; onClose?: () => void }) {
+  const owner = usePerson(company.owner);
   return (
     <div className={s.details}>
       <div className={s.detailsHead}>
@@ -98,7 +98,7 @@ export function Details({ onClose }: { onClose?: () => void }) {
       </Section>
 
       <Section title="Deal" aside={<span className={s.dealClosed}>Closed {company.deal.closed}</span>}>
-        <a href="#deals/enterprise-plan" className={cx(s.deal, s.focusRing)}>
+        <a href={company.deal.href} className={cx(s.deal, s.focusRing)}>
           <span aria-hidden className={s.dealIcon}>
             <CircleDollarSign />
           </span>
@@ -116,7 +116,7 @@ export function Details({ onClose }: { onClose?: () => void }) {
         <ul className={s.detailLists}>
           {company.lists.map((l) => (
             <li key={l.name}>
-              <a href={`#lists/${l.name.toLowerCase().replace(/\W+/g, "-")}`} className={cx(s.detailList, s.focusRing)}>
+              <a href={l.href} className={cx(s.detailList, s.focusRing)}>
                 <List aria-hidden className={s.detailListIcon} />
                 <span className={s.detailListName}>{l.name}</span>
                 <span className={s.chip}>{l.status}</span>
@@ -130,28 +130,32 @@ export function Details({ onClose }: { onClose?: () => void }) {
 }
 
 /** The Team tab: the company's people, closest first, with how well you know each. */
-export function Team() {
+export function Team({ team }: { team: CrmCompanyRecord["team"] }) {
   return (
     <ul className={s.team}>
-      {company.team.map(({ id, strength }) => {
-        const p = PEOPLE[id];
-        return (
-          <li key={id} className={s.teamRow}>
-            <Face id={id} className={s.face36} />
-            <div className={s.teamText}>
-              <p className={s.teamName}>{p.name}</p>
-              <p className={s.teamRole}>{p.role}</p>
-            </div>
-            <a href={`mailto:${p.email}`} className={cx(s.teamEmail, s.focusRing)}>
-              {p.email}
-            </a>
-            {/* A fixed column, so the emails end on one line and the chips start on one. */}
-            <span className={s.teamSignal}>
-              <Signal level={strength} />
-            </span>
-          </li>
-        );
-      })}
+      {team.map(({ id, strength }) => (
+        <Member key={id} id={id} strength={strength} />
+      ))}
     </ul>
+  );
+}
+
+function Member({ id, strength }: { id: PersonId; strength: Strength }) {
+  const p = usePerson(id);
+  return (
+    <li className={s.teamRow}>
+      <Face id={id} size={36} />
+      <div className={s.teamText}>
+        <p className={s.teamName}>{p.name}</p>
+        <p className={s.teamRole}>{p.role}</p>
+      </div>
+      <a href={`mailto:${p.email}`} className={cx(s.teamEmail, s.focusRing)}>
+        {p.email}
+      </a>
+      {/* A fixed column, so the emails end on one line and the chips start on one. */}
+      <span className={s.teamSignal}>
+        <Signal level={strength} />
+      </span>
+    </li>
   );
 }

@@ -1,7 +1,9 @@
 // From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: classes from crm-company.module.css; the tile's tone travels as CSS variables, as before.
+// pui: classes from crm-company.module.css; the tile's tone travels as CSS variables, as before; folds are Base UI's Collapsible
+// and the Filters menu is nav-sidebar's menu; people, the company and the rows come from the screen's props.
 
-import { type ComponentType, type CSSProperties, type SVGProps, useState } from "react";
+import { type ComponentType, type CSSProperties, type ReactNode, type SVGProps, useState } from "react";
+import { Collapsible } from "@base-ui/react/collapsible";
 import { ArrowRight, CalendarCheck, Check, ChevronDown, ChevronsDownUp, ChevronsUpDown, FileText, Folder, List, SlidersHorizontal, Square, SquareCheck } from "@keyline-icons/react";
 import {
   CalendarDays as CalendarFill,
@@ -16,10 +18,9 @@ import {
   SquareCheck as SquareCheckFill,
   StickyNote as StickyNoteFill,
 } from "@keyline-icons/react/fill";
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "./collapsible";
-import { company, countOf, type Filter, FILTERS, type Group, type Item, type Kind, PEOPLE, type PersonId, type Rsvp, type Stage } from "./data";
-import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
-import { cx, Face, Faces, PaneloMark } from "./parts";
+import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "../../nav-sidebar/menu";
+import { countOf, type CrmActivityGroup, type CrmActivityItem, type CrmCompanyRecord, type Filter, FILTERS, type Kind, type PersonId, type Rsvp, type Stage } from "./model";
+import { cx, Face, Faces, Logo, usePerson } from "./parts";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import s from "./crm-company.module.css";
 
@@ -60,8 +61,19 @@ function Actor({ id }: { id: PersonId }) {
   return (
     <span className={s.actor}>
       <Face id={id} />
-      {PEOPLE[id].name}
+      {usePerson(id).name}
     </span>
+  );
+}
+
+/** A record named in a sentence: a link when it has a page, else a plain token. */
+function Token({ href, children }: { href?: string; children: ReactNode }) {
+  return href ? (
+    <a href={href} className={s.token}>
+      {children}
+    </a>
+  ) : (
+    <span className={cx(s.token, s.tokenStatic)}>{children}</span>
   );
 }
 
@@ -70,7 +82,7 @@ function Actor({ id }: { id: PersonId }) {
 export const ALL: Filter[] = FILTERS.map((f) => f.id);
 
 /** Which types the timeline shows. The menu stays open while you tick; the badge counts the types still on. */
-export function Filters({ shown, onShown }: { shown: Filter[]; onShown: (next: Filter[]) => void }) {
+export function Filters({ groups, shown, onShown }: { groups: CrmActivityGroup[]; shown: Filter[]; onShown: (next: Filter[]) => void }) {
   const narrowed = shown.length < ALL.length;
   return (
     <Menu>
@@ -85,7 +97,6 @@ export function Filters({ shown, onShown }: { shown: Filter[]; onShown: (next: F
           return (
             <MenuCheckboxItem
               key={f.id}
-              value={f.id}
               checked={shown.includes(f.id)}
               onCheckedChange={(on: boolean) => onShown(on ? ALL.filter((id) => id === f.id || shown.includes(id)) : shown.filter((id) => id !== f.id))}
               className={s.filterItem}
@@ -95,7 +106,7 @@ export function Filters({ shown, onShown }: { shown: Filter[]; onShown: (next: F
               </span>
               <Glyph aria-hidden className={s.filterGlyph} />
               <span className={s.filterLabel}>{f.label}</span>
-              <span className={s.filterCount}>{countOf(f.kinds)}</span>
+              <span className={s.filterCount}>{countOf(groups, f.kinds)}</span>
             </MenuCheckboxItem>
           );
         })}
@@ -123,7 +134,7 @@ export function Empty({ onReset }: { onReset: () => void }) {
 /* -------------------------------- Timeline -------------------------------- */
 
 /** Groups in order. A year heads the first past group of each year, as filtering hides some. */
-export function Timeline({ groups: list, onJump }: { groups: Group[]; onJump: Jump }) {
+export function Timeline({ groups: list, company, onJump }: { groups: CrmActivityGroup[]; company: CrmCompanyRecord; onJump: Jump }) {
   return (
     <div>
       {list.map((g, i) => {
@@ -131,7 +142,7 @@ export function Timeline({ groups: list, onJump }: { groups: Group[]; onJump: Ju
         return (
           <div key={g.id}>
             {year ? <p className={s.year}>{year}</p> : null}
-            <GroupFold group={g} onJump={onJump} />
+            <GroupFold group={g} company={company} onJump={onJump} />
           </div>
         );
       })}
@@ -140,29 +151,29 @@ export function Timeline({ groups: list, onJump }: { groups: Group[]; onJump: Ju
 }
 
 /** A group folds under its pill. Folded, the pill's count says what's tucked away. */
-function GroupFold({ group, onJump }: { group: Group; onJump: Jump }) {
+function GroupFold({ group, company, onJump }: { group: CrmActivityGroup; company: CrmCompanyRecord; onJump: Jump }) {
   const [lead, ...rest] = group.items;
   const head = group.upcoming ? [lead] : group.items;
   const more = group.upcoming ? rest : [];
   return (
-    <Collapsible defaultOpen>
-      <CollapsibleTrigger className={cx(s.groupHead, s.focusRing)}>
+    <Collapsible.Root defaultOpen>
+      <Collapsible.Trigger className={cx(s.groupHead, s.focusRing)}>
         <span className={cx(s.groupPill, group.upcoming && s.groupPillUpcoming)}>{group.label}</span>
         <span aria-hidden className={s.groupCount}>
           {group.items.length}
         </span>
         <span aria-hidden className={cx(s.groupLine, group.upcoming && s.groupLineUpcoming)} />
         <ChevronDown aria-hidden className={s.groupChevron} />
-      </CollapsibleTrigger>
-      <CollapsiblePanel className={cx(s.fold, s.foldSlack)}>
+      </Collapsible.Trigger>
+      <Collapsible.Panel className={cx(s.fold, s.foldSlack)}>
         <ol>
           {head.map((item, i) => (
-            <Row key={item.id} item={item} rail={i < head.length - 1 || more.length > 0} onJump={onJump} />
+            <Row key={item.id} item={item} rail={i < head.length - 1 || more.length > 0} company={company} onJump={onJump} />
           ))}
         </ol>
-        {more.length > 0 ? <ShowMore items={more} onJump={onJump} /> : null}
-      </CollapsiblePanel>
-    </Collapsible>
+        {more.length > 0 ? <ShowMore items={more} company={company} onJump={onJump} /> : null}
+      </Collapsible.Panel>
+    </Collapsible.Root>
   );
 }
 
@@ -170,21 +181,21 @@ function GroupFold({ group, onJump }: { group: Group; onJump: Jump }) {
  * The rest of Upcoming behind one button. Its label and icon swap in place: both labels share a grid cell so the
  * width never moves, and the icons cross-fade at scale 0.25 and 4px blur on cubic-bezier(0.2, 0, 0, 1).
  */
-function ShowMore({ items, onJump }: { items: Item[]; onJump: Jump }) {
+function ShowMore({ items, company, onJump }: { items: CrmActivityItem[]; company: CrmCompanyRecord; onJump: Jump }) {
   const [open, setOpen] = useState(false);
   const label = `${items.length} upcoming ${items.length === 1 ? "activity" : "activities"}`;
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
-      <CollapsiblePanel className={cx(s.fold, s.foldSlack)}>
+    <Collapsible.Root open={open} onOpenChange={setOpen}>
+      <Collapsible.Panel className={cx(s.fold, s.foldSlack)}>
         <ol>
           {items.map((item) => (
-            <Row key={item.id} item={item} rail onJump={onJump} />
+            <Row key={item.id} item={item} rail company={company} onJump={onJump} />
           ))}
         </ol>
-      </CollapsiblePanel>
+      </Collapsible.Panel>
       <div className={s.showMore}>
         <span aria-hidden className={s.showMoreGutter} />
-        <CollapsibleTrigger className={s.showMoreButton}>
+        <Collapsible.Trigger className={s.showMoreButton}>
           <span aria-hidden className={s.showMoreIcons}>
             <ChevronsDownUp className={cx(s.swap, s.swapOver, !open && s.swapOut)} />
             <ChevronsUpDown className={cx(s.swap, open && s.swapOut)} />
@@ -197,9 +208,9 @@ function ShowMore({ items, onJump }: { items: Item[]; onJump: Jump }) {
               Hide {label}
             </span>
           </span>
-        </CollapsibleTrigger>
+        </Collapsible.Trigger>
       </div>
-    </Collapsible>
+    </Collapsible.Root>
   );
 }
 
@@ -207,7 +218,7 @@ function ShowMore({ items, onJump }: { items: Item[]; onJump: Jump }) {
  * One row: the kind's tile on the rail, the sentence with its when, then any card (an event, an email, a comment).
  * The rail runs from under this tile to just above the next row's.
  */
-function Row({ item, rail, onJump }: { item: Item; rail: boolean; onJump: Jump }) {
+function Row({ item, rail, company, onJump }: { item: CrmActivityItem; rail: boolean; company: CrmCompanyRecord; onJump: Jump }) {
   return (
     <li className={cx(s.row, rail && s.rowRail)}>
       <Tile kind={item.kind} />
@@ -215,7 +226,7 @@ function Row({ item, rail, onJump }: { item: Item; rail: boolean; onJump: Jump }
         <div className={s.rowLine}>
           {/* A div, not a p: the guest list popover renders in place, inside the sentence. */}
           <div className={s.sentence}>
-            <Sentence item={item} onJump={onJump} />
+            <Sentence item={item} company={company} onJump={onJump} />
           </div>
           <time dateTime={item.at} className={cx(s.chip, s.when)}>
             {item.when}
@@ -238,9 +249,7 @@ export function StageToken({ stage }: { stage: Stage }) {
   );
 }
 
-const slug = (text: string) => text.toLowerCase().replace(/\W+/g, "-");
-
-function Sentence({ item, onJump }: { item: Item; onJump: Jump }) {
+function Sentence({ item, company, onJump }: { item: CrmActivityItem; company: CrmCompanyRecord; onJump: Jump }) {
   switch (item.kind) {
     case "event": {
       const n = item.guests.length;
@@ -267,10 +276,10 @@ function Sentence({ item, onJump }: { item: Item; onJump: Jump }) {
         <>
           <Actor id={item.actor} />
           added
-          <a href={`#files/${item.file}`} className={s.token}>
+          <Token href={item.href}>
             <FileText aria-hidden />
             <span className={s.truncate}>{item.file}</span>
-          </a>
+          </Token>
           to
           <button type="button" onClick={() => onJump("files")} className={cx(s.token, s.tokenButton)}>
             <Folder aria-hidden />
@@ -283,15 +292,15 @@ function Sentence({ item, onJump }: { item: Item; onJump: Jump }) {
         <>
           <Actor id={item.actor} />
           added
-          <a href={`#companies/${slug(company.name)}`} className={s.token}>
-            <PaneloMark className={s.tokenMark} />
+          <Token href={company.href}>
+            <Logo logo={company.logo} name={company.name} className={s.tokenMark} />
             {company.name}
-          </a>
+          </Token>
           to
-          <a href={`#lists/${slug(item.list)}`} className={s.token}>
+          <Token href={item.href}>
             <List aria-hidden />
             {item.list}
-          </a>
+          </Token>
         </>
       );
     case "comment":
@@ -331,7 +340,7 @@ function Sentence({ item, onJump }: { item: Item; onJump: Jump }) {
   }
 }
 
-function Attachment({ item }: { item: Item }) {
+function Attachment({ item }: { item: CrmActivityItem }) {
   if (item.kind === "event")
     return (
       <div className={cx(s.card, s.eventCard)}>
@@ -384,7 +393,7 @@ const RSVP: Record<Rsvp, { label: string; icon: Icon; className: string }> = {
 };
 
 /** The faces and head count open the guest list with each RSVP. */
-function Guests({ item }: { item: Extract<Item, { kind: "event" }> }) {
+function Guests({ item }: { item: Extract<CrmActivityItem, { kind: "event" }> }) {
   const n = item.guests.length;
   const tally = (["yes", "maybe", "pending"] as Rsvp[])
     .map((r) => [r, item.guests.filter((g) => g.rsvp === r).length] as const)
@@ -403,24 +412,29 @@ function Guests({ item }: { item: Extract<Item, { kind: "event" }> }) {
           <p className={s.guestsTally}>{tally}</p>
         </div>
         <ul>
-          {item.guests.map((g) => {
-            const r = RSVP[g.rsvp];
-            return (
-              <li key={g.id} className={s.guest}>
-                <Face id={g.id} className={s.face28} />
-                <div className={s.guestText}>
-                  <p className={s.guestName}>{PEOPLE[g.id].name}</p>
-                  <p className={s.guestRole}>{PEOPLE[g.id].role}</p>
-                </div>
-                <span className={s.rsvp}>
-                  <r.icon aria-hidden className={cx(s.rsvpIcon, r.className)} />
-                  {r.label}
-                </span>
-              </li>
-            );
-          })}
+          {item.guests.map((g) => (
+            <Guest key={g.id} id={g.id} rsvp={g.rsvp} />
+          ))}
         </ul>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function Guest({ id, rsvp }: { id: PersonId; rsvp: Rsvp }) {
+  const person = usePerson(id);
+  const r = RSVP[rsvp];
+  return (
+    <li className={s.guest}>
+      <Face id={id} size={28} />
+      <div className={s.guestText}>
+        <p className={s.guestName}>{person.name}</p>
+        <p className={s.guestRole}>{person.role}</p>
+      </div>
+      <span className={s.rsvp}>
+        <r.icon aria-hidden className={cx(s.rsvpIcon, r.className)} />
+        {r.label}
+      </span>
+    </li>
   );
 }
