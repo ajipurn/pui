@@ -1,59 +1,60 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import SegmentedControl from "../../segmented-control/segmented-control";
 import { RollingCount, Swap } from "./bits";
 import { AddSourceMenu, SettingsPopover } from "./header-controls";
 import { AlertIcon, CheckIcon } from "./icons";
+import { ACCEPT, DEFAULT_SETTINGS, isSearchable, isWorking, type AddSourceRequest, type EmbeddingModel, type KnowledgeSource, type KnowledgeSuggestion, type RetrievalSettings, type RetrievedChunk, type View } from "./model";
 import { useReducedMotion } from "./motion";
 import { RetrievalView, useRetrieval, type SourceInfo } from "./retrieval-view";
-import { retrieve } from "./retriever";
-import { SAMPLE_CHUNKS, SAMPLE_QUESTIONS } from "./sample-corpus";
-import { DEFAULT_SETTINGS, DEFAULT_TITLE, SAMPLE_ADDS, SAMPLE_MODELS, SAMPLE_SOURCES, UNSUPPORTED, UPLOAD_SAMPLE, isSupported } from "./sample-data";
-import { SegmentedControl } from "./segmented-control";
-import { Ingestion, isWorking, type IngestionEvent } from "./simulation";
 import { SourcesView } from "./sources-view";
-import type { EmbeddingModel, KnowledgeChunk, KnowledgeSource, RetrievalSettings, RetrievedChunk, SourceKind, View } from "./types";
 import s from "./knowledge-base.module.css";
 import tokens from "./tokens.module.css";
 
-export type { EmbeddingModel, KnowledgeChunk, KnowledgeSource, RetrievalSettings, RetrievedChunk, SourceKind, View } from "./types";
+export { DEFAULT_SETTINGS, STEPS, isWorking } from "./model";
+export type { AddSourceRequest, EmbeddingModel, KnowledgeSource, KnowledgeSuggestion, RetrievalSettings, RetrievedChunk, SourceKind, SourceStatus, Step, View } from "./model";
 
 export interface KnowledgeBaseProps {
   /** Heading at the top of the card. */
-  title?: string;
-  /** Live sources. Omit to run the built-in simulation with sample company documents. */
-  sources?: KnowledgeSource[];
-  /** Chunks the built-in retriever searches when onQuery is not set. */
-  chunks?: KnowledgeChunk[];
+  title: string;
+  /** The knowledge base's sources. A source that is not indexed or failed shows its current step and `progress`. */
+  sources: KnowledgeSource[];
+  /** Options for the embedding model select; the text before the first comma shows in the summary. */
+  embeddingModels: EmbeddingModel[];
+  /** Runs a retrieval test. Return the candidates, or a Promise of them; a rejected Promise shows the error state with its message. */
+  onQuery: (query: string, settings: RetrievalSettings) => Promise<RetrievedChunk[]> | RetrievedChunk[];
+  /** Called by the Add source menu with a kind to connect, and once per dropped or picked file. Add the new source to `sources`. */
+  onAddSource: (request: AddSourceRequest) => void;
+  /** Called by Retry on a failed source. Move it back to a working step in `sources`. */
+  onRetrySource: (id: string) => void;
+  /** Called by Remove on a failed source that cannot be retried. Drop it from `sources`. */
+  onRemoveSource: (id: string) => void;
+  /** Called by Re-index after chunk size, overlap or the embedding model changed, with the settings to build the index with. */
+  onReindex: (settings: RetrievalSettings) => void;
+  /** Questions offered before the first search. */
+  suggestions?: KnowledgeSuggestion[];
   /** Controlled settings; pair with onSettingsChange. */
   settings?: RetrievalSettings;
-  /** Starting settings when uncontrolled. */
+  /** Starting settings when uncontrolled. The embedding model defaults to the first of `embeddingModels`. */
   defaultSettings?: Partial<RetrievalSettings>;
   /** Called on every settings change. Overlap is clamped to half the chunk size. */
   onSettingsChange?: (settings: RetrievalSettings) => void;
-  /** Options for the embedding model select; the text before the first comma shows in the summary. */
-  embeddingModels?: EmbeddingModel[];
-  /** Questions offered before the first search. */
-  suggestions?: string[];
-  /** Runs a retrieval test. Throw to show the error state. */
-  onQuery?: (query: string, settings: RetrievalSettings) => Promise<RetrievedChunk[]> | RetrievedChunk[];
-  /** Called by the Add source menu and for dropped or picked files. */
-  onAddSource?: (request: { kind: SourceKind; file?: File }) => void;
-  /** Called by Retry on a failed source. */
-  onRetrySource?: (id: string) => void;
-  /** Called by Remove on a source that cannot be retried. */
-  onRemoveSource?: (id: string) => void;
-  /** Called by Re-index after chunk size, overlap or the embedding model changed. */
-  onReindex?: (settings: RetrievalSettings) => void;
-  /** The view shown first. */
+  /** The view shown, controlled. */
+  view?: View;
+  /** The view shown first when uncontrolled. */
   defaultView?: View;
+  onViewChange?: (view: View) => void;
+  /** File types the upload picker offers. */
+  accept?: string;
+  /** The line under the drop zone. */
+  uploadHint?: ReactNode;
+  /** The test query field's placeholder. */
+  queryPlaceholder?: string;
   className?: string;
 }
 
 const clampSettings = (x: RetrievalSettings): RetrievalSettings => ({ ...x, overlap: Math.min(x.overlap, Math.floor(x.chunkSize / 2)) });
 const indexKey = (x: Pick<RetrievalSettings, "chunkSize" | "overlap" | "embeddingModel">) => `${x.chunkSize}/${x.overlap}/${x.embeddingModel}`;
-
-/** How many chunks a source of this many tokens splits into: each chunk advances by its size minus the overlap. */
-export const chunkCount = (tokens: number, x: Pick<RetrievalSettings, "chunkSize" | "overlap">) =>
-  Math.max(1, Math.ceil((tokens - x.overlap) / Math.max(1, x.chunkSize - x.overlap)));
+const names = (list: KnowledgeSource[]) => list.map((x) => x.name).join(", ");
 
 /** One polite status region; the same message twice is announced twice. */
 function useAnnouncer() {
@@ -73,66 +74,65 @@ function useAnnouncer() {
 }
 
 /**
- * A retrieval knowledge base in one card. Sources ingest through parse, chunk, embed and index; the Test
- * retrieval view runs a query and shows which chunks come back, how reranking reorders them, and each chunk
- * between its neighbours. With no props it simulates the whole thing with sample documents.
+ * Announces what changed between one `sources` and the next (added, indexed, failed, removed) and counts the
+ * times a source finished indexing, so a search run before that offers "Run again".
+ */
+function useSourceChanges(sources: KnowledgeSource[], announce: (message: string) => void) {
+  const prev = useRef(sources);
+  const [indexed, setIndexed] = useState(0);
+  useEffect(() => {
+    const before = new Map(prev.current.map((x) => [x.id, x]));
+    const now = new Set(sources.map((x) => x.id));
+    prev.current = sources;
+    const added = sources.filter((x) => !before.has(x.id));
+    const done = sources.filter((x) => x.status === "indexed" && before.has(x.id) && before.get(x.id)!.status !== "indexed");
+    const failed = sources.filter((x) => x.status === "failed" && before.get(x.id)?.status !== "failed");
+    const removed = [...before.values()].filter((x) => !now.has(x.id));
+    if (added.length) announce(`${names(added)} added.`);
+    if (done.length) {
+      setIndexed((n) => n + 1);
+      announce(`${names(done)} indexed and searchable.`);
+    }
+    for (const f of failed) announce(`${f.name} failed: ${f.error ?? "ingestion failed"}.`);
+    if (removed.length) announce(`${names(removed)} removed.`);
+  }, [sources, announce]);
+  return indexed;
+}
+
+/**
+ * A retrieval knowledge base in one card. Sources show their ingestion through parse, chunk, embed and index; the
+ * Test retrieval view sends a query to `onQuery` and shows which chunks come back, how reranking reorders them,
+ * and each chunk between its neighbours.
  */
 export function KnowledgeBase({
-  title = DEFAULT_TITLE,
-  sources: sourcesProp,
-  chunks: chunksProp,
-  settings: settingsProp,
-  defaultSettings,
-  onSettingsChange,
-  embeddingModels = SAMPLE_MODELS,
-  suggestions: suggestionsProp,
+  title,
+  sources,
+  embeddingModels,
   onQuery,
   onAddSource,
   onRetrySource,
   onRemoveSource,
   onReindex,
+  suggestions: suggestionsProp = NO_SUGGESTIONS,
+  settings: settingsProp,
+  defaultSettings,
+  onSettingsChange,
+  view: viewProp,
   defaultView = "sources",
+  onViewChange,
+  accept = ACCEPT,
+  uploadHint = "PDF, DOCX, Markdown or TXT",
+  queryPlaceholder = "Ask what a customer would ask",
   className,
 }: KnowledgeBaseProps) {
   const reduced = useReducedMotion();
   const { region, announce } = useAnnouncer();
-  const simulated = sourcesProp === undefined;
-
-  // Sources: the simulation's, or the live ones passed in.
-  const [engine] = useState(() => (simulated ? new Ingestion(SAMPLE_SOURCES) : null));
-  const simSources = useSyncExternalStore(engine?.subscribe ?? noopSubscribe, engine?.getSnapshot ?? emptySnapshot, engine?.getSnapshot ?? emptySnapshot);
-  const sources = sourcesProp ?? simSources;
-  const [indexedEvents, setIndexedEvents] = useState(0);
-
-  useEffect(() => {
-    if (!engine) return;
-    let batch: IngestionEvent[] = [];
-    let raf = 0;
-    engine.onEvent = (e) => {
-      batch.push(e);
-      if (!raf)
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const done = batch.filter((x) => x.type === "indexed").map((x) => x.source.name);
-          const failed = batch.filter((x) => x.type === "failed");
-          batch = [];
-          if (done.length) {
-            setIndexedEvents((n) => n + 1);
-            announce(`${done.join(", ")} indexed and searchable.`);
-          }
-          for (const f of failed) announce(`${f.source.name} failed: ${f.source.error}.`);
-        });
-    };
-    engine.start();
-    return () => {
-      engine.onEvent = null;
-      engine.stop();
-      cancelAnimationFrame(raf);
-    };
-  }, [engine, announce]);
+  const indexedCount = useSourceChanges(sources, announce);
 
   // Settings: controlled or our own.
-  const [ownSettings, setOwnSettings] = useState<RetrievalSettings>(() => clampSettings({ ...DEFAULT_SETTINGS, ...defaultSettings }));
+  const [ownSettings, setOwnSettings] = useState<RetrievalSettings>(() =>
+    clampSettings({ ...DEFAULT_SETTINGS, embeddingModel: embeddingModels[0]?.value ?? "", ...defaultSettings }),
+  );
   const settings = settingsProp ?? ownSettings;
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -148,89 +148,52 @@ export function KnowledgeBase({
   const [indexedWith, setIndexedWith] = useState(() => ({ chunkSize: settings.chunkSize, overlap: settings.overlap, embeddingModel: settings.embeddingModel }));
   const needsReindex = indexKey(settings) !== indexKey(indexedWith);
 
-  const searchable = useMemo(() => new Set(sources.filter((x) => (engine ? engine.isSearchable(x.id) : x.status === "indexed")).map((x) => x.id)), [sources, engine]);
+  const searchable = useMemo(() => new Set(sources.filter(isSearchable).map((x) => x.id)), [sources]);
   const searchableChunks = sources.filter((x) => searchable.has(x.id)).reduce((n, x) => n + x.chunks, 0);
-  const indexVersion = useMemo(() => `${[...searchable].join(",")}#${indexedEvents}`, [searchable, indexedEvents]);
+  const indexVersion = useMemo(() => `${[...searchable].join(",")}#${indexedCount}`, [searchable, indexedCount]);
   const reindexCount = sources.filter((x) => x.status === "indexed").length;
+  const retrieval = useRetrieval({ settings, run: onQuery, indexVersion, announce, reduced });
 
-  const corpus = chunksProp ?? (simulated ? SAMPLE_CHUNKS : NO_CHUNKS);
-  const searchableRef = useRef(searchable);
-  searchableRef.current = searchable;
-  const run = useCallback(
-    (query: string, at: RetrievalSettings) => (onQuery ? onQuery(query, at) : retrieve(query, at, corpus, searchableRef.current)),
-    [onQuery, corpus],
-  );
-  const retrieval = useRetrieval({ settings, run, simulated: !onQuery, indexVersion, announce, reduced });
-
-  const [view, setView] = useState<View>(defaultView);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [addedKinds, setAddedKinds] = useState<Set<SourceKind>>(() => new Set());
-  const uploads = useRef(0);
-
-  const addKind = (kind: Exclude<SourceKind, "file">) => {
-    onAddSource?.({ kind });
-    if (!engine) return;
-    const sample = SAMPLE_ADDS[kind];
-    engine.add({ ...sample, chunks: chunkCount(sample.tokens, indexedWith), status: "queued" });
-    setAddedKinds((cur) => new Set(cur).add(kind));
-    announce(`Simulated: ${sample.name} added. Ingestion started.`);
+  const [ownView, setOwnView] = useState<View>(defaultView);
+  const view = viewProp ?? ownView;
+  const changeView = (next: View) => {
+    if (viewProp === undefined) setOwnView(next);
+    onViewChange?.(next);
   };
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const addFiles = (files: File[]) => {
-    for (const file of files) onAddSource?.({ kind: "file", file });
-    if (!engine) return;
-    for (const file of [...files].reverse()) {
-      const id = `upload-${++uploads.current}`;
-      const source: KnowledgeSource = { id, name: file.name, kind: "file", ...UPLOAD_SAMPLE, chunks: chunkCount(UPLOAD_SAMPLE.tokens, indexedWith), status: "queued" };
-      engine.add(source, isSupported(file.name) ? undefined : { step: "parse", at: 0.35, error: UNSUPPORTED });
-    }
-    announce(`Simulated: ${files.length} ${files.length === 1 ? "file" : "files"} added. Files stay in this browser.`);
+    for (const file of files) onAddSource({ kind: "file", file });
   };
 
   const retry = (id: string) => {
-    onRetrySource?.(id);
+    onRetrySource(id);
     const src = sources.find((x) => x.id === id);
-    if (!engine || !src) return;
-    engine.retry(id);
-    announce(`Retrying ${src.name}.`);
-  };
-
-  const remove = (id: string) => {
-    onRemoveSource?.(id);
-    const src = sources.find((x) => x.id === id);
-    if (!engine || !src) return;
-    engine.remove(id);
-    announce(`${src.name} removed.`);
+    if (src) announce(`Retrying ${src.name}.`);
   };
 
   const reindex = () => {
     setIndexedWith({ chunkSize: settings.chunkSize, overlap: settings.overlap, embeddingModel: settings.embeddingModel });
-    onReindex?.(settings);
-    if (engine) {
-      engine.reindex((src) => chunkCount(src.tokens, settings));
-      announce("Simulated: re-indexing with the new settings. Search keeps using the current index until each source finishes.");
-    } else announce("Re-indexing with the new settings. Search keeps using the current index until each source finishes.");
+    onReindex(settings);
+    announce("Re-indexing with the new settings. Search keeps using the current index until each source finishes.");
   };
 
   const sourceInfo = useCallback((id: string): SourceInfo | undefined => sources.find((x) => x.id === id), [sources]);
-  const neighbourLocation = useCallback(
-    (chunk: RetrievedChunk, pos: "before" | "after") => {
-      const c = corpus.find((x) => x.id === chunk.id);
-      if (!c) return undefined;
-      return corpus.find((x) => x.sourceId === c.sourceId && x.index === c.index + (pos === "before" ? -1 : 1))?.location;
-    },
-    [corpus],
-  );
 
-  const suggestions = useMemo(() => {
-    if (suggestionsProp) return suggestionsProp.map((question) => ({ question }));
-    return SAMPLE_QUESTIONS.filter((q) => searchable.has(q.sourceId)).map((q) => ({ question: q.question, kind: sources.find((x) => x.id === q.sourceId)?.kind }));
-  }, [suggestionsProp, searchable, sources]);
+  const suggestions = useMemo(
+    () =>
+      suggestionsProp
+        .filter((sg) => !sg.sourceId || searchable.has(sg.sourceId))
+        .map((sg) => ({ question: sg.question, kind: sources.find((x) => x.id === sg.sourceId)?.kind })),
+    [suggestionsProp, searchable, sources],
+  );
 
   const model = embeddingModels.find((m) => m.value === settings.embeddingModel) ?? embeddingModels[0];
   const working = sources.filter(isWorking).length;
   const failed = sources.filter((x) => x.status === "failed").length;
-  const [statusKey, statusNode] = working
+  const [statusKey, statusNode] = !sources.length
+    ? ["empty", <>No sources yet</>]
+    : working
     ? [
         "working",
         <>
@@ -267,8 +230,12 @@ export function KnowledgeBase({
             <span>
               <RollingCount value={searchableChunks} className={s.tabular} /> chunks
             </span>
-            <span className={s.dot} aria-hidden="true" />
-            <span className={s.summaryModel}>{model?.label.split(",")[0]}</span>
+            {model && (
+              <>
+                <span className={s.dot} aria-hidden="true" />
+                <span className={s.summaryModel}>{model.label.split(",")[0]}</span>
+              </>
+            )}
           </p>
         </div>
         <div className={s.actions}>
@@ -280,24 +247,17 @@ export function KnowledgeBase({
             needsReindex={needsReindex}
             onReindex={reindex}
           />
-          <AddSourceMenu added={addedKinds} onAdd={addKind} onFiles={addFiles} fileInput={fileInput} />
+          <AddSourceMenu accept={accept} onAdd={(kind) => onAddSource({ kind })} onFiles={addFiles} fileInput={fileInput} />
         </div>
       </header>
       <div className={s.tabs}>
         <SegmentedControl
           label="View"
+          size="sm"
           value={view}
-          onValueChange={setView}
-          reduced={reduced}
+          onValueChange={(next) => changeView(next as View)}
           options={[
-            {
-              value: "sources",
-              label: (
-                <>
-                  Sources<span className={s.tabCount}>{sources.length}</span>
-                </>
-              ),
-            },
+            { value: "sources", label: "Sources", accessory: <span className={s.tabCount}>{sources.length}</span> },
             { value: "retrieval", label: "Test retrieval" },
           ]}
         />
@@ -312,13 +272,13 @@ export function KnowledgeBase({
           {view === "sources" ? (
             <SourcesView
               sources={sources}
-              engine={engine}
               reduced={reduced}
               reindexCount={reindexCount}
               showNotice={needsReindex && reindexCount > 0}
+              uploadHint={uploadHint}
               onReindex={reindex}
               onRetry={retry}
-              onRemove={remove}
+              onRemove={onRemoveSource}
               onFiles={addFiles}
               onBrowse={() => fileInput.current?.click()}
             />
@@ -329,9 +289,9 @@ export function KnowledgeBase({
               onRerankChange={(rerank) => changeSettings({ rerank })}
               suggestions={suggestions}
               sourceInfo={sourceInfo}
-              neighbourLocation={neighbourLocation}
               searchableChunks={searchableChunks}
               searchableSources={searchable.size}
+              placeholder={queryPlaceholder}
               reduced={reduced}
             />
           )}
@@ -342,7 +302,4 @@ export function KnowledgeBase({
   );
 }
 
-const noopSubscribe = () => () => {};
-const EMPTY: KnowledgeSource[] = [];
-const NO_CHUNKS: KnowledgeChunk[] = [];
-const emptySnapshot = () => EMPTY;
+const NO_SUGGESTIONS: KnowledgeSuggestion[] = [];

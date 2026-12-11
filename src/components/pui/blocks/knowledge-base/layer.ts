@@ -44,6 +44,8 @@ export function useOutsidePress(open: boolean, refs: RefObject<HTMLElement | nul
     const down = (e: PointerEvent) => {
       const t = e.target as Node;
       if (refs.some((r) => r.current?.contains(t))) return;
+      // A select or menu opened from inside the layer portals its list to the page; a press there stays inside.
+      if (t instanceof Element && t.closest("[data-radix-popper-content-wrapper]")) return;
       onOutside();
     };
     document.addEventListener("pointerdown", down);

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "../../button/button";
+import { SearchField } from "../../search-field/search-field";
+import { Switch } from "../../switch/switch";
 import { CopyButton, Swap, TextShimmer } from "./bits";
-import { Switch } from "./controls";
-import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon, KindIcon, SearchIcon, XIcon } from "./icons";
+import { highlight, queryTerms } from "./highlight";
+import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon, KindIcon, SearchIcon } from "./icons";
+import type { RetrievalSettings, RetrievedChunk, SourceKind } from "./model";
 import { SNAPPY, Spring, Ticker, slideHeight, springTo } from "./motion";
-import { highlight, queryTerms } from "./retriever";
-import type { RetrievalSettings, RetrievedChunk, SourceKind } from "./types";
 import s from "./knowledge-base.module.css";
 
 export interface SourceInfo {
@@ -28,37 +30,33 @@ const RERANK_MS = 440;
 interface RetrievalOptions {
   settings: RetrievalSettings;
   run: (query: string, settings: RetrievalSettings) => Promise<RetrievedChunk[]> | RetrievedChunk[];
-  /** True for the built-in retriever, which simulates network latency. */
-  simulated: boolean;
   indexVersion: string;
   announce: (message: string) => void;
   reduced: boolean;
 }
 
 /** The test bench's state: the query, the last search and whether its results show in reranker order. */
-export function useRetrieval({ settings, run, simulated, indexVersion, announce, reduced }: RetrievalOptions) {
+export function useRetrieval({ settings, run, indexVersion, announce, reduced }: RetrievalOptions) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [reranked, setReranked] = useState(settings.rerank);
   const [reranking, setReranking] = useState(false);
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const ticket = useRef(0);
-  const latest = useRef({ settings, run, simulated, indexVersion });
-  latest.current = { settings, run, simulated, indexVersion };
+  const latest = useRef({ settings, run, indexVersion });
+  latest.current = { settings, run, indexVersion };
 
   const search = useCallback(
     async (q: string) => {
       const text = q.trim();
       if (!text) return;
       const id = ++ticket.current;
-      const { settings: at, run: runQuery, simulated: sim, indexVersion: version } = latest.current;
+      const { settings: at, run: runQuery, indexVersion: version } = latest.current;
       setStatus({ kind: "searching", query: text });
       setOpen(new Set());
       setReranking(false);
       const t0 = performance.now();
       try {
-        const wait = sim ? 350 + Math.round(Math.random() * 300) : 0;
-        if (wait) await new Promise((r) => setTimeout(r, wait));
         const candidates = await runQuery(text, at);
         if (id !== ticket.current) return;
         const ms = Math.round(performance.now() - t0);
@@ -176,12 +174,11 @@ interface ResultProps {
   terms: Set<string>;
   open: boolean;
   onToggle: () => void;
-  neighbourLocation: (pos: "before" | "after") => string | undefined;
   overlap: number;
   reduced: boolean;
 }
 
-function Result({ chunk, rank, wasRank, reranked, source, terms, open, onToggle, neighbourLocation, overlap, reduced }: ResultProps) {
+function Result({ chunk, rank, wasRank, reranked, source, terms, open, onToggle, overlap, reduced }: ResultProps) {
   const bodyId = useId();
   const clip = useRef<HTMLDivElement>(null);
   const before = useRef<HTMLDivElement>(null);
@@ -238,8 +235,8 @@ function Result({ chunk, rank, wasRank, reranked, source, terms, open, onToggle,
   useEffect(() => () => heightAnim.current?.(), []);
 
   const name = source?.name ?? chunk.sourceId;
-  const beforeLoc = neighbourLocation("before");
-  const afterLoc = neighbourLocation("after");
+  const beforeLoc = chunk.beforeLocation;
+  const afterLoc = chunk.afterLocation;
   const rankChange = delta > 0 ? `Up ${delta}` : `Down ${-delta}`;
 
   return (
@@ -431,15 +428,14 @@ interface RetrievalViewProps {
   onRerankChange: (on: boolean) => void;
   suggestions: { question: string; kind?: SourceKind }[];
   sourceInfo: (id: string) => SourceInfo | undefined;
-  neighbourLocation: (chunk: RetrievedChunk, pos: "before" | "after") => string | undefined;
   searchableChunks: number;
+  placeholder: string;
   searchableSources: number;
   reduced: boolean;
 }
 
-export function RetrievalView({ retrieval, settings, onRerankChange, suggestions, sourceInfo, neighbourLocation, searchableChunks, searchableSources, reduced }: RetrievalViewProps) {
+export function RetrievalView({ retrieval, settings, onRerankChange, suggestions, sourceInfo, searchableChunks, searchableSources, placeholder, reduced }: RetrievalViewProps) {
   const { query, setQuery, status, reranked, reranking, open, toggle, search, reset, stale } = retrieval;
-  const input = useRef<HTMLInputElement>(null);
   const done = status.kind === "done" ? status : null;
   const terms = useMemo(() => queryTerms(done?.query ?? ""), [done?.query]);
 
@@ -519,17 +515,17 @@ export function RetrievalView({ retrieval, settings, onRerankChange, suggestions
   return (
     <>
       <form className={s.query} role="search" onSubmit={submit}>
-        <SearchIcon className={s.queryIcon} />
-        <input
-          ref={input}
-          className={s.queryInput}
-          placeholder="Ask what a customer would ask"
-          aria-label="Test query"
+        <div className={s.queryField}>
+        <SearchField
+          label="Test query"
+          hideLabel
+          size="sm"
+          placeholder={placeholder}
           enterKeyHint="search"
           autoComplete="off"
           spellCheck={false}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onValueChange={(next) => (next ? setQuery(next) : reset())}
           onKeyDown={(e) => {
             if (e.key === "Escape" && (query || status.kind !== "idle")) {
               e.preventDefault();
@@ -537,24 +533,10 @@ export function RetrievalView({ retrieval, settings, onRerankChange, suggestions
             }
           }}
         />
-        <span className={s.clearSlot}>
-          {query && (
-            <button
-              type="button"
-              className={s.clear}
-              aria-label="Clear query"
-              onClick={() => {
-                reset();
-                input.current?.focus();
-              }}
-            >
-              <XIcon />
-            </button>
-          )}
-        </span>
-        <button type="submit" className={s.accentButton} disabled={!query.trim()}>
+        </div>
+        <Button type="submit" size="sm" variant="primary" disabled={!query.trim()}>
           Search
-        </button>
+        </Button>
       </form>
       <div className={s.resultsBar}>
         <span className={s.resultsStatus} aria-hidden="true">
@@ -564,7 +546,7 @@ export function RetrievalView({ retrieval, settings, onRerankChange, suggestions
         </span>
         <label className={s.rerank}>
           <span>Rerank</span>
-          <Switch label="Rerank results" checked={settings.rerank} onCheckedChange={onRerankChange} />
+          <Switch aria-label="Rerank results" checked={settings.rerank} onCheckedChange={onRerankChange} />
         </label>
       </div>
       {status.kind === "idle" && (
@@ -609,7 +591,6 @@ export function RetrievalView({ retrieval, settings, onRerankChange, suggestions
               terms={terms}
               open={open.has(row.chunk.id)}
               onToggle={() => toggle(row.chunk.id)}
-              neighbourLocation={(pos) => neighbourLocation(row.chunk, pos)}
               overlap={settings.overlap}
               reduced={reduced}
             />

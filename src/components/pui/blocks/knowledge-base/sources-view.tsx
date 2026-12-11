@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { Button } from "../../button/button";
 import { Collapse, Swap, TextShimmer } from "./bits";
 import { AlertIcon, CheckIcon, KindIcon, UploadIcon } from "./icons";
+import { KIND_LABEL, STEPS, overall, stepIndex, type KnowledgeSource, type Step } from "./model";
 import { slideHeight, usePresence } from "./motion";
-import { KIND_LABEL } from "./sample-data";
-import { overall, stepIndex, type Ingestion } from "./simulation";
-import { STEPS, type KnowledgeSource, type Step } from "./types";
 import s from "./knowledge-base.module.css";
 
 export const formatTokens = (t: number) => (t >= 100_000 ? `${Math.round(t / 1000)}K` : t >= 1000 ? `${(t / 1000).toFixed(1)}K` : String(t));
@@ -62,9 +61,7 @@ function meta(src: KnowledgeSource, p: number): [string, ReactNode] {
         <>
           <TextShimmer>Parsing</TextShimmer>
           <Dot />
-          <span className={s.count} data-count>
-            {stepCount(src, p)}
-          </span>
+          <span className={s.count}>{stepCount(src, p)}</span>
           {` of ${plural(src.pages, "page")}`}
         </>,
       ];
@@ -74,9 +71,7 @@ function meta(src: KnowledgeSource, p: number): [string, ReactNode] {
         <>
           <TextShimmer>Chunking</TextShimmer>
           <Dot />
-          <span className={s.count} data-count>
-            {stepCount(src, p)}
-          </span>
+          <span className={s.count}>{stepCount(src, p)}</span>
           {" chunks"}
         </>,
       ];
@@ -86,9 +81,7 @@ function meta(src: KnowledgeSource, p: number): [string, ReactNode] {
         <>
           <TextShimmer>Embedding</TextShimmer>
           <Dot />
-          <span className={s.count} data-count>
-            {stepCount(src, p)}
-          </span>
+          <span className={s.count}>{stepCount(src, p)}</span>
           {` of ${plural(src.chunks, "chunk")}`}
         </>,
       ];
@@ -104,9 +97,6 @@ function meta(src: KnowledgeSource, p: number): [string, ReactNode] {
   }
 }
 
-/** A failed upload of an unsupported type can only be removed; anything else can be retried. */
-export const canRetry = (src: KnowledgeSource) => !(src.kind === "file" && src.failedStep === "parse");
-
 function valueText(src: KnowledgeSource) {
   if (src.status === "indexed") return "Indexed";
   if (src.status === "queued") return "Queued";
@@ -116,31 +106,13 @@ function valueText(src: KnowledgeSource) {
 
 interface RowProps {
   source: KnowledgeSource;
-  engine: Ingestion | null;
   onRetry: (id: string) => void;
   onRemove: (id: string) => void;
 }
 
-function SourceRow({ source: src, engine, onRetry, onRemove }: RowProps) {
+function SourceRow({ source: src, onRetry, onRemove }: RowProps) {
   const p = src.progress ?? 0;
   const current = stepIndex(src);
-  const bar = useRef<HTMLSpanElement>(null);
-  const percent = useRef<HTMLSpanElement>(null);
-
-  // The engine paints progress inside a step straight into the DOM, every frame.
-  useLayoutEffect(() => {
-    if (!engine) return;
-    return engine.paint(src.id, (live, progress) => {
-      const fill = bar.current?.children[stepIndex(live)]?.firstElementChild as HTMLElement | undefined;
-      if (fill) fill.style.transform = `scaleX(${progress})`;
-      const pct = String(Math.round(overall(live, progress) * 100));
-      bar.current?.setAttribute("aria-valuenow", pct);
-      if (percent.current) percent.current.textContent = `${pct}%`;
-      // The entering meta line comes first, so this is the live count even mid-crossfade.
-      const count = bar.current?.parentElement?.querySelector<HTMLElement>("[data-count]");
-      if (count) count.textContent = String(stepCount(live, progress));
-    });
-  }, [engine, src.id]);
 
   const [metaKey, metaNode] = meta(src, p);
   const pct = Math.round(overall(src) * 100);
@@ -148,25 +120,20 @@ function SourceRow({ source: src, engine, onRetry, onRemove }: RowProps) {
     src.status === "indexed"
       ? ["indexed", <CheckIcon className={s.okIcon} aria-hidden={undefined} aria-label="Indexed" />]
       : src.status === "failed"
-        ? canRetry(src)
+        ? src.retryable !== false
           ? [
               "retry",
-              <button type="button" className={s.rowAction} aria-label={`Retry ${src.name}`} onClick={() => onRetry(src.id)}>
+              <Button size="xs" variant="secondary" aria-label={`Retry ${src.name}`} onClick={() => onRetry(src.id)}>
                 Retry
-              </button>,
+              </Button>,
             ]
           : [
               "remove",
-              <button type="button" className={s.rowAction} aria-label={`Remove ${src.name}`} onClick={() => onRemove(src.id)}>
+              <Button size="xs" variant="secondary" aria-label={`Remove ${src.name}`} onClick={() => onRemove(src.id)}>
                 Remove
-              </button>,
+              </Button>,
             ]
-        : [
-            "working",
-            <span ref={percent} className={s.percent}>
-              {pct}%
-            </span>,
-          ];
+        : ["working", <span className={s.percent}>{pct}%</span>];
 
   return (
     <div className={s.sourceRow} data-status={src.status}>
@@ -181,7 +148,6 @@ function SourceRow({ source: src, engine, onRetry, onRemove }: RowProps) {
         </Swap>
       </div>
       <span
-        ref={bar}
         className={s.pipeline}
         role="progressbar"
         aria-label={`${src.name} ingestion`}
@@ -235,10 +201,10 @@ function Presence({ exiting, appear, onGone, reduced, children }: { exiting: boo
 
 interface SourcesViewProps {
   sources: KnowledgeSource[];
-  engine: Ingestion | null;
   reduced: boolean;
   reindexCount: number;
   showNotice: boolean;
+  uploadHint: ReactNode;
   onReindex: () => void;
   onRetry: (id: string) => void;
   onRemove: (id: string) => void;
@@ -246,7 +212,7 @@ interface SourcesViewProps {
   onBrowse: () => void;
 }
 
-export function SourcesView({ sources, engine, reduced, reindexCount, showNotice, onReindex, onRetry, onRemove, onFiles, onBrowse }: SourcesViewProps) {
+export function SourcesView({ sources, reduced, reindexCount, showNotice, uploadHint, onReindex, onRetry, onRemove, onFiles, onBrowse }: SourcesViewProps) {
   const [entries, drop] = usePresence(sources, (x) => x.id);
   const first = useRef(true);
   useLayoutEffect(() => {
@@ -276,15 +242,15 @@ export function SourcesView({ sources, engine, reduced, reindexCount, showNotice
       <Collapse open={showNotice} className={s.collapse}>
         <div className={s.notice}>
           <span>Settings changed since the last index. Search uses the old chunks until you re-index.</span>
-          <button type="button" className={s.accentButton} onClick={onReindex}>
+          <Button size="xs" variant="primary" onClick={onReindex}>
             Re-index {reindexCount}
-          </button>
+          </Button>
         </div>
       </Collapse>
       <ul className={s.sourceList}>
         {entries.map((e) => (
           <Presence key={e.key} exiting={e.exiting} appear={!first.current} reduced={reduced} onGone={() => drop(e.key)}>
-            <SourceRow source={e.item} engine={engine} onRetry={onRetry} onRemove={onRemove} />
+            <SourceRow source={e.item} onRetry={onRetry} onRemove={onRemove} />
           </Presence>
         ))}
       </ul>
@@ -310,7 +276,7 @@ export function SourcesView({ sources, engine, reduced, reindexCount, showNotice
               browse
             </button>
           </span>
-          <span className={s.dropHint}>PDF, DOCX, Markdown or TXT. Demo files stay in your browser</span>
+          <span className={s.dropHint}>{uploadHint}</span>
         </span>
       </div>
     </>

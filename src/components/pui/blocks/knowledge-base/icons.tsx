@@ -1,5 +1,5 @@
 import type { ReactNode, SVGProps } from "react";
-import type { SourceKind } from "./types";
+import type { SourceKind } from "./model";
 
 type IconProps = SVGProps<SVGSVGElement>;
 

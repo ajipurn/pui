@@ -1,11 +1,14 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { Button, IconButton } from "../../button/button";
+import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
+import { Select } from "../../select/select";
+import { Switch } from "../../switch/switch";
 import { Collapse } from "./bits";
-import { Select, Slider, Switch } from "./controls";
-import { ChevronDownIcon, KindIcon, PlusIcon, SlidersIcon, UploadIcon } from "./icons";
+import { Slider } from "./controls";
+import { KindIcon, PlusIcon, SlidersIcon, UploadIcon } from "./icons";
 import { usePlacement, useOutsidePress } from "./layer";
-import { ACCEPT, MENU_ITEMS } from "./sample-data";
-import type { EmbeddingModel, RetrievalSettings, SourceKind } from "./types";
+import { MENU_ITEMS, type EmbeddingModel, type RetrievalSettings, type SourceKind } from "./model";
 import parts from "./parts.module.css";
 import tokens from "./tokens.module.css";
 
@@ -37,7 +40,6 @@ interface SettingsProps {
 /** The settings button and its popover: chunking sliders, top k, the two retrieval switches and the model. */
 export function SettingsPopover({ settings, onChange, models, reindexCount, needsReindex, onReindex }: SettingsProps) {
   const titleId = useId();
-  const modelId = useId();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -57,19 +59,20 @@ export function SettingsPopover({ settings, onChange, models, reindexCount, need
 
   return (
     <>
-      <button
-        ref={trigger}
-        type="button"
-        className={parts.iconButton}
-        aria-label={needsReindex ? "Retrieval settings, re-index needed" : "Retrieval settings"}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        data-state={open ? "open" : "closed"}
-        onClick={() => (open ? close(false) : setOpen(true))}
-      >
-        <SlidersIcon />
+      <span className={parts.settingsAnchor}>
+        <IconButton
+          ref={trigger}
+          variant="secondary"
+          aria-label={needsReindex ? "Retrieval settings, re-index needed" : "Retrieval settings"}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          data-state={open ? "open" : "closed"}
+          onClick={() => (open ? close(false) : setOpen(true))}
+        >
+          <SlidersIcon width={16} height={16} />
+        </IconButton>
         {needsReindex && <span className={parts.badgeDot} aria-hidden="true" />}
-      </button>
+      </span>
       {open &&
         createPortal(
           <div className={`${tokens.tokens} ${parts.layer}`}>
@@ -106,28 +109,27 @@ export function SettingsPopover({ settings, onChange, models, reindexCount, need
                     <span>Hybrid search</span>
                     <span className={parts.toggleHint}>Blend keyword matches with vectors</span>
                   </span>
-                  <Switch label="Hybrid search" checked={settings.hybrid} onCheckedChange={(hybrid) => onChange({ hybrid })} />
+                  <Switch aria-label="Hybrid search" checked={settings.hybrid} onCheckedChange={(hybrid) => onChange({ hybrid })} />
                 </label>
                 <label className={parts.toggleRow}>
                   <span className={parts.toggleText}>
                     <span>Reranking</span>
                     <span className={parts.toggleHint}>Re-score the top 20 with a cross-encoder</span>
                   </span>
-                  <Switch label="Reranking" checked={settings.rerank} onCheckedChange={(rerank) => onChange({ rerank })} />
+                  <Switch aria-label="Reranking" checked={settings.rerank} onCheckedChange={(rerank) => onChange({ rerank })} />
                 </label>
               </div>
               <div className={parts.field}>
-                <label htmlFor={modelId}>Embedding model</label>
-                <Select id={modelId} value={settings.embeddingModel} options={models} onValueChange={(embeddingModel) => onChange({ embeddingModel })} />
+                <Select label="Embedding model" size="sm" value={settings.embeddingModel} options={models} onValueChange={(embeddingModel) => onChange({ embeddingModel })} />
               </div>
               <Collapse open={showPrompt} className={parts.collapse}>
                 <div className={parts.reindex}>
                   <p>
                     Chunking or the model changed. Re-index {reindexCount} {reindexCount === 1 ? "source" : "sources"} to apply it.
                   </p>
-                  <button type="button" className={parts.accentButton} onClick={onReindex}>
+                  <Button size="xs" variant="primary" onClick={onReindex}>
                     Re-index
-                  </button>
+                  </Button>
                 </div>
               </Collapse>
             </div>
@@ -139,163 +141,37 @@ export function SettingsPopover({ settings, onChange, models, reindexCount, need
 }
 
 interface AddSourceProps {
-  added: Set<SourceKind>;
+  accept: string;
   onAdd: (kind: Exclude<SourceKind, "file">) => void;
   onFiles: (files: File[]) => void;
   fileInput: RefObject<HTMLInputElement | null>;
 }
 
-/** The Add source button and its menu: one sample per kind, then an upload that opens the file picker. */
-export function AddSourceMenu({ added, onAdd, onFiles, fileInput }: AddSourceProps) {
-  const id = useId();
-  const triggerId = `${id}-trigger`;
-  const [open, setOpen] = useState<null | "pointer" | "keyboard">(null);
-  const [highlight, setHighlight] = useState(-1);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const items = useRef<(HTMLDivElement | null)[]>([]);
-  const entries = [
-    ...MENU_ITEMS.map((m) => ({ key: m.kind, label: added.has(m.kind) ? m.added : m.label, disabled: added.has(m.kind), icon: <KindIcon kind={m.kind} /> })),
-    { key: "upload" as const, label: "Upload from computer", disabled: false, icon: <UploadIcon /> },
-  ];
-  usePlacement(!!open, menu, trigger, "end", 6);
-
-  const close = (refocus: boolean) => {
-    setOpen(null);
-    setHighlight(-1);
-    if (refocus) trigger.current?.focus();
-  };
-  useOutsidePress(!!open, [menu, trigger], () => close(false));
-
-  const enabled = entries.map((e, k) => (e.disabled ? -1 : k)).filter((k) => k >= 0);
-  const move = (k: number) => {
-    setHighlight(k);
-    items.current[k]?.focus();
-  };
-
-  useEffect(() => {
-    if (open === "keyboard") move(enabled[0] ?? 0);
-    else if (open) menu.current?.focus();
-  }, [open]);
-
-  const activate = (k: number) => {
-    const entry = entries[k];
-    if (!entry || entry.disabled) return;
-    close(true);
-    if (entry.key === "upload") fileInput.current?.click();
-    else onAdd(entry.key);
-  };
-
-  const onMenuKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const at = enabled.indexOf(highlight);
-    const keys: Record<string, () => void> = {
-      ArrowDown: () => move(enabled[at < 0 ? 0 : Math.min(enabled.length - 1, at + 1)]),
-      ArrowUp: () => move(enabled[at < 0 ? enabled.length - 1 : Math.max(0, at - 1)]),
-      Home: () => move(enabled[0]),
-      End: () => move(enabled[enabled.length - 1]),
-      Enter: () => activate(highlight),
-      " ": () => activate(highlight),
-      Escape: () => close(true),
-      Tab: () => close(false),
-    };
-    const run = keys[e.key];
-    if (!run) return;
-    if (e.key !== "Tab") e.preventDefault();
-    e.stopPropagation();
-    run();
-  };
-
-  const highlightStyle: CSSProperties | undefined = (() => {
-    const el = items.current[highlight];
-    if (highlight < 0 || !el) return { opacity: 0 };
-    return { opacity: 1, transform: `translateY(${el.offsetTop}px)`, height: el.offsetHeight };
-  })();
-
+/** The Add source menu: one item per kind to connect, then an upload that opens the file picker. */
+export function AddSourceMenu({ accept, onAdd, onFiles, fileInput }: AddSourceProps) {
   return (
     <>
-      <button
-        ref={trigger}
-        id={triggerId}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={!!open}
-        data-state={open ? "open" : "closed"}
-        className={parts.trigger}
-        onClick={(e) => (open ? close(false) : setOpen(e.detail === 0 ? "keyboard" : "pointer"))}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setOpen("keyboard");
-          }
-        }}
-      >
-        <span className={parts.triggerIcon} aria-hidden="true">
-          <PlusIcon />
-        </span>
-        <span className={parts.triggerLabel}>
-          <span className={parts.labelMeasure} aria-hidden="true">
-            Add source
-          </span>
-          <span className={parts.labelText}>Add source</span>
-        </span>
-        <ChevronDownIcon className={parts.triggerChevron} />
-      </button>
+      <DropdownMenu
+        label="Add source"
+        icon={<PlusIcon width={16} height={16} />}
+        align="end"
+        items={[
+          ...MENU_ITEMS.map((m) => ({ label: m.label, icon: <KindIcon kind={m.kind} width={16} height={16} />, onSelect: () => onAdd(m.kind) })),
+          { label: "Upload from computer", icon: <UploadIcon width={16} height={16} />, separatorBefore: true, onSelect: () => fileInput.current?.click() },
+        ]}
+      />
       <input
         ref={fileInput}
         type="file"
         multiple
         hidden
-        accept={ACCEPT}
+        accept={accept}
         onChange={(e) => {
           const files = [...(e.currentTarget.files ?? [])];
           e.currentTarget.value = "";
           if (files.length) onFiles(files);
         }}
       />
-      {open &&
-        createPortal(
-          <div className={`${tokens.tokens} ${parts.layer}`}>
-            <div
-              ref={menu}
-              role="menu"
-              aria-orientation="vertical"
-              aria-labelledby={triggerId}
-              tabIndex={-1}
-              data-state="open"
-              className={parts.menu}
-              onKeyDown={onMenuKey}
-            >
-              <span className={parts.menuHighlight} aria-hidden="true" style={highlightStyle} />
-              {entries.map((entry, k) => (
-                <div key={entry.key} style={{ display: "contents" }}>
-                  {entry.key === "upload" && <div role="separator" aria-orientation="horizontal" className={parts.separator} />}
-                  <div
-                    ref={(el) => void (items.current[k] = el)}
-                    role="menuitem"
-                    tabIndex={-1}
-                    aria-disabled={entry.disabled || undefined}
-                    data-disabled={entry.disabled ? "" : undefined}
-                    data-highlighted={highlight === k ? "" : undefined}
-                    className={parts.menuItem}
-                    style={{ "--i": k } as CSSProperties}
-                    onPointerMove={(e) => e.pointerType !== "touch" && !entry.disabled && highlight !== k && move(k)}
-                    onPointerLeave={() => {
-                      setHighlight(-1);
-                      menu.current?.focus();
-                    }}
-                    onClick={() => activate(k)}
-                  >
-                    <span className={parts.menuIcon} aria-hidden="true">
-                      {entry.icon}
-                    </span>
-                    {entry.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>,
-          document.body,
-        )}
     </>
   );
 }

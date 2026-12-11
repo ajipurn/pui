@@ -1,7 +1,61 @@
-// Sample corpus and sample-question results, reconstructed from the public demo's visible output.
-import type { KnowledgeChunk } from "./types";
+// The knowledge base preview's sample company: its sources, embedding models, what Add source brings in, and the
+// corpus and scripted answers the demo's retriever searches. Reconstructed from the public demo's visible output.
+import type { EmbeddingModel, KnowledgeSource, KnowledgeSuggestion, SourceKind } from "@/components/pui/blocks/knowledge-base/knowledge-base";
 
-export const SAMPLE_CHUNKS: KnowledgeChunk[] = [
+/** One chunk of a sample document, as the demo's retriever indexes it. */
+export interface SampleChunk {
+  id: string;
+  sourceId: string;
+  /** Orders chunks inside a source, so neighbours can be found. */
+  index: number;
+  location: string;
+  text: string;
+}
+
+export const SAMPLE_TITLE = "Support knowledge base";
+
+export const SAMPLE_MODELS: EmbeddingModel[] = [
+  { value: "general-v2", label: "General embed v2, 1,024 dims" },
+  { value: "general-v2-large", label: "General embed v2 large, 3,072 dims" },
+  { value: "multilingual-v2", label: "Multilingual embed v2, 1,024 dims" },
+  { value: "compact-v2", label: "Compact embed v2, 384 dims" },
+];
+
+/** The sample company's sources: three indexed, one failed mid-embed, one crawl still parsing. */
+export const SAMPLE_SOURCES: KnowledgeSource[] = [
+  { id: "refunds", name: "Refund and cancellation policy.pdf", kind: "pdf", pages: 12, chunks: 45, tokens: 19_800, status: "indexed", note: "Uploaded Oct 14" },
+  { id: "soc2", name: "SOC 2 Type II report summary.pdf", kind: "pdf", pages: 38, chunks: 159, tokens: 71_200, status: "indexed", note: "Uploaded Oct 9" },
+  { id: "onboarding", name: "Employee onboarding guide", kind: "notion", pages: 24, chunks: 82, tokens: 36_500, status: "indexed", note: "Synced 2h ago" },
+  {
+    id: "questionnaire",
+    name: "Security questionnaire answers",
+    kind: "drive",
+    pages: 18,
+    chunks: 68,
+    tokens: 30_100,
+    status: "failed",
+    failedStep: "embed",
+    progress: 0.6,
+    error: "Embedding timed out after 41 of 68 chunks",
+  },
+  { id: "help-center", name: "help.copperline.dev", kind: "web", pages: 86, chunks: 296, tokens: 132_450, status: "parse", progress: 0.7 },
+];
+
+/** What the Add source menu brings in, once per kind; uploads use the file's own name. Chunk counts follow from
+    the tokens and the chunking settings in force when the source is added. */
+export const SAMPLE_ADDS: Record<Exclude<SourceKind, "file">, Omit<KnowledgeSource, "status">> = {
+  pdf: { id: "travel", name: "Travel and expense policy.pdf", kind: "pdf", pages: 9, chunks: 30, tokens: 13_400, note: "Uploaded just now" },
+  notion: { id: "runbook", name: "Incident response runbook", kind: "notion", pages: 15, chunks: 50, tokens: 22_030, note: "Synced just now" },
+  drive: { id: "pricing", name: "Q4 pricing FAQ", kind: "drive", pages: 6, chunks: 18, tokens: 7_800, note: "Synced just now" },
+  web: { id: "changelog", name: "copperline.dev/changelog", kind: "web", pages: 40, chunks: 87, tokens: 38_700, note: "Crawled just now" },
+};
+
+export const UPLOAD_SAMPLE = { pages: 1, chunks: 4, tokens: 1_600, note: "Uploaded just now" };
+
+export const UNSUPPORTED = "Unsupported file type. Use PDF, DOCX, Markdown or TXT";
+
+
+export const SAMPLE_CHUNKS: SampleChunk[] = [
   { id: "refunds-0", sourceId: "refunds", index: 0, location: "p. 1", text: "Contents. 1 Scope. 2 Annual plans and refunds after 30 days. 3 Monthly plans. 4 Usage credits. 5 How to request a refund. 6 Chargebacks and disputes. Refund and cancellation policy, effective October 1, 2026." },
   { id: "refunds-2", sourceId: "refunds", index: 2, location: "p. 2", text: "Scope. This policy covers every Copperline subscription bought directly on copperline.dev, including monthly and annual plans, seat add-ons and usage credits. Purchases made through a reseller follow the reseller's own terms." },
   { id: "refunds-3", sourceId: "refunds", index: 3, location: "p. 3", text: "Annual plans. Annual plans can be refunded in full within 30 days of the original purchase date. After 30 days, we refund the unused months on a prorated basis when you cancel, minus any discount applied at checkout." },
@@ -50,7 +104,7 @@ export const SAMPLE_CHUNKS: KnowledgeChunk[] = [
 ];
 
 /** Each sample source's question, offered once that source is indexed. */
-export const SAMPLE_QUESTIONS: { sourceId: string; question: string }[] = [
+export const SAMPLE_QUESTIONS: KnowledgeSuggestion[] = [
   { sourceId: "refunds", question: "Can I get a refund after 30 days?" },
   { sourceId: "soc2", question: "Is customer data encrypted at rest?" },
   { sourceId: "onboarding", question: "Who approves a new laptop?" },
@@ -72,3 +126,26 @@ export const SAMPLE_ANSWERS: Record<string, [string, number, number, number][]> 
   "Do existing customers keep their price?": [["pricing-2", 0.85, 0.95, 0.8], ["pricing-0", 0.79, 0.1, 0.84], ["pricing-1", 0.67, 0.3, 0.77], ["pricing-3", 0.61, 0.06, 0.66]],
   "What shipped in October?": [["changelog-0", 0.82, 0.12, 0.85], ["changelog-2", 0.78, 0.93, 0.8], ["changelog-1", 0.76, 0.44, 0.78], ["changelog-3", 0.62, 0.2, 0.7]],
 };
+
+/** The examples' second knowledge base: an engineering handbook with one very long file name, mid-ingestion. */
+export const HANDBOOK_TITLE = "Platform engineering handbook";
+
+export const HANDBOOK_MODELS: EmbeddingModel[] = [{ value: "multilingual-v3", label: "Multilingual embed v3, 1,024 dims" }];
+
+export const HANDBOOK_SOURCES: KnowledgeSource[] = [
+  {
+    id: "reliability",
+    name: "Site reliability engineering handbook, incident response, on-call rotations, escalation policies and postmortem templates, 2026 edition.pdf",
+    kind: "pdf",
+    pages: 214,
+    chunks: 1_208,
+    tokens: 612_400,
+    status: "indexed",
+    note: "Uploaded Mar 3",
+  },
+  { id: "adr", name: "Architecture decision records", kind: "notion", pages: 61, chunks: 240, tokens: 118_000, status: "embed", progress: 0.42 },
+];
+
+export const HANDBOOK_QUESTIONS: KnowledgeSuggestion[] = [{ question: "Who is on call for the payments service?", sourceId: "reliability" }];
+
+export const EMPTY_TITLE = "New knowledge base";
