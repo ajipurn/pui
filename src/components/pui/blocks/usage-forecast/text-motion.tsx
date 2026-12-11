@@ -104,21 +104,3 @@ export function Counter({ value }: { value: string }) {
     </span>
   );
 }
-
-/** Text whose changed letters blur in place; letters that stay the same do not move. */
-export function TextMorph({ text }: { text: string }) {
-  const [s, setS] = useState({ text, changed: [] as boolean[] });
-  if (s.text !== text) setS({ text, changed: [...text].map((c, i) => s.text[i] !== c) });
-  return (
-    <span className={styles.morph}>
-      <span className={styles.srOnly}>{s.text}</span>
-      <span aria-hidden="true">
-        {[...s.text].map((c, i) => (
-          <span key={`${i}:${c}`} className={s.changed[i] ? styles.morphIn : undefined}>
-            {c === " " ? "\u00a0" : c}
-          </span>
-        ))}
-      </span>
-    </span>
-  );
-}

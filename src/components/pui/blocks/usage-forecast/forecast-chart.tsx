@@ -8,10 +8,9 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { crossing, dateLabel, dayOf, formatRange, formatValue, unitLabel, type Projection } from "./forecast";
+import { crossing, dayOf, formatRange, formatValue, unitLabel, type Calendar, type Metric, type Projection } from "./forecast";
 import { DT, Spring, easeOut } from "./motion";
 import { Counter, Rise } from "./text-motion";
-import { PERIOD, type Metric } from "./usage-data";
 import styles from "./usage-forecast.module.css";
 
 const LEFT = 52;
@@ -21,7 +20,8 @@ const BOTTOM_PAD = 30;
 const PANEL_W = 176;
 const PANEL_GAP = 14;
 const MORPH_MS = 560;
-const AXIS_DAYS = [1, 8, 15, 22, 29];
+/** A date every week from the first day. */
+const AXIS_STEP = 7;
 /** The date chip keeps its centre this far inside the plot. */
 const CHIP_INSET = 22;
 /** Axis dates fade out over this band of distance from the chip's centre as it slides over them. */
@@ -35,13 +35,15 @@ interface Frame {
   right: number;
   bottom: number;
   step: number;
+  today: number;
+  days: number;
 }
 
-function frameFor(width: number): Frame {
+function frameFor(width: number, today: number, days: number): Frame {
   const w = Math.max(LEFT + RIGHT_PAD + 30, Math.round(width));
   const h = w >= 520 ? 264 : 232;
   const right = w - RIGHT_PAD;
-  return { w, h, right, bottom: h - BOTTOM_PAD, step: (right - LEFT) / PERIOD.days };
+  return { w, h, right, bottom: h - BOTTOM_PAD, step: (right - LEFT) / days, today, days };
 }
 
 const xAt = (f: Frame, i: number) => LEFT + i * f.step;
@@ -51,11 +53,11 @@ const n2 = (v: number) => v.toFixed(2);
 /** Pixel rows for a projection: values 0..days, then upper and lower from today to the close. */
 function shapeOf(f: Frame, m: Metric, p: Projection) {
   const y = (v: number) => f.bottom - ((v - m.axis.min) / (m.axis.max - m.axis.min)) * (f.bottom - TOP);
-  const out = new Float64Array(PERIOD.days + 1 + 2 * (PERIOD.days - PERIOD.today + 1));
+  const out = new Float64Array(p.days + 1 + 2 * (p.days - p.today + 1));
   let k = 0;
   for (const v of p.values) out[k++] = y(v);
-  for (let d = PERIOD.today; d <= PERIOD.days; d++) out[k++] = y(p.upper[d]);
-  for (let d = PERIOD.today; d <= PERIOD.days; d++) out[k++] = y(p.lower[d]);
+  for (let d = p.today; d <= p.days; d++) out[k++] = y(p.upper[d]);
+  for (let d = p.today; d <= p.days; d++) out[k++] = y(p.lower[d]);
   return out;
 }
 
@@ -100,7 +102,7 @@ class ChartEngine {
   private morphing = false;
   private budget = new Spring(0, 620, 50, 0.01);
   private marker = [new Spring(0, 120, 22), new Spring(0, 120, 22)];
-  private ticks = [0, 1, 2].map(() => [new Spring(0, 120, 22), new Spring(0, 120, 22)]);
+  private ticks: Spring[][] = [];
   private panel = new Spring(0, 420, 40);
   private panelShown = false;
   private raf = 0;
@@ -117,7 +119,8 @@ class ChartEngine {
     const first = this.t === null;
     const resized = !first && (t.frame.w !== this.t!.frame.w || t.frame.h !== this.t!.frame.h);
     const reshaped = !first && this.t!.shape !== t.shape;
-    if (first || resized || this.reduced || (reshaped && !animateShape)) {
+    const relaid = !first && (t.frame.days !== this.t!.frame.days || t.frame.today !== this.t!.frame.today);
+    if (first || resized || relaid || this.reduced || (reshaped && !animateShape)) {
       this.cur = t.shape.slice();
       this.morphing = false;
     } else if (reshaped) {
@@ -129,6 +132,7 @@ class ChartEngine {
     this.budget.t = t.budgetY;
     this.marker[0].t = t.marker.x;
     this.marker[1].t = t.marker.y;
+    while (this.ticks.length < t.ticks.length) this.ticks.push([new Spring(t.ticks[this.ticks.length].x, 120, 22), new Spring(t.ticks[this.ticks.length].y, 120, 22)]);
     t.ticks.forEach((p, i) => {
       this.ticks[i][0].t = p.x;
       this.ticks[i][1].t = p.y;
@@ -196,7 +200,7 @@ class ChartEngine {
   private render(t: Targets) {
     const f = t.frame;
     const c = this.cur;
-    const { today, days } = PERIOD;
+    const { today, days } = f;
     const n = days - today + 1;
     const pt = (i: number, y: number) => `${n2(xAt(f, i))},${n2(y)}`;
     let actual = `M${pt(0, c[0])}`;
@@ -254,6 +258,7 @@ export function ForecastChart({
   budget,
   onBudget,
   rules,
+  calendar,
   label,
   tableId,
   noteId,
@@ -264,6 +269,7 @@ export function ForecastChart({
   budget: number;
   onBudget: (value: number) => void;
   rules: { share: number; on: boolean }[];
+  calendar: Calendar;
   label: string;
   tableId: string;
   noteId: string;
@@ -294,12 +300,14 @@ export function ForecastChart({
     };
   }, [engine]);
 
-  const f = useMemo(() => frameFor(width ?? 489), [width]);
-  const { today, days } = PERIOD;
+  const { today, days } = projection;
+  const f = useMemo(() => frameFor(width ?? 489, today, days), [width, today, days]);
+  const dateLabel = calendar.label;
   const { min, max } = metric.axis;
   const y = (v: number) => f.bottom - ((v - min) / (max - min)) * (f.bottom - TOP);
   const shape = useMemo(() => shapeOf(f, metric, projection), [f, metric, projection]);
   const values = projection.values;
+  const axisDays = useMemo(() => Array.from({ length: Math.ceil(days / AXIS_STEP) }, (_, i) => 1 + i * AXIS_STEP), [days]);
 
   // Where each alert threshold is met, hidden when it was met before the period or never is.
   const ticks: Point[] = rules.map((r) => {
@@ -468,9 +476,9 @@ export function ForecastChart({
               y2={crisp(y(v))}
             />
           ))}
-          {AXIS_DAYS.map((d, i) => {
+          {axisDays.map((d, i) => {
             // The last date pins to the right edge when centring it would spill over.
-            const last = i === AXIS_DAYS.length - 1 && xAt(f, d) + 22 > f.w;
+            const last = i === axisDays.length - 1 && xAt(f, d) + 22 > f.w;
             return (
               <g key={d} ref={(el) => void (engine.el.axis[i] = el)}>
                 <text className={styles.axis} x={last ? f.w - 1 : xAt(f, d)} y={f.bottom + 20} textAnchor={last ? "end" : "middle"}>

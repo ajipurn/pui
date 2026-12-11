@@ -1,7 +1,9 @@
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { SegmentedControl } from "../../segmented-control/segmented-control";
+import { TextMorph } from "../../text-morph/text-morph";
 import { ForecastChart } from "./forecast-chart";
 import {
-  dateLabel,
+  calendarOf,
   formatNumber,
   formatRange,
   formatValue,
@@ -10,16 +12,61 @@ import {
   statusText,
   summarize,
   unitLabel,
-  type Projection,
+  type ForecastPeriod,
+  type ForecastRule,
+  type Metric,
 } from "./forecast";
 import { useReducedMotion } from "./motion";
-import { SegmentedControl } from "./segmented-control";
-import { Counter, Rise, TextMorph, Words } from "./text-motion";
-import { ACCOUNT, METRICS, PERIOD, RULES, type MetricId } from "./usage-data";
+import { Counter, Rise, Words } from "./text-motion";
 import styles from "./usage-forecast.module.css";
 
-const PROJECTIONS = Object.fromEntries(METRICS.map((m) => [m.id, project(m)])) as Record<MetricId, Projection>;
-const OPTIONS = METRICS.map((m) => ({ value: m.id, label: m.label }));
+export type { ForecastPeriod, ForecastRule, Metric } from "./forecast";
+
+/** Alerts at half the budget, most of it and all of it; the last two start on. */
+const DEFAULT_RULES: ForecastRule[] = [
+  { share: 0.5, on: false },
+  { share: 0.8, on: true },
+  { share: 1, on: true },
+];
+
+export interface UsageForecastProps {
+  /** Metered resources, in the order of the metric switch. Each has its readings up to today and its expected pace. */
+  metrics: Metric[];
+  /** The billing period the readings cover. */
+  period: ForecastPeriod;
+  /** One line under the title, such as the account, plan and renewal date. */
+  subtitle?: string;
+  /** The metric on show. Controlled with `onMetricIdChange`; leave it out to let the block keep it. */
+  metricId?: string;
+  /** The metric shown first when `metricId` is not set. Defaults to the first metric. */
+  defaultMetricId?: string;
+  onMetricIdChange?: (metricId: string) => void;
+  /** Budget per metric id, in the metric's unit. Controlled with `onBudgetsChange`. */
+  budgets?: Record<string, number>;
+  /** Starting budgets when `budgets` is not set. A metric without one starts at its `budget.max`. */
+  defaultBudgets?: Record<string, number>;
+  /** Called as the budget line is dragged or stepped, with every metric's budget. */
+  onBudgetsChange?: (budgets: Record<string, number>) => void;
+  /** Alert thresholds as shares of the budget, and which are on. Controlled with `onRulesChange`. */
+  rules?: ForecastRule[];
+  /** Starting alerts when `rules` is not set. Defaults to 50% (off), 80% and 100% (on). */
+  defaultRules?: ForecastRule[];
+  /** Called when an alert is switched on or off, with every rule. */
+  onRulesChange?: (rules: ForecastRule[]) => void;
+  /** ISO currency code for the cost above budget. */
+  currency?: string;
+  className?: string;
+}
+
+function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
+  const [own, setOwn] = useState(initial);
+  const current = value ?? own;
+  const set = (next: T) => {
+    if (value === undefined) setOwn(next);
+    onChange?.(next);
+  };
+  return [current, set] as const;
+}
 
 function Kpi({ term, value, unit, foot, over }: { term: string; value: string; unit?: string; foot: string; over?: boolean }) {
   return (
@@ -40,37 +87,56 @@ function Kpi({ term, value, unit, foot, over }: { term: string; value: string; u
 
 /**
  * A billing period usage chart with a forecast cone, a draggable budget line that dates the
- * crossing, and alert rules. Takes no props: readings and metrics are sample data in
- * usage-data.ts, and alert emails are simulated.
+ * crossing, and alert rules. The block projects each metric's readings to the end of the period
+ * from its pace; budgets and alert rules are the app's to keep through the change callbacks.
  */
-export function UsageForecast() {
+export function UsageForecast({
+  metrics,
+  period,
+  subtitle,
+  metricId: metricIdProp,
+  defaultMetricId,
+  onMetricIdChange,
+  budgets: budgetsProp,
+  defaultBudgets = {},
+  onBudgetsChange,
+  rules: rulesProp,
+  defaultRules = DEFAULT_RULES,
+  onRulesChange,
+  currency = "USD",
+  className,
+}: UsageForecastProps) {
   const id = useId();
   const reduced = useReducedMotion();
-  const [metricId, setMetricId] = useState<MetricId>(METRICS[0].id);
-  const [budgets, setBudgets] = useState(
-    () => Object.fromEntries(METRICS.map((m) => [m.id, m.budget.initial])) as Record<MetricId, number>,
-  );
-  const [rulesOn, setRulesOn] = useState(() => RULES.map((r) => r.on));
+  const [metricId, setMetricId] = useControllable(metricIdProp, defaultMetricId ?? metrics[0]?.id ?? "", onMetricIdChange);
+  const [budgets, setBudgets] = useControllable(budgetsProp, defaultBudgets, onBudgetsChange);
+  const [ruleList, setRules] = useControllable(rulesProp, defaultRules, onRulesChange);
 
-  const metric = METRICS.find((m) => m.id === metricId)!;
-  const projection = PROJECTIONS[metricId];
-  const budget = budgets[metricId];
-  const s = summarize(metric, projection, budget);
-  const { values, lower, upper } = projection;
-  const { today, days } = PERIOD;
+  const calendar = useMemo(() => calendarOf(period), [period.start, period.days]);
+  const metric = metrics.find((m) => m.id === metricId) ?? metrics[0];
+  const projection = useMemo(() => project(metric, calendar), [metric, calendar]);
+  const budget = budgets[metric.id] ?? metric.budget.max;
+  const s = summarize(metric, projection, budget, calendar, currency);
+  const { values, lower, upper, today, days } = projection;
+  const dateLabel = calendar.label;
   const tableId = `${id}-table`;
   const noteId = `${id}-note`;
-  const rules = RULES.map((r, i) => ({ share: r.share, on: rulesOn[i], status: statusText(ruleStatus(projection, budget * r.share)) }));
+  const rules = ruleList.map((r) => ({ share: r.share, on: r.on, status: statusText(ruleStatus(projection, budget * r.share), calendar) }));
 
   return (
-    <section className={styles.root} aria-labelledby={`${id}-title`}>
+    <section className={[styles.root, className].filter(Boolean).join(" ")} aria-labelledby={`${id}-title`}>
       <div className={styles.inner}>
         <header className={styles.header}>
           <div className={styles.heading}>
             <h2 id={`${id}-title`}>Usage forecast</h2>
-            <p>{ACCOUNT}</p>
+            {subtitle && <p>{subtitle}</p>}
           </div>
-          <SegmentedControl label="Metric" options={OPTIONS} value={metricId} onChange={setMetricId} />
+          <SegmentedControl
+            label="Metric"
+            options={metrics.map((m) => ({ value: m.id, label: m.label }))}
+            value={metric.id}
+            onValueChange={setMetricId}
+          />
         </header>
 
         <div className={styles.story}>
@@ -100,8 +166,9 @@ export function UsageForecast() {
           metric={metric}
           projection={projection}
           budget={budget}
-          onBudget={(v) => setBudgets((b) => ({ ...b, [metricId]: v }))}
+          onBudget={(v) => setBudgets({ ...budgets, [metric.id]: v })}
           rules={rules}
+          calendar={calendar}
           label={s.label}
           tableId={tableId}
           noteId={noteId}
@@ -120,7 +187,7 @@ export function UsageForecast() {
                   className={styles.rule}
                   aria-pressed={r.on}
                   aria-label={`${pct}% of budget, ${r.status.toLowerCase()}`}
-                  onClick={() => setRulesOn((on) => on.map((v, k) => (k === i ? !v : v)))}
+                  onClick={() => setRules(ruleList.map((rule, k) => (k === i ? { ...rule, on: !rule.on } : rule)))}
                 >
                   <span className={styles.check} aria-hidden="true">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -129,7 +196,7 @@ export function UsageForecast() {
                   </span>
                   <span className={styles.rulePct}>{pct}%</span>
                   <span className={styles.ruleWhen}>
-                    <TextMorph text={r.status} />
+                    <TextMorph>{r.status}</TextMorph>
                   </span>
                 </button>
               );
@@ -169,7 +236,7 @@ export function UsageForecast() {
         <div className={styles.srOnly}>
           <table id={tableId}>
             <caption>
-              {metric.label}, {dateLabel(1)} to {days}, {PERIOD.year}
+              {metric.label}, {dateLabel(1)} to {dateLabel(days)}, {calendar.year}
             </caption>
             <thead>
               <tr>
