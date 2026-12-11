@@ -23,7 +23,7 @@
   overflow: clip;
   container-type: inline-size;
   border: 1px solid var(--ar-border);
-  border-radius: 20px;
+  border-radius: var(--pui-radius-panel);
   background: var(--ar-surface);
   color: var(--ar-fg);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -90,8 +90,6 @@
 
 .iconButton {
   flex: 0 0 auto;
-  width: 32px;
-  padding: 0;
 }
 
 .metaRow {
@@ -258,7 +256,7 @@
   margin: 0;
   padding: 0 12px 0 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: calc(var(--pui-radius-control) - 2px);
   background: transparent;
   color: var(--ar-fg);
   font: inherit;
@@ -725,11 +723,11 @@ div.stepHead {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 40px;
+  min-height: var(--pui-control-height-md);
   margin: 0;
   padding: 0 12px 0 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: calc(var(--pui-radius-control) - 2px);
   background: transparent;
   color: var(--ar-fg-2);
   font: inherit;
@@ -751,6 +749,7 @@ div.stepHead {
 
 .result {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
   padding: 16px 24px 20px;
@@ -772,6 +771,7 @@ div.stepHead {
 
 .files {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -790,18 +790,19 @@ div.stepHead {
 
 .fileList {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
   border: 1px solid var(--ar-border);
-  border-radius: 14px;
+  border-radius: var(--pui-radius-control);
 }
 
 .fileRow {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
+  min-height: var(--pui-control-height-md);
   padding: 0 14px;
 }
 
@@ -877,30 +878,6 @@ div.stepHead {
   gap: 8px;
 }
 
-.prButton[data-pr="opened"] {
-  border-color: var(--ar-border);
-  background: var(--ar-surface);
-  color: var(--ar-fg);
-}
-
-.labelStack {
-  display: grid;
-}
-
-.labelStack > span {
-  display: flex;
-  grid-area: 1 / 1;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.labelStack > span:not([data-on]) {
-  opacity: 0;
-  transition: opacity 0.1s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .ghMark {
   display: block;
   flex: 0 0 auto;
@@ -964,9 +941,7 @@ div.stepHead {
   .chevron,
   .panel,
   .panel:not([data-active]),
-  .chunk,
-  .labelStack > span,
-  .labelStack > span:not([data-on]) {
+  .chunk {
     transition: none;
   }
 }

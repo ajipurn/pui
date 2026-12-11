@@ -1,44 +1,37 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Button } from "./button";
-import { Brand, Icon, type IconName } from "./icons";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Button, IconButton } from "../../button/button";
+import { Tooltip } from "../../tooltip/tooltip";
+import { Icon, type IconName } from "./icons";
 import { useCollapse } from "./motion";
 import { Result, type PrState } from "./result";
 import { Reveal } from "./reveal";
-import { DEFAULT_TASK, sampleScript } from "./sample-script";
-import { useSimulatedRun } from "./simulation";
 import { StepRow } from "./step-row";
 import { Swap } from "./swap";
 import { TextShimmer } from "./text-shimmer";
-import { useTooltip } from "./tooltip";
-import type { AgentRunState, ProposedChange, PullRequest, RunScript, RunStatus, RunStep } from "./types";
+import type { AgentRunModel, AgentRunState, ProposedChange, PullRequest, RunResult, RunStatus, RunStep } from "./types";
 import styles from "./agent-run.module.css";
 
-export { useSimulatedRun } from "./simulation";
-export { sampleScript } from "./sample-script";
 export type * from "./types";
 
 export interface AgentRunProps {
   /** What the agent was asked to do, shown as the card title. */
-  task?: string;
+  task: string;
   /** The model doing the work. The mark is decorative; the name is read out. */
-  model?: { name: string; mark?: ReactNode };
-  /** The simulated run. Ignored when `run` is set. */
-  script?: RunScript;
-  /** A live run from your agent runtime; the card renders exactly what you pass. */
-  run?: AgentRunState;
-  /** Start the simulation once the card is on screen. When false, the card shows a Start run button. */
-  autoPlay?: boolean;
+  model: AgentRunModel;
+  /** The run as your agent runtime reports it; the card renders exactly what you pass. */
+  run: AgentRunState;
+  /** Starts the run. While the run is idle, the card shows a Start run button that calls it. */
+  onStart?: () => void;
+  /** The person approved the waiting change. Move the step to done in `run` to continue. */
   onApprove?: (change: ProposedChange) => void;
+  /** The person sent the waiting change back with a note. Mark the step rejected in `run`. */
   onReject?: (change: ProposedChange, reason: string) => void;
-  /** Opens a pull request from the result. Throw to report a failure. Without it the preview simulates PR #482. */
-  onOpenPullRequest?: () => Promise<PullRequest | void> | PullRequest | void;
+  /** Opens a pull request for the result. Pending until it settles; resolve the pull request to show it, throw to report a failure. Without it the result has no pull request button. */
+  onOpenPullRequest?: (result: RunResult) => Promise<PullRequest | void> | PullRequest | void;
+  /** Starts the task over. Without it the card has no restart or Run again button. */
   onRestart?: () => void;
   className?: string;
 }
-
-const DEFAULT_MODEL = { name: "Claude Sonnet 5.5", mark: <Brand name="claude" /> };
-const SIMULATED_PR: PullRequest = { number: 482, url: "#" };
-const SIMULATED_PR_MS = 900;
 
 const STATUS: Record<RunStatus, { icon: IconName; label: string }> = {
   idle: { icon: "circle", label: "Ready" },
@@ -74,18 +67,6 @@ function announcement(state: AgentRunState) {
   }
 }
 
-function useInView(ref: RefObject<HTMLElement | null>) {
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
-  return inView;
-}
-
 type Row = { step: RunStep; present: boolean };
 
 /** Keeps rows that left the list rendered while they collapse out, at the place they held. */
@@ -112,72 +93,48 @@ function useRows(steps: RunStep[]) {
  * One card that follows an AI coding agent through a task: steps stream in, tool steps open in place, the agent
  * stops on a diff for approval, and the run ends in a folded step line and a result.
  */
-export function AgentRun({
-  task = DEFAULT_TASK,
-  model = DEFAULT_MODEL,
-  script = sampleScript,
-  run,
-  autoPlay = true,
-  onApprove,
-  onReject,
-  onOpenPullRequest,
-  onRestart,
-  className,
-}: AgentRunProps) {
+export function AgentRun({ task, model, run: state, onStart, onApprove, onReject, onOpenPullRequest, onRestart, className }: AgentRunProps) {
   const id = useId();
-  const root = useRef<HTMLElement>(null);
-  const inView = useInView(root);
-  const sim = useSimulatedRun(script, { running: inView });
-  const state = run ?? sim.state;
-  const autoStarted = useRef(false);
-
-  const { start } = sim;
-  const idle = sim.state.status === "idle";
-  useEffect(() => {
-    if (run || !autoPlay || !inView || autoStarted.current) return;
-    autoStarted.current = true;
-    if (idle) start();
-  }, [run, autoPlay, inView, idle, start]);
-
   const [rows, exited] = useRows(state.steps);
   const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
   const [showSteps, setShowSteps] = useState(false);
-  const [pr, setPr] = useState<PrState>({ status: "idle" });
   const focusStep = useRef<string | null>(null);
-  // Bumped on restart, so a pull request that resolves afterwards is dropped.
-  const generation = useRef(0);
 
   const finished = state.status === "done" || state.status === "stopped";
+  // A pull request belongs to one finished run: each time the run starts over, the button starts back at idle.
+  const [round, setRound] = useState(0);
+  const [wasFinished, setWasFinished] = useState(finished);
+  if (wasFinished !== finished) {
+    setWasFinished(finished);
+    if (!finished) setRound(round + 1);
+  }
+  const [pr, setPr] = useState<{ round: number; state: PrState }>({ round: 0, state: { status: "idle" } });
+  const prState: PrState = pr.round === round ? pr.state : { status: "idle" };
   const listOpen = !finished || showSteps;
   const listRef = useCollapse<HTMLDivElement>(listOpen);
 
   const restart = () => {
-    generation.current++;
     setOpenIds(new Set());
     setShowSteps(false);
-    setPr({ status: "idle" });
     onRestart?.();
-    if (!run) sim.restart();
   };
 
   // Row callbacks stay stable so memoized rows only re-render when their own step changes.
-  const latest = useRef({ steps: state.steps, run, onApprove, onReject, sim });
-  latest.current = { steps: state.steps, run, onApprove, onReject, sim };
+  const latest = useRef({ steps: state.steps, onApprove, onReject });
+  latest.current = { steps: state.steps, onApprove, onReject };
   const approve = useCallback(() => {
-    const { steps, run, onApprove, sim } = latest.current;
+    const { steps, onApprove } = latest.current;
     const step = steps.find((s) => s.status === "waiting");
     if (!step?.change) return;
     focusStep.current = step.id;
     onApprove?.(step.change);
-    if (!run) sim.approve();
   }, []);
   const reject = useCallback((reason: string) => {
-    const { steps, run, onReject, sim } = latest.current;
+    const { steps, onReject } = latest.current;
     const step = steps.find((s) => s.status === "waiting");
     if (!step?.change) return;
     focusStep.current = step.id;
     onReject?.(step.change, reason);
-    if (!run) sim.reject(reason);
   }, []);
 
   useEffect(() => {
@@ -196,47 +153,40 @@ export function AgentRun({
   }, []);
 
   const openPullRequest = async () => {
-    const gen = generation.current;
-    const settle = (next: PrState) => gen === generation.current && setPr(next);
-    setPr({ status: "opening" });
-    if (!onOpenPullRequest) {
-      await new Promise((r) => setTimeout(r, SIMULATED_PR_MS));
-      settle({ status: "opened", pr: SIMULATED_PR });
-      return;
-    }
+    const result = state.result;
+    if (!result || !onOpenPullRequest) return;
+    const at = round;
+    // A pull request that settles after the run started over is dropped.
+    const settle = (next: PrState) => setPr((cur) => (cur.round === at ? { round: at, state: next } : cur));
+    setPr({ round: at, state: { status: "opening" } });
     try {
-      const opened = await onOpenPullRequest();
+      const opened = await onOpenPullRequest(result);
       settle(opened ? { status: "opened", pr: opened } : { status: "idle" });
     } catch {
       settle({ status: "failed" });
     }
   };
 
-  const prAnnouncement =
-    pr.status === "opened"
-      ? onOpenPullRequest
-        ? `Pull request #${pr.pr.number} opened.`
-        : `Simulated: pull request #${pr.pr.number} opened. Nothing was sent to GitHub.`
-      : pr.status === "failed"
-        ? "Could not open the pull request."
-        : "";
+  const prAnnouncement = prState.status === "opened" ? `Pull request #${prState.pr.number} opened.` : prState.status === "failed" ? "Could not open the pull request." : "";
 
-  const tooltip = useTooltip("Restart run");
   const status = STATUS[state.status];
   const time = clock(state.elapsedMs);
   const stepsId = `${id}-steps`;
 
   return (
-    <section ref={root} className={className ? `${styles.root} ${className}` : styles.root} aria-labelledby={`${id}-task`}>
+    <section className={className ? `${styles.root} ${className}` : styles.root} aria-labelledby={`${id}-task`}>
       <header className={styles.header}>
         <div className={styles.titleRow}>
           <h3 id={`${id}-task`} className={styles.task}>
             {task}
           </h3>
-          <Button variant="ghost" className={styles.iconButton} aria-label="Restart run" {...tooltip.triggerProps} onClick={restart}>
-            <Icon name="rotate" />
-          </Button>
-          {tooltip.tooltip}
+          {onRestart && (
+            <Tooltip content="Restart run">
+              <IconButton type="button" variant="ghost" size="sm" className={styles.iconButton} aria-label="Restart run" onClick={restart}>
+                <Icon name="rotate" />
+              </IconButton>
+            </Tooltip>
+          )}
         </div>
         <div className={styles.metaRow}>
           <span className={styles.model}>
@@ -283,9 +233,9 @@ export function AgentRun({
             ))}
           </ol>
         </div>
-        {state.status === "idle" && !run && !autoPlay && (
+        {state.status === "idle" && onStart && (
           <div className={styles.startRow}>
-            <Button variant="secondary" onClick={sim.start}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => onStart()}>
               <Icon name="play" />
               Start run
             </Button>
@@ -293,7 +243,15 @@ export function AgentRun({
         )}
       </div>
       <Reveal open={finished && !!state.result} className={styles.collapse} role="region" aria-label={state.status === "stopped" ? "Run stopped" : "Result"}>
-        {state.result && <Result result={state.result} stopped={state.status === "stopped"} pr={pr} onOpenPullRequest={openPullRequest} onRunAgain={restart} />}
+        {state.result && (
+          <Result
+            result={state.result}
+            stopped={state.status === "stopped"}
+            pr={prState}
+            onOpenPullRequest={onOpenPullRequest && openPullRequest}
+            onRunAgain={onRestart && restart}
+          />
+        )}
       </Reveal>
       <p className={styles.srOnly} aria-live="polite">
         {announcement(state)}

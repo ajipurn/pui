@@ -1,7 +1,9 @@
-import type { ChangedFile, DiffLine, RunScript } from "./types";
+import { Brand } from "@/components/pui/blocks/agent-run/icons";
+import type { AgentRunModel, AgentRunState, ChangedFile, DiffLine } from "@/components/pui/blocks/agent-run/agent-run";
+import type { RunScript } from "../agent-run-simulation";
 
 /** Numbers a unified diff written as lines that start with "+", "-" or " ". */
-function diff(path: string, status: ChangedFile["status"], source: string[]): ChangedFile {
+export function diff(path: string, status: ChangedFile["status"], source: string[]): ChangedFile {
   let oldNo = 1;
   let newNo = 1;
   const lines = source.map((row): DiffLine => {
@@ -48,9 +50,11 @@ const routes = diff("src/api/routes.ts", "modified", [
   ' api.use("/products", products);',
 ]);
 
-export const DEFAULT_TASK = "Add rate limiting to the public API";
+export const sampleTask = "Add rate limiting to the public API";
 
-/** The default run: read the code, propose a two-file change, then write it, check types and run the tests. */
+export const sampleModel: AgentRunModel = { name: "Claude Sonnet 5.5", mark: <Brand name="claude" /> };
+
+/** The sample run: read the code, propose a two-file change, then write it, check types and run the tests. */
 export const sampleScript: RunScript = {
   steps: [
     {
@@ -220,4 +224,71 @@ export const sampleScript: RunScript = {
     tests: { passed: 12, total: 12 },
     checks: ["No type errors"],
   },
+};
+
+/* The examples: a second task on a model without a mark, a long task title and a deep file path. */
+
+export const exampleTask =
+  "Move every billing webhook handler from the legacy payments client to the typed event router, then delete the old adapters and their fixtures";
+
+export const exampleModel: AgentRunModel = { name: "GPT-6 Luna" };
+
+const handler = diff("services/billing/src/webhooks/handlers/subscription-lifecycle/invoice-payment-failed.handler.ts", "modified", [
+  ' import { router } from "../../events/router";',
+  '-import { legacy } from "../../legacy/payments-client";',
+  " ",
+  '-legacy.on("invoice.payment_failed", async (raw) => {',
+  "-  const invoice = legacy.parse(raw);",
+  '+router.on("invoice.payment_failed", async (invoice) => {',
+  "   await dunning.schedule(invoice.customerId);",
+  " });",
+]);
+
+/** A finished run: every step done, one file changed, the tests green. */
+export const exampleDoneRun: AgentRunState = {
+  status: "done",
+  elapsedMs: 41_000,
+  steps: [
+    { id: "plan", mark: "think", verb: "Planning", doneVerb: "Planned", doneTarget: "the move", status: "done", elapsedMs: 2100, text: "One handler still listens on the legacy client." },
+    {
+      id: "find",
+      mark: "search",
+      verb: "Searching for",
+      doneVerb: "Searched for",
+      target: "legacy.on",
+      doneTarget: "legacy.on",
+      status: "done",
+      elapsedMs: 1400,
+      io: { input: 'grep -rn "legacy.on" services/billing', output: [`${handler.path}:4`] },
+    },
+    {
+      id: "review",
+      mark: "review",
+      verb: "Preparing",
+      doneVerb: "Approved",
+      target: "changes",
+      doneTarget: "changes to 1 file",
+      status: "done",
+      elapsedMs: 900,
+      change: { id: "router", summary: "Listen on the typed router instead of the legacy client.", files: [handler], outcome: { decision: "approved" } },
+    },
+    { id: "tests", mark: "npm", verb: "Running tests", doneVerb: "Ran tests", doneTarget: "48 passed", status: "done", elapsedMs: 9800 },
+  ],
+  result: {
+    summary: "The last webhook handler now listens on the typed event router. The legacy payments client has no callers left, so its adapters and fixtures are gone. All 48 billing tests pass.",
+    files: [{ path: handler.path, additions: 1, deletions: 3 }],
+    tests: { passed: 48, total: 48 },
+  },
+};
+
+/** The run before it starts: no steps yet. */
+export const exampleIdleRun: AgentRunState = { status: "idle", elapsedMs: 0, steps: [] };
+
+export const exampleIdleTask = "Upgrade the design tokens package";
+
+/** What the idle example shows once started: the first step running. */
+export const exampleStartedRun: AgentRunState = {
+  status: "working",
+  elapsedMs: 0,
+  steps: [{ id: "read", mark: "read", verb: "Reading", doneVerb: "Read", target: "package.json", doneTarget: "package.json", status: "running" }],
 };

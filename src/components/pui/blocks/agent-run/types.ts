@@ -81,18 +81,8 @@ export interface PullRequest {
   url: string;
 }
 
-/** A step of a simulated run. `ms` is how long it runs; a step with a change stops for approval. */
-export interface ScriptStep extends Omit<RunStep, "status" | "elapsedMs" | "progress" | "text"> {
-  ms: number;
-  /** Counts up to this total while the step runs, as in "3 of 12". */
-  total?: number;
-  /** Static text, or text written from the reviewer's note when it follows a rejection. */
-  text?: string | ((reason: string) => string);
-  /** Played once after the first rejection; its summary replaces the result's when its change is approved. */
-  revise?: { steps: ScriptStep[]; summary: string };
-}
-
-export interface RunScript {
-  steps: ScriptStep[];
-  result: { summary: string; tests?: { passed: number; total: number }; checks?: string[] };
+/** The model doing the work. The mark is decorative; the name is read out. */
+export interface AgentRunModel {
+  name: string;
+  mark?: ReactNode;
 }

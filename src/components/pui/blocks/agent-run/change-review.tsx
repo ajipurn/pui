@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Button } from "./button";
+import { Button } from "../../button/button";
+import { Input } from "../../input/input";
 import { Icon } from "./icons";
-import { Input } from "./input";
 import { useAutoHeight } from "./motion";
 import { Swap } from "./swap";
 import type { ChangedFile, ProposedChange } from "./types";
@@ -176,6 +176,7 @@ function Decide({ onApprove, onReject }: { onApprove: () => void; onReject: (rea
               <Input
                 ref={input}
                 label="What should change?"
+                autoComplete="off"
                 placeholder="For example, make the limit configurable"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -187,10 +188,10 @@ function Decide({ onApprove, onReject }: { onApprove: () => void; onReject: (rea
                 }}
               />
               <div className={styles.decideActions}>
-                <Button variant="ghost" onClick={cancel}>
+                <Button type="button" variant="ghost" size="sm" onClick={cancel}>
                   Cancel
                 </Button>
-                <Button variant="primary" type="submit" disabled={!reason.trim()}>
+                <Button variant="primary" size="sm" type="submit" disabled={!reason.trim()}>
                   Send back
                 </Button>
               </div>
@@ -199,10 +200,10 @@ function Decide({ onApprove, onReject }: { onApprove: () => void; onReject: (rea
             <div className={styles.decide}>
               <p className={styles.decideNote}>Nothing is written until you approve.</p>
               <div className={styles.decideActions}>
-                <Button ref={rejectButton} variant="secondary" onClick={() => setNoting(true)}>
+                <Button ref={rejectButton} type="button" variant="secondary" size="sm" onClick={() => setNoting(true)}>
                   Reject
                 </Button>
-                <Button variant="primary" onClick={onApprove}>
+                <Button type="button" variant="primary" size="sm" onClick={onApprove}>
                   Approve
                 </Button>
               </div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Button } from "./button";
+import { Button } from "../../button/button";
 import { DiffCount } from "./change-review";
 import { Brand, Icon } from "./icons";
 import { useReducedMotion } from "./motion";
@@ -72,40 +72,40 @@ function DiffBar({ additions, deletions }: { additions: number; deletions: numbe
 
 export type PrState = { status: "idle" } | { status: "opening" } | { status: "opened"; pr: PullRequest } | { status: "failed" };
 
-/** The pull request button keeps every label in one cell, so the labels crossfade without changing width. */
+/** Opens the pull request: a spinner while it opens, then the number it got. */
 function PrButton({ pr, onOpen }: { pr: PrState; onOpen: () => void }) {
-  const number = pr.status === "opened" ? pr.pr.number : "";
-  const labels = [
-    { key: "idle", node: <><Brand name="github" className={styles.ghMark} />Open pull request</> },
-    { key: "opening", node: <><Icon name="loader" className={styles.spin} />Opening</> },
-    { key: "opened", node: <><Brand name="github" className={styles.ghMark} />PR #{number} opened</> },
-  ];
-  const on = pr.status === "failed" ? "idle" : pr.status;
-  const busy = pr.status === "opening" || pr.status === "opened";
+  const opened = pr.status === "opened";
   return (
-    <Button variant="primary" className={styles.prButton} data-pr={pr.status} aria-disabled={busy || undefined} onClick={() => !busy && onOpen()}>
-      <span className={styles.labelStack}>
-        {labels.map((l) => (
-          <span key={l.key} data-on={l.key === on || undefined} aria-hidden={l.key === on ? undefined : true}>
-            {l.node}
-          </span>
-        ))}
-      </span>
+    <Button type="button" variant={opened ? "secondary" : "primary"} size="sm" loading={pr.status === "opening"} aria-disabled={opened || undefined} onClick={() => !opened && onOpen()}>
+      <Brand name="github" className={styles.ghMark} />
+      {opened ? `PR #${pr.pr.number} opened` : "Open pull request"}
     </Button>
   );
 }
 
-export function Result({ result, stopped, pr, onOpenPullRequest, onRunAgain }: { result: RunResult; stopped: boolean; pr: PrState; onOpenPullRequest: () => void; onRunAgain: () => void }) {
+interface ResultProps {
+  result: RunResult;
+  stopped: boolean;
+  pr: PrState;
+  /** Without it there is no pull request button. */
+  onOpenPullRequest?: () => void;
+  /** Without it a stopped run has no Run again button. */
+  onRunAgain?: () => void;
+}
+
+export function Result({ result, stopped, pr, onOpenPullRequest, onRunAgain }: ResultProps) {
   if (stopped)
     return (
       <div className={styles.result}>
         <p className={styles.summary}>{result.summary}</p>
-        <div className={styles.resultActions}>
-          <Button variant="secondary" onClick={onRunAgain}>
-            <Icon name="rotate" />
-            Run again
-          </Button>
-        </div>
+        {onRunAgain && (
+          <div className={styles.resultActions}>
+            <Button type="button" variant="secondary" size="sm" onClick={onRunAgain}>
+              <Icon name="rotate" />
+              Run again
+            </Button>
+          </div>
+        )}
       </div>
     );
   const additions = result.files.reduce((n, f) => n + f.additions, 0);
@@ -146,9 +146,11 @@ export function Result({ result, stopped, pr, onOpenPullRequest, onRunAgain }: {
           ))}
         </ul>
       )}
-      <div className={styles.resultActions}>
-        <PrButton pr={pr} onOpen={onOpenPullRequest} />
-      </div>
+      {onOpenPullRequest && (
+        <div className={styles.resultActions}>
+          <PrButton pr={pr} onOpen={onOpenPullRequest} />
+        </div>
+      )}
     </div>
   );
 }

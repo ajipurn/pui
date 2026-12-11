@@ -1,5 +1,22 @@
+// The gallery's stand-in for an agent runtime: it plays a RunScript on a clock and feeds AgentRun the state it would get from a real run.
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AgentRunState, ChangedFile, ProposedChange, ResultFile, RunScript, RunStep, ScriptStep } from "./types";
+import type { AgentRunState, ChangedFile, ProposedChange, PullRequest, ResultFile, RunStep } from "@/components/pui/blocks/agent-run/agent-run";
+
+/** A step of a simulated run. `ms` is how long it runs; a step with a change stops for approval. */
+export interface ScriptStep extends Omit<RunStep, "status" | "elapsedMs" | "progress" | "text"> {
+  ms: number;
+  /** Counts up to this total while the step runs, as in "3 of 12". */
+  total?: number;
+  /** Static text, or text written from the reviewer's note when it follows a rejection. */
+  text?: string | ((reason: string) => string);
+  /** Played once after the first rejection; its summary replaces the result's when its change is approved. */
+  revise?: { steps: ScriptStep[]; summary: string };
+}
+
+export interface RunScript {
+  steps: ScriptStep[];
+  result: { summary: string; tests?: { passed: number; total: number }; checks?: string[] };
+}
 
 const IDLE: AgentRunState = { status: "idle", elapsedMs: 0, steps: [] };
 /** The simulation commits about 25 times a second. */
@@ -123,6 +140,9 @@ class Run {
     this.state = { ...this.state, steps: [...this.state.steps, this.stepOf(s, "running", 0)] };
   }
 }
+
+/** Opens pull request #482 after 900ms. Nothing is sent anywhere. */
+export const openSimulatedPullRequest = () => new Promise<PullRequest>((resolve) => setTimeout(() => resolve({ number: 482, url: "#" }), 900));
 
 /**
  * The hook behind the simulation. Plays a RunScript on one requestAnimationFrame clock that only ticks while
