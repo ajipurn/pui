@@ -3,31 +3,11 @@ import styles from "./provider-keys.module.css";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
-const KINDS = {
-  text: { box: styles.swap, item: styles.swapItem, in: styles.swapIn, inWait: styles.swapInWait, out: styles.swapOut },
-  icon: { box: styles.iconSwap, item: styles.iconSlot, in: styles.iconIn, inWait: styles.iconIn, out: styles.iconOut },
-};
-
 /**
  * Text or controls that crossfade in one shared grid cell when `id` changes: the old copy fades out
  * in 100ms while the new one fades in over 160ms with a 2px rise, so the cell never resizes mid-swap.
- * `wait` holds the new copy until the old one has gone, as a button label does.
  */
-export function Swap({
-  id,
-  children,
-  className,
-  wait,
-  kind = "text",
-}: {
-  id: string;
-  children: ReactNode;
-  className?: string;
-  wait?: boolean;
-  /** `icon` swaps scale and fade (160ms) inside a 16px slot. */
-  kind?: "text" | "icon";
-}) {
-  const k = KINDS[kind];
+export function Swap({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
   const last = useRef(children);
   const [s, setS] = useState({ id, prev: null as ReactNode, n: 0 });
   if (s.id !== id) setS({ id, prev: last.current, n: s.n + 1 });
@@ -40,13 +20,13 @@ export function Swap({
     return () => clearTimeout(t);
   }, [s.n, s.prev]);
   return (
-    <span className={cx(k.box, className)} aria-hidden={kind === "icon" || undefined}>
+    <span className={cx(styles.swap, className)}>
       {s.prev !== null && (
-        <span key={`out${s.n}`} className={cx(k.item, k.out)} aria-hidden="true" inert>
+        <span key={`out${s.n}`} className={cx(styles.swapItem, styles.swapOut)} aria-hidden="true" inert>
           {s.prev}
         </span>
       )}
-      <span key={s.n} className={cx(k.item, s.n > 0 && (wait ? k.inWait : k.in))}>
+      <span key={s.n} className={cx(styles.swapItem, s.n > 0 && styles.swapIn)}>
         {children}
       </span>
     </span>

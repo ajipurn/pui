@@ -1,19 +1,21 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { Button } from "../button/button";
+import { Input } from "../input/input";
 import { Check, CircleAlert, CircleCheck } from "./icons";
 import { Swap } from "./motion";
-import { PROVIDERS, checkFormat, maskedKey, type KeyTestResult, type ProviderId, type ProviderKey } from "./providers";
+import { PROVIDERS, checkFormat, maskedKey, type FormMode, type KeyTestRequest, type KeyTestResult, type ProviderId, type ProviderKey } from "./providers";
 import styles from "./provider-keys.module.css";
 
-export type FormMode = "add" | "rotate";
-
-const SIMULATED_TEST_MS = 950;
 /** How long "Connected" and "Saved" stay before the row takes the new key. */
 const CONFIRM_MS = 750;
 
 type Phase =
   | { name: "edit"; submitted: boolean; error?: string }
   | { name: "testing" }
+  | { name: "saving"; detail?: string }
   | { name: "connected"; detail?: string };
+
+const message = (error: unknown, fallback: string) => (error instanceof Error && error.message ? error.message : fallback);
 
 type Help = { id: string; tone: "muted" | "bad" | "ok"; icon?: "bad" | "check" | "connected" | "spin"; text: ReactNode; shimmer?: boolean };
 
@@ -21,15 +23,18 @@ interface KeyFormProps {
   provider: ProviderId;
   mode: FormMode;
   stored: ProviderKey | undefined;
-  testKey?: (request: { provider: ProviderId; key?: string; signal: AbortSignal }) => Promise<KeyTestResult>;
+  onTest: (request: KeyTestRequest) => Promise<KeyTestResult>;
+  /** Stores a key that passed its test. The form stays busy while the Promise runs; a rejection shows its message. */
+  onSave: (value: string) => void | Promise<void>;
   onCancel: () => void;
+  /** After the save settles and "Saved" has shown, the row takes the new key. */
   onSaved: (value: string) => void;
+  sampleKey?: () => string;
 }
 
-/** The inline add or rotate form: checks the format as you type, then tests the key before saving. */
-export function KeyForm({ provider, mode, stored, testKey, onCancel, onSaved }: KeyFormProps) {
+/** The inline add or rotate form: checks the format as you type, then tests the key and saves it. */
+export function KeyForm({ provider, mode, stored, onTest, onSave, onCancel, onSaved, sampleKey }: KeyFormProps) {
   const info = PROVIDERS[provider];
-  const inputId = useId();
   const helpId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
@@ -64,26 +69,27 @@ export function KeyForm({ provider, mode, stored, testKey, onCancel, onSaved }: 
     setPhase({ name: "testing" });
     const ctrl = new AbortController();
     abort.current = ctrl;
+    const fail = (error: string) => {
+      setPhase({ name: "edit", submitted: true, error });
+      requestAnimationFrame(() => input.current?.focus());
+    };
     let result: KeyTestResult;
     try {
-      result = testKey
-        ? await testKey({ provider, key, signal: ctrl.signal })
-        : await new Promise<KeyTestResult>((resolve, reject) => {
-            const t = setTimeout(() => resolve({ ok: true, detail: `${info.model} answered in ${info.latency} ms` }), SIMULATED_TEST_MS);
-            ctrl.signal.addEventListener("abort", () => {
-              clearTimeout(t);
-              reject(ctrl.signal.reason);
-            });
-          });
+      result = await onTest({ provider, key, signal: ctrl.signal });
     } catch {
       if (ctrl.signal.aborted) return;
       result = { ok: false, error: "The test could not reach the provider" };
     }
-    if (!result.ok) {
-      setPhase({ name: "edit", submitted: true, error: result.error });
-      requestAnimationFrame(() => input.current?.focus());
+    if (ctrl.signal.aborted) return;
+    if (!result.ok) return fail(result.error);
+    setPhase({ name: "saving", detail: result.detail });
+    try {
+      await onSave(key);
+    } catch (error) {
+      if (!ctrl.signal.aborted) fail(message(error, "The key could not be saved"));
       return;
     }
+    if (ctrl.signal.aborted) return;
     setPhase({ name: "connected", detail: result.detail });
     timer.current = window.setTimeout(() => onSaved(key), CONFIRM_MS);
   };
@@ -103,6 +109,7 @@ export function KeyForm({ provider, mode, stored, testKey, onCancel, onSaved }: 
   const bad = (text: string): Help => ({ id: `bad:${text}`, tone: "bad", icon: "bad", text });
   let help: Help;
   if (phase.name === "testing") help = { id: "testing", tone: "muted", icon: "spin", text: "Testing connection", shimmer: true };
+  else if (phase.name === "saving") help = { id: "saving", tone: "muted", icon: "spin", text: "Saving key", shimmer: true };
   else if (phase.name === "connected") help = { id: "connected", tone: "ok", icon: "connected", text: `Connected${phase.detail ? ` · ${phase.detail}` : ""}` };
   else if (phase.error && format !== "empty") help = bad(phase.error);
   else if (format === "ok") help = { id: "ok", tone: "ok", icon: "check", text: "Format looks right" };
@@ -112,61 +119,52 @@ export function KeyForm({ provider, mode, stored, testKey, onCancel, onSaved }: 
   else help = bad(`That ${info.name} key looks incomplete`);
 
   const label = mode === "add" ? "Save key" : "Rotate";
-  const saveId = phase.name === "testing" ? "testing" : phase.name === "connected" ? "saved" : "label";
 
   return (
     <form className={styles.form} noValidate data-phase={phase.name} onSubmit={submit} onKeyDown={onKeyDown}>
-      <label htmlFor={inputId} className={styles.srOnly}>
-        {mode === "add" ? `${info.name} API key` : `New ${info.name} key`}
-      </label>
-      <input
-        ref={input}
-        id={inputId}
-        className={styles.input}
-        placeholder={info.placeholder}
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        aria-describedby={helpId}
-        aria-invalid={help.tone === "bad" || undefined}
-        data-tone={help.tone === "bad" ? "bad" : phase.name === "connected" ? "ok" : undefined}
-        readOnly={busy}
-        value={value}
-        onChange={(e) => {
-          setValue(e.target.value);
-          if (phase.name === "edit" && phase.error) setPhase({ name: "edit", submitted: phase.submitted });
-        }}
-      />
-      <button
+      <div className={styles.inputCell}>
+        <Input
+          ref={input}
+          label={mode === "add" ? `${info.name} API key` : `New ${info.name} key`}
+          hideLabel
+          size="sm"
+          placeholder={info.placeholder}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-describedby={helpId}
+          aria-invalid={help.tone === "bad" || undefined}
+          readOnly={busy}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            if (phase.name === "edit" && phase.error) setPhase({ name: "edit", submitted: phase.submitted });
+          }}
+        />
+      </div>
+      <Button
         type="button"
-        className={`${styles.formButton} ${styles.cancel}`}
+        variant="ghost"
+        size="sm"
+        className={styles.cancel}
         onClick={() => {
           abort.current?.abort();
           onCancel();
         }}
       >
         Cancel
-      </button>
-      <button type="submit" className={`${styles.formButton} ${styles.save}`} aria-disabled={busy || undefined}>
-        <Swap id={saveId} wait>
-          <span className={styles.saveLabel}>
-            {saveId === "testing" ? (
-              <>
-                <span className={styles.spinner} aria-hidden="true" />
-                Testing
-              </>
-            ) : saveId === "saved" ? (
-              <>
-                <Check className={styles.saveCheck} />
-                {mode === "add" ? "Saved" : "Rotated"}
-              </>
-            ) : (
-              label
-            )}
-          </span>
-        </Swap>
-      </button>
+      </Button>
+      <Button type="submit" size="sm" className={styles.save} loading={phase.name === "testing" || phase.name === "saving"}>
+        {phase.name === "connected" ? (
+          <>
+            <Check />
+            {mode === "add" ? "Saved" : "Rotated"}
+          </>
+        ) : (
+          label
+        )}
+      </Button>
       <p id={helpId} className={styles.help} data-tone={help.tone} aria-live="polite">
         <Swap id={help.id}>
           <span className={styles.helpInner}>
@@ -183,18 +181,22 @@ export function KeyForm({ provider, mode, stored, testKey, onCancel, onSaved }: 
           </span>
         </Swap>
       </p>
-      <button
-        type="button"
-        className={styles.sample}
-        disabled={busy}
-        onClick={() => {
-          setValue(info.sample());
-          setPhase({ name: "edit", submitted: false });
-          input.current?.focus();
-        }}
-      >
-        Use sample key
-      </button>
+      {sampleKey ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          className={styles.sample}
+          disabled={busy}
+          onClick={() => {
+            setValue(sampleKey());
+            setPhase({ name: "edit", submitted: false });
+            input.current?.focus();
+          }}
+        >
+          Use sample key
+        </Button>
+      ) : null}
     </form>
   );
 }

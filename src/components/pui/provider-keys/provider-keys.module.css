@@ -10,9 +10,7 @@
   --pk-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
   --pk-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
   --pk-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --pk-on-accent: light-dark(oklch(1 0 0), oklch(0.19 0 0));
   --pk-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-  --pk-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
   --pk-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pk-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --pk-pad: 20px;
@@ -31,13 +29,11 @@
   letter-spacing: -0.01em;
 }
 
-:global(:is(.dark, [data-theme="dark"])) .root,
-:global(:is(.dark, [data-theme="dark"])) .tooltip {
+:global(:is(.dark, [data-theme="dark"])) .root {
   color-scheme: dark;
 }
 
-:global(:is(.light, [data-theme="light"])) .root,
-:global(:is(.light, [data-theme="light"])) .tooltip {
+:global(:is(.light, [data-theme="light"])) .root {
   color-scheme: light;
 }
 
@@ -80,39 +76,13 @@
 }
 
 .headerButton {
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--pk-border);
-  border-radius: 12px;
-  background: var(--pk-surface);
-  color: var(--pk-fg);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18.2px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 0.15s var(--pk-ease),
-    background 0.15s var(--pk-ease),
-    border-color 0.15s var(--pk-ease),
-    opacity 0.15s var(--pk-ease),
-    box-shadow 0.15s var(--pk-ease);
 }
 
 .headerButton svg {
   width: 16px;
   height: 16px;
   margin-left: -2px;
-}
-
-.headerButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* List */
@@ -290,11 +260,11 @@
 .statusChip {
   display: flex;
   align-items: center;
-  height: 24px;
+  height: var(--pui-control-height-xs);
   margin: -2px -6px -2px 0;
   padding: 0 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--pui-radius-xs);
   background: none;
   color: var(--pk-secondary);
   font-size: 12px;
@@ -367,10 +337,6 @@
   animation: pk-rise 160ms var(--pk-ease);
 }
 
-.swapInWait {
-  animation: pk-rise 120ms var(--pk-ease) 100ms backwards;
-}
-
 .swapOut {
   animation: pk-fade-out 100ms ease forwards;
   pointer-events: none;
@@ -408,81 +374,35 @@
   margin-right: -8px;
 }
 
-.icon {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--pk-secondary);
-  cursor: pointer;
-  transition:
-    background-color 0.1s var(--pk-ease),
-    color 0.1s var(--pk-ease),
-    scale 0.1s var(--pk-ease);
-}
-
-.icon:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.icon[aria-expanded="true"] {
-  background: var(--pk-hover);
-  color: var(--pk-fg);
-}
-
-.icon.copied {
-  color: var(--pk-success);
-}
-
-.iconSwap,
-.iconSlot {
-  display: grid;
-  grid-area: 1 / 1;
-  place-items: center;
-}
-
-.iconSlot svg {
-  display: block;
+.iconRow svg {
   width: 16px;
   height: 16px;
   stroke-width: 1.75;
 }
 
-.iconIn {
-  animation: pk-pop-in 160ms var(--pk-ease);
+/* The rotate button stays lit while its form is open. */
+.iconRow [aria-expanded="true"] {
+  background: var(--pui-surface-muted);
+  color: var(--pui-foreground);
 }
 
-.iconOut {
-  animation: pk-pop-out 160ms var(--pk-ease) forwards;
+.iconRow .copied,
+.iconRow .copied:hover {
+  color: var(--pk-success);
 }
 
-@keyframes pk-pop-in {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
-}
-
-@keyframes pk-pop-out {
-  to {
-    opacity: 0;
-    scale: 0.6;
-  }
+/* The reveal countdown ring sits over the reveal button. */
+.revealCell {
+  position: relative;
+  display: grid;
 }
 
 /* The reveal countdown: a hairline ring that empties linearly. */
 .countdown {
   position: absolute;
   inset: 0;
-  width: 32px;
-  height: 32px;
+  width: 100%;
+  height: 100%;
   rotate: -90deg;
   pointer-events: none;
   animation: pk-fade-in 0.1s var(--pk-ease);
@@ -503,28 +423,6 @@
   }
 }
 
-.pill {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--pk-border);
-  border-radius: 9999px;
-  background: var(--pk-surface);
-  color: var(--pk-fg);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.1s var(--pk-ease),
-    scale 0.1s var(--pk-ease);
-}
-
 .pill svg {
   display: block;
   width: 14px;
@@ -533,44 +431,17 @@
 }
 
 @media (hover: hover) {
-  .headerButton:not(:disabled):hover {
-    background: var(--pk-hover);
-    box-shadow: 0 1px 2px var(--pk-shadow);
-  }
-
-  .statusButton:hover,
-  .icon:not(:disabled):hover {
+  .statusButton:hover {
     background: var(--pk-hover);
     color: var(--pk-fg);
   }
 
-  .icon.danger:hover {
+  .iconRow .danger:hover {
     color: var(--pk-danger);
   }
-
-  .icon.copied:hover {
-    color: var(--pk-success);
-  }
-
-  .pill:hover {
-    background: var(--pk-hover);
-  }
 }
 
-.icon:not(:disabled):active {
-  scale: 0.94;
-}
-
-.pill:active {
-  scale: 0.96;
-}
-
-.headerButton:focus-visible,
-.statusButton:focus-visible,
-.icon:focus-visible,
-.pill:focus-visible,
-.formButton:focus-visible,
-.sample:focus-visible {
+.statusButton:focus-visible {
   outline: 2px solid var(--pk-ring);
   outline-offset: 2px;
 }
@@ -661,130 +532,41 @@
   }
 }
 
-.input {
+.inputCell {
   grid-area: input;
-  box-sizing: border-box;
-  width: 100%;
   min-width: 0;
-  height: 32px;
-  margin: 0;
-  padding: 0 14px;
-  border: 1px solid var(--pk-border);
-  border-radius: 14px;
-  outline: none;
-  background: var(--pk-surface);
-  color: var(--pk-fg);
+}
+
+/* Keys read in the mono face; the field dims while its key is tested and saved. */
+.inputCell input {
   font-family: var(--pk-mono);
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: normal;
-  transition:
-    border-color 0.15s var(--pk-ease),
-    background-color 0.15s var(--pk-ease);
 }
 
-/* 16px keeps phones from zooming into the field. */
-@media (max-width: 640px) {
-  .input {
-    font-size: 16px;
-  }
-}
-
-.input::placeholder {
-  color: var(--pk-muted);
-  opacity: 1;
-}
-
-.input[data-tone="bad"] {
-  border-color: color-mix(in oklab, var(--pk-danger) 65%, var(--pk-border));
-}
-
-.input[data-tone="ok"] {
-  border-color: color-mix(in oklab, var(--pk-success) 55%, var(--pk-border));
-}
-
-.input:read-only {
-  background: var(--pk-hover);
-  color: var(--pk-secondary);
-}
-
-.formButton {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18.2px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 0.15s var(--pk-ease),
-    background 0.15s var(--pk-ease),
-    border-color 0.15s var(--pk-ease),
-    opacity 0.15s var(--pk-ease),
-    box-shadow 0.15s var(--pk-ease);
+.inputCell input:read-only {
+  background: var(--pui-surface-muted);
+  color: var(--pui-text-secondary);
 }
 
 .cancel {
   grid-area: cancel;
-  background: none;
-  color: var(--pk-secondary);
 }
 
 .save {
   grid-area: save;
-  width: 112px;
   min-width: 112px;
-  border-color: var(--pk-accent);
-  background: var(--pk-accent);
-  color: var(--pk-on-accent);
 }
 
-.save[aria-disabled="true"] {
-  cursor: progress;
+.sample {
+  grid-area: sample;
+  justify-self: start;
 }
 
-.save .swap {
-  justify-items: center;
-}
-
-.saveLabel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.saveCheck {
-  display: block;
-  flex: none;
+.save svg {
   width: 14px;
   height: 14px;
   stroke-width: 2.25;
 }
 
-@media (hover: hover) {
-  .cancel:hover {
-    background: var(--pk-hover);
-    color: var(--pk-fg);
-  }
-
-  .save:not([aria-disabled="true"]):hover {
-    box-shadow: 0 1px 2px var(--pk-shadow);
-    opacity: 0.91;
-  }
-
-  .sample:not(:disabled):hover {
-    color: var(--pk-fg);
-    text-decoration-color: currentColor;
-  }
-}
 
 .help {
   grid-area: help;
@@ -850,35 +632,11 @@
   }
 }
 
-.sample {
-  grid-area: sample;
-  justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--pk-secondary);
-  font-size: 12px;
-  line-height: 18px;
-  text-decoration: underline;
-  text-decoration-color: var(--pk-border);
-  text-underline-offset: 3px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 0.1s var(--pk-ease),
-    text-decoration-color 0.1s var(--pk-ease);
-}
-
 /* After the base rule, so the wide layout's right alignment wins over `justify-self: start`. */
 @container (min-width: 560px) {
   .sample {
     justify-self: end;
   }
-}
-
-.sample:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .skeleton {
@@ -888,61 +646,9 @@
 }
 
 /* Tooltip: portalled to the body, so it carries its own tokens. */
-.tooltip {
-  --tip-bg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --tip-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 90;
-  padding: 12px 16px;
-  border: 1px solid color-mix(in oklab, var(--tip-fg) 14%, var(--tip-bg));
-  border-radius: 14px;
-  background: var(--tip-bg);
-  color: var(--tip-fg);
-  box-shadow:
-    0 6px 18px oklch(0 0 0 / 0.065),
-    0 1px 3px oklch(0 0 0 / 0.035);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 13px;
-  line-height: 18.2px;
-  letter-spacing: -0.15px;
-  white-space: nowrap;
-  pointer-events: none;
-  transform-origin: 50% 100%;
-  animation: pk-tip-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.tooltip[data-closing] {
-  animation: pk-fade-out 0.1s var(--pk-ease) forwards;
-}
-
-:global(.dark) .tooltip,
-:global([data-theme="dark"]) .tooltip {
-  box-shadow: 0 8px 22px oklch(0 0 0 / 0.22);
-}
-
-@media (prefers-color-scheme: dark) {
-  :global(:root:not(.light)) .tooltip {
-    box-shadow: 0 8px 22px oklch(0 0 0 / 0.22);
-  }
-}
-
-.tooltipText .swapItem {
-  overflow: visible;
-}
-
-@keyframes pk-tip-in {
-  from {
-    opacity: 0;
-    scale: 0.98;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .swapIn,
-  .swapInWait {
+  .swapIn {
     animation-name: pk-fade-in;
   }
 
@@ -950,10 +656,6 @@
     display: none;
   }
 
-  .icon:not(:disabled):active,
-  .pill:active {
-    scale: none;
-  }
 
   .spinner {
     animation-duration: 2.1s;

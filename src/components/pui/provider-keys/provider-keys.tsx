@@ -1,31 +1,41 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Check, CircleAlert, CircleCheck, CircleDashed, Copy, Eye, EyeOff, Plus, RefreshCw, ShieldCheck, Trash } from "./icons";
-import { KeyForm, type FormMode } from "./key-form";
+import { Button, IconButton } from "../button/button";
+import { Tooltip } from "../tooltip/tooltip";
+import { Check, CircleAlert, CircleCheck, CircleDashed, Copy, Eye, EyeOff, Plus, RefreshCw, Trash } from "./icons";
+import { KeyForm } from "./key-form";
 import { Collapse, Swap } from "./motion";
 import {
   DEFAULT_PROVIDERS,
   PROVIDERS,
   lastFour,
   relativeTime,
-  sampleWorkspace,
+  type FormMode,
+  type KeyTestRequest,
   type KeyTestResult,
   type ProviderId,
   type ProviderKey,
 } from "./providers";
-import { useTooltip } from "./tooltip";
 import styles from "./provider-keys.module.css";
 
-export type { KeyTestResult, ProviderId, ProviderKey } from "./providers";
+export type { FormMode, KeyStatus, KeyTestRequest, KeyTestResult, Moment, ProviderId, ProviderKey } from "./providers";
 
 export interface ProviderKeysProps {
+  /** The workspace's keys, when the app owns the list. One entry per provider at most. */
   keys?: ProviderKey[];
+  /** The first list when the card owns it. */
   defaultKeys?: ProviderKey[];
+  /** Called with the whole list after a save, a test result, a removal, or an undo. */
   onKeysChange?: (keys: ProviderKey[]) => void;
   providers?: ProviderId[];
-  testKey?: (request: { provider: ProviderId; key?: string; signal: AbortSignal }) => Promise<KeyTestResult>;
-  onSave?: (provider: ProviderId, key: string, mode: FormMode) => void;
-  onRemove?: (provider: ProviderId) => void;
+  /** Tests a key with its provider: a new key from the form, or the stored key (no `key`) from the status chip. Reject when the provider cannot be reached. */
+  onTest: (request: KeyTestRequest) => Promise<KeyTestResult>;
+  /** Stores a key that passed its test. Return a Promise to keep the form busy until it settles; a rejection shows its message and keeps the key in the field. */
+  onSave: (provider: ProviderId, key: string, mode: FormMode) => void | Promise<void>;
+  /** Deletes a key once its undo window closes, or when the card unmounts first. A rejection puts the key back. */
+  onRemove: (provider: ProviderId) => void | Promise<void>;
   onCopy?: (provider: ProviderId) => void;
+  /** Fills the form with a key, for demos and tests. Shows "Use sample key" when set. */
+  sampleKey?: (provider: ProviderId) => string;
   revealDuration?: number;
   undoDuration?: number;
   loading?: boolean;
@@ -36,7 +46,6 @@ export interface ProviderKeysProps {
 }
 
 const COPIED_MS = 1450;
-const RETEST_MS = 750;
 const CLOCK_MS = 30_000;
 
 type Editing = { provider: ProviderId; mode: FormMode; from: "row" | "header"; session: number };
@@ -44,29 +53,16 @@ type Removal = { previous: ProviderKey; index: number; at: number };
 
 const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(" ");
 
-/** Simulated test: stored invalid keys fail again, everything else connects with its model's latency. */
-function simulate(provider: ProviderId, stored: ProviderKey | undefined, delay: number, signal: AbortSignal) {
-  return new Promise<KeyTestResult>((resolve, reject) => {
-    const t = setTimeout(() => {
-      if (stored?.status === "invalid") resolve({ ok: false, error: stored.error ?? "The provider rejected the key" });
-      else resolve({ ok: true, detail: `${PROVIDERS[provider].model} answered in ${PROVIDERS[provider].latency} ms` });
-    }, delay);
-    signal.addEventListener("abort", () => {
-      clearTimeout(t);
-      reject(signal.reason);
-    });
-  });
-}
-
 export function ProviderKeys({
   keys: controlled,
   defaultKeys,
   onKeysChange,
   providers = DEFAULT_PROVIDERS,
-  testKey,
+  onTest,
   onSave,
   onRemove,
   onCopy,
+  sampleKey,
   revealDuration = 5000,
   undoDuration = 5000,
   loading = false,
@@ -77,7 +73,7 @@ export function ProviderKeys({
 }: ProviderKeysProps) {
   const titleId = useId();
   const root = useRef<HTMLElement>(null);
-  const [inner, setInner] = useState<ProviderKey[]>(() => defaultKeys ?? sampleWorkspace());
+  const [inner, setInner] = useState<ProviderKey[]>(() => defaultKeys ?? []);
   const keys = controlled ?? inner;
   const latest = useRef(keys);
   latest.current = keys;
@@ -93,9 +89,10 @@ export function ProviderKeys({
   const aborts = useRef(new Set<AbortController>());
   const pendingFocus = useRef<string | null>(null);
   const sessions = useRef(0);
+  /** Removals still inside their undo window. Each finishes when the window closes, or at once when the card unmounts. */
+  const pendingRemovals = useRef(new Map<ProviderId, (unmounting: boolean) => void>());
 
-  const simulated = !testKey;
-  const say = (text: string, sim = true) => setLive(sim && simulated ? `${text} Simulated, nothing was sent.` : text);
+  const say = setLive;
   const later = (name: string, ms: number, fn: () => void) => {
     clearTimeout(timers.current.get(name));
     timers.current.set(name, window.setTimeout(() => {
@@ -119,10 +116,12 @@ export function ProviderKeys({
     const id = setInterval(() => setNow(Date.now()), CLOCK_MS);
     const t = timers.current;
     const a = aborts.current;
+    const r = pendingRemovals.current;
     return () => {
       clearInterval(id);
       for (const v of t.values()) clearTimeout(v);
       for (const c of a) c.abort();
+      for (const finish of [...r.values()]) finish(true);
     };
   }, []);
 
@@ -157,7 +156,7 @@ export function ProviderKeys({
     if (!value) return;
     navigator.clipboard?.writeText(value).catch(() => {});
     setCopied(p);
-    say(`${PROVIDERS[p].name} key copied to the clipboard`, false);
+    say(`${PROVIDERS[p].name} key copied to the clipboard`);
     onCopy?.(p);
     later("copied", COPIED_MS, () => setCopied(null));
   };
@@ -171,7 +170,7 @@ export function ProviderKeys({
     aborts.current.add(ctrl);
     let result: KeyTestResult;
     try {
-      result = testKey ? await testKey({ provider: p, signal: ctrl.signal }) : await simulate(p, byId.get(p), RETEST_MS, ctrl.signal);
+      result = await onTest({ provider: p, signal: ctrl.signal });
     } catch {
       if (ctrl.signal.aborted) return;
       result = { ok: false, error: "The test could not reach the provider" };
@@ -204,21 +203,38 @@ export function ProviderKeys({
     commit(list.filter((_, j) => j !== index));
     say(`${PROVIDERS[p].name} key removed. Undo is available for ${Math.round(undoDuration / 1000)} seconds.`);
     focusLater(`[data-undo="${p}"]`);
-    later(`undo:${p}`, undoDuration, () => {
-      setRemoved(({ [p]: _, ...rest }) => rest);
-      onRemove?.(p);
-      if (document.activeElement?.matches(`[data-undo="${p}"]`)) focusLater(`[data-add="${p}"]`);
-    });
+    const removal = { previous: list[index], index, at: t };
+    const finish = (unmounting: boolean) => {
+      pendingRemovals.current.delete(p);
+      if (!unmounting) {
+        setRemoved(({ [p]: _, ...rest }) => rest);
+        if (document.activeElement?.matches(`[data-undo="${p}"]`)) focusLater(`[data-add="${p}"]`);
+      }
+      Promise.resolve()
+        .then(() => onRemove(p))
+        .catch(() => {
+          if (unmounting) return;
+          restore(p, removal);
+          say(`The ${PROVIDERS[p].name} key could not be removed. It is back in the list.`);
+        });
+    };
+    pendingRemovals.current.set(p, finish);
+    later(`undo:${p}`, undoDuration, () => finish(false));
+  };
+
+  const restore = (p: ProviderId, r: Removal) => {
+    const list = latest.current.filter((k) => k.provider !== p);
+    commit([...list.slice(0, r.index), r.previous, ...list.slice(r.index)]);
+    setNow(Date.now());
   };
 
   const undo = (p: ProviderId) => {
     const r = removed[p];
     if (!r) return;
     clearTimeout(timers.current.get(`undo:${p}`));
+    pendingRemovals.current.delete(p);
     setRemoved(({ [p]: _, ...rest }) => rest);
-    const list = latest.current.filter((k) => k.provider !== p);
-    commit([...list.slice(0, r.index), r.previous, ...list.slice(r.index)]);
-    setNow(Date.now());
+    restore(p, r);
     say(`${PROVIDERS[p].name} key restored.`);
     focusLater(`[data-remove="${p}"]`);
   };
@@ -237,7 +253,6 @@ export function ProviderKeys({
     const t = Date.now();
     setNow(t);
     put({ provider: p, status: "connected", value, lastUsedAt: undefined, checkedAt: t });
-    onSave?.(p, value, mode);
     say(`${PROVIDERS[p].name} key ${mode === "add" ? "added" : "rotated"} and connected.`);
     setEditing(null);
     focusLater(`[data-rotate="${p}"]`);
@@ -245,27 +260,8 @@ export function ProviderKeys({
 
   const firstUnset = providers.find((p) => !isSet(p) && !removed[p]);
 
-  const tipLabel = (id: string) => {
-    const [kind, p] = id.split(":") as [string, ProviderId];
-    const key = byId.get(p);
-    switch (kind) {
-      case "status":
-        return key?.status === "invalid" ? `${key.error ?? "The key was rejected"}. Test again` : "Test connection";
-      case "reveal":
-        return revealed[p] ? "Hide key" : `Reveal for ${Math.round(revealDuration / 1000)} seconds`;
-      case "copy":
-        return copied === p ? "Copied" : "Copy key";
-      case "rotate":
-        return key?.status === "invalid" ? "Replace key" : "Rotate key";
-      case "remove":
-        return "Remove key";
-    }
-    return null;
-  };
-  const tip = useTooltip(root, tipLabel, copied ? `copy:${copied}` : null);
-
   return (
-    <section ref={root} className={cx(styles.root, className)} aria-labelledby={titleId} {...tip.handlers}>
+    <section ref={root} className={cx(styles.root, className)} aria-labelledby={titleId}>
       <header className={styles.header}>
         <div className={styles.heading}>
           <h3 id={titleId} className={styles.title}>
@@ -273,8 +269,10 @@ export function ProviderKeys({
           </h3>
           {description ? <p className={styles.description}>{description}</p> : null}
         </div>
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           className={styles.headerButton}
           disabled={loading || !firstUnset}
           aria-expanded={editing?.from === "header" ? true : undefined}
@@ -282,7 +280,7 @@ export function ProviderKeys({
         >
           <Plus />
           Add key
-        </button>
+        </Button>
       </header>
       <ul className={styles.list} aria-label="API keys by provider" aria-busy={loading || undefined}>
         {providers.map((p) =>
@@ -302,7 +300,9 @@ export function ProviderKeys({
               revealDuration={revealDuration}
               actions={{ reveal, copy, retest, remove, undo, openForm }}
               form={{
-                testKey,
+                onTest,
+                onSave,
+                sampleKey,
                 onCancel: () => closeForm(true),
                 onSaved: saved,
               }}
@@ -310,20 +310,10 @@ export function ProviderKeys({
           ),
         )}
       </ul>
-      {footer === null ? null : (
-        <p className={styles.footer}>
-          {footer ?? (
-            <>
-              <ShieldCheck />
-              <span>Keys are encrypted with AES-256 and never written to logs.</span>
-            </>
-          )}
-        </p>
-      )}
+      {footer == null ? null : <div className={styles.footer}>{footer}</div>}
       <span className={styles.srOnly} role="status" aria-live="polite">
         {live}
       </span>
-      {tip.layer}
     </section>
   );
 }
@@ -347,7 +337,9 @@ interface RowProps {
     openForm: (p: ProviderId, mode: FormMode, from: Editing["from"]) => void;
   };
   form: {
-    testKey: ProviderKeysProps["testKey"];
+    onTest: ProviderKeysProps["onTest"];
+    onSave: ProviderKeysProps["onSave"];
+    sampleKey: ProviderKeysProps["sampleKey"];
     onCancel: () => void;
     onSaved: (p: ProviderId, value: string, mode: FormMode) => void;
   };
@@ -410,71 +402,76 @@ function Row({ provider: p, entry, now, revealed, copied, testing, removal, edit
   const actionId = set ? "icons" : removal ? "undo" : "add";
   const actionView = set ? (
     <span className={styles.iconRow}>
-      <button
-        type="button"
-        className={styles.icon}
-        data-reveal={p}
-        data-tip={`reveal:${p}`}
-        aria-pressed={revealed}
-        aria-label={revealed ? `Hide the ${name} key` : `Reveal the ${name} key for ${seconds} seconds`}
-        disabled={!entry?.value}
-        onClick={() => actions.reveal(p)}
-      >
-        <Swap id={revealed ? "off" : "on"} kind="icon">
-          {revealed ? <EyeOff /> : <Eye />}
-        </Swap>
+      <span className={styles.revealCell}>
+        <Tooltip content={revealed ? "Hide key" : `Reveal for ${seconds} seconds`}>
+          <IconButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-reveal={p}
+            aria-pressed={revealed}
+            aria-label={revealed ? `Hide the ${name} key` : `Reveal the ${name} key for ${seconds} seconds`}
+            disabled={!entry?.value}
+            onClick={() => actions.reveal(p)}
+          >
+            {revealed ? <EyeOff /> : <Eye />}
+          </IconButton>
+        </Tooltip>
         {revealed && (
           <svg className={styles.countdown} viewBox="0 0 32 32" aria-hidden="true" style={{ "--reveal-ms": `${revealDuration}ms` } as CSSProperties}>
             <circle cx="16" cy="16" r="15" pathLength="100" />
           </svg>
         )}
-      </button>
-      <button
-        type="button"
-        className={cx(styles.icon, copied && styles.copied)}
-        data-tip={`copy:${p}`}
-        data-tip-keep=""
-        aria-label={`Copy the ${name} key`}
-        disabled={!entry?.value}
-        onClick={() => actions.copy(p)}
-      >
-        <Swap id={copied ? "check" : "copy"} kind="icon">
+      </span>
+      <Tooltip content={copied ? "Copied" : "Copy key"}>
+        <IconButton
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={cx(copied && styles.copied)}
+          aria-label={`Copy the ${name} key`}
+          disabled={!entry?.value}
+          onClick={() => actions.copy(p)}
+        >
           {copied ? <Check /> : <Copy />}
-        </Swap>
-      </button>
-      <button
-        type="button"
-        className={styles.icon}
-        data-rotate={p}
-        data-tip={`rotate:${p}`}
-        aria-expanded={!!editing}
-        aria-label={`${status === "invalid" ? "Replace" : "Rotate"} the ${name} key`}
-        onClick={() => actions.openForm(p, "rotate", "row")}
-      >
-        <span className={styles.iconSlot} aria-hidden="true">
+        </IconButton>
+      </Tooltip>
+      <Tooltip content={status === "invalid" ? "Replace key" : "Rotate key"}>
+        <IconButton
+          type="button"
+          variant="ghost"
+          size="sm"
+          data-rotate={p}
+          aria-expanded={!!editing}
+          aria-label={`${status === "invalid" ? "Replace" : "Rotate"} the ${name} key`}
+          onClick={() => actions.openForm(p, "rotate", "row")}
+        >
           <RefreshCw />
-        </span>
-      </button>
-      <button
-        type="button"
-        className={cx(styles.icon, styles.danger)}
-        data-remove={p}
-        data-tip={`remove:${p}`}
-        aria-label={`Remove the ${name} key`}
-        onClick={() => actions.remove(p)}
-      >
-        <span className={styles.iconSlot} aria-hidden="true">
+        </IconButton>
+      </Tooltip>
+      <Tooltip content="Remove key">
+        <IconButton
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={styles.danger}
+          data-remove={p}
+          aria-label={`Remove the ${name} key`}
+          onClick={() => actions.remove(p)}
+        >
           <Trash />
-        </span>
-      </button>
+        </IconButton>
+      </Tooltip>
     </span>
   ) : removal ? (
-    <button type="button" className={styles.pill} data-undo={p} aria-label={`Undo removing the ${name} key`} onClick={() => actions.undo(p)}>
+    <Button type="button" variant="secondary" size="sm" className={styles.pill} data-undo={p} aria-label={`Undo removing the ${name} key`} onClick={() => actions.undo(p)}>
       Undo
-    </button>
+    </Button>
   ) : (
-    <button
+    <Button
       type="button"
+      variant="secondary"
+      size="sm"
       className={styles.pill}
       data-add={p}
       aria-expanded={!!editing}
@@ -483,7 +480,7 @@ function Row({ provider: p, entry, now, revealed, copied, testing, removal, edit
     >
       <Plus />
       Add key
-    </button>
+    </Button>
   );
 
   const last = session.current;
@@ -498,17 +495,18 @@ function Row({ provider: p, entry, now, revealed, copied, testing, removal, edit
       </span>
       <span className={styles.status}>
         {set ? (
-          <button
-            type="button"
-            className={cx(styles.statusChip, styles.statusButton)}
-            data-status={p}
-            data-tip={`status:${p}`}
-            data-testing={testing || undefined}
-            aria-label={statusLabel}
-            onClick={() => actions.retest(p)}
-          >
-            <Swap id={shownStatus}>{statusView}</Swap>
-          </button>
+          <Tooltip content={status === "invalid" ? `${entry?.error ?? "The key was rejected"}. Test again` : "Test connection"}>
+            <button
+              type="button"
+              className={cx(styles.statusChip, styles.statusButton)}
+              data-status={p}
+              data-testing={testing || undefined}
+              aria-label={statusLabel}
+              onClick={() => actions.retest(p)}
+            >
+              <Swap id={shownStatus}>{statusView}</Swap>
+            </button>
+          </Tooltip>
         ) : (
           <span className={styles.statusChip}>
             <Swap id={shownStatus}>{statusView}</Swap>
@@ -532,7 +530,9 @@ function Row({ provider: p, entry, now, revealed, copied, testing, removal, edit
             provider={p}
             mode={last.mode}
             stored={entry}
-            testKey={form.testKey}
+            onTest={form.onTest}
+            onSave={(value) => form.onSave(p, value, last.mode)}
+            sampleKey={form.sampleKey && (() => form.sampleKey!(p))}
             onCancel={form.onCancel}
             onSaved={(value) => form.onSaved(p, value, last.mode)}
           />
@@ -559,7 +559,7 @@ function SkeletonRow() {
         <span className={styles.skeleton} style={{ width: 64, height: 10 }} />
       </span>
       <span className={styles.actions}>
-        <span className={styles.skeleton} style={{ width: 126, height: 32, borderRadius: 16 }} />
+        <span className={styles.skeleton} style={{ width: 126, height: "var(--pui-control-height-sm)", borderRadius: "var(--pui-radius-control)" }} />
       </span>
     </li>
   );
