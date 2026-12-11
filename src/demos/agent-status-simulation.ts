@@ -13,8 +13,8 @@ import {
   ScaleIcon,
   SearchIcon,
   SquareTerminalIcon,
-} from "./icons";
-import type { AgentActivity, AgentIcon, AgentRunStatus, AgentStep } from "./types";
+} from "@/components/pui/agent-status/icons";
+import type { AgentActivity, AgentIcon, AgentRunStatus, AgentStep } from "@/components/pui/agent-status/agent-status";
 
 export type AgentScenarioId = "coding" | "research";
 

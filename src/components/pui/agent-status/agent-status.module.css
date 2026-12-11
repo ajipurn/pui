@@ -456,19 +456,6 @@
   animation: fade-out 120ms var(--as-ease) both;
 }
 
-.surface .inlineButton {
-  min-height: 30px;
-  height: 30px;
-  gap: 6px;
-  padding-inline: 12px;
-  border-radius: 15px;
-}
-
-.surface .iconButton {
-  width: 30px;
-  padding: 0;
-}
-
 .surface .accentButton {
   border-color: var(--as-accent);
   background: var(--as-accent);
@@ -658,11 +645,6 @@
 
 .footer .open {
   margin-left: auto;
-}
-
-.footer .openIcon {
-  width: 32px;
-  padding: 0;
 }
 
 /* Hidden measuring row: the pill's natural width without measuring mid-animation. */

@@ -1,14 +1,6 @@
 /* The docs preview around the pill: a stage it can open over, and the scenario controls below. */
 .demo {
   --as-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --as-bg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --as-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --as-surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --as-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --as-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --as-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-  --as-shadow-resting: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --as-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   display: grid;
   justify-items: center;

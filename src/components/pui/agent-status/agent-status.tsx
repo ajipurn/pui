@@ -1,16 +1,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
-import { Button } from "./button";
+import { Button, IconButton } from "../button/button";
 import { useRunClock } from "./clock";
 import { CheckIcon, PauseIcon, PlayIcon, RotateCcwIcon, SquareIcon, XIcon } from "./icons";
 import { announcement, formatClock, pillName, pillView, type PillView } from "./model";
 import { MORPH, SMOOTH, Spring, Ticker, useReducedMotion, useSwap } from "./motion";
 import { Orb } from "./orb";
 import { Panel, type PanelAction } from "./panel";
-import { useAgentRunSimulation } from "./simulation";
 import type { AgentRunStatus, AgentStatusProps } from "./types";
 import styles from "./agent-status.module.css";
 
-export { useAgentRunSimulation, type AgentScenarioId } from "./simulation";
 export type * from "./types";
 
 const ROW_H = 40;
@@ -23,19 +21,12 @@ const BODY_EXIT_MS = 120;
 
 /**
  * A compact live status pill for a running AI agent: the agent's mark in a live ring, the current activity and an
- * elapsed timer, opening in place into the latest steps and the run's controls. With no `status` it plays the
- * simulated coding run.
+ * elapsed timer, opening in place into the latest steps and the run's controls. The app reports the run through
+ * props; every control calls back.
  */
 export function AgentStatus(props: AgentStatusProps) {
-  return props.status === undefined ? <SamplePlayer {...props} /> : <StatusPill {...props} status={props.status} />;
+  return <StatusPill {...props} />;
 }
-
-function SamplePlayer(props: AgentStatusProps) {
-  const { replay: _replay, ...run } = useAgentRunSimulation();
-  return <StatusPill {...run} {...withoutUndefined(props)} status={run.status} />;
-}
-
-const withoutUndefined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
 
 /** True once a done or stopped run has stayed that way for settleAfter ms. A new status starts over. */
 function useSettled(status: AgentRunStatus, settleAfter: number | null) {
@@ -192,7 +183,7 @@ function StatusPill({
   maxSteps = 5,
   notice,
   className,
-}: AgentStatusProps & { status: AgentRunStatus }) {
+}: AgentStatusProps) {
   const reduced = useReducedMotion();
   const bodyId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -286,19 +277,25 @@ function StatusPill({
   }
 
   const inlineButtons = (list: InlineAction[], ghostCopy: boolean) =>
-    list.map((a) => (
-      <Button
-        key={a.key}
-        variant={a.accent ? "primary" : "secondary"}
-        className={[styles.inlineButton, compact && styles.iconButton, a.accent && styles.accentButton].filter(Boolean).join(" ")}
-        aria-label={compact ? a.label : undefined}
-        tabIndex={ghostCopy ? -1 : undefined}
-        onClick={ghostCopy ? undefined : a.run}
-      >
-        {(compact || a.key === "retry") && a.icon}
-        {!compact && a.label}
-      </Button>
-    ));
+    list.map((a) => {
+      const shared = {
+        variant: a.accent ? ("primary" as const) : ("secondary" as const),
+        size: "sm" as const,
+        className: a.accent ? styles.accentButton : undefined,
+        tabIndex: ghostCopy ? -1 : undefined,
+        onClick: ghostCopy ? undefined : () => a.run(),
+      };
+      return compact ? (
+        <IconButton key={a.key} {...shared} aria-label={a.label}>
+          {a.icon}
+        </IconButton>
+      ) : (
+        <Button key={a.key} {...shared}>
+          {a.key === "retry" && a.icon}
+          {a.label}
+        </Button>
+      );
+    });
 
   return (
     <div

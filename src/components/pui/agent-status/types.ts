@@ -25,7 +25,7 @@ export interface AgentStep {
 }
 
 export interface AgentStatusProps {
-  status?: AgentRunStatus;
+  status: AgentRunStatus;
   activity?: AgentActivity;
   steps?: AgentStep[];
   startedAt?: number | Date;

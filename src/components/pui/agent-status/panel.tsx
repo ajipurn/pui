@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { Button } from "./button";
+import { Button, IconButton } from "../button/button";
 import { ArrowUpRightIcon, CheckIcon } from "./icons";
 import { formatStepTime, progressOf, segmentFill, toMs } from "./model";
 import type { AgentActivity, AgentStep } from "./types";
@@ -112,28 +112,33 @@ export function Panel({ id, open, name, steps, activity, live, working, at, maxS
           (a, i) =>
             a && (
               <span key={i ? "secondary" : "primary"} className={styles.slot}>
-                <Button variant={a.variant} labelKey={a.key} className={a.variant === "primary" ? styles.accentButton : undefined} onClick={a.run}>
+                <Button variant={a.variant} size="sm" className={a.variant === "primary" ? styles.accentButton : undefined} onClick={() => a.run()}>
                   {a.icon}
                   {a.label}
                 </Button>
               </span>
             ),
         )}
-        {onOpenRun && (
-          <Button variant="ghost" labelKey={opened ? "opened" : "open"} className={compact ? `${styles.open} ${styles.openIcon}` : styles.open} aria-label={compact ? (opened ? "Opened" : "Open run") : undefined} onClick={openRun}>
-            {opened ? (
-              <>
-                <CheckIcon />
-                {!compact && "Opened"}
-              </>
-            ) : (
-              <>
-                {!compact && "Open run"}
-                <ArrowUpRightIcon />
-              </>
-            )}
-          </Button>
-        )}
+        {onOpenRun &&
+          (compact ? (
+            <IconButton variant="ghost" size="sm" className={styles.open} aria-label={opened ? "Opened" : "Open run"} onClick={openRun}>
+              {opened ? <CheckIcon /> : <ArrowUpRightIcon />}
+            </IconButton>
+          ) : (
+            <Button variant="ghost" size="sm" className={styles.open} onClick={openRun}>
+              {opened ? (
+                <>
+                  <CheckIcon />
+                  Opened
+                </>
+              ) : (
+                <>
+                  Open run
+                  <ArrowUpRightIcon />
+                </>
+              )}
+            </Button>
+          ))}
       </div>
     </div>
   );
