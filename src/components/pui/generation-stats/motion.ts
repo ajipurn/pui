@@ -1,79 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-
-const DT = 1 / 240;
-
-/** A critically damped spring: it reaches its target without overshoot. ω is in rad/s. */
-export class Spring {
-  v = 0;
-  target: number;
-  constructor(
-    public x: number,
-    private readonly omega: number,
-    private readonly eps: number,
-    private readonly restSpeed = eps * 10,
-  ) {
-    this.target = x;
-  }
-  snap(to = this.target) {
-    this.x = this.target = to;
-    this.v = 0;
-  }
-  /** Fixed 240 Hz substeps keep the motion identical at any frame rate. */
-  step(dt: number) {
-    const k = this.omega * this.omega;
-    const c = 2 * this.omega;
-    for (let left = Math.min(dt, 0.064); left > 1e-9; left -= DT) {
-      const h = Math.min(DT, left);
-      this.v += (-k * (this.x - this.target) - c * this.v) * h;
-      this.x += this.v * h;
-    }
-    if (this.resting) this.snap();
-  }
-  get resting() {
-    return Math.abs(this.x - this.target) < this.eps && Math.abs(this.v) < this.restSpeed;
-  }
-}
-
-/** A requestAnimationFrame loop that runs while `frame` returns true. */
-export class Ticker {
-  private raf = 0;
-  private last = 0;
-  constructor(private readonly frame: (dt: number) => boolean) {}
-  get running() {
-    return this.raf !== 0;
-  }
-  kick() {
-    if (this.raf) return;
-    this.last = performance.now();
-    this.raf = requestAnimationFrame(this.run);
-  }
-  stop() {
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
-  }
-  // performance.now(), not the frame timestamp: a loop kicked mid-frame would otherwise lose its first step.
-  private run = () => {
-    const now = performance.now();
-    const dt = Math.max(0, (now - this.last) / 1000);
-    this.last = now;
-    this.raf = 0;
-    if (this.frame(dt)) this.raf = requestAnimationFrame(this.run);
-  };
-}
-
-const REDUCE = "(prefers-reduced-motion: reduce)";
-
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia(REDUCE).matches);
-  useEffect(() => {
-    const query = matchMedia(REDUCE);
-    const sync = () => setReduced(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  return reduced;
-}
+import { Spring, Ticker } from "../lib/spring";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 
 /** The breakdown and the error row: ω = 17.4 rad/s, fitted to the original (about 260ms to read as open). */
 const HEIGHT_OMEGA = 17.4;
@@ -91,7 +18,7 @@ export function useCollapse<T extends HTMLElement>(open: boolean, onClosed: () =
   const anim = useRef<{ spring: Spring; ticker: Ticker; mounted: boolean } | null>(null);
   if (!anim.current) {
     // At rest within half a pixel and 2px/s, so a close finishes about 0.6s after it starts, as in the original.
-    const spring = new Spring(0, HEIGHT_OMEGA, 0.5, 2);
+    const spring = new Spring(0, { omega: HEIGHT_OMEGA, eps: 0.5, restSpeed: 2 });
     const ticker = new Ticker((dt) => {
       const el = ref.current;
       if (!el) return false;

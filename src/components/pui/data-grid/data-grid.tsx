@@ -14,6 +14,9 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { Spring } from "../lib/spring";
+import { useControllable } from "../lib/use-controllable";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   aggregate as aggregateRows,
   dateFilter,
@@ -42,18 +45,7 @@ import {
 } from "./data-grid-model";
 import { toXlsx } from "./data-grid-xlsx";
 import { Icon } from "./icons";
-import {
-  Calendar,
-  Counter,
-  EASE,
-  Menu,
-  Popover,
-  SPRING_EASING,
-  SwapIn,
-  useControllable,
-  usePrefersReducedMotion,
-  type MenuEntry,
-} from "./parts";
+import { Calendar, Counter, EASE, Menu, Popover, SPRING_EASING, SwapIn, type MenuEntry } from "./parts";
 import "../lib/pui-foundation.css";
 import styles from "./data-grid.module.css";
 
@@ -253,32 +245,15 @@ function download(name: string, data: BlobPart, type: string) {
 
 /* ---------- Selection motion ---------- */
 
-class Spring {
-  v = 0;
-  t: number;
-  constructor(public x: number) {
-    this.t = x;
-  }
-  step(dt: number) {
-    // Critically damped (measured on the original: 70% of the way at ~100ms, settled by ~350ms).
-    this.v += (-615 * (this.x - this.t) - 49.6 * this.v) * dt;
-    this.x += this.v * dt;
-  }
-  snap() {
-    this.x = this.t;
-    this.v = 0;
-  }
-  get resting() {
-    return Math.abs(this.x - this.t) < 0.05 && Math.abs(this.v) < 0.05;
-  }
-}
+/** The selection rings glide on one spring: stiffness 615, damping 49.6, at rest within 0.05 px. */
+const GLIDE = { stiffness: 615, damping: 49.6, eps: 0.05, restSpeed: 0.05 };
 
 type Box = { x: number; y: number; w: number; h: number; pinned: boolean };
 
 /** Springs the selection and active cell rectangles between ranges, writing straight to the DOM. */
 class RectMotion {
-  sel = [new Spring(0), new Spring(0), new Spring(0), new Spring(0)];
-  act = [new Spring(0), new Spring(0), new Spring(0), new Spring(0)];
+  sel = [new Spring(0, GLIDE), new Spring(0, GLIDE), new Spring(0, GLIDE), new Spring(0, GLIDE)];
+  act = [new Spring(0, GLIDE), new Spring(0, GLIDE), new Spring(0, GLIDE), new Spring(0, GLIDE)];
   selPinned = false;
   actPinned = false;
   reduced = false;
@@ -296,10 +271,10 @@ class RectMotion {
 
   aim(sel: Box | null, act: Box | null, snap: boolean) {
     const apply = (s: Spring[], b: Box) => {
-      s[0].t = b.x;
-      s[1].t = b.y;
-      s[2].t = b.w;
-      s[3].t = b.h;
+      s[0].target = b.x;
+      s[1].target = b.y;
+      s[2].target = b.w;
+      s[3].target = b.h;
     };
     if (sel) apply(this.sel, sel);
     if (act) apply(this.act, act);
@@ -536,7 +511,7 @@ export function DataGrid(props: DataGridProps) {
     dataSource,
   } = props;
   const baseId = useId().replace(/:/g, "");
-  const reduced = usePrefersReducedMotion();
+  const reduced = useReducedMotion();
   const readOnly = !!dataSource;
 
   /* State */

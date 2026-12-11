@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { CheckIcon } from "../../lib/icons";
+import { formatMoney } from "../../lib/money";
 import type { BillingPeriod, SpendAlert } from "./model";
-import { alertStatus, currencyName, currencySymbol, money, nextAlertAmount, type SpendModel } from "./billing-math";
-import { CheckIcon, CloseIcon, MailIcon, PlusIcon, SlackIcon } from "./icons";
+import { alertStatus, currencyName, currencySymbol, nextAlertAmount, type SpendModel } from "./billing-math";
+import { CloseIcon, MailIcon, PlusIcon, SlackIcon } from "./icons";
 import { EASE } from "./motion";
 import styles from "./usage-billing.module.css";
 
@@ -74,7 +76,7 @@ export function AlertsEditor({ alerts, onChange, model, period, budget, currency
 
   const remove = (alert: SpendAlert) => {
     onChange(alerts.filter((a) => a.id !== alert.id));
-    announce(`Removed the ${money(alert.amount, currency)} alert`);
+    announce(`Removed the ${formatMoney(alert.amount, currency, 2)} alert`);
     // Focus would fall to the page with the row; it lands on Add alert, enabled again by the removal.
     focusNext.current = ADD;
   };
@@ -132,7 +134,7 @@ export function AlertsEditor({ alerts, onChange, model, period, budget, currency
     <>
       <ul className={styles.alertList}>
         {shown.map(({ alert, gone }) => {
-          const label = money(alert.amount, currency);
+          const label = formatMoney(alert.amount, currency, 2);
           const status = alertStatus(model, period, alert.amount, budget);
           return (
             <li

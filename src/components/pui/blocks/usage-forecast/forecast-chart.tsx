@@ -8,8 +8,9 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { Spring } from "../../lib/spring";
 import { crossing, dayOf, formatRange, formatValue, unitLabel, type Calendar, type Metric, type Projection } from "./forecast";
-import { DT, Spring, easeOut } from "./motion";
+import { DT, easeOut } from "./motion";
 import { Counter, Rise } from "./text-motion";
 import styles from "./usage-forecast.module.css";
 
@@ -100,10 +101,10 @@ class ChartEngine {
   private cur = new Float64Array(0);
   private morphStart = 0;
   private morphing = false;
-  private budget = new Spring(0, 620, 50, 0.01);
-  private marker = [new Spring(0, 120, 22), new Spring(0, 120, 22)];
+  private budget = new Spring(0, { stiffness: 620, damping: 50, eps: 0.01, restSpeed: 0.01 });
+  private marker = [new Spring(0, { stiffness: 120, damping: 22, eps: 0.01, restSpeed: 0.01 }), new Spring(0, { stiffness: 120, damping: 22, eps: 0.01, restSpeed: 0.01 })];
   private ticks: Spring[][] = [];
-  private panel = new Spring(0, 420, 40);
+  private panel = new Spring(0, { stiffness: 420, damping: 40, eps: 0.01, restSpeed: 0.01 });
   private panelShown = false;
   private raf = 0;
   private last = 0;
@@ -129,16 +130,16 @@ class ChartEngine {
       this.morphing = true;
     }
     this.t = t;
-    this.budget.t = t.budgetY;
-    this.marker[0].t = t.marker.x;
-    this.marker[1].t = t.marker.y;
-    while (this.ticks.length < t.ticks.length) this.ticks.push([new Spring(t.ticks[this.ticks.length].x, 120, 22), new Spring(t.ticks[this.ticks.length].y, 120, 22)]);
+    this.budget.target = t.budgetY;
+    this.marker[0].target = t.marker.x;
+    this.marker[1].target = t.marker.y;
+    while (this.ticks.length < t.ticks.length) this.ticks.push([new Spring(t.ticks[this.ticks.length].x, { stiffness: 120, damping: 22, eps: 0.01, restSpeed: 0.01 }), new Spring(t.ticks[this.ticks.length].y, { stiffness: 120, damping: 22, eps: 0.01, restSpeed: 0.01 })]);
     t.ticks.forEach((p, i) => {
-      this.ticks[i][0].t = p.x;
-      this.ticks[i][1].t = p.y;
+      this.ticks[i][0].target = p.x;
+      this.ticks[i][1].target = p.y;
     });
     if (t.panelX !== null) {
-      this.panel.t = t.panelX;
+      this.panel.target = t.panelX;
       if (!this.panelShown) this.panel.snap();
     }
     this.panelShown = t.panelX !== null;

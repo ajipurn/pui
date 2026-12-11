@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState, type ComponentType, type KeyboardEv
 import { MoreHorizontal, PanelLeft, PanelLeftOpen, Plus } from "@keyline-icons/react";
 
 import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
+import { useControllable } from "../../lib/use-controllable";
 import { Tooltip } from "../../tooltip/tooltip";
 import "../../lib/pui-foundation.css";
 import { ScrollArea } from "./scroll-area";
@@ -116,17 +117,6 @@ const RAIL = 56;
 
 /** Joins class names, skipping empty ones. */
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
-
-/** Controlled when `value` is given, otherwise keeps its own state; either way `onChange` hears about it. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
-  const [own, setOwn] = useState(initial);
-  const current = value ?? own;
-  const set = (next: T) => {
-    if (value === undefined) setOwn(next);
-    onChange?.(next);
-  };
-  return [current, set] as const;
-}
 
 /** True while the viewport is narrower than `below` px. */
 function useNarrow(below: number | false) {

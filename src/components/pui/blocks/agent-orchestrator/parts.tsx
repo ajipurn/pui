@@ -1,90 +1,36 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Spring, Ticker } from "../../lib/spring";
+import { Swap as Crossfade } from "../../lib/swap";
 import { formatSeconds } from "./model";
-import { EASE_IN, EASE_OUT, Spring, Ticker, onClock, useReduced } from "./motion";
+import { EASE_IN, EASE_OUT, OMEGA, onClock, useReduced } from "./motion";
 import styles from "./agent-orchestrator.module.css";
 
 type Attrs = Record<string, string | undefined>;
-
-interface Layer {
-  id: string;
-  className: string;
-  attrs?: Attrs;
-  node: ReactNode;
-}
-
-function SwapLayer({ layer, leaving, enter, onDone, as: Tag }: { layer: Layer; leaving?: boolean; enter?: boolean; onDone?: () => void; as: "span" | "div" }) {
-  const ref = useRef<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (leaving) {
-      const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: EASE_OUT, fill: "both" });
-      out.onfinish = () => onDone?.();
-      return () => out.cancel();
-    }
-    if (!enter) return;
-    const fade = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: EASE_IN, fill: "backwards" });
-    const rise = el.animate([{ transform: "translateY(2px)" }, { transform: "none" }], { duration: 160, easing: EASE_IN, fill: "backwards" });
-    return () => {
-      fade.cancel();
-      rise.cancel();
-    };
-    // Each layer animates once, when it mounts or starts leaving.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <Tag
-      ref={(el: HTMLElement | null) => void (ref.current = el)}
-      className={layer.className}
-      {...layer.attrs}
-      aria-hidden={leaving || undefined}
-      data-leaving={leaving || undefined}
-    >
-      {layer.node}
-    </Tag>
-  );
-}
 
 /**
  * A minimal crossfade: when `id` changes, the old content fades out in 100ms while the new one
  * fades in over 160ms from 2px below, both in one grid cell so the box never jumps.
  */
-export function Swap({
-  id,
-  className,
-  attrs,
-  as = "span",
-  children,
-}: {
-  id: string;
-  className: string;
-  attrs?: Attrs;
-  as?: "span" | "div";
-  children: ReactNode;
-}) {
-  const reduced = useReduced();
-  const current: Layer = { id, className, attrs, node: children };
-  const last = useRef<Layer>(current);
-  const mounted = useRef(false);
-  const [shown, setShown] = useState(id);
-  const [leaving, setLeaving] = useState<Layer[]>([]);
-  if (shown !== id) {
-    setShown(id);
-    const old = last.current;
-    if (!reduced) setLeaving((ls) => [...ls.filter((l) => l.id !== id && l.id !== old.id), old]);
-  }
-  useLayoutEffect(() => {
-    last.current = current;
-    mounted.current = true;
-  });
-  const Box = as;
+export function Swap({ id, className, attrs, as = "span", children }: { id: string; className: string; attrs?: Attrs; as?: "span" | "div"; children: ReactNode }) {
   return (
-    <Box className={styles.swapBox}>
-      {leaving.map((l) => (
-        <SwapLayer key={`out:${l.id}`} as={as} layer={l} leaving onDone={() => setLeaving((ls) => ls.filter((x) => x !== l))} />
-      ))}
-      <SwapLayer key={id} as={as} layer={current} enter={mounted.current && !reduced} />
-    </Box>
+    <Crossfade
+      swapKey={id}
+      as={as}
+      reduced={useReduced()}
+      className={styles.swapBox}
+      itemClassName={className}
+      itemProps={attrs}
+      onEnter={(el) => {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: EASE_IN, fill: "backwards" });
+        el.animate([{ transform: "translateY(2px)" }, { transform: "none" }], { duration: 160, easing: EASE_IN, fill: "backwards" });
+      }}
+      onExit={(el) => {
+        for (const a of el.getAnimations()) a.cancel();
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: EASE_OUT, fill: "both" });
+      }}
+    >
+      {children}
+    </Crossfade>
   );
 }
 
@@ -148,7 +94,7 @@ export function Collapse({
     const to = open ? el.scrollHeight : 0;
     el.style.height = `${from}px`;
     if (!spring.current) {
-      const s = new Spring(from);
+      const s = new Spring(from, { omega: OMEGA, eps: 0.3 });
       const t = new Ticker((dt) => {
         s.step(dt);
         if (ref.current) ref.current.style.height = `${s.x}px`;

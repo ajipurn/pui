@@ -1,7 +1,7 @@
 // pui: the Metrics dashboard screen's "Online now" card as a component: a label and a value under a hairline rule,
 // with an optional bar history. Colours come from the --pui-* tokens; the app supplies every value.
 import type { HTMLAttributes, ReactNode } from "react";
-import { AnimatedCounter } from "./animated-counter";
+import { AnimatedCounter } from "../lib/animated-counter";
 import "../lib/pui-foundation.css";
 import styles from "./stat-card.module.css";
 

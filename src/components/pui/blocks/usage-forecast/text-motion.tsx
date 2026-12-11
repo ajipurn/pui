@@ -1,61 +1,50 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import { useCrossfade } from "../../lib/swap";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import styles from "./usage-forecast.module.css";
-
-/**
- * Remembers the text it replaced so the old copy can play out while the new one plays in.
- * `n` counts changes; zero means nothing has changed since mount, so nothing animates.
- */
-function useSwap(text: string, linger: number) {
-  const [s, setS] = useState({ text, prev: null as string | null, n: 0 });
-  if (s.text !== text) setS({ text, prev: s.text, n: s.n + 1 });
-  useEffect(() => {
-    if (s.prev === null) return;
-    const id = setTimeout(() => setS((cur) => (cur.n === s.n ? { ...cur, prev: null } : cur)), linger);
-    return () => clearTimeout(id);
-  }, [s.n, s.prev, linger]);
-  return s;
-}
 
 /** Text that rises out as its replacement rises in. */
 export function Rise({ text, className }: { text: string; className?: string }) {
-  const s = useSwap(text, 340);
+  const { layers, drop } = useCrossfade(text, text, useReducedMotion());
+  const current = layers[layers.length - 1];
   return (
     <span className={className ? `${styles.rise} ${className}` : styles.rise}>
-      <span key={s.n} className={s.n ? styles.riseIn : undefined}>
-        {s.text}
+      <span key={current.id} className={current.phase === "enter" ? styles.riseIn : undefined}>
+        {current.value}
       </span>
-      {s.prev !== null && (
-        <span key={`out-${s.n}`} className={styles.riseOut} aria-hidden="true">
-          {s.prev}
+      {layers.slice(0, -1).map((l) => (
+        <span key={l.id} className={styles.riseOut} aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && drop(l.id)}>
+          {l.value}
         </span>
-      )}
+      ))}
     </span>
   );
 }
 
 /** A sentence whose words lift in one after another when it changes. Screen readers get it elsewhere. */
 export function Words({ text }: { text: string }) {
-  const s = useSwap(text, 260);
+  const { layers, drop } = useCrossfade(text, text, useReducedMotion());
+  const current = layers[layers.length - 1];
   return (
     <span className={styles.words} aria-hidden="true">
-      {s.text.split(" ").map((w, i) => (
+      {current.value.split(" ").map((w, i) => (
         <span
-          key={`${s.n}-${i}`}
-          className={s.n ? `${styles.word} ${styles.wordIn}` : styles.word}
+          key={`${current.id}-${i}`}
+          className={current.phase === "enter" ? `${styles.word} ${styles.wordIn}` : styles.word}
           style={{ "--i": i } as CSSProperties}
         >
           {w}
         </span>
       ))}
-      {s.prev !== null && (
-        <span key={`out-${s.n}`} className={styles.wordsOut}>
-          {s.prev.split(" ").map((w, i) => (
+      {layers.slice(0, -1).map((l) => (
+        <span key={`out-${l.id}`} className={styles.wordsOut} onAnimationEnd={(e) => e.target === e.currentTarget && drop(l.id)}>
+          {l.value.split(" ").map((w, i) => (
             <span key={i} className={styles.word}>
               {w}
             </span>
           ))}
         </span>
-      )}
+      ))}
     </span>
   );
 }

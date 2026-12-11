@@ -1,7 +1,6 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: tokens carry the --pui- prefix, and the stylesheet draws the keyboard focus outline Arc's pages add globally.
 "use client";
-
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, Ref, RefObject } from "react";
 import {
@@ -14,14 +13,9 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import type {
-  AnimationPlaybackControls,
-  HTMLMotionProps,
-  MotionValue,
-  TargetAndTransition,
-  Transition,
-} from "motion/react";
+import type { AnimationPlaybackControls, TargetAndTransition, Transition } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
+import { PresenceSpan } from "../lib/presence";
 import "../lib/pui-foundation.css";
 import styles from "./chip-group.module.css";
 
@@ -246,28 +240,6 @@ function HeightFrame({
   );
 }
 
-/** Outgoing copies are hidden from assistive tech while they fade, so the button reads only its current text.
- *  `follow` is the centring offset of the current line; a leaving line holds the offset it had when it left, so the new line's centring never drags it sideways. */
-function Swap({
-  follow,
-  style,
-  ...props
-}: HTMLMotionProps<"span"> & { follow?: MotionValue<number> }) {
-  const present = useIsPresent();
-  const held = useMotionValue(0);
-  // Runs before the chip re-measures its width in the same commit, so this reads the offset from before the change.
-  useLayoutEffect(() => {
-    if (!present && follow) held.jump(follow.get());
-  }, [present, follow, held]);
-  return (
-    <motion.span
-      {...props}
-      style={follow ? { ...style, x: present ? follow : held } : style}
-      aria-hidden={present ? props["aria-hidden"] : true}
-    />
-  );
-}
-
 interface ChipProps {
   option: ChipOption;
   selected: boolean;
@@ -444,7 +416,7 @@ function MoreChip({
         />
         <span className={styles.moreText}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <Swap
+            <PresenceSpan
               key={text}
               follow={centre}
               className={styles.moreLine}
@@ -461,7 +433,7 @@ function MoreChip({
               }
             >
               {text}
-            </Swap>
+            </PresenceSpan>
           </AnimatePresence>
         </span>
       </span>

@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "../../button/button";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { SegmentedControl } from "../../segmented-control/segmented-control";
 import { CopyButton } from "./controls";
 import { ChevronIcon, PlayIcon, RotateIcon, StopIcon, ToolIcon, ZapIcon } from "./icons";
@@ -27,7 +28,7 @@ import {
   type OrchestratorWorker,
   type RunState,
 } from "./model";
-import { ReducedMotion, useReducedMotion } from "./motion";
+import { ReducedMotion } from "./motion";
 import { ChunkText, Collapse, Countdown, Counter, Elapsed, Glyph, OutputLine, Shimmer, Swap, chunkWords, useReveal, type GlyphKind } from "./parts";
 import { Wires, type WiresHandle } from "./wires";
 import styles from "./agent-orchestrator.module.css";

@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { EASE_OUT, Spring, Ticker } from "./motion";
+import { Spring, Ticker } from "../../lib/spring";
+import { TextSwap } from "../../lib/swap";
+import { EASE_OUT, GLIDE } from "./motion";
 import styles from "./billing-overview.module.css";
 
 /** Whether the reader asked for reduced motion; the root provides it once for every part. */
@@ -7,42 +9,18 @@ export const Reduced = createContext(false);
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
-/** Copy that rises into place while the old line lifts away above it. */
+/** Text that crossfades when it changes: the old copy lifts away 0.3em in 150ms while the new one rises 0.35em in 220ms. */
 export function Swap({ text, className }: { text: string; className?: string }) {
-  const reduced = useContext(Reduced);
-  const inner = useRef<HTMLSpanElement>(null);
-  const prev = useRef(text);
-  useLayoutEffect(() => {
-    const old = prev.current;
-    prev.current = text;
-    const el = inner.current;
-    if (!el || old === text || reduced) return;
-    const ghost = document.createElement("span");
-    ghost.className = cx(styles.swapText, styles.swapOut);
-    ghost.setAttribute("aria-hidden", "true");
-    ghost.textContent = old;
-    el.parentElement!.appendChild(ghost);
-    ghost.animate(
-      [
-        { opacity: 1, transform: "none" },
-        { opacity: 0, transform: "translateY(-0.3em)" },
-      ],
-      { duration: 150, easing: EASE_OUT, fill: "forwards" },
-    ).onfinish = () => ghost.remove();
-    el.animate(
-      [
-        { opacity: 0, transform: "translateY(0.35em)" },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: 220, easing: EASE_OUT },
-    );
-  }, [text, reduced]);
   return (
-    <span className={cx(styles.swap, className)}>
-      <span ref={inner} className={styles.swapText}>
-        {text}
-      </span>
-    </span>
+    <TextSwap
+      text={text}
+      reduced={useContext(Reduced)}
+      className={cx(styles.swap, className)}
+      textClassName={styles.swapText}
+      enter={(el) => el.animate([{ opacity: 0, transform: "translateY(0.35em)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: EASE_OUT })}
+      exit={(ghost) => ghost.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-0.3em)" }], { duration: 150, easing: EASE_OUT, fill: "forwards" }).finished}
+      ghostClassName={styles.swapOut}
+    />
   );
 }
 
@@ -68,7 +46,7 @@ export function Region({ view, children }: { view: string; children: ReactNode }
 
   const height = useRef<{ spring: Spring; ticker: Ticker } | null>(null);
   if (!height.current) {
-    const spring = new Spring(0);
+    const spring = new Spring(0, { ...GLIDE, eps: 0.01 });
     const ticker = new Ticker((dt) => {
       spring.step(dt);
       if (outer.current) outer.current.style.height = `${spring.x}px`;
@@ -168,7 +146,7 @@ export function Fill({ percent, index }: { percent: number; index: number }) {
   const [seen, setSeen] = useState(false);
   const anim = useRef<{ spring: Spring; ticker: Ticker; timer: number } | null>(null);
   if (!anim.current) {
-    const spring = new Spring(0, 0.005);
+    const spring = new Spring(0, { ...GLIDE, eps: 0.005 });
     const ticker = new Ticker((dt) => {
       spring.step(dt);
       if (el.current) el.current.style.width = `${spring.x}%`;

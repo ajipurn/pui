@@ -1,4 +1,5 @@
-import { DRAG_LEAD, DRAG_TRAIL, MORPH, SNAP, Spring, THROWN_TRAIL, Ticker } from "./motion";
+import { Spring, Ticker } from "../lib/spring";
+import { DRAG_LEAD, DRAG_TRAIL, MORPH, SNAP, THROWN_TRAIL } from "./motion";
 
 export const PAD = 4;
 export const GAP = 2;
@@ -82,15 +83,21 @@ function rubber(s: number, last: number) {
  * edge facing a hovered tab and a press spring draws the lens in while it is held. Every frame recomputes the
  * layout from those springs and writes widths, label fades and the lens clip-path straight to the DOM.
  */
+/** Steps a spring one frame on angular frequency `omega`, which can change from frame to frame. */
+function stepOn(spring: Spring, dt: number, omega: number) {
+  spring.tune({ omega });
+  spring.step(dt);
+}
+
 export class LiquidEngine {
   parts: LiquidParts | null = null;
   config: LiquidConfig = { selected: 0, mode: "active", reduced: false, openWidths: [] };
   onSelect: (index: number) => void = () => {};
   private open: Spring[] = [];
-  private left = new Spring(0, MORPH);
-  private right = new Spring(0, MORPH);
-  private lean = new Spring(0, SNAP);
-  private press = new Spring(0, SNAP, 0.01);
+  private left = new Spring(0, { omega: MORPH });
+  private right = new Spring(0, { omega: MORPH });
+  private lean = new Spring(0, { omega: SNAP });
+  private press = new Spring(0, { omega: SNAP, eps: 0.01 });
   private drag: Drag | null = null;
   /** After a release the trailing edge settles on a softer spring until the lens comes to rest. */
   private thrown = false;
@@ -103,7 +110,7 @@ export class LiquidEngine {
     const prev = this.config;
     this.config = config;
     const n = config.openWidths.length;
-    while (this.open.length < n) this.open.push(new Spring(0, MORPH));
+    while (this.open.length < n) this.open.push(new Spring(0, { omega: MORPH }));
     this.open.length = n;
     const instant = !this.placed || config.reduced;
     this.open.forEach((o, i) => {
@@ -153,20 +160,20 @@ export class LiquidEngine {
     if (drag) {
       // While dragged, the edge facing the pointer leads and the far edge trails.
       const t = this.left.target;
-      this.left.step(dt, t < this.left.x ? DRAG_LEAD : DRAG_TRAIL);
-      this.right.step(dt, t > this.right.x ? DRAG_LEAD : DRAG_TRAIL);
+      stepOn(this.left, dt, t < this.left.x ? DRAG_LEAD : DRAG_TRAIL);
+      stepOn(this.right, dt, t > this.right.x ? DRAG_LEAD : DRAG_TRAIL);
     } else if (this.thrown) {
       const t = this.left.target;
-      this.left.step(dt, t < this.left.x ? MORPH : THROWN_TRAIL);
-      this.right.step(dt, t > this.right.x ? MORPH : THROWN_TRAIL);
+      stepOn(this.left, dt, t < this.left.x ? MORPH : THROWN_TRAIL);
+      stepOn(this.right, dt, t > this.right.x ? MORPH : THROWN_TRAIL);
       if (this.left.resting && this.right.resting) this.thrown = false;
     } else {
-      this.left.step(dt, MORPH);
-      this.right.step(dt, MORPH);
+      stepOn(this.left, dt, MORPH);
+      stepOn(this.right, dt, MORPH);
     }
     this.lean.step(dt);
     // The press draws in on the snap spring and lets go on the morph spring.
-    this.press.step(dt, this.press.target > this.press.x ? SNAP : MORPH);
+    stepOn(this.press, dt, this.press.target > this.press.x ? SNAP : MORPH);
     for (const o of this.open) o.step(dt);
     this.draw();
     const springs = [this.left, this.right, this.lean, this.press, ...this.open];

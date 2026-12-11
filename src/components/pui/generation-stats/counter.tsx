@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { Spring, Ticker } from "../lib/spring";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { DASH } from "./model";
-import { Spring, Ticker, useReducedMotion } from "./motion";
 
 /** ω fitted to the original's live first-token clock: it trails a steady count by 2/ω ≈ 140ms. */
 const GLIDE_OMEGA = 14;
@@ -27,7 +28,7 @@ export function Counter({ value, clock = null, format, step = 1, className }: Co
   props.current = { clock, format, reduced };
   const state = useRef<{ spring: Spring; ticker: Ticker; shown: boolean } | null>(null);
   if (!state.current) {
-    const spring = new Spring(0, GLIDE_OMEGA, step * 0.3);
+    const spring = new Spring(0, { omega: GLIDE_OMEGA, eps: step * 0.3 });
     const ticker = new Ticker((dt) => {
       const { clock, format, reduced } = props.current;
       if (clock != null) spring.target = Date.now() - clock;

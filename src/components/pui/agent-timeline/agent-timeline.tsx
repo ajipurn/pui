@@ -12,6 +12,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { IconButton } from "../button/button";
+import { TextShimmer } from "../lib/text-shimmer";
+import { prefersReducedMotion, useReducedMotion } from "../lib/use-reduced-motion";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import { CircleCheckIcon, CircleXIcon, CornerDownRightIcon, modelMark, PauseIcon, PlayIcon, RotateCcwIcon, RotateCwIcon } from "./marks";
 import {
@@ -32,10 +34,8 @@ import {
   type Link,
   type Model,
 } from "./model";
-import { prefersReducedMotion, useReducedMotion } from "./motion";
 import { Replay, type ClockState } from "./replay";
 import { SpanCard } from "./span-card";
-import { TextShimmer } from "./text-shimmer";
 import styles from "./agent-timeline.module.css";
 
 export type { AgentTimelineAgent, AgentTimelineHandoff, AgentTimelineRun, AgentTimelineSpan, AgentTimelineTool, SpanKind } from "./model";
@@ -477,7 +477,7 @@ export function AgentTimeline({
             <p className={styles.layer} data-on={!finished || undefined} aria-hidden={finished || undefined}>
               <span className={styles.word}>
                 <span className={styles.wordItem} data-on={word === "Running" || undefined}>
-                  <TextShimmer active={running}>Running</TextShimmer>
+                  <TextShimmer active={running} display="inline">Running</TextShimmer>
                 </span>
                 <span className={styles.wordItem} data-on={word === "Paused" || undefined}>
                   Paused

@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, IconButton } from "../../button/button";
 import { Input } from "../../input/input";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import SegmentedControl from "../../segmented-control/segmented-control";
 import { Switch } from "../../switch/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../tabs/tabs";
@@ -16,7 +17,6 @@ import type {
   PromptTestCase,
   PromptVersion,
 } from "./model";
-import { useReducedMotion } from "./motion";
 import { PromptEditor } from "./prompt-editor";
 import { formatCost, formatSeconds, parse, render, variablesIn, wordDiff, type DiffRun } from "./prompt-math";
 import { AutoHeight, Popover, Roll, Swap, cx } from "./parts";

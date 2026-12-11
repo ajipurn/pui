@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import SegmentedControl from "../../segmented-control/segmented-control";
 import { RollingCount, Swap } from "./bits";
 import { AddSourceMenu, SettingsPopover } from "./header-controls";
 import { AlertIcon, CheckIcon } from "./icons";
 import { ACCEPT, DEFAULT_SETTINGS, isSearchable, isWorking, type AddSourceRequest, type EmbeddingModel, type KnowledgeSource, type KnowledgeSuggestion, type RetrievalSettings, type RetrievedChunk, type View } from "./model";
-import { useReducedMotion } from "./motion";
 import { RetrievalView, useRetrieval, type SourceInfo } from "./retrieval-view";
 import { SourcesView } from "./sources-view";
 import s from "./knowledge-base.module.css";
@@ -255,7 +255,7 @@ export function KnowledgeBase({
           label="View"
           size="sm"
           value={view}
-          onValueChange={(next) => changeView(next as View)}
+          onValueChange={changeView}
           options={[
             { value: "sources", label: "Sources", accessory: <span className={s.tabCount}>{sources.length}</span> },
             { value: "retrieval", label: "Test retrieval" },

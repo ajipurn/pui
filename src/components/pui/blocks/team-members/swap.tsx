@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
+import { TextSwap as GhostTextSwap, useGhostSwap } from "../../lib/swap";
 import { SPRING, swapIn, swapOut, useLatest } from "./motion";
 import styles from "./team-members.module.css";
 
@@ -15,43 +16,26 @@ interface SwapOptions {
  * in. Nothing waits on the exit, so the new layout settles at once.
  */
 export function useSwap(holder: RefObject<HTMLElement | null>, swapKey: string, reduced: boolean, opts: SwapOptions = {}) {
-  const last = useRef<{ key: string; node: HTMLElement | null; box: { left: number; top: number; width: number } }>({
-    key: swapKey,
-    node: null,
-    box: { left: 0, top: 0, width: 0 },
+  useGhostSwap(holder, swapKey, reduced, {
+    enter: (el) => swapIn(el, opts.rise, opts.settle),
+    exit: (ghost) => swapOut(ghost, opts.fall, opts.blurOut),
+    ghostClassName: styles.ghost,
   });
-  useLayoutEffect(() => {
-    const h = holder.current;
-    if (!h) return;
-    const node = h.querySelector<HTMLElement>(":scope > [data-swap]");
-    const prev = last.current;
-    const hb = h.getBoundingClientRect();
-    const nb = node?.getBoundingClientRect();
-    last.current = { key: swapKey, node, box: nb ? { left: nb.left - hb.left, top: nb.top - hb.top, width: nb.width } : prev.box };
-    if (prev.key === swapKey || reduced || !prev.node || !node || prev.node === node) return;
-    const ghost = prev.node;
-    ghost.removeAttribute("data-swap");
-    ghost.setAttribute("aria-hidden", "true");
-    ghost.inert = true;
-    ghost.classList.add(styles.ghost);
-    Object.assign(ghost.style, { left: `${prev.box.left}px`, top: `${prev.box.top}px`, width: `${prev.box.width}px` });
-    h.appendChild(ghost);
-    const drop = () => ghost.remove();
-    swapOut(ghost, opts.fall, opts.blurOut).then(drop, drop);
-    swapIn(node, opts.rise, opts.settle);
-  }, [swapKey, reduced, holder, opts.rise, opts.fall, opts.blurOut, opts.settle]);
 }
 
 /** Text that swaps with a rise-and-blur whenever it changes. */
 export function TextSwap({ text, reduced, className, fadeBlur }: { text: string; reduced: boolean; className?: string; fadeBlur?: number }) {
-  const holder = useRef<HTMLSpanElement>(null);
-  useSwap(holder, text, reduced, { rise: 5.4, fall: -4.2, blurOut: fadeBlur });
   return (
-    <span ref={holder} className={className ? `${styles.swap} ${className}` : styles.swap} aria-hidden="true">
-      <span key={text} data-swap="" className={styles.swapText}>
-        {text}
-      </span>
-    </span>
+    <GhostTextSwap
+      text={text}
+      reduced={reduced}
+      className={className ? `${styles.swap} ${className}` : styles.swap}
+      textClassName={styles.swapText}
+      aria-hidden
+      enter={(el) => swapIn(el, 5.4)}
+      exit={(ghost) => swapOut(ghost, -4.2, fadeBlur)}
+      ghostClassName={styles.ghost}
+    />
   );
 }
 

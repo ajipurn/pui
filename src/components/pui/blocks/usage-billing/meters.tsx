@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
+import { AlertTriangleIcon } from "../../lib/icons";
+import { Spring, Ticker } from "../../lib/spring";
 import type { MeterView } from "./billing-math";
-import { AlertIcon } from "./icons";
-import { Spring, Ticker } from "./motion";
 import { TextMorph } from "../../text-morph/text-morph";
+import { OMEGA } from "./motion";
 import styles from "./usage-billing.module.css";
 
 const STAGGER = 0.06;
@@ -56,7 +57,7 @@ export function MeterList({ views, reduced }: { views: MeterView[]; reduced: boo
       let bar = bars.current.get(v.meter.id);
       if (!bar) {
         // A new bar fills from empty, after the bars above it.
-        bar = { used: new Spring(reduced ? used : 0, 0.0005), ahead: new Spring(reduced ? ahead : 0, 0.0005), wait: reduced ? 0 : i * STAGGER };
+        bar = { used: new Spring(reduced ? used : 0, { omega: OMEGA, eps: 0.0005 }), ahead: new Spring(reduced ? ahead : 0, { omega: OMEGA, eps: 0.0005 }), wait: reduced ? 0 : i * STAGGER };
         bars.current.set(v.meter.id, bar);
       }
       bar.used.target = used;
@@ -78,7 +79,7 @@ export function MeterList({ views, reduced }: { views: MeterView[]; reduced: boo
         <li key={v.meter.id} className={styles.meter} data-tone={v.tone}>
           <div className={styles.meterHead}>
             <span className={styles.meterName}>
-              {v.tone !== "ok" && <AlertIcon />}
+              {v.tone !== "ok" && <AlertTriangleIcon size={14} />}
               {v.meter.name}
             </span>
             <span className={styles.meterValue}>

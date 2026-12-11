@@ -7,6 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { Spring } from "../lib/spring";
 import "../lib/pui-foundation.css";
 import styles from "./lens-range.module.css";
 
@@ -97,30 +98,6 @@ function spreadLabels(xs: number[], widths: number[], lo: number, hi: number) {
   return out;
 }
 
-class Spring {
-  v = 0;
-  t: number;
-  constructor(
-    public x: number,
-    private readonly k: number,
-    private readonly c: number,
-    private readonly eps: number,
-  ) {
-    this.t = x;
-  }
-  step(dt: number) {
-    this.v += (-this.k * (this.x - this.t) - this.c * this.v) * dt;
-    this.x += this.v * dt;
-  }
-  snap() {
-    this.x = this.t;
-    this.v = 0;
-  }
-  get resting() {
-    return Math.abs(this.x - this.t) < this.eps && Math.abs(this.v) < this.eps;
-  }
-}
-
 const pair = <T,>(make: () => T): [T, T] => [make(), make()];
 
 /**
@@ -130,12 +107,12 @@ const pair = <T,>(make: () => T): [T, T] => [make(), make()];
  */
 class LensEngine {
   width = -1;
-  pos = pair(() => new Spring(0, 1100, 66, 0.01)); // thumb x, critically damped glide
-  lens = pair(() => new Spring(LENS_REST, 280, 30, 0.001));
-  bub = pair(() => new Spring(0, 520, 30, 0.01)); // bubble centre, slightly underdamped trail
-  bw = pair(() => new Spring(0, 420, 38, 0.01)); // bubble widths
-  mw = new Spring(0, 420, 38, 0.01); // fused bubble width
-  merge = new Spring(0, 380, 36, 0.001);
+  pos = pair(() => new Spring(0, { stiffness: 1100, damping: 66, eps: 0.01, restSpeed: 0.01 })); // thumb x, critically damped glide
+  lens = pair(() => new Spring(LENS_REST, { stiffness: 280, damping: 30, eps: 0.001, restSpeed: 0.001 }));
+  bub = pair(() => new Spring(0, { stiffness: 520, damping: 30, eps: 0.01, restSpeed: 0.01 })); // bubble centre, slightly underdamped trail
+  bw = pair(() => new Spring(0, { stiffness: 420, damping: 38, eps: 0.01, restSpeed: 0.01 })); // bubble widths
+  mw = new Spring(0, { stiffness: 420, damping: 38, eps: 0.01, restSpeed: 0.01 }); // fused bubble width
+  merge = new Spring(0, { stiffness: 380, damping: 36, eps: 0.001, restSpeed: 0.001 });
   private springs = [...this.pos, ...this.lens, ...this.bub, ...this.bw, this.mw, this.merge];
 
   merged = false;
@@ -219,20 +196,20 @@ class LensEngine {
 
   private aim() {
     for (const i of THUMBS) {
-      this.lens[i].t =
+      this.lens[i].target =
         this.drag === i ? LENS_DRAG : this.hover[i] || this.focus[i] ? LENS_HOVER : LENS_REST;
-      this.bw[i].t = this.textW[i] + 2 * PILL_PAD;
+      this.bw[i].target = this.textW[i] + 2 * PILL_PAD;
     }
-    this.mw.t = this.textW[2] + 2 * PILL_PAD;
-    const w0 = this.bw[0].t;
-    const w1 = this.bw[1].t;
+    this.mw.target = this.textW[2] + 2 * PILL_PAD;
+    const w0 = this.bw[0].target;
+    const w1 = this.bw[1].target;
     const c0 = this.clampPill(this.pos[0].x, w0);
     const c1 = this.clampPill(this.pos[1].x, w1);
-    this.bub[0].t = c0;
-    this.bub[1].t = c1;
+    this.bub[0].target = c0;
+    this.bub[1].target = c1;
     const gap = c1 - w1 / 2 - (c0 + w0 / 2);
     this.merged = this.merged ? gap < SPLIT_GAP : gap < MERGE_GAP;
-    this.merge.t = this.merged ? 1 : 0;
+    this.merge.target = this.merged ? 1 : 0;
   }
 
   private transform(el: HTMLElement | null | undefined, value: string) {
@@ -309,7 +286,7 @@ class LensEngine {
       const lo = lerp(l, left, m) + PILL_H / 2 - 4;
       const hi = lerp(l + w[i], right, m) - PILL_H / 2 + 4;
       const tx = clamp(i === 0 ? p0 : p1, lo, hi);
-      const lean = clamp((this.bub[i].x - this.bub[i].t) * 0.6, -5, 5) * (1 - m);
+      const lean = clamp((this.bub[i].x - this.bub[i].target) * 0.6, -5, 5) * (1 - m);
       this.transform(tails[i], `translateX(${px(tx)}) skewX(${Math.atan(-lean / 6).toFixed(3)}rad)`);
 
       this.transform(texts[i], `translateX(${px(c[i] - this.textW[i] / 2)})`);
@@ -387,7 +364,7 @@ export function LensRange({
   const place = (i: Thumb, v: number, x = toX(v)) => {
     const r = rangeRef.current;
     setRange(i === 0 ? [v, r[1]] : [r[0], v]);
-    engine.pos[i].t = x;
+    engine.pos[i].target = x;
     engine.kick();
   };
 
@@ -475,7 +452,7 @@ export function LensRange({
     drag.current = null;
     engine.drag = null;
     setActive(null);
-    engine.pos[d.i].t = toX(rangeRef.current[d.i]);
+    engine.pos[d.i].target = toX(rangeRef.current[d.i]);
     engine.kick();
     commit();
   };
@@ -581,7 +558,7 @@ export function LensRange({
     engine.el.tickOn.length = tickCount;
     const resized = engine.width !== width;
     engine.width = width;
-    for (const i of THUMBS) if (engine.drag !== i) engine.pos[i].t = toX(range[i]);
+    for (const i of THUMBS) if (engine.drag !== i) engine.pos[i].target = toX(range[i]);
     engine.measure(texts, resized);
     if (resized) engine.settle();
     engine.render();

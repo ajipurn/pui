@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { formatMoney } from "../../lib/money";
+import { Spring, Ticker } from "../../lib/spring";
 import type { BillingPeriod, SpendAlert } from "./model";
-import { dayTicks, money, niceMax, periodDate, type SpendModel } from "./billing-math";
-import { EASE, Spring, Ticker } from "./motion";
+import { dayTicks, niceMax, periodDate, type SpendModel } from "./billing-math";
+import { EASE, OMEGA } from "./motion";
 import styles from "./usage-billing.module.css";
 
 const HEIGHT = 188;
@@ -57,7 +59,7 @@ export function SpendChart({ period, daily, model, budget, alerts, currency, red
   const engine = useRef<Engine | null>(null);
   if (!engine.current) {
     const e: Engine = {
-      top: new Spring(top, 0.01),
+      top: new Spring(top, { omega: OMEGA, eps: 0.01 }),
       rules: new Map(),
       ticker: new Ticker((dt) => {
         e.top.step(dt);
@@ -106,7 +108,7 @@ export function SpendChart({ period, daily, model, budget, alerts, currency, red
     for (const id of e.rules.keys()) if (!ids.has(id)) e.rules.delete(id);
     for (const a of alerts) {
       const s = e.rules.get(a.id);
-      if (!s) e.rules.set(a.id, new Spring(a.amount, 0.05));
+      if (!s) e.rules.set(a.id, new Spring(a.amount, { omega: OMEGA, eps: 0.05 }));
       else s.target = a.amount;
     }
     e.top.target = top;
@@ -169,7 +171,7 @@ export function SpendChart({ period, daily, model, budget, alerts, currency, red
 
   const yTarget = (v: number) => BOTTOM - (v / top) * plotH;
   const ticks = dayTicks(days, plotW);
-  const label = `Spend so far ${money(model.spent, currency)}, projected ${money(model.projected, currency)} by ${periodDate(period, days)}, budget ${money(budget, currency)}.`;
+  const label = `Spend so far ${formatMoney(model.spent, currency, 2)}, projected ${formatMoney(model.projected, currency, 2)} by ${periodDate(period, days)}, budget ${formatMoney(budget, currency, 2)}.`;
   const cx = cursor === null ? 0 : x(cursor);
 
   return (
@@ -193,7 +195,7 @@ export function SpendChart({ period, daily, model, budget, alerts, currency, red
           <g className={styles.budget}>
             <line ref={(n) => void (els.current.budgetLine = n)} x1={0} x2={plotW} />
             <text ref={(n) => void (els.current.budgetText = n)} x={plotW + 8}>
-              {money(budget, currency, 0)}
+              {formatMoney(budget, currency, 0)}
             </text>
           </g>
           {alerts.map((a) => (
@@ -208,7 +210,7 @@ export function SpendChart({ period, daily, model, budget, alerts, currency, red
               <line x1={0} x2={plotW} y1={0} y2={0} />
               <circle cx={plotW} cy={0} r={2.5} />
               <text x={plotW + 8} y={4}>
-                {money(a.amount, currency, 0)}
+                {formatMoney(a.amount, currency, 0)}
               </text>
             </g>
           ))}
@@ -235,8 +237,8 @@ export function SpendChart({ period, daily, model, budget, alerts, currency, red
             {periodDate(period, cursor)}
             {cursor > today && ", projected"}
           </span>
-          <strong>{money(model.at(cursor), currency)}</strong>
-          {cursor <= today && <small>{money(daily[cursor - 1], currency)} that day</small>}
+          <strong>{formatMoney(model.at(cursor), currency, 2)}</strong>
+          {cursor <= today && <small>{formatMoney(daily[cursor - 1], currency, 2)} that day</small>}
         </div>
       )}
     </div>

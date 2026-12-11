@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { Swap as Crossfade } from "../lib/swap";
 import { Icon, type IconName } from "./icons";
 import styles from "./data-grid.module.css";
 
@@ -23,32 +24,6 @@ export const SPRING_EASING = (() => {
   }
   return `linear(${pts.join(", ")})`;
 })();
-
-export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const m = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(m.matches);
-    sync();
-    m.addEventListener("change", sync);
-    return () => m.removeEventListener("change", sync);
-  }, []);
-  return reduced;
-}
-
-/** Value that works controlled (value given) or uncontrolled (internal state seeded from the default). */
-export function useControllable<T>(value: T | undefined, initial: T | (() => T), onChange?: (v: T) => void) {
-  const [inner, setInner] = useState<T>(initial);
-  const controlled = value !== undefined;
-  const current = controlled ? (value as T) : inner;
-  const ref = useRef({ current, controlled, onChange });
-  ref.current = { current, controlled, onChange };
-  const set = useRef((next: T) => {
-    if (!ref.current.controlled) setInner(next);
-    ref.current.onChange?.(next);
-  }).current;
-  return [current, set] as const;
-}
 
 /* Rolling counter */
 
@@ -81,65 +56,41 @@ const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 /**
  * Content that swaps with a short slide, fade and blur whenever its key changes:
  * the old content leaves upward while the new one enters from below, in the same grid cell.
+ * Under reduced motion the two only crossfade.
  */
 export function SwapIn({ swapKey, reduced, className, children }: { swapKey: string; reduced: boolean; className?: string; children: ReactNode }) {
-  const [current, setCurrent] = useState(swapKey);
-  const [leaving, setLeaving] = useState<{ key: string; node: ReactNode } | null>(null);
-  const lastNode = useRef<ReactNode>(children);
-  if (current !== swapKey) {
-    setLeaving({ key: current, node: lastNode.current });
-    setCurrent(swapKey);
-  }
-  const enter = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
-  useLayoutEffect(() => {
-    lastNode.current = children;
-  });
-  useLayoutEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    enter.current?.animate(
-      reduced
-        ? [{ opacity: 0 }, { opacity: 1 }]
-        : [
-            { opacity: 0, filter: "blur(4px)", transform: "translateY(8px)" },
-            { opacity: 1, filter: "blur(0px)", transform: "none" },
-          ],
-      { duration: reduced ? 120 : 240, easing: EASE },
-    );
-  }, [current, reduced]);
   return (
-    <>
-      {leaving && (
-        <div
-          key={`leave-${leaving.key}`}
-          className={className}
-          aria-hidden
-          style={{ pointerEvents: "none" }}
-          ref={(el) => {
-            if (!el || el.dataset.leaving) return;
-            el.dataset.leaving = "";
-            const a = el.animate(
-              reduced
-                ? [{ opacity: 1 }, { opacity: 0 }]
-                : [
-                    { opacity: 1, filter: "blur(0px)", transform: "none" },
-                    { opacity: 0, filter: "blur(4px)", transform: "translateY(-8px)" },
-                  ],
-              { duration: reduced ? 100 : 180, easing: EASE, fill: "forwards" },
-            );
-            a.onfinish = () => setLeaving((l) => (l?.key === leaving.key ? null : l));
-          }}
-        >
-          {leaving.node}
-        </div>
-      )}
-      <div key={current} ref={enter} className={className}>
-        {children}
-      </div>
-    </>
+    <Crossfade
+      swapKey={swapKey}
+      reduced={false}
+      bare
+      as="div"
+      itemClassName={className}
+      onEnter={(el) =>
+        el.animate(
+          reduced
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [
+                { opacity: 0, filter: "blur(4px)", transform: "translateY(8px)" },
+                { opacity: 1, filter: "blur(0px)", transform: "none" },
+              ],
+          { duration: reduced ? 120 : 240, easing: EASE },
+        )
+      }
+      onExit={(el) =>
+        el.animate(
+          reduced
+            ? [{ opacity: 1 }, { opacity: 0 }]
+            : [
+                { opacity: 1, filter: "blur(0px)", transform: "none" },
+                { opacity: 0, filter: "blur(4px)", transform: "translateY(-8px)" },
+              ],
+          { duration: reduced ? 100 : 180, easing: EASE, fill: "forwards" },
+        )
+      }
+    >
+      {children}
+    </Crossfade>
   );
 }
 

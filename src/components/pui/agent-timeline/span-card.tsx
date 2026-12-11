@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Spring, Ticker } from "../lib/spring";
 import { CircleXIcon, CornerDownRightIcon, CornerUpLeftIcon, RotateCwIcon, toolMark } from "./marks";
-import { MORPH, Spring, Ticker } from "./motion";
+import { MORPH } from "./motion";
 import { KIND_LABEL, formatTime, formatTokens, type Bar, type Link, type Model } from "./model";
 import styles from "./agent-timeline.module.css";
 
@@ -98,9 +99,9 @@ export function SpanCard({ model, bar, axis, layoutKey, reduced, rootRef, plotRe
   const motion = useRef<{ x: Spring; y: Spring; h: Spring; ticker: Ticker } | null>(null);
 
   if (!motion.current) {
-    const x = new Spring(0, MORPH, 0.1);
-    const y = new Spring(0, MORPH, 0.1);
-    const h = new Spring(0, MORPH, 0.1);
+    const x = new Spring(0, { omega: MORPH, eps: 0.1 });
+    const y = new Spring(0, { omega: MORPH, eps: 0.1 });
+    const h = new Spring(0, { omega: MORPH, eps: 0.1 });
     const ticker = new Ticker((dt) => {
       x.step(dt);
       y.step(dt);

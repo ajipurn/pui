@@ -140,6 +140,86 @@
   flex: none;
 }
 
+/* An option's mark, at the size of pui's menu icons; the chip draws it at 14px. */
+.optionMark {
+  display: block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+/* A picker chip: the trigger of pui's menu, showing the picked value. */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0 6px 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--at-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--at-ease),
+    color 150ms var(--at-ease);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--at-hover);
+    color: var(--at-fg);
+  }
+}
+
+.chip[data-state="open"] {
+  background: var(--at-hover);
+  color: var(--at-fg);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--at-ring);
+  outline-offset: 2px;
+}
+
+.chip:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.chipValue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chipValue svg {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.chipText {
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipChevron {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--at-muted);
+}
+
 .submit {
   display: flex;
   flex: none;
@@ -657,14 +737,9 @@
   justify-content: flex-end;
 }
 
-.swapContent {
-  position: relative;
-  display: flex;
-  flex: none;
-}
-
 .swapItem {
   display: flex;
+  flex: none;
   align-items: center;
 }
 
@@ -1019,6 +1094,7 @@
   .card,
   .card + .card::before,
   .chevron,
+  .chip,
   .field {
     transition: none;
   }

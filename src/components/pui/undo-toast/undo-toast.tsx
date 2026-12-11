@@ -14,6 +14,7 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { ArchiveIcon, TrashIcon } from "./icons";
 import { REST, paint, usePresence, type VisualKey } from "./layers";
 import {
@@ -31,7 +32,7 @@ import {
   type UndoRowContext,
   type UndoToastHandle,
 } from "./model";
-import { Animator, EASE_ENTER, EASE_OUT, EASE_STANDARD, MORPH, SMOOTH, SNAPPY, blurTween, tween, useReducedMotion } from "./motion";
+import { Animator, EASE_ENTER, EASE_OUT, EASE_STANDARD, MORPH, SMOOTH, SNAPPY, blurTween, tween } from "./motion";
 import { Toast, type ToastView } from "./toast";
 import "../lib/pui-foundation.css";
 import styles from "./undo-toast.module.css";

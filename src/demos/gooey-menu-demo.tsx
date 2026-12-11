@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { GooeyMenu, type GooeyMenuItem } from "@/components/pui/gooey-menu/gooey-menu";
-import { MORPH_EASING, useReducedMotion } from "@/components/pui/gooey-menu/motion";
+import { MORPH_EASING } from "@/components/pui/gooey-menu/motion";
+import { useReducedMotion } from "@/components/pui/lib/use-reduced-motion";
 import styles from "@/components/pui/gooey-menu/demo.module.css";
 
 const icon = (children: ReactNode) => (

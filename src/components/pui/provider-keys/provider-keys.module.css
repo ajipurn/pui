@@ -333,11 +333,11 @@
   overflow: hidden;
 }
 
-.swapIn {
+.swapItem[data-phase="enter"] {
   animation: pk-rise 160ms var(--pk-ease);
 }
 
-.swapOut {
+.swapItem[data-phase="exit"] {
   animation: pk-fade-out 100ms ease forwards;
   pointer-events: none;
 }
@@ -648,7 +648,7 @@
 /* Tooltip: portalled to the body, so it carries its own tokens. */
 
 @media (prefers-reduced-motion: reduce) {
-  .swapIn {
+  .swapItem[data-phase="enter"] {
     animation-name: pk-fade-in;
   }
 

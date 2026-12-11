@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Swap as Crossfade } from "../lib/swap";
 import styles from "./provider-keys.module.css";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
@@ -6,30 +7,13 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ")
 /**
  * Text or controls that crossfade in one shared grid cell when `id` changes: the old copy fades out
  * in 100ms while the new one fades in over 160ms with a 2px rise, so the cell never resizes mid-swap.
+ * Under reduced motion it still crossfades, without the rise.
  */
 export function Swap({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
-  const last = useRef(children);
-  const [s, setS] = useState({ id, prev: null as ReactNode, n: 0 });
-  if (s.id !== id) setS({ id, prev: last.current, n: s.n + 1 });
-  useLayoutEffect(() => {
-    last.current = children;
-  });
-  useEffect(() => {
-    if (s.prev === null) return;
-    const t = setTimeout(() => setS((cur) => (cur.n === s.n ? { ...cur, prev: null } : cur)), 110);
-    return () => clearTimeout(t);
-  }, [s.n, s.prev]);
   return (
-    <span className={cx(styles.swap, className)}>
-      {s.prev !== null && (
-        <span key={`out${s.n}`} className={cx(styles.swapItem, styles.swapOut)} aria-hidden="true" inert>
-          {s.prev}
-        </span>
-      )}
-      <span key={s.n} className={cx(styles.swapItem, s.n > 0 && styles.swapIn)}>
-        {children}
-      </span>
-    </span>
+    <Crossfade swapKey={id} reduced={false} className={cx(styles.swap, className)} itemClassName={styles.swapItem}>
+      {children}
+    </Crossfade>
   );
 }
 

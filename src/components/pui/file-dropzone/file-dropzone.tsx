@@ -1,7 +1,6 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: tokens carry the --pui- prefix, the stylesheet gives the drop target, retry and remove buttons Arc's page type and keyboard focus outline, and pui adds a simple onFiles mode and FileButton.
 "use client";
-
 import {
   forwardRef,
   useEffect,
@@ -26,7 +25,6 @@ import {
   AnimatePresence,
   animate,
   motion,
-  useIsPresent,
   useMotionTemplate,
   useMotionValue,
   useMotionValueEvent,
@@ -34,14 +32,11 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import type {
-  HTMLMotionProps,
-  TargetAndTransition,
-  Transition,
-} from "motion/react";
+import type { TargetAndTransition, Transition } from "motion/react";
 import { Button } from "../button/button";
 import type { ButtonProps } from "../button/button";
 import { motionTokens } from "../lib/motion-tokens";
+import { PresenceSpan } from "../lib/presence";
 import "../lib/pui-foundation.css";
 import styles from "./file-dropzone.module.css";
 
@@ -172,17 +167,6 @@ function TypeIcon({ name }: { name: string }) {
   return <FileIcon {...props} />;
 }
 
-/** Outgoing copies are hidden from assistive tech while they leave, so only the current text is read. */
-function Swap(props: HTMLMotionProps<"span">) {
-  const present = useIsPresent();
-  return (
-    <motion.span
-      {...props}
-      aria-hidden={present ? props["aria-hidden"] : true}
-    />
-  );
-}
-
 /** The new text rises into place and unblurs while the old one lifts away, in the same slot. */
 function TextSwap({
   text,
@@ -195,7 +179,7 @@ function TextSwap({
 }) {
   return (
     <AnimatePresence mode="popLayout" initial={false}>
-      <Swap
+      <PresenceSpan
         key={text}
         className={className}
         initial={reduce ? { opacity: 0 } : textIn}
@@ -204,7 +188,7 @@ function TextSwap({
         transition={reduce ? fade : enter}
       >
         {text}
-      </Swap>
+      </PresenceSpan>
     </AnimatePresence>
   );
 }
@@ -533,7 +517,7 @@ function FileRow({
                 </span>
                 <span className={styles.phase}>
                   <AnimatePresence mode="popLayout" initial={false}>
-                    <Swap
+                    <PresenceSpan
                       key={phase}
                       className={`${styles.state} ${phase === "uploaded" ? styles.uploaded : phase === "failed" ? styles.failed : ""}`}
                       initial={reduce ? { opacity: 0 } : textIn}
@@ -567,7 +551,7 @@ function FileRow({
                           </span>
                         </>
                       )}
-                    </Swap>
+                    </PresenceSpan>
                   </AnimatePresence>
                 </span>
               </>

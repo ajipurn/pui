@@ -1,12 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "../../button/button";
-import { SegmentedControl } from "../../segmented-control/segmented-control";
-import { ArrowUp, GitBranch, GitHubMark, ProviderMark, Undo } from "./icons";
-import { ChipMenu } from "./menu";
+import { DropdownMenu, type DropdownRadioOption } from "../../dropdown-menu/dropdown-menu";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
+import { SegmentedControl, type Segment } from "../../segmented-control/segmented-control";
+import { ArrowUp, ChevronDown, GitBranch, GitHubMark, ProviderMark, Undo } from "./icons";
 import { FILTERS, inFilter, isActive, type AgentModel, type AgentTask, type Filter, type Repository, type StartRequest, type TaskStatus } from "./model";
-import { slideHeight, stopSlide, usePresence, useReducedMotion } from "./motion";
+import { slideHeight, stopSlide, usePresence } from "./motion";
 import { TaskCard, type CardEnter, type PrPhase } from "./task-card";
-import { RollingCount } from "./transitions";
+import { RollingCount, Swap } from "./transitions";
 import styles from "./agent-tasks.module.css";
 
 export type {
@@ -61,6 +62,38 @@ const SETTLED: Partial<Record<TaskStatus, (title: string) => string>> = {
 };
 
 type FocusTarget = { id: string; target: "toggle" | "cancel" | "retry" } | "composer";
+
+interface ChipMenuProps {
+  /** Heads the menu and prefixes the chip's name, as in "Repository: pui/web". */
+  label: string;
+  value: string;
+  options: DropdownRadioOption[];
+  onValueChange: (value: string) => void;
+  reduced: boolean;
+}
+
+/** A composer chip that opens pui's menu of radio options; the picked value crossfades into the chip. */
+function ChipMenu({ label, value, options, onValueChange, reduced }: ChipMenuProps) {
+  const current = options.find((o) => o.value === value) ?? options[0];
+  if (!current) return null;
+  return (
+    <DropdownMenu
+      align="start"
+      items={[{ type: "label", label }, { type: "radio", value, onValueChange, options }]}
+      trigger={
+        <button type="button" className={styles.chip} aria-label={`${label}: ${current.label}`}>
+          <Swap k={current.value} reduced={reduced}>
+            <span className={styles.chipValue}>
+              {current.icon}
+              <span className={styles.chipText}>{current.label}</span>
+            </span>
+          </Swap>
+          <ChevronDown className={styles.chipChevron} />
+        </button>
+      }
+    />
+  );
+}
 
 /** The line under the list that offers to bring back the last archived task. */
 function UndoLine({ task, reduced, onUndo }: { task: AgentTask | null; reduced: boolean; onUndo: (task: AgentTask) => void }) {
@@ -296,10 +329,10 @@ export function AgentTasks({
       return next;
     });
 
-  const filterOptions = FILTERS.map((f) => ({ value: f.value, label: f.label, accessory: <RollingCount value={counts[f.value]} reduced={reduced} /> }));
-  const repoOptions = repositories.map((r) => ({ value: r.name, label: r.name, icon: <GitHubMark /> }));
-  const branchOptions = (repository?.branches ?? []).map((b) => ({ value: b, label: b, icon: <GitBranch className={styles.lucideMark} /> }));
-  const modelOptions = models.map((m) => ({ value: m.id, label: m.short, icon: <ProviderMark provider={m.provider} /> }));
+  const filterOptions: Segment<Filter>[] = FILTERS.map((f) => ({ value: f.value, label: f.label, accessory: <RollingCount value={counts[f.value]} reduced={reduced} /> }));
+  const repoOptions = repositories.map((r) => ({ value: r.name, label: r.name, icon: <GitHubMark className={styles.optionMark} /> }));
+  const branchOptions = (repository?.branches ?? []).map((b) => ({ value: b, label: b, icon: <GitBranch className={styles.optionMark} /> }));
+  const modelOptions = models.map((m) => ({ value: m.id, label: m.short, icon: <ProviderMark provider={m.provider} className={styles.optionMark} /> }));
   const empty = FILTERS.find((f) => f.value === filter)!.empty;
   const promptId = `${id}-prompt`;
   const errorId = `${id}-error`;
@@ -353,7 +386,7 @@ export function AgentTasks({
         </form>
 
         <div className={styles.toolbar}>
-          <SegmentedControl label="Filter tasks" options={filterOptions} value={filter} onValueChange={(v) => changeFilter(v as Filter)} className={styles.filters} />
+          <SegmentedControl label="Filter tasks" options={filterOptions} value={filter} onValueChange={changeFilter} className={styles.filters} />
         </div>
 
         <ul className={styles.list} aria-label="Tasks">

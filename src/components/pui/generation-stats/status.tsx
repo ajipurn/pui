@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useReducedMotion } from "./motion";
-import { TextShimmer } from "./text-shimmer";
+import { TextShimmer } from "../lib/text-shimmer";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import type { GenerationStatus } from "./types";
 import styles from "./generation-stats.module.css";
 

@@ -36,23 +36,3 @@ export const WORD = { easing: settleEasing(40, 300), duration: 300 };
 /** Short exits. */
 export const EXIT = { easing: "cubic-bezier(0.3, 0.7, 0.5, 1)", duration: 110 };
 
-export const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** A critically damped spring stepped by frame time, for values written straight to the DOM. */
-export class Spring {
-  v = 0;
-  constructor(
-    public x: number,
-    public omega: number,
-  ) {}
-  step(target: number, dt: number) {
-    const n = Math.max(1, Math.ceil(dt / (1 / 240)));
-    const h = dt / n;
-    for (let i = 0; i < n; i++) {
-      const a = this.omega * this.omega * (target - this.x) - 2 * this.omega * this.v;
-      this.v += a * h;
-      this.x += this.v * h;
-    }
-    return Math.abs(target - this.x) < 0.01 && Math.abs(this.v) < 0.01;
-  }
-}

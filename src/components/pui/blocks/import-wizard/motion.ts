@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { prefersReducedMotion } from "../../lib/use-reduced-motion";
 
 /** The smooth spring: critically damped, settles in about 0.44 s. As a CSS easing so WAAPI and transitions share it. */
 export const SPRING =
@@ -7,9 +8,6 @@ export const SPRING_MS = 440;
 
 /** Ease-out used for steps, fades and the stepper. */
 export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-
-const REDUCE = "(prefers-reduced-motion: reduce)";
-export const prefersReduced = () => typeof matchMedia === "function" && matchMedia(REDUCE).matches;
 
 interface Options {
   duration?: number;
@@ -28,7 +26,7 @@ export function play(el: Element | null | undefined, frames: Keyframe[], { durat
     const style = (el as HTMLElement).style;
     for (const [k, v] of Object.entries(last)) if (k !== "offset" && k !== "easing" && k !== "composite") style.setProperty(k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(v));
   };
-  if (prefersReduced()) {
+  if (prefersReducedMotion()) {
     commit();
     return null;
   }
@@ -45,7 +43,7 @@ export function play(el: Element | null | undefined, frames: Keyframe[], { durat
 
 /** Animates from `from` to the element's own styles; nothing is left behind once it finishes. */
 export function enter(el: Element | null | undefined, from: Keyframe, { duration = SPRING_MS, delay = 0, easing = SPRING }: Options = {}) {
-  if (!el || prefersReduced()) return null;
+  if (!el || prefersReducedMotion()) return null;
   return el.animate([{ ...from, offset: 0 }], { duration, delay, easing, fill: "backwards" });
 }
 
@@ -77,7 +75,7 @@ export function usePresence(show: boolean, ref: RefObject<HTMLElement | null>, {
       if (el && from && !before) enter(el, from, { duration, easing });
       return;
     }
-    if (!el || prefersReduced()) {
+    if (!el || prefersReducedMotion()) {
       setMounted(false);
       return;
     }

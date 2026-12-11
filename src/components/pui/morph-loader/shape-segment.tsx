@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
-import { springStep, type MorphVariant, type SpringConfig } from "./morph-engine";
+import { springStep, type SpringConfig } from "../lib/spring";
+import type { MorphVariant } from "./morph-engine";
 import "../lib/pui-foundation.css";
 import styles from "./demo.module.css";
 
@@ -11,7 +12,7 @@ const OPTIONS: readonly { value: MorphVariant; label: string }[] = [
 ];
 
 /** Layout spring for the sliding thumb, fitted to the original (critically damped, ~0.35s). */
-const SLIDE: SpringConfig = { k: 320, c: 36 };
+const SLIDE: SpringConfig = { stiffness: 320, damping: 36 };
 
 interface Slide {
   x: number;

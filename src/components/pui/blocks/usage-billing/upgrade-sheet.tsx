@@ -1,9 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Button, IconButton } from "../../button/button";
-import { money, prorate, quantity } from "./billing-math";
+import { formatMoney } from "../../lib/money";
+import { Spring, Ticker } from "../../lib/spring";
+import { prorate, quantity } from "./billing-math";
 import type { BillingPeriod, Meter, PaymentMethod, Plan } from "./model";
 import { ArrowRightIcon, CloseIcon } from "./icons";
-import { EASE, Spring, Ticker } from "./motion";
+import { EASE, OMEGA } from "./motion";
 import styles from "./usage-billing.module.css";
 
 type SheetStep = "review" | "paying" | "declined" | "done";
@@ -88,10 +90,10 @@ export function UpgradeSheet(props: UpgradeSheetProps) {
   const springs = useRef<Flight | null>(null);
   if (!springs.current) {
     const s: Flight = {
-      x: new Spring(0, 0.05),
-      y: new Spring(0, 0.05),
-      w: new Spring(0, 0.05),
-      h: new Spring(0, 0.05),
+      x: new Spring(0, { omega: OMEGA, eps: 0.05 }),
+      y: new Spring(0, { omega: OMEGA, eps: 0.05 }),
+      w: new Spring(0, { omega: OMEGA, eps: 0.05 }),
+      h: new Spring(0, { omega: OMEGA, eps: 0.05 }),
       onRest: null,
       ticker: new Ticker((dt): boolean => {
         for (const k of ["x", "y", "w", "h"] as const) s[k].step(dt);
@@ -288,19 +290,19 @@ export function UpgradeSheet(props: UpgradeSheetProps) {
                   <dt>
                     {upgrade.name}, {bill.daysLeft} days
                   </dt>
-                  <dd>{money(bill.charge, currency)}</dd>
+                  <dd>{formatMoney(bill.charge, currency, 2)}</dd>
                 </div>
                 <div>
                   <dt>Unused {plan.name} time</dt>
-                  <dd>−{money(bill.credit, currency)}</dd>
+                  <dd>−{formatMoney(bill.credit, currency, 2)}</dd>
                 </div>
                 <div className={styles.due}>
                   <dt>Due today</dt>
-                  <dd>{money(bill.due, currency)}</dd>
+                  <dd>{formatMoney(bill.due, currency, 2)}</dd>
                 </div>
               </dl>
               <p className={styles.sheetNote}>
-                Then {money(upgrade.price, currency)} a month. Charged to {payment.brand} ending {payment.last4}.
+                Then {formatMoney(upgrade.price, currency, 2)} a month. Charged to {payment.brand} ending {payment.last4}.
               </p>
               {step === "declined" && (
                 <p className={styles.declined}>The payment was declined. Nothing was charged.</p>
@@ -310,7 +312,7 @@ export function UpgradeSheet(props: UpgradeSheetProps) {
                   Cancel
                 </Button>
                 <Button variant="primary" size="sm" loading={busy} onClick={pay}>
-                  {busy ? "Upgrading" : `Pay ${money(bill.due, currency)}`}
+                  {busy ? "Upgrading" : `Pay ${formatMoney(bill.due, currency, 2)}`}
                 </Button>
               </div>
             </div>

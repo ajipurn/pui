@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -10,18 +9,21 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
 import { Button } from "../../button/button";
+import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
+import { AnimatedCounter } from "../../lib/animated-counter";
+import { Spring, Ticker } from "../../lib/spring";
+import { useControllable } from "../../lib/use-controllable";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { SearchField } from "../../search-field/search-field";
 import { TextMorph } from "../../text-morph/text-morph";
-import { AnimatedCounter } from "./animated-counter";
+import { Tooltip } from "../../tooltip/tooltip";
 import { Avatar } from "./avatar";
 import { Icon, PanelIcon } from "./icons";
 import type { SidebarPerson, SidebarTone } from "./model";
-import { Spring, Ticker, useReducedMotion } from "./motion";
-import { useControllable, useFoldShortcut } from "./shared";
+import { useFoldShortcut } from "./shared";
 import { Swap, TextSwap } from "./swap";
-import { Tip } from "./tip";
+import { OMEGA } from "./motion";
 import s from "./workspace-sidebar.module.css";
 
 export interface WorkspaceFavorite {
@@ -140,7 +142,7 @@ export function WorkspaceSidebar({
   // The open share springs between rail and full width through one CSS variable; nothing re-renders.
   const width = useRef<{ spring: Spring; ticker: Ticker } | null>(null);
   if (!width.current) {
-    const spring = new Spring(defaultCollapsed ? 0 : 1, 0.0005);
+    const spring = new Spring(defaultCollapsed ? 0 : 1, { omega: OMEGA, eps: 0.0005 });
     const ticker = new Ticker((dt) => {
       spring.step(dt);
       nav.current?.style.setProperty("--open", String(Math.round(spring.x * 10000) / 10000));
@@ -373,7 +375,7 @@ export function WorkspaceSidebar({
             </div>
           </div>
         )}
-        <Tip label={`${user.name}, ${away ? "away" : "active"}`} enabled={collapsed}>
+        <Tooltip content={`${user.name}, ${away ? "away" : "active"}`} disabled={!collapsed} side="right">
           <button
             type="button"
             className={s.user}
@@ -391,7 +393,7 @@ export function WorkspaceSidebar({
               <TextSwap text={away ? "Set active" : "Set away"} reduced={reduced} />
             </span>
           </button>
-        </Tip>
+        </Tooltip>
       </div>
       <p className={s.srOnly} role="status" aria-live="polite">
         {status}
@@ -441,7 +443,7 @@ interface RowProps {
 
 function Row({ id, name, query, rail, current, unread, lead, describedBy, onClick, onKeyDown }: RowProps) {
   return (
-    <Tip label={name} enabled={rail}>
+    <Tooltip content={name} disabled={!rail} side="right">
       <button
         type="button"
         className={s.row}
@@ -465,7 +467,7 @@ function Row({ id, name, query, rail, current, unread, lead, describedBy, onClic
         </span>
         <span className={s.railDot} aria-hidden="true" data-on={unread || undefined} />
       </button>
-    </Tip>
+    </Tooltip>
   );
 }
 
@@ -673,7 +675,7 @@ function Composer({ id, tone, taken, rail, reduced, onCreate }: ComposerProps) {
           {error ? "Name taken" : ""}
         </span>
         {!open && (
-          <Tip label="New project" enabled={rail}>
+          <Tooltip content="New project" disabled={!rail} side="right">
             <button
               ref={trigger}
               type="button"
@@ -685,7 +687,7 @@ function Composer({ id, tone, taken, rail, reduced, onCreate }: ComposerProps) {
             >
               New project
             </button>
-          </Tip>
+          </Tooltip>
         )}
         <span className={s.srOnly} id={`${id}-help`}>
           Press Enter to create the project or Escape to cancel.
@@ -724,185 +726,51 @@ interface SwitcherProps {
   onOpenChange: (open: boolean) => void;
 }
 
-/** The workspace switcher: a menu button whose menu lists every workspace as a radio item. */
+/** The workspace switcher: pui's menu, with every workspace as a radio item. */
 function Switcher({ workspaces, workspace, rail, reduced, onSelect, onOpenChange }: SwitcherProps) {
-  const id = useId();
-  const button = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const highlight = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
-  const [scheme, setScheme] = useState<string>();
-  const openedBy = useRef<"pointer" | "keyboard">("pointer");
-
-  const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];
-
-  useEffect(() => onOpenChange(open), [open, onOpenChange]);
-
-  useLayoutEffect(() => {
-    const m = menu.current;
-    const b = button.current;
-    if (!open || !m || !b) return;
-    setScheme(getComputedStyle(b).colorScheme);
-    const r = b.getBoundingClientRect();
-    m.style.left = `${Math.round(r.left)}px`;
-    m.style.top = `${Math.round(r.bottom + 6)}px`;
-    if (openedBy.current === "keyboard") setActive(0);
-    m.focus();
-    if (!reduced) {
-      m.animate(
-        [
-          { opacity: 0, transform: "translateY(-6px) scale(0.94)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 440, easing: EASE },
-      );
-      items().forEach((el, i) =>
-        el.animate(
-          [
-            { opacity: 0, transform: "translateY(-3px)" },
-            { opacity: 1, transform: "none" },
-          ],
-          { duration: 200, delay: 20 + i * 30, easing: EASE, fill: "backwards" },
-        ),
-      );
-    }
-  }, [open, reduced]);
-
-  // The highlight slides to the active item and fades when none is active.
-  useLayoutEffect(() => {
-    const h = highlight.current;
-    const el = items()[active];
-    if (!h) return;
-    if (!el) {
-      h.style.opacity = "0";
-      return;
-    }
-    const first = h.style.opacity !== "1";
-    h.style.transition = first || reduced ? "none" : "";
-    h.style.transform = `translateY(${el.offsetTop - 4}px)`;
-    h.style.opacity = "1";
-    el.focus();
-  }, [active, open, reduced]);
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node) && !button.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
-
-  const close = (focus = true) => {
-    setOpen(false);
-    setActive(-1);
-    if (focus) button.current?.focus();
-  };
-  const choose = (w: Workspace) => {
-    close();
-    onSelect(w);
-  };
-  const onMenuKey = (e: ReactKeyboardEvent) => {
-    const n = workspaces.length;
-    if (e.key === "ArrowDown") setActive((a) => (a + 1) % n);
-    else if (e.key === "ArrowUp") setActive((a) => (a <= 0 ? n - 1 : a - 1));
-    else if (e.key === "Home") setActive(0);
-    else if (e.key === "End") setActive(n - 1);
-    else if (e.key === "Escape") close();
-    else if (e.key === "Tab") close(false);
-    else if ((e.key === "Enter" || e.key === " ") && active >= 0) choose(workspaces[active]);
-    else return;
-    if (e.key !== "Tab") e.preventDefault();
-  };
-
   return (
-    <>
-      <Tip label={workspace.name} enabled={rail && !open}>
-        <button
-          ref={button}
-          type="button"
-          className={s.switcher}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-controls={open ? `${id}-menu` : undefined}
-          aria-label={`${workspace.name}, ${workspace.plan} plan. Switch workspace`}
-          data-state={open ? "open" : "closed"}
-          onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            e.preventDefault();
-            openedBy.current = "pointer";
-            setOpen((o) => !o);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
-              e.preventDefault();
-              openedBy.current = "keyboard";
-              setOpen(true);
-            }
-          }}
-        >
-          <Swap swapKey={workspace.id} reduced={reduced} className={s.markSwap}>
-            <span data-swap-item="0">
-              <Logo logo={workspace.logo} />
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        onOpenChange(next);
+      }}
+      align="start"
+      trigger={
+        <Tooltip content={workspace.name} disabled={!rail || open} side="right">
+          <button type="button" className={s.switcher} aria-label={`${workspace.name}, ${workspace.plan} plan. Switch workspace`}>
+            <Swap swapKey={workspace.id} reduced={reduced} className={s.markSwap}>
+              <span data-swap-item="0">
+                <Logo logo={workspace.logo} />
+              </span>
+            </Swap>
+            <span className={s.switcherText}>
+              <span className={s.workspaceName}>
+                <TextMorph>{workspace.name}</TextMorph>
+              </span>
+              <span className={s.workspaceMeta}>
+                <TextSwap text={`${workspace.plan} · ${workspace.members}`} reduced={reduced} />
+              </span>
             </span>
-          </Swap>
-          <span className={s.switcherText}>
-            <span className={s.workspaceName}>
-              <TextMorph>{workspace.name}</TextMorph>
-            </span>
-            <span className={s.workspaceMeta}>
-              <TextSwap text={`${workspace.plan} · ${workspace.members}`} reduced={reduced} />
-            </span>
-          </span>
-          <Icon name="chevrons-up-down" className={s.chevron} />
-        </button>
-      </Tip>
-      {open &&
-        createPortal(
-          <div
-            ref={menu}
-            id={`${id}-menu`}
-            className={s.menu}
-            role="menu"
-            aria-orientation="vertical"
-            aria-label="Switch workspace"
-            tabIndex={-1}
-            style={{ colorScheme: scheme }}
-            onKeyDown={onMenuKey}
-          >
-            <span ref={highlight} className={s.menuHighlight} aria-hidden="true" />
-            <div className={s.menuLabel}>Switch workspace</div>
-            <div role="group">
-              {workspaces.map((w, i) => (
-                <div
-                  key={w.id}
-                  role="menuitemradio"
-                  aria-checked={w.id === workspace.id}
-                  tabIndex={-1}
-                  className={s.menuItem}
-                  onPointerMove={() => active !== i && setActive(i)}
-                  onPointerLeave={() => setActive(-1)}
-                  onClick={() => choose(w)}
-                >
-                  <Logo logo={w.logo} small />
-                  <span className={s.menuText}>
-                    <span>{w.name}</span>
-                    <small>
-                      {w.plan} plan · {w.members}
-                    </small>
-                  </span>
-                  {w.id === workspace.id && (
-                    <span className={s.menuCheck}>
-                      <Icon name="check" />
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>,
-          document.body,
-        )}
-    </>
+            <Icon name="chevrons-up-down" className={s.chevron} />
+          </button>
+        </Tooltip>
+      }
+      items={[
+        {
+          type: "radio",
+          label: "Switch workspace",
+          value: workspace.id,
+          onValueChange: (id) => onSelect(workspaces.find((w) => w.id === id)!),
+          options: workspaces.map((w) => ({
+            value: w.id,
+            label: w.name,
+            description: `${w.plan} plan · ${w.members}`,
+            icon: <Logo logo={w.logo} small />,
+          })),
+        },
+      ]}
+    />
   );
 }

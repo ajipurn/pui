@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useReducedMotion } from "@/components/pui/lib/use-reduced-motion";
 import { LiquidTabBar, liquidPanelId, liquidTabId, type LabelMode, type LiquidTab } from "@/components/pui/liquid-tab-bar/liquid-tab-bar";
-import { MORPH_EASING, useReducedMotion } from "@/components/pui/liquid-tab-bar/motion";
+import { MORPH_EASING } from "@/components/pui/liquid-tab-bar/motion";
 import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
 import styles from "./liquid-tab-bar-demo.module.css";
 
@@ -120,7 +121,7 @@ export function LiquidTabBarDemo() {
         <PanelNote base={base} tab={tab} reduced={reduced} />
       </div>
       <div className={styles.modes}>
-        <SegmentedControl label="Tab labels" options={MODES} value={mode} onValueChange={(next) => setMode(next as LabelMode)} />
+        <SegmentedControl label="Tab labels" options={MODES} value={mode} onValueChange={setMode} />
       </div>
     </div>
   );

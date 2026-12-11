@@ -1,4 +1,6 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
+import { useControllable } from "../../lib/use-controllable";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { SegmentedControl } from "../../segmented-control/segmented-control";
 import { TextMorph } from "../../text-morph/text-morph";
 import { ForecastChart } from "./forecast-chart";
@@ -16,7 +18,6 @@ import {
   type ForecastRule,
   type Metric,
 } from "./forecast";
-import { useReducedMotion } from "./motion";
 import { Counter, Rise, Words } from "./text-motion";
 import styles from "./usage-forecast.module.css";
 
@@ -56,16 +57,6 @@ export interface UsageForecastProps {
   /** ISO currency code for the cost above budget. */
   currency?: string;
   className?: string;
-}
-
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
-  const [own, setOwn] = useState(initial);
-  const current = value ?? own;
-  const set = (next: T) => {
-    if (value === undefined) setOwn(next);
-    onChange?.(next);
-  };
-  return [current, set] as const;
 }
 
 function Kpi({ term, value, unit, foot, over }: { term: string; value: string; unit?: string; foot: string; over?: boolean }) {

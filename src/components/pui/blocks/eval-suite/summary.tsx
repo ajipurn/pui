@@ -1,8 +1,8 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { TextShimmer } from "../../lib/text-shimmer";
 import { Count } from "./count";
 import { aboutDuration, duration, fixed1, money, plural, runText, sparkScale } from "./eval-math";
 import { ArrowDownIcon, ArrowUpIcon } from "./icons";
-import { TextShimmer } from "./text-shimmer";
 import type { EvalRunRecord } from "./types";
 import styles from "./eval-suite.module.css";
 
@@ -47,7 +47,7 @@ export function ScoreStat({ status, run, score, baselineScore, scored, total, ba
       <div className={styles.statLabel}>
         {status === "running" ? (
           <span className={styles.scoring}>
-            <TextShimmer>Scoring</TextShimmer>
+            <TextShimmer reducedTone="muted">Scoring</TextShimmer>
             <span className={styles.scoringCount}>
               {scored} of {total}
             </span>

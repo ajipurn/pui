@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Button } from "../../button/button";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { DiffCount } from "./change-review";
 import { Brand, Icon } from "./icons";
-import { useReducedMotion } from "./motion";
 import type { PullRequest, RunResult } from "./types";
 import styles from "./agent-run.module.css";
 

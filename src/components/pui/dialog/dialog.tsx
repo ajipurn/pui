@@ -10,6 +10,7 @@ import type { Transition } from "motion/react";
 import { X } from "lucide-react";
 import { Button } from "../button/button";
 import { motionTokens } from "../lib/motion-tokens";
+import { PresenceText } from "../lib/presence";
 import "../lib/pui-foundation.css";
 import styles from "./dialog.module.css";
 
@@ -42,14 +43,6 @@ export interface DialogContentProps extends ComponentPropsWithoutRef<typeof Dial
 const fade: Transition = { duration: motionTokens.duration.instant };
 const leave: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
 
-/** When the title or description changes while open, the new copy rises in and the old copy leaves upward. */
-function SwapText({ text }: { text: string }) {
-  const reduced = useReducedMotion();
-  return <AnimatePresence mode="popLayout" initial={false}>
-    <motion.span key={text} className={styles.swap} initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}>{text}</motion.span>
-  </AnimatePresence>;
-}
-
 export function DialogContent({ title, description, children, className, onPointerDownOutside, footer, width, style, onCloseAutoFocus, ...props }: DialogContentProps) {
   const open = useContext(OpenContext);
   const modal = useContext(ModalContext);
@@ -77,7 +70,7 @@ export function DialogContent({ title, description, children, className, onPoint
   const sized = width === undefined ? style : { ...style, "--dialog-width": typeof width === "number" ? `${width}px` : width } as CSSProperties;
   const classes = [styles.content, footer ? styles.pinned : "", className].filter(Boolean).join(" ");
   const inner = <>
-    <div className={styles.header}><div><DialogPrimitive.Title className={styles.title}><SwapText text={title}/></DialogPrimitive.Title>{description ? <DialogPrimitive.Description className={styles.description}><SwapText text={description}/></DialogPrimitive.Description> : null}</div><DialogPrimitive.Close className={styles.close} aria-label="Close dialog"><X size={16} strokeWidth={1.75} aria-hidden="true"/></DialogPrimitive.Close></div>
+    <div className={styles.header}><div><DialogPrimitive.Title className={styles.title}><PresenceText text={title} className={styles.swap} /></DialogPrimitive.Title>{description ? <DialogPrimitive.Description className={styles.description}><PresenceText text={description} className={styles.swap} /></DialogPrimitive.Description> : null}</div><DialogPrimitive.Close className={styles.close} aria-label="Close dialog"><X size={16} strokeWidth={1.75} aria-hidden="true"/></DialogPrimitive.Close></div>
     {Children.toArray(children).length ? <div className={styles.body}>{children}</div> : null}
     {footer ? <div className={styles.footer}>{footer}</div> : null}
   </>;

@@ -1,4 +1,5 @@
-import { BACK, FAN, FLAP, MORPH, Spring, Ticker, TUCK, type SpringConfig } from "./motion";
+import { ExactSpring, Ticker, type SpringConfig } from "../lib/spring";
+import { BACK, FAN, FLAP, MORPH, TUCK } from "./motion";
 import { transformOf, type Pose } from "./poses";
 
 /** Where a file is headed: tucked in the folder, fanned in the hand, or flown out as the preview. */
@@ -19,10 +20,10 @@ const TUCK_STAGGER = 20;
 const FLYING_Z = 61;
 
 interface Rig {
-  x: Spring;
-  y: Spring;
-  s: Spring;
-  r: Spring;
+  x: ExactSpring;
+  y: ExactSpring;
+  s: ExactSpring;
+  r: ExactSpring;
   place: Place;
   target: Pose;
   /** A retarget waiting out its stagger; the springs keep their old course meanwhile. */
@@ -41,8 +42,8 @@ export class FolderEngine {
   front: HTMLDivElement | null = null;
   back: HTMLDivElement | null = null;
   private rigs: Rig[] = [];
-  private flap = new Spring(0, FLAP);
-  private lift = new Spring(1, BACK);
+  private flap = new ExactSpring(0, FLAP);
+  private lift = new ExactSpring(1, BACK);
   private ticker = new Ticker((dt, now) => this.frame(dt, now));
 
   update(targets: CardTarget[], open: boolean, reduced: boolean) {
@@ -97,10 +98,10 @@ export class FolderEngine {
   private rest(t: CardTarget): Rig {
     const { x, y, s, r } = t.pose;
     return {
-      x: new Spring(x, FAN),
-      y: new Spring(y, FAN),
-      s: new Spring(s, FAN),
-      r: new Spring(r, FAN),
+      x: new ExactSpring(x, FAN),
+      y: new ExactSpring(y, FAN),
+      s: new ExactSpring(s, FAN),
+      r: new ExactSpring(r, FAN),
       place: t.place,
       target: t.pose,
       pending: null,
@@ -115,7 +116,9 @@ export class FolderEngine {
     rig.r.set(pose.r, config);
   }
 
-  private frame(dt: number, now: number) {
+  private frame(frameDt: number, now: number) {
+    // A long frame (a backgrounded tab) is capped at 64 ms, so the motion resumes rather than jumps.
+    const dt = Math.min(frameDt, 0.064);
     let moving = false;
     for (const rig of this.rigs) {
       if (rig.pending && now >= rig.pending.at) {

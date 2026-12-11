@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { Swap as Crossfade } from "../../lib/swap";
 import { FAST, SMOOTH, useSprings } from "./motion";
 import styles from "./prompt-studio.module.css";
 
@@ -18,54 +19,10 @@ export const cx = (...names: (string | false | null | undefined)[]) => names.fil
  * rises 2px into place over 160ms, and the box springs to the new width.
  */
 export function Swap({ value, children, className, reduced }: { value: string; children: ReactNode; className?: string; reduced: boolean }) {
-  const [s, setS] = useState({ value, prev: null as ReactNode, n: 0, node: children });
-  if (s.value !== value) setS({ value, prev: s.node, n: s.n + 1, node: children });
-  else if (s.node !== children) setS({ ...s, node: children });
-  const box = useRef<HTMLSpanElement>(null);
-  const measure = useRef<HTMLSpanElement>(null);
-  const placed = useRef(false);
-  const width = useSprings(1, FAST, ([w]) => {
-    if (box.current) box.current.style.width = `${w}px`;
-  });
-  const natural = () => Math.ceil(measure.current?.getBoundingClientRect().width ?? 0);
-
-  useLayoutEffect(() => {
-    width.set([natural()], placed.current && !reduced);
-    placed.current = true;
-  }, [s.n]);
-
-  useLayoutEffect(() => {
-    const el = measure.current;
-    if (!el) return;
-    // Late font loads and content changes under the same value snap the width.
-    const ro = new ResizeObserver(() => {
-      const w = natural();
-      if (Math.abs(w - width.target[0]) > 0.5) width.set([w], false);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (s.prev === null) return;
-    const id = setTimeout(() => setS((cur) => (cur.n === s.n ? { ...cur, prev: null } : cur)), 110);
-    return () => clearTimeout(id);
-  }, [s.n, s.prev]);
-
   return (
-    <span ref={box} className={cx(styles.swap, className)}>
-      <span ref={measure} className={styles.swapMeasure} aria-hidden="true">
-        {children}
-      </span>
-      {s.prev !== null && !reduced && (
-        <span key={`out-${s.n}`} className={styles.swapItem} data-phase="out" aria-hidden="true">
-          {s.prev}
-        </span>
-      )}
-      <span key={s.n} className={styles.swapItem} data-phase={s.n && !reduced ? "in" : undefined}>
-        {children}
-      </span>
-    </span>
+    <Crossfade swapKey={value} reduced={reduced} className={cx(styles.swap, className)} itemClassName={styles.swapItem} width={{ omega: FAST, eps: 0.01 }}>
+      {children}
+    </Crossfade>
   );
 }
 

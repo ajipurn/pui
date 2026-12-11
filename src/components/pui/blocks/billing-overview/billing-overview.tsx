@@ -2,10 +2,14 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, ty
 import { Badge, type BadgeTone } from "../../badge/badge";
 import { Button, IconButton } from "../../button/button";
 import { Input } from "../../input/input";
-import { SegmentedControl } from "../../segmented-control/segmented-control";
+import { AnimatedCounter } from "../../lib/animated-counter";
+import { AlertTriangleIcon, CheckIcon, DownloadIcon } from "../../lib/icons";
+import { Spring, Ticker } from "../../lib/spring";
+import { useControllable } from "../../lib/use-controllable";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
+import { SegmentedControl, type Segment } from "../../segmented-control/segmented-control";
 import { TextMorph } from "../../text-morph/text-morph";
-import { AnimatedCounter } from "./animated-counter";
-import { AlertCircleIcon, AlertTriangleIcon, CheckIcon, ClockIcon, DownloadIcon } from "./icons";
+import { AlertCircleIcon, ClockIcon } from "./icons";
 import {
   actionLabel,
   billedLabel,
@@ -36,7 +40,7 @@ import {
   type Subscription,
   type UsageMeter,
 } from "./model";
-import { Spring, Ticker, useIndicator, useReducedMotion } from "./motion";
+import { GLIDE, useIndicator } from "./motion";
 import { Digits, Fill, Presence, Reduced, Region, Swap } from "./parts";
 import styles from "./billing-overview.module.css";
 
@@ -54,7 +58,7 @@ export type {
   UsageMeter,
 } from "./model";
 
-const PERIODS = [
+const PERIODS: Segment<BillingPeriod>[] = [
   { value: "monthly", label: "Monthly" },
   { value: "yearly", label: "Yearly" },
 ];
@@ -64,8 +68,11 @@ const EMPTY_DRAFT: CardDraft = { number: "", expiry: "", code: "" };
 /** How long a download's check stays. */
 const DOWNLOADED_MS = 2200;
 
+/** Figures roll on the block's glide spring without blur, and a unit's leading space collapses ("100GB"), as the original's do. */
+const COUNTER = { spring: GLIDE, blur: 0, spaces: "collapse" } as const;
+
 const STATUS: Record<Invoice["status"], { tone: BadgeTone; label: string; icon: () => ReactElement }> = {
-  paid: { tone: "success", label: "Paid", icon: () => <CheckIcon /> },
+  paid: { tone: "success", label: "Paid", icon: () => <CheckIcon size={12} /> },
   failed: { tone: "danger", label: "Failed", icon: () => <AlertCircleIcon /> },
   due: { tone: "warning", label: "Due", icon: () => <ClockIcon /> },
 };
@@ -117,16 +124,6 @@ type PlanChangeProps =
   | { quote?: undefined; onChangePlan?: undefined };
 
 export type BillingOverviewProps = BillingOverviewDataProps & PlanChangeProps;
-
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
-  const [own, setOwn] = useState(initial);
-  const current = value ?? own;
-  const set = (next: T) => {
-    if (value === undefined) setOwn(next);
-    onChange?.(next);
-  };
-  return [current, set] as const;
-}
 
 /**
  * A billing settings page: the plan card morphs into a picker with a monthly or yearly switch and a prorated
@@ -418,7 +415,7 @@ export function BillingOverview({
           label="Billing period"
           options={PERIODS}
           value={period}
-          onValueChange={(value) => !confirming && setPeriod(value as BillingPeriod)}
+          onValueChange={(value) => !confirming && setPeriod(value)}
         />
       </div>
       <PlanOptions
@@ -438,7 +435,7 @@ export function BillingOverview({
           <Swap className={styles.quoteLabel} text={q.cents < 0 ? "Credit to next invoice" : "Due today"} />
           <span className={styles.quoteAmount}>
             <span className={styles.num}>
-              <AnimatedCounter value={money.exact(Math.abs(q.cents))} reduced={reduced} />
+              <AnimatedCounter value={money.exact(Math.abs(q.cents))} reduced={reduced} {...COUNTER} />
             </span>
           </span>
           <Swap className={styles.quoteDetail} text={q.detail} />
@@ -527,7 +524,7 @@ export function BillingOverview({
               </span>
               <span className={styles.planPrice}>
                 <span className={styles.num}>
-                  <AnimatedCounter value={money.whole(pricePerMonth(plan, sub.period))} reduced={reduced} />
+                  <AnimatedCounter value={money.whole(pricePerMonth(plan, sub.period))} reduced={reduced} {...COUNTER} />
                 </span>
                 <span className={styles.per}>/ month</span>
               </span>
@@ -689,7 +686,7 @@ function PlanOptions({
             <span className={styles.optionMeta}>{p.unavailable ?? p.limits}</span>
             <span className={styles.optionAmount}>
               <span className={styles.num}>
-                <AnimatedCounter value={money.whole(pricePerMonth(p, period))} reduced={reduced} />
+                <AnimatedCounter value={money.whole(pricePerMonth(p, period))} reduced={reduced} {...COUNTER} />
               </span>
               <span className={styles.per}>/mo</span>
             </span>
@@ -708,20 +705,20 @@ function MeterRow({ meter, index, labelId, reduced }: { meter: UsageMeter; index
       <div className={styles.meterHead}>
         <span id={labelId}>{meter.label}</span>
         <Presence show={m.near} className={styles.nearBadge}>
-          <Badge tone="warning" size="sm" icon={<AlertTriangleIcon />}>
+          <Badge tone="warning" size="sm" icon={<AlertTriangleIcon size={12} />}>
             Near limit
           </Badge>
         </Presence>
       </div>
       <p className={styles.meterValue}>
         <span className={styles.num}>
-          <AnimatedCounter value={m.usedText} reduced={reduced} />
+          <AnimatedCounter value={m.usedText} reduced={reduced} {...COUNTER} />
         </span>
         {m.unit && <span className={styles.meterUnit}>{m.unit}</span>}
         <span className={styles.meterOf}>
           {"of "}
           <span className={styles.num}>
-            <AnimatedCounter value={m.limitText} reduced={reduced} />
+            <AnimatedCounter value={m.limitText} reduced={reduced} {...COUNTER} />
           </span>
         </span>
       </p>
@@ -767,7 +764,7 @@ function InvoiceRow({
   useLayoutEffect(() => {
     const el = row.current;
     if (!el || !fresh || reduced) return;
-    const spring = new Spring(0, 0.05);
+    const spring = new Spring(0, { ...GLIDE, eps: 0.05 });
     spring.target = el.offsetHeight;
     el.style.height = "0px";
     el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
@@ -818,7 +815,7 @@ function InvoiceRow({
               aria-label={done ? `Invoice from ${date} downloaded` : `Download invoice from ${date}`}
               onClick={onDownload}
             >
-              {done ? <CheckIcon size={16} className={styles.done} /> : <DownloadIcon />}
+              {done ? <CheckIcon size={16} className={styles.done} /> : <DownloadIcon size={16} strokeWidth={1.75} />}
             </IconButton>
           )}
         </span>

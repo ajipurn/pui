@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { Button } from "../../button/button";
+import { Spring, Ticker } from "../../lib/spring";
+import { TextShimmer } from "../../lib/text-shimmer";
 import { ToggleGroup, ToggleGroupItem } from "../../toggle-group/toggle-group";
 import { AlertIcon, CheckIcon, ChevronIcon, SignalIcon } from "./icons";
 import { FIT_WORDS, bandOf, type Lead, type LeadCrm, type LeadFactor } from "./model";
-import { Spring, Ticker } from "./motion";
 import { ScoreRing } from "./score-ring";
-import { TextShimmer } from "./text-shimmer";
+import { OMEGA } from "./motion";
 import styles from "./lead-scoring.module.css";
 
 export type PushState = "pushing" | "done" | "error";
@@ -31,7 +32,7 @@ function Factors({ factors, score, scoring, reduced }: { factors: LeadFactor[]; 
       if (el) el.style.transform = `scaleX(${+x.toFixed(6)})`;
     };
     if (!anim.current) {
-      const springs = factors.map(() => new Spring(0, 0.0005));
+      const springs = factors.map(() => new Spring(0, { omega: OMEGA, eps: 0.0005 }));
       const starts: number[] = [];
       const ticker = new Ticker((dt) => {
         const now = performance.now();
@@ -188,7 +189,7 @@ export function LeadRow(props: LeadRowProps) {
     const el = panel.current;
     if (!el || !inner.current) return;
     if (!height.current) {
-      const spring = new Spring(0, 0.05);
+      const spring = new Spring(0, { omega: OMEGA, eps: 0.05 });
       const ticker = new Ticker((dt) => {
         spring.step(dt);
         const p = panel.current;
@@ -259,7 +260,7 @@ export function LeadRow(props: LeadRowProps) {
           </span>
           <span className={styles.reason}>
             <span key={lead.scoring ? "scoring" : "reason"} className={styles.swap}>
-              {lead.scoring ? <TextShimmer>Scoring fit and intent</TextShimmer> : lead.reason}
+              {lead.scoring ? <TextShimmer display="inline" pause={0} delay={150} reducedTone="muted">Scoring fit and intent</TextShimmer> : lead.reason}
             </span>
           </span>
         </span>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { ReelEngine } from "./engine";
 import {
   DEFAULT_LABELS,
@@ -15,7 +16,6 @@ import {
   type DateReelLabels,
   type DateReelMode,
 } from "./reels";
-import { useReducedMotion } from "./motion";
 import "../lib/pui-foundation.css";
 import styles from "./date-reel.module.css";
 

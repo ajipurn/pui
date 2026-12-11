@@ -1,5 +1,7 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Button } from "../button/button";
+import { TextShimmer } from "../lib/text-shimmer";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { Switch } from "../switch/switch";
 import {
   AtSignIcon,
@@ -16,10 +18,8 @@ import {
   SquareIcon,
   UserRoundIcon,
 } from "./icons";
-import { useReducedMotion } from "./motion";
 import { PII_TYPES, detectPii, redactPii, restorePii, splitTokens, type PiiEntity, type PiiMatch, type PiiType } from "./pii";
 import { Swap } from "./swap";
-import { TextShimmer } from "./text-shimmer";
 import styles from "./pii-redaction.module.css";
 
 export { detectPii, redactPii, restorePii } from "./pii";
@@ -422,7 +422,7 @@ export function PiiRedaction({
             <label htmlFor={`${uid}-original`} className={styles.toggleLabel} data-disabled={!result || phase === "scanning" || undefined}>
               Show original
             </label>
-            <Switch id={`${uid}-original`} checked={showOriginal} disabled={!result || phase === "scanning"} onCheckedChange={setShowOriginal} />
+            <Switch id={`${uid}-original`} size="sm" checked={showOriginal} disabled={!result || phase === "scanning"} onCheckedChange={setShowOriginal} />
           </span>
         </div>
 

@@ -1,3 +1,5 @@
+import { formatMoney } from "../../lib/money";
+
 /** The billing period the readings cover. */
 export interface ForecastPeriod {
   /** The period's first day, an ISO date such as "2026-09-01". Read in UTC. */
@@ -162,17 +164,6 @@ export const formatRange = (m: Metric, lo: number, hi: number, sep: string) =>
 /** The unit as shown beside a figure, kept on the figure's line. */
 export const unitLabel = (m: Metric) => m.unit.suffix.replace(" ", "\u00a0");
 
-const moneyFormats = new Map<string, Intl.NumberFormat>();
-/** "$1,449": whole units of the currency. */
-export function formatMoney(v: number, currency: string) {
-  let f = moneyFormats.get(currency);
-  if (!f) {
-    f = new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 0 });
-    moneyFormats.set(currency, f);
-  }
-  return f.format(v);
-}
-
 export function story(m: Metric, p: Projection, o: Outlook, cal: Calendar) {
   const dateLabel = cal.label;
   const last = formatValue(m, p.values[p.days]);
@@ -222,7 +213,7 @@ export function summarize(m: Metric, p: Projection, budget: number, cal: Calenda
     label: `${m.label} this billing period: ${formatValue(m, now)} used through ${cal.label(p.today)}, forecast ${formatValue(m, last)} by ${cal.label(p.days)} against a ${formatValue(m, budget)} budget. ${headline}.`,
     usedShare: Math.round((now / budget) * 100),
     cost,
-    costLabel: formatMoney(cost, currency),
+    costLabel: formatMoney(cost, currency, 0),
     costNote: cost > 0 ? m.overage.note : "Within budget",
   };
 }

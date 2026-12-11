@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Button } from "../../button/button";
-import { Collapse, Swap, TextShimmer } from "./bits";
+import { Collapse, Swap, WorkingLabel } from "./bits";
 import { AlertIcon, CheckIcon, KindIcon, UploadIcon } from "./icons";
 import { KIND_LABEL, STEPS, overall, stepIndex, type KnowledgeSource, type Step } from "./model";
 import { slideHeight, usePresence } from "./motion";
@@ -59,7 +59,7 @@ function meta(src: KnowledgeSource, p: number): [string, ReactNode] {
       return [
         "parse",
         <>
-          <TextShimmer>Parsing</TextShimmer>
+          <WorkingLabel>Parsing</WorkingLabel>
           <Dot />
           <span className={s.count}>{stepCount(src, p)}</span>
           {` of ${plural(src.pages, "page")}`}
@@ -69,7 +69,7 @@ function meta(src: KnowledgeSource, p: number): [string, ReactNode] {
       return [
         "chunk",
         <>
-          <TextShimmer>Chunking</TextShimmer>
+          <WorkingLabel>Chunking</WorkingLabel>
           <Dot />
           <span className={s.count}>{stepCount(src, p)}</span>
           {" chunks"}
@@ -79,7 +79,7 @@ function meta(src: KnowledgeSource, p: number): [string, ReactNode] {
       return [
         "embed",
         <>
-          <TextShimmer>Embedding</TextShimmer>
+          <WorkingLabel>Embedding</WorkingLabel>
           <Dot />
           <span className={s.count}>{stepCount(src, p)}</span>
           {` of ${plural(src.chunks, "chunk")}`}
@@ -89,7 +89,7 @@ function meta(src: KnowledgeSource, p: number): [string, ReactNode] {
       return [
         "index",
         <>
-          <TextShimmer>Writing to the index</TextShimmer>
+          <WorkingLabel>Writing to the index</WorkingLabel>
           <Dot />
           {plural(src.chunks, "chunk")}
         </>,

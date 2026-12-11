@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Button, IconButton } from "../../button/button";
+import { prefersReducedMotion } from "../../lib/use-reduced-motion";
 import SegmentedControl from "../../segmented-control/segmented-control";
 import { AlertIcon, ArrowLeftIcon, CheckIcon, WandIcon, XIcon } from "./icons";
-import { EASE, SPRING, enter, prefersReduced, usePresence } from "./motion";
+import { EASE, SPRING, enter, usePresence } from "./motion";
 import { checkCell, type CellIssue, type ImportTarget, type ParsedFile } from "./model";
 import { Roll } from "./roll";
 import styles from "./import-wizard.module.css";
@@ -101,9 +102,9 @@ export function ReviewStep({ values, mapping, targets, skipped, noun, onEdit, on
         setLinger(new Set());
         return;
       }
-      const stagger = prefersReduced() ? 0 : STAGGER_MS;
+      const stagger = prefersReducedMotion() ? 0 : STAGGER_MS;
       rows.forEach((r, k) => later(k * stagger, () => setGone((g) => new Set(g).add(r))));
-      later((rows.length - 1) * stagger + (prefersReduced() ? 0 : EXIT_MS), () => {
+      later((rows.length - 1) * stagger + (prefersReducedMotion() ? 0 : EXIT_MS), () => {
         setLinger((l) => new Set([...l].filter((r) => !rows.includes(r))));
         setGone((g) => new Set([...g].filter((r) => !rows.includes(r))));
       });
@@ -113,7 +114,7 @@ export function ReviewStep({ values, mapping, targets, skipped, noun, onEdit, on
   const skip = (r: number) => {
     onSkip(r);
     setGone((g) => new Set(g).add(r));
-    later(prefersReduced() ? 0 : EXIT_MS, () => {
+    later(prefersReducedMotion() ? 0 : EXIT_MS, () => {
       setGone((g) => {
         const next = new Set(g);
         next.delete(r);
@@ -124,7 +125,7 @@ export function ReviewStep({ values, mapping, targets, skipped, noun, onEdit, on
 
   const fixAll = () => {
     if (fixing) return;
-    const step = prefersReduced() ? 0 : FIX_EVERY;
+    const step = prefersReducedMotion() ? 0 : FIX_EVERY;
     setFixing(true);
     later(fixable.length * step, () => setFixing(false));
     fixable.forEach(({ row, col, fix }, k) =>
@@ -345,7 +346,7 @@ function useRowMotion(tbody: RefObject<HTMLTableSectionElement | null>, gone: Re
       const top = tr.offsetTop;
       next.set(key, top);
       if (gone.has(Number(key))) {
-        if (!exiting.current.has(key) && !prefersReduced()) {
+        if (!exiting.current.has(key) && !prefersReducedMotion()) {
           exiting.current.add(key);
           tr.animate([{ transform: "translateX(24px)", opacity: 0 }], { duration: EXIT_MS, easing: "cubic-bezier(0.33, 1, 0.68, 1)", fill: "forwards" });
         }
@@ -361,7 +362,7 @@ function useRowMotion(tbody: RefObject<HTMLTableSectionElement | null>, gone: Re
       const dy = before - top + shift;
       if (Math.abs(dy) < 0.5) continue;
       for (const a of tr.getAnimations()) a.cancel();
-      if (!prefersReduced()) tr.animate([{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: "none" }], { duration: 440, easing: SPRING });
+      if (!prefersReducedMotion()) tr.animate([{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: "none" }], { duration: 440, easing: SPRING });
     }
     for (const key of exiting.current) if (!next.has(key)) exiting.current.delete(key);
     tops.current = next;

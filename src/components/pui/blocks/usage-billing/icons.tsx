@@ -1,84 +1,41 @@
-import type { ReactNode, SVGProps } from "react";
+import { StrokeIcon, type IconProps } from "../../lib/icons";
 
-/** Lucide-style stroke icons, drawn inline at the size each slot uses. */
-function Stroke({ size, children, ...rest }: { size: number; children: ReactNode } & SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...rest}
-    >
-      {children}
-    </svg>
-  );
-}
-
-type IconProps = { size?: number } & Omit<SVGProps<SVGSVGElement>, "children">;
-
-export const AlertIcon = ({ size = 14, ...rest }: IconProps) => (
-  <Stroke size={size} {...rest}>
-    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
-    <path d="M12 9v4" />
-    <path d="M12 17h.01" />
-  </Stroke>
-);
-
-export const CheckIcon = ({ size = 14, ...rest }: IconProps) => (
-  <Stroke size={size} {...rest}>
-    <path d="M20 6 9 17l-5-5" />
-  </Stroke>
-);
+/* Lucide-style stroke icons, drawn inline at the size each slot uses. Check, alert and download come from lib/icons. */
 
 export const MailIcon = ({ size = 14, ...rest }: IconProps) => (
-  <Stroke size={size} {...rest}>
+  <StrokeIcon size={size} {...rest}>
     <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
     <rect x="2" y="4" width="20" height="16" rx="2" />
-  </Stroke>
+  </StrokeIcon>
 );
 
 export const CloseIcon = ({ size = 14, ...rest }: IconProps) => (
-  <Stroke size={size} {...rest}>
+  <StrokeIcon size={size} {...rest}>
     <path d="M18 6 6 18" />
     <path d="m6 6 12 12" />
-  </Stroke>
+  </StrokeIcon>
 );
 
 export const PlusIcon = ({ size = 14, ...rest }: IconProps) => (
-  <Stroke size={size} {...rest}>
+  <StrokeIcon size={size} {...rest}>
     <path d="M5 12h14" />
     <path d="M12 5v14" />
-  </Stroke>
+  </StrokeIcon>
 );
 
 export const CardIcon = ({ size = 13, ...rest }: IconProps) => (
-  <Stroke size={size} {...rest}>
+  <StrokeIcon size={size} {...rest}>
     <rect width="20" height="14" x="2" y="5" rx="2" />
     <line x1="2" x2="22" y1="10" y2="10" />
     <path d="M6 14h2" />
-  </Stroke>
-);
-
-export const DownloadIcon = ({ size = 15, ...rest }: IconProps) => (
-  <Stroke size={size} {...rest}>
-    <path d="M12 15V3" />
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-    <path d="m7 10 5 5 5-5" />
-  </Stroke>
+  </StrokeIcon>
 );
 
 export const ArrowRightIcon = ({ size = 13, ...rest }: IconProps) => (
-  <Stroke size={size} {...rest}>
+  <StrokeIcon size={size} {...rest}>
     <path d="M5 12h14" />
     <path d="m12 5 7 7-7 7" />
-  </Stroke>
+  </StrokeIcon>
 );
 
 /** Slack's four-colour mark; the off state greys it in CSS. */

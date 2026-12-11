@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { Badge } from "../../badge/badge";
 import { Button } from "../../button/button";
+import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
+import { Spring, Ticker } from "../../lib/spring";
+import { useControllable } from "../../lib/use-controllable";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { SearchField } from "../../search-field/search-field";
+import { Tooltip } from "../../tooltip/tooltip";
 import { Avatar } from "./avatar";
 import { Icon, PanelIcon } from "./icons";
 import type { SidebarPerson } from "./model";
-import { Spring, Ticker, useReducedMotion } from "./motion";
-import { useControllable, useFoldShortcut, useHeightToggle } from "./shared";
+import { useFoldShortcut, useHeightToggle } from "./shared";
 import { Swap, TextSwap } from "./swap";
-import { Tip } from "./tip";
+import { OMEGA } from "./motion";
 import s from "./docs-sidebar.module.css";
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -171,7 +174,7 @@ export function DocsSidebar({
 
   const width = useRef<{ spring: Spring; ticker: Ticker } | null>(null);
   if (!width.current) {
-    const spring = new Spring(defaultCollapsed ? 0 : 1, 0.0005);
+    const spring = new Spring(defaultCollapsed ? 0 : 1, { omega: OMEGA, eps: 0.0005 });
     const ticker = new Ticker((dt) => {
       spring.step(dt);
       sidebar.current?.style.setProperty("--open", String(Math.round(spring.x * 10000) / 10000));
@@ -335,7 +338,7 @@ export function DocsSidebar({
                     }}
                   />
                 </div>
-                <Tip label={collapsed ? "Expand sidebar" : "Collapse sidebar"} enabled={collapsed}>
+                <Tooltip content={collapsed ? "Expand sidebar" : "Collapse sidebar"} disabled={!collapsed} side="right">
                   <button
                     type="button"
                     className={s.railToggle}
@@ -346,7 +349,7 @@ export function DocsSidebar({
                   >
                     <PanelIcon folded={collapsed} />
                   </button>
-                </Tip>
+                </Tooltip>
               </div>
               <Tree
                 id={`${ids}-tree`}
@@ -700,7 +703,7 @@ function Group({ id, group, title, icon, expanded, lit, rail, reduced, onToggle,
   useHeightToggle(body, expanded, reduced, 420, (open) => !open && setMounted(false));
   return (
     <div className={s.groupInner} data-group-wrap="">
-      <Tip label={title} enabled={rail}>
+      <Tooltip content={title} disabled={!rail} side="right">
         <button
           type="button"
           className={s.groupButton}
@@ -723,7 +726,7 @@ function Group({ id, group, title, icon, expanded, lit, rail, reduced, onToggle,
           )}
           <Icon name="chevron-right" size={14} className={s.chevron} />
         </button>
-      </Tip>
+      </Tooltip>
       <div ref={body}>
         {mounted && (
           <ul className={s.pages} id={id}>
@@ -814,78 +817,29 @@ function Outline({ ids, page, sections, active, reduced, onJump }: OutlineProps)
   );
 }
 
-/** The version switcher: a small menu of builds with the current one checked. */
+/** The version switcher: pui's menu of builds with the current one checked. */
 function VersionMenu({ versions, version, reduced, onSelect }: { versions: string[]; version: string; reduced: boolean; onSelect: (v: string) => void }) {
-  const id = useId();
-  const button = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [scheme, setScheme] = useState<string>();
-  useLayoutEffect(() => {
-    const m = menu.current;
-    const b = button.current;
-    if (!open || !m || !b) return;
-    setScheme(getComputedStyle(b).colorScheme);
-    const r = b.getBoundingClientRect();
-    m.style.left = `${Math.round(r.right - m.offsetWidth)}px`;
-    m.style.top = `${Math.round(r.bottom + 6)}px`;
-    m.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
-    if (!reduced) m.animate([{ opacity: 0, transform: "translateY(-4px) scale(0.97)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: EASE });
-  }, [open, reduced]);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node) && !button.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
-  const close = () => {
-    setOpen(false);
-    button.current?.focus();
-  };
-  const onKey = (e: ReactKeyboardEvent) => {
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];
-    const at = items.indexOf(document.activeElement as HTMLElement);
-    if (e.key === "ArrowDown") items[(at + 1) % items.length]?.focus();
-    else if (e.key === "ArrowUp") items[at <= 0 ? items.length - 1 : at - 1]?.focus();
-    else if (e.key === "Escape") close();
-    else if (e.key === "Tab") setOpen(false);
-    else if ((e.key === "Enter" || e.key === " ") && at >= 0) items[at].click();
-    else return;
-    if (e.key !== "Tab") e.preventDefault();
-  };
   return (
     <div role="group" aria-label="Documentation version">
-      <button ref={button} type="button" className={s.versionTrigger} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}>
-        <span className={s.versionLabel}>
-          <TextSwap text={version} reduced={reduced} />
-        </span>
-        <Icon name="chevron-down" size={15} strokeWidth={1.8} className={s.versionChevron} />
-      </button>
-      {open &&
-        createPortal(
-          <div ref={menu} id={id} className={s.menu} role="menu" aria-label="Documentation version" tabIndex={-1} style={{ colorScheme: scheme }} onKeyDown={onKey}>
-            {versions.map((v) => (
-              <div
-                key={v}
-                role="menuitemradio"
-                aria-checked={v === version}
-                tabIndex={-1}
-                className={s.menuItem}
-                onPointerMove={(e) => e.currentTarget.focus()}
-                onClick={() => {
-                  close();
-                  if (v !== version) onSelect(v);
-                }}
-              >
-                <span>{v}</span>
-                {v === version && <Icon name="check" />}
-              </div>
-            ))}
-          </div>,
-          document.body,
-        )}
+      <DropdownMenu
+        trigger={
+          <button type="button" className={s.versionTrigger}>
+            <span className={s.versionLabel}>
+              <TextSwap text={version} reduced={reduced} />
+            </span>
+            <Icon name="chevron-down" size={15} strokeWidth={1.8} className={s.versionChevron} />
+          </button>
+        }
+        items={[
+          {
+            type: "radio",
+            label: "Documentation version",
+            value: version,
+            onValueChange: onSelect,
+            options: versions.map((v) => ({ value: v, label: v })),
+          },
+        ]}
+      />
     </div>
   );
 }

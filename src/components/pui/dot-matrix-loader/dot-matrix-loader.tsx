@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { createEngine, DOT_COUNT, dotOpacity, dotRadius, type Engine, type LoaderState, type Variant } from "./dot-matrix-engine";
 import styles from "./dot-matrix-loader.module.css";
 
@@ -25,20 +26,6 @@ export interface DotMatrixLoaderProps {
   decorative?: boolean;
   className?: string;
   style?: CSSProperties;
-}
-
-const REDUCE = "(prefers-reduced-motion: reduce)";
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia(REDUCE).matches);
-  useEffect(() => {
-    const query = matchMedia(REDUCE);
-    const sync = () => setReduced(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  return reduced;
 }
 
 /** Dot centres in the 70 unit viewBox: a 7 by 7 grid on a 10 unit pitch. */

@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   blinkAt,
   composeFrame,
@@ -18,7 +19,6 @@ import {
   type GhostStatus,
   type Pose,
 } from "./ghost-model";
-import { useReducedMotion } from "./motion";
 import styles from "./ghost-mascot.module.css";
 
 export type { GhostStatus };

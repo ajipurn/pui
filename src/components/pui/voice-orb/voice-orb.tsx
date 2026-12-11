@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { Spring } from "../lib/spring";
+import { prefersReducedMotion } from "../lib/use-reduced-motion";
 import { readColors } from "./colors";
 import { MicIcon, MicOffIcon, PhoneOffIcon } from "./icons";
-import { ENTER, EXIT, LAYOUT, Spring, WIDTH_OMEGA, WORD, reducedMotion, springEasing } from "./motion";
+import { ENTER, EXIT, LAYOUT, WIDTH_OMEGA, WORD, springEasing } from "./motion";
 import type { MotionValue } from "./motion-value";
 import { OrbModel, modeOf, speechEnvelope, stillFrame, type VoiceOrbState } from "./orb-model";
 import { createCanvasRenderer, createGlRenderer } from "./orb-renderer";
@@ -151,7 +153,7 @@ function Word({ word, appear }: { word: string; appear: boolean }) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!appear || !el) return;
-    if (reducedMotion()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+    if (prefersReducedMotion()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
     else
       el.animate([{ opacity: 0, filter: "blur(4px)", transform: "translateY(3px)" }, { opacity: 1, filter: "blur(0px)", transform: "none" }], {
         duration: WORD.duration,
@@ -182,14 +184,14 @@ function Line({ speaker, text, appear, exiting, onExited }: LineProps) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!appear || !el) return;
-    if (reducedMotion()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+    if (prefersReducedMotion()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
     else el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: ENTER.duration, easing: ENTER.easing });
   }, []);
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!exiting || !el) return;
-    const to = reducedMotion() ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", transform: "translateY(-10px)" };
+    const to = prefersReducedMotion() ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", transform: "translateY(-10px)" };
     const anim = el.animate([{ opacity: 1, filter: "blur(0px)", transform: "none" }, to], { duration: 130, easing: EXIT.easing, fill: "forwards" });
     anim.onfinish = () => exited.current?.();
     return () => anim.cancel();
@@ -202,7 +204,7 @@ function Line({ speaker, text, appear, exiting, onExited }: LineProps) {
     const now = el.offsetTop;
     const prev = top.current;
     top.current = now;
-    if (prev === null || prev === now || reducedMotion()) return;
+    if (prev === null || prev === now || prefersReducedMotion()) return;
     el.animate([{ transform: `translateY(${prev - now}px)` }, { transform: "translateY(0)" }], { duration: LAYOUT.duration, easing: LAYOUT.easing, composite: "add" });
   });
 
@@ -281,7 +283,7 @@ function Panel({ className, appear, exiting, onExited, panelRef, children }: Pan
   useLayoutEffect(() => {
     const el = ref.current;
     if (!appear || !el) return;
-    if (reducedMotion()) {
+    if (prefersReducedMotion()) {
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
       return;
     }
@@ -292,7 +294,7 @@ function Panel({ className, appear, exiting, onExited, panelRef, children }: Pan
   useLayoutEffect(() => {
     const el = ref.current;
     if (!exiting || !el) return;
-    const to = reducedMotion() ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", transform: "scale(0.92)" };
+    const to = prefersReducedMotion() ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", transform: "scale(0.92)" };
     const anim = el.animate([{ opacity: 1, filter: "blur(0px)", transform: "none" }, to], { duration: 105, easing: EXIT.easing, fill: "forwards" });
     anim.onfinish = () => exited.current?.();
     return () => anim.cancel();
@@ -321,7 +323,7 @@ function MuteGlyph({ muted }: { muted: boolean }) {
       first.current = false;
       return;
     }
-    if (reducedMotion()) return;
+    if (prefersReducedMotion()) return;
     ref.current?.animate([{ opacity: 0, transform: "scale(0.7)", filter: "blur(2px)" }, { opacity: 1, transform: "none", filter: "blur(0px)" }], { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
   }, [muted]);
   return (
@@ -354,20 +356,20 @@ export function VoiceControls({ active, muted = false, elapsed = 0, onStart, onM
     // Computed width keeps subpixels and ignores the panel's own enter scale.
     const target = parseFloat(getComputedStyle(panel).width);
     const spring = width.current;
-    if (!spring || reducedMotion()) {
-      width.current = new Spring(target, WIDTH_OMEGA);
+    if (!spring || prefersReducedMotion()) {
+      width.current = new Spring(target, { omega: WIDTH_OMEGA, eps: 0.01, restSpeed: 0.01 });
       root.style.width = `${target}px`;
       return;
     }
     let frame = 0;
     let last = 0;
+    spring.target = target;
     const tick = (now: number) => {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      const done = spring.step(target, dt);
-      if (done) spring.x = target;
+      spring.step(dt);
       root.style.width = `${spring.x}px`;
-      if (!done) frame = requestAnimationFrame(tick);
+      if (!spring.resting) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);

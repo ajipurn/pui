@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { GAP, HEIGHT, LiquidEngine, PAD, SLOT, type LabelMode } from "./engine";
-import { MORPH_EASING, useReducedMotion } from "./motion";
+import { MORPH_EASING } from "./motion";
 import styles from "./liquid-tab-bar.module.css";
 
 export type { LabelMode } from "./engine";
@@ -35,12 +36,16 @@ export const liquidPanelId = (id: string, value: string) => `${id}-panel-${value
 
 const BAR_VARS = { "--liquid-pad": `${PAD}px`, "--liquid-gap": `${GAP}px`, "--liquid-height": `${HEIGHT}px`, "--liquid-slot": `${SLOT}px` } as CSSProperties;
 
+/** pui: counts above this show as "99+"; the tab's accessible name keeps the full count. */
+const BADGE_MAX = 99;
+
 /** Each digit of the count on a column of 0–9 that rolls to its place. */
 function Badge({ count, inverted }: { count: number; inverted?: boolean }) {
+  const capped = count > BADGE_MAX;
   return (
     <span className={styles.badgeAnchor}>
-      <span className={styles.badge} data-inverted={inverted || undefined} aria-hidden="true">
-        {[...String(count)].map((digit, k) => (
+      <span className={styles.badge} data-inverted={inverted || undefined} data-capped={capped || undefined} aria-hidden="true">
+        {[...String(capped ? BADGE_MAX : count)].map((digit, k) => (
           <span key={k} className={styles.digit}>
             <span className={styles.column} style={{ transform: `translateY(-${+digit * 10}%)`, transitionTimingFunction: MORPH_EASING }}>
               {"0123456789".split("").map((d) => (
@@ -49,6 +54,7 @@ function Badge({ count, inverted }: { count: number; inverted?: boolean }) {
             </span>
           </span>
         ))}
+        {capped && <span className={styles.plus}>+</span>}
       </span>
     </span>
   );

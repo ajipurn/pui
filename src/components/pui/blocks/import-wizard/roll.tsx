@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SPRING, prefersReduced } from "./motion";
+import { prefersReducedMotion } from "../../lib/use-reduced-motion";
+import { SPRING } from "./motion";
 import styles from "./import-wizard.module.css";
 
 const STRIP = Array.from({ length: 10 }, (_, d) => d);
@@ -9,7 +10,7 @@ function Digit({ digit, enter }: { digit: number; enter: boolean }) {
   const el = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const node = el.current;
-    if (!enter || !node || prefersReduced()) return;
+    if (!enter || !node || prefersReducedMotion()) return;
     const w = node.offsetWidth;
     const a = node.animate([{ width: "0px", opacity: 0 }, { width: `${w}px`, opacity: 1 }], { duration: 440, easing: SPRING });
     return () => a.cancel();

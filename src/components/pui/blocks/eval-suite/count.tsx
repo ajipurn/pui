@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { Spring, Ticker, useReducedMotion } from "./motion";
+import { Spring, Ticker } from "../../lib/spring";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import styles from "./eval-suite.module.css";
 
 interface CountProps {
@@ -20,7 +21,7 @@ export function Count({ value, format, run, step = 0.01 }: CountProps) {
   const reduced = useReducedMotion();
   const state = useRef<{ spring: Spring; ticker: Ticker; run: string } | null>(null);
   if (!state.current) {
-    const spring = new Spring(value, 14, step / 2);
+    const spring = new Spring(value, { omega: 14, eps: step / 2 });
     const ticker = new Ticker((dt) => {
       spring.step(dt);
       if (text.current) text.current.textContent = format(spring.x);

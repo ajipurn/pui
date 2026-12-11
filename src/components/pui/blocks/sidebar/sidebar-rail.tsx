@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Spring, Ticker } from "../../lib/spring";
+import { useControllable } from "../../lib/use-controllable";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
+import { Tooltip } from "../../tooltip/tooltip";
 import { Avatar } from "./avatar";
 import { Icon, PanelIcon } from "./icons";
 import type { SidebarPerson, SidebarUser } from "./model";
-import { Spring, Ticker, useReducedMotion } from "./motion";
 import { TextSwap } from "./swap";
-import { Tip } from "./tip";
-import { useControllable, useFoldShortcut, useHeightToggle } from "./shared";
+import { useFoldShortcut, useHeightToggle } from "./shared";
+import { OMEGA } from "./motion";
 import s from "./sidebar-rail.module.css";
 
 /** A destination in the nav. */
@@ -123,7 +126,7 @@ export function SidebarRail({
   // Width rides one spring; the lists never re-render while it moves.
   const width = useRef<{ spring: Spring; ticker: Ticker } | null>(null);
   if (!width.current) {
-    const spring = new Spring(FULL, 0.05);
+    const spring = new Spring(FULL, { omega: OMEGA, eps: 0.05 });
     const ticker = new Ticker((dt) => {
       spring.step(dt);
       writeWidth(spring.x);
@@ -455,7 +458,7 @@ interface NavButtonProps {
 function NavButton({ label, icon, count, current, lit, nested, rail, where, expanded, controls, onClick }: NavButtonProps) {
   const highlighted = current || lit;
   return (
-    <Tip label={label} enabled={rail}>
+    <Tooltip content={label} disabled={!rail} side="right">
       <button
         type="button"
         className={`${s.item}${nested ? ` ${s.nested}` : ""}${highlighted ? ` ${s.lit}` : ""}`}
@@ -488,7 +491,7 @@ function NavButton({ label, icon, count, current, lit, nested, rail, where, expa
           </span>
         )}
       </button>
-    </Tip>
+    </Tooltip>
   );
 }
 

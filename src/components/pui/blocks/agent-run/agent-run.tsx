@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../../button/button";
+import { TextShimmer } from "../../lib/text-shimmer";
 import { Tooltip } from "../../tooltip/tooltip";
 import { Icon, type IconName } from "./icons";
 import { useCollapse } from "./motion";
@@ -7,7 +8,6 @@ import { Result, type PrState } from "./result";
 import { Reveal } from "./reveal";
 import { StepRow } from "./step-row";
 import { Swap } from "./swap";
-import { TextShimmer } from "./text-shimmer";
 import type { AgentRunModel, AgentRunState, ProposedChange, PullRequest, RunResult, RunStatus, RunStep } from "./types";
 import styles from "./agent-run.module.css";
 

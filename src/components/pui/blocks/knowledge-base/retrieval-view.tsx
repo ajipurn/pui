@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "../../button/button";
+import { Spring, Ticker } from "../../lib/spring";
 import { SearchField } from "../../search-field/search-field";
 import { Switch } from "../../switch/switch";
-import { CopyButton, Swap, TextShimmer } from "./bits";
+import { CopyButton, Swap, WorkingLabel } from "./bits";
 import { highlight, queryTerms } from "./highlight";
 import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon, KindIcon, SearchIcon } from "./icons";
 import type { RetrievalSettings, RetrievedChunk, SourceKind } from "./model";
-import { SNAPPY, Spring, Ticker, slideHeight, springTo } from "./motion";
+import { SNAPPY, slideHeight, springTo } from "./motion";
 import s from "./knowledge-base.module.css";
 
 export interface SourceInfo {
@@ -365,7 +366,7 @@ function ResultList({ rows, busy, render, reduced }: { rows: Row[]; busy: boolea
       if (prev === undefined || prev === top || reduced) continue;
       let m = springs.current.get(id);
       if (!m) {
-        const spring = new Spring(0, MOVE_OMEGA, 0.3);
+        const spring = new Spring(0, { omega: MOVE_OMEGA, eps: 0.3 });
         const ticker = new Ticker((dt) => {
           spring.step(dt);
           const el = ul.querySelector<HTMLElement>(`:scope > [data-id="${CSS.escape(id)}"]`);
@@ -479,8 +480,8 @@ export function RetrievalView({ retrieval, settings, onRerankChange, suggestions
 
   const dot = <span className={s.dot} aria-hidden="true" />;
   const [barKey, barNode]: [string, ReactNode] = (() => {
-    if (status.kind === "searching") return ["searching", <TextShimmer>{`Searching ${searchableChunks} chunks`}</TextShimmer>];
-    if (done && reranking) return ["reranking", <TextShimmer>{`Reranking ${done.candidates.length} candidates`}</TextShimmer>];
+    if (status.kind === "searching") return ["searching", <WorkingLabel>{`Searching ${searchableChunks} chunks`}</WorkingLabel>];
+    if (done && reranking) return ["reranking", <WorkingLabel>{`Reranking ${done.candidates.length} candidates`}</WorkingLabel>];
     if (done && stale)
       return [
         "stale",
@@ -515,8 +516,8 @@ export function RetrievalView({ retrieval, settings, onRerankChange, suggestions
   return (
     <>
       <form className={s.query} role="search" onSubmit={submit}>
-        <div className={s.queryField}>
         <SearchField
+          rootClassName={s.queryField}
           label="Test query"
           hideLabel
           size="sm"
@@ -533,7 +534,6 @@ export function RetrievalView({ retrieval, settings, onRerankChange, suggestions
             }
           }}
         />
-        </div>
         <Button type="submit" size="sm" variant="primary" disabled={!query.trim()}>
           Search
         </Button>

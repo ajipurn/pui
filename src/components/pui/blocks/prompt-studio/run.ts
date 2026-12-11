@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { Ticker } from "../../lib/spring";
 import type { PromptRunHandler, PromptRunRequest, PromptRunResult, PromptRunStats, PromptRunText } from "./model";
-import { Ticker } from "./motion";
 import styles from "./prompt-studio.module.css";
 
 export type RunStatus = "thinking" | "streaming" | "done" | "stopped" | "error";

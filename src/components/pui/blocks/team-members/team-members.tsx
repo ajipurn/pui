@@ -1,9 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../button/button";
+import { AnimatedCounter } from "../../lib/animated-counter";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { SearchField } from "../../search-field/search-field";
-import { AnimatedCounter } from "./animated-counter";
 import { InviteForm } from "./invite-form";
-import { SPRING, useReducedMotion } from "./motion";
+import { SPRING } from "./motion";
 import { failure, roleLabel, text, type Invite, type Member, type RoleOption } from "./model";
 import { useMounted, usePresence } from "./presence";
 import { EmptyRow, MemberRow, PendingRow, launchFlight, type Flight } from "./rows";

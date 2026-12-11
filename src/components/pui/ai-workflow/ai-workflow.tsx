@@ -1,10 +1,11 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, IconButton } from "../button/button";
+import { prefersReducedMotion } from "../lib/use-reduced-motion";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import { AddMenu } from "./add-menu";
 import { APP_MARKS, Check, CircleAlert, Play, RotateCcw, Spinner, Square, X } from "./marks";
 import type { RunStatus, StepKind, StepRun, StepStatus, WorkflowApp, WorkflowCatalogItem, WorkflowOutput, WorkflowRun, WorkflowStep } from "./model";
-import { Fold, Stream, Swap, cx, prefersReducedMotion } from "./motion";
+import { Fold, Stream, Swap, cx } from "./motion";
 import styles from "./ai-workflow.module.css";
 
 export type {

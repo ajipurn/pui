@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { IconButton } from "../../button/button";
-import { money, shortDate } from "./billing-math";
-import { CardIcon, CheckIcon, DownloadIcon } from "./icons";
+import { CheckIcon, DownloadIcon } from "../../lib/icons";
+import { formatMoney } from "../../lib/money";
+import { shortDate } from "./billing-math";
+import { CardIcon } from "./icons";
 import type { Invoice, InvoiceStatus, PaymentMethod } from "./model";
 import styles from "./usage-billing.module.css";
 
@@ -65,7 +67,7 @@ export function InvoiceTable({ invoices, payment, currency, onDownload }: Invoic
               </td>
               <td className={styles.issued}>{shortDate(inv.issued)}</td>
               <td className={styles.num}>
-                {money(inv.amount, currency)}
+                {formatMoney(inv.amount, currency, 2)}
                 <span className={`${styles.status} ${styles.statusInline}`} data-status={inv.status} aria-hidden="true">
                   {STATUS[inv.status]}
                 </span>
@@ -122,7 +124,7 @@ function DownloadButton({ invoice, onDownload }: { invoice: Invoice; onDownload:
       aria-label={state === "done" ? `${invoice.number} downloaded` : `Download ${invoice.number} as PDF`}
       onClick={start}
     >
-      {state === "done" ? <CheckIcon size={15} /> : <DownloadIcon />}
+      {state === "done" ? <CheckIcon size={15} /> : <DownloadIcon size={15} />}
     </IconButton>
   );
 }

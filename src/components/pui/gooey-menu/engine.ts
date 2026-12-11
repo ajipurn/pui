@@ -1,4 +1,5 @@
-import { CLOSE, OPEN, PRESS, REST, Spring, TURN, Ticker } from "./motion";
+import { Spring, Ticker, type SpringConfig } from "../lib/spring";
+import { CLOSE, OPEN, PRESS, REST, TURN } from "./motion";
 
 export type Direction = "up" | "down" | "left" | "right";
 
@@ -19,6 +20,12 @@ export interface GooeyParts {
   icon: HTMLElement;
 }
 
+/** Sends a spring to `target` on `config`, keeping where it is and how fast it moves. */
+function aim(spring: Spring, target: number, config: SpringConfig) {
+  spring.target = target;
+  spring.tune(config);
+}
+
 const AXIS: Record<Direction, [string, number]> = { up: ["Y", -1], down: ["Y", 1], left: ["X", -1], right: ["X", 1] };
 
 /**
@@ -33,8 +40,8 @@ export class GooeyEngine {
   private travel: Spring[] = [];
   private grow: Spring[] = [];
   private swell: Spring[] = [];
-  private dip = new Spring(1, REST);
-  private turn = new Spring(0, TURN, 0.01);
+  private dip = new Spring(1, { ...REST, eps: 0.0005 });
+  private turn = new Spring(0, { ...TURN, eps: 0.01 });
   private queue: { at: number; run: () => void }[] = [];
   /** Springs started part-way through the current frame, with the time they started. */
   private late = new Map<Spring, number>();
@@ -49,9 +56,9 @@ export class GooeyEngine {
     if (!this.placed) this.open = open;
     this.placed = true;
     while (this.travel.length < offsets.length) {
-      this.travel.push(new Spring(open ? 1 : 0, OPEN));
-      this.grow.push(new Spring(open ? 1 : TUCKED, OPEN));
-      this.swell.push(new Spring(1, PRESS));
+      this.travel.push(new Spring(open ? 1 : 0, { ...OPEN, eps: 0.0005 }));
+      this.grow.push(new Spring(open ? 1 : TUCKED, { ...OPEN, eps: 0.0005 }));
+      this.swell.push(new Spring(1, { ...PRESS, eps: 0.0005 }));
     }
     this.travel.length = this.grow.length = this.swell.length = offsets.length;
     this.draw();
@@ -68,7 +75,7 @@ export class GooeyEngine {
     this.queue = [];
     const n = this.travel.length;
     const now = performance.now();
-    this.turn.set(open ? 45 : 0, TURN);
+    aim(this.turn, open ? 45 : 0, TURN);
     if (reduced) {
       this.turn.snap();
       this.travel.forEach((t, i) => {
@@ -83,8 +90,8 @@ export class GooeyEngine {
       this.queue.push({
         at,
         run: () => {
-          t.set(open ? 1 : 0, open ? OPEN : CLOSE);
-          this.grow[i].set(open ? 1 : TUCKED, open ? OPEN : CLOSE);
+          aim(t, open ? 1 : 0, open ? OPEN : CLOSE);
+          aim(this.grow[i], open ? 1 : TUCKED, open ? OPEN : CLOSE);
           this.late.set(t, at);
           this.late.set(this.grow[i], at);
         },
@@ -99,12 +106,12 @@ export class GooeyEngine {
   setSwell(i: number, state: "rest" | "swell" | "dip") {
     const s = this.swell[i];
     if (!s) return;
-    s.set(state === "swell" ? SWELL : state === "dip" ? DIP : 1, state === "rest" ? REST : PRESS);
+    aim(s, state === "swell" ? SWELL : state === "dip" ? DIP : 1, state === "rest" ? REST : PRESS);
     this.ticker.kick();
   }
 
   setTriggerDip(pressed: boolean) {
-    this.dip.set(pressed ? TRIGGER_DIP : 1, pressed ? PRESS : REST);
+    aim(this.dip, pressed ? TRIGGER_DIP : 1, pressed ? PRESS : REST);
     this.ticker.kick();
   }
 

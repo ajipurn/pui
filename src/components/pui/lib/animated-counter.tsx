@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Spring, Ticker } from "./motion";
+import { Spring, Ticker, type SpringConfig } from "./spring";
+import { useReducedMotion } from "./use-reduced-motion";
 import styles from "./animated-counter.module.css";
 
 /** One place in the number: a digit column keyed by its place, or a fixed symbol. */
@@ -73,22 +74,44 @@ function merge(from: string, to: string): Column[] {
 
 const mod10 = (n: number) => String(((n % 10) + 10) % 10);
 
+/** ω = 17.5 rad/s, critically damped: a roll settles in about 0.6 s without overshoot. */
+const ROLL: SpringConfig = { omega: 17.5 };
+
+export interface AnimatedCounterProps {
+  /** The number as shown, such as "$4,642.07", "12%" or "3 pts". */
+  value: string;
+  /** Shown on first paint, rolling to `value` on mount. */
+  initial?: string;
+  /** Swap at once instead of rolling. Defaults to the viewer's reduced-motion preference. */
+  reduced?: boolean;
+  /** The spring the digits roll on. */
+  spring?: SpringConfig;
+  /** Blur, in px, of a digit halfway through its turn. */
+  blur?: number;
+  /**
+   * "keep" shows every space ("3 pts" never wraps away from its number); "collapse" drops a symbol's leading space
+   * from view, so "100 GB" shows as "100GB" while the screen-reader copy still reads the space.
+   */
+  spaces?: "keep" | "collapse";
+}
+
 /**
- * A number whose digits roll like an odometer to the new value: each column turns through the
- * digits in between, upward when the value grows and downward when it shrinks, on a spring.
+ * A number whose digits roll like an odometer to the new value: each column turns through the digits in between,
+ * upward when the value grows and downward when it shrinks, on a spring.
  */
-export function AnimatedCounter({ value: text, initial, reduced }: { value: string; initial?: string; reduced: boolean }) {
-  // Spaces become no-break spaces so a suffix such as " pts" never wraps away from its number.
-  const value = text.replace(/ /g, "\u00a0");
-  // With `initial`, the first paint shows that value and the digits roll to `value` on mount.
-  const [from, setFrom] = useState(() => (reduced ? value : (initial ?? value).replace(/ /g, "\u00a0")));
+export function AnimatedCounter({ value: text, initial, reduced: reducedProp, spring = ROLL, blur = 2, spaces = "keep" }: AnimatedCounterProps) {
+  const prefersReduced = useReducedMotion();
+  const reduced = reducedProp ?? prefersReduced;
+  const visible = (t: string) => (spaces === "keep" ? t.replace(/ /g, "\u00a0") : t);
+  const value = visible(text);
+  const [from, setFrom] = useState(() => (reduced ? value : visible(initial ?? text)));
   const columns = merge(from, value);
   const els = useRef(new Map<string, HTMLSpanElement>());
   const draw = useRef<() => void>(() => {});
   const settle = useRef<() => void>(() => {});
   const anim = useRef<{ p: Spring; ticker: Ticker } | null>(null);
   if (!anim.current) {
-    const p = new Spring(1, 0.0005, 17.5);
+    const p = new Spring(1, { ...spring, eps: 0.0005 });
     const ticker = new Ticker((dt) => {
       p.step(dt);
       draw.current();
@@ -128,8 +151,10 @@ export function AnimatedCounter({ value: text, initial, reduced }: { value: stri
         a.style.cssText = b.style.cssText = "";
         continue;
       }
-      a.style.cssText = `transform: translateY(${-f}em); opacity: ${1 - f}; filter: blur(${(2 * f).toFixed(2)}px)`;
-      b.style.cssText = `transform: translateY(${1 - f}em); opacity: ${f}; filter: blur(${(2 * (1 - f)).toFixed(2)}px)`;
+      const blurOut = blur ? `; filter: blur(${(blur * f).toFixed(2)}px)` : "";
+      const blurIn = blur ? `; filter: blur(${(blur * (1 - f)).toFixed(2)}px)` : "";
+      a.style.cssText = `transform: translateY(${-f}em); opacity: ${1 - f}${blurOut}`;
+      b.style.cssText = `transform: translateY(${1 - f}em); opacity: ${f}${blurIn}`;
     }
   };
   // When the roll settles, the merged layout collapses to the new value.
@@ -158,7 +183,7 @@ export function AnimatedCounter({ value: text, initial, reduced }: { value: stri
   useLayoutEffect(() => () => anim.current?.ticker.stop(), []);
 
   return (
-    <span className={styles.counter}>
+    <span className={styles.counter} data-spaces={spaces}>
       <span className={styles.srOnly}>{value}</span>
       <span className={styles.value} aria-hidden="true">
         {columns.map((col) =>

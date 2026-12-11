@@ -1,14 +1,18 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../button/button";
+import { AnimatedCounter } from "../../lib/animated-counter";
+import { AlertTriangleIcon, CheckIcon } from "../../lib/icons";
+import { formatMoney } from "../../lib/money";
+import { useControllable } from "../../lib/use-controllable";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { TextMorph } from "../../text-morph/text-morph";
 import { AlertsEditor } from "./alerts";
-import { AnimatedCounter } from "./animated-counter";
-import { meterView, money, offerLead, offerPerks, pace, periodDate, spendModel } from "./billing-math";
-import { AlertIcon, CheckIcon, MailIcon, SlackIcon } from "./icons";
+import { meterView, offerLead, offerPerks, pace, periodDate, spendModel } from "./billing-math";
+import { MailIcon, SlackIcon } from "./icons";
 import { InvoiceTable } from "./invoices";
 import { MeterList } from "./meters";
 import type { BillingPeriod, Invoice, Meter, PaymentMethod, Plan, SpendAlert } from "./model";
-import { EASE, useReducedMotion } from "./motion";
+import { EASE } from "./motion";
 import { SpendChart } from "./spend-chart";
 import { UpgradeSheet } from "./upgrade-sheet";
 import styles from "./usage-billing.module.css";
@@ -54,16 +58,6 @@ type UpgradeOfferProps =
   | { upgrade?: null; onUpgrade?: undefined };
 
 export type UsageBillingProps = UsageBillingDataProps & UpgradeOfferProps;
-
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
-  const [own, setOwn] = useState(initial);
-  const current = value ?? own;
-  const set = (next: T) => {
-    if (value === undefined) setOwn(next);
-    onChange?.(next);
-  };
-  return [current, set] as const;
-}
 
 /** Every digit of a figure as zero, so the spend counter can roll up from it on mount. */
 const zeroed = (text: string) => text.replace(/\d/g, "0");
@@ -145,7 +139,7 @@ export function UsageBilling({
     offer.current?.animate([{ opacity: 0, filter: "blur(2px)" }, { opacity: 1, filter: "blur(0px)" }], { duration: reduced ? 160 : 320, easing: EASE });
   }, [offerId]);
 
-  const spent = money(model.spent, currency);
+  const spent = formatMoney(model.spent, currency, 2);
   const renews = periodDate(period, period.days + 1);
 
   return (
@@ -171,11 +165,11 @@ export function UsageBilling({
             <dl className={styles.substats}>
               <div>
                 <dt>Projected</dt>
-                <dd>{money(model.projected, currency)}</dd>
+                <dd>{formatMoney(model.projected, currency, 2)}</dd>
               </div>
               <div>
                 <dt>Budget</dt>
-                <dd>{money(budget, currency)}</dd>
+                <dd>{formatMoney(budget, currency, 2)}</dd>
               </div>
             </dl>
           </div>
@@ -192,7 +186,7 @@ export function UsageBilling({
               </span>
               <span className={styles.planPrice}>
                 <span>
-                  <TextMorph>{`${money(plan.price, currency, 0)} a month`}</TextMorph>
+                  <TextMorph>{`${formatMoney(plan.price, currency, 0)} a month`}</TextMorph>
                 </span>
               </span>
             </p>
@@ -294,7 +288,7 @@ function PaceLine({ tone, text, compact, reduced }: { tone: "ok" | "warning"; te
 
   return (
     <p className={styles.pace} data-tone={tone}>
-      {tone === "warning" && <AlertIcon />}
+      {tone === "warning" && <AlertTriangleIcon size={14} />}
       {compact ? (
         <span className={styles.paceText}>
           <span ref={plain}>{text}</span>
@@ -313,7 +307,7 @@ function Perks({ items }: { items: string[] }) {
     <ul className={styles.perks}>
       {items.map((p) => (
         <li key={p}>
-          <CheckIcon />
+          <CheckIcon size={14} />
           {p}
         </li>
       ))}

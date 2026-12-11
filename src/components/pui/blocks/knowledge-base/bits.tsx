@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Swap as Crossfade } from "../../lib/swap";
+import { TextShimmer } from "../../lib/text-shimmer";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { CheckIcon, CopyIcon } from "./icons";
-import { SMOOTH, slideHeight, springTo, useReducedMotion } from "./motion";
+import { SMOOTH, slideHeight, springTo } from "./motion";
 import styles from "./parts.module.css";
 
 /**
@@ -8,31 +11,15 @@ import styles from "./parts.module.css";
  * so a meta line or status never jumps. Reduced motion swaps at once.
  */
 export function Swap({ swapKey, children, className, itemClassName }: { swapKey: string; children: ReactNode; className?: string; itemClassName?: string }) {
-  const reduced = useReducedMotion();
-  const shown = useRef({ key: swapKey, node: children });
-  const [swap, setSwap] = useState<{ key: string; leaving: ReactNode | null; n: number }>({ key: swapKey, leaving: null, n: 0 });
-  let s = swap;
-  if (s.key !== swapKey) {
-    s = { key: swapKey, leaving: reduced ? null : shown.current.node, n: s.n + 1 };
-    setSwap(s);
-  }
-  shown.current = { key: swapKey, node: children };
   return (
-    <span className={className ? `${styles.swap} ${className}` : styles.swap}>
-      <span key={`in-${s.n}`} className={[styles.swapItem, s.n && !reduced ? styles.swapIn : "", itemClassName].filter(Boolean).join(" ")}>
-        {children}
-      </span>
-      {s.leaving !== null && (
-        <span
-          key={`out-${s.n}`}
-          className={[styles.swapItem, styles.swapOut, itemClassName].filter(Boolean).join(" ")}
-          aria-hidden="true"
-          onAnimationEnd={(e) => e.target === e.currentTarget && setSwap((cur) => (cur.n === s.n ? { ...cur, leaving: null } : cur))}
-        >
-          {s.leaving}
-        </span>
-      )}
-    </span>
+    <Crossfade
+      swapKey={swapKey}
+      className={className ? `${styles.swap} ${className}` : styles.swap}
+      itemClassName={itemClassName ? `${styles.swapItem} ${itemClassName}` : styles.swapItem}
+      order="enter-first"
+    >
+      {children}
+    </Crossfade>
   );
 }
 
@@ -68,60 +55,15 @@ export function Collapse({ open, className, children }: { open: boolean; classNa
   );
 }
 
-const SWEEP_MS = 1500;
-const PAUSE_MS = 500;
-const RAMP_MS = 300;
-/** A bell-shaped band 4.4em wide: [offset from the band's leading edge in em, share of the highlight]. */
-const BAND: [number, number][] = [
-  [-4.4, 0],
-  [-3.3, 50],
-  [-2.64, 90],
-  [-2.2, 100],
-  [-1.76, 90],
-  [-1.1, 50],
-  [0, 0],
-];
-
-function gradient(p: number, strength: number) {
-  const pct = (p * 100).toFixed(2);
-  const lead = p * 4.4;
-  const mix = (share: number) => `color-mix(in oklab, var(--ts-highlight) ${(share * strength).toFixed(1)}%, var(--ts-base))`;
-  const stops = BAND.map(([em, share]) => `${mix(share)} calc(${pct}% + ${(lead + em).toFixed(3)}em)`);
-  return `linear-gradient(90deg, var(--ts-base), ${stops.join(", ")}, var(--ts-base))`;
-}
-
 /**
- * A working label: a brighter band sweeps across the muted text while the work runs. The band fades in, and
- * stops when the label unmounts or motion is reduced.
+ * A working label: a brighter band sweeps across the muted text while the work runs, fading in over its first
+ * 300 ms. Reduced motion shows the label plain.
  */
-export function TextShimmer({ children }: { children: string }) {
-  const label = useRef<HTMLSpanElement>(null);
-  const reduced = useReducedMotion();
-
-  useEffect(() => {
-    const el = label.current;
-    if (!el || reduced) return;
-    let raf = 0;
-    const t0 = performance.now();
-    const frame = (now: number) => {
-      const t = now - t0;
-      const cycle = SWEEP_MS + PAUSE_MS;
-      const phase = t % cycle;
-      el.style.backgroundImage = gradient(phase > SWEEP_MS ? 0 : phase / SWEEP_MS, Math.min(1, t / RAMP_MS));
-      raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [reduced]);
-
+export function WorkingLabel({ children }: { children: string }) {
   return (
-    <span className={styles.shimmer} data-state={reduced ? "idle" : "active"} aria-busy="true">
-      <span className={styles.stage}>
-        <span ref={label} className={styles.shimmerLabel}>
-          {children}
-        </span>
-      </span>
-    </span>
+    <TextShimmer className={styles.shimmer} display="inline-block" sweep={1500} pause={500} delay={0} ramp={300}>
+      {children}
+    </TextShimmer>
   );
 }
 

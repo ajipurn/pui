@@ -828,11 +828,11 @@
   min-width: 0;
 }
 
-.swapIn {
+.swapItem[data-phase="enter"] {
   animation: aw-fade-in 0.16s var(--aw-ease);
 }
 
-.swapOut {
+.swapItem[data-phase="exit"] {
   animation: aw-fade-out 0.1s ease forwards;
   pointer-events: none;
 }

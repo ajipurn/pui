@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 /**
  * A small DOM motion engine: named numeric values per element, driven by springs or tweens on one shared
  * requestAnimationFrame loop. Every retarget starts from the current value and velocity, so motion is
@@ -226,20 +224,6 @@ export class Animator<K extends string> {
     this.render(this.values());
     return moving;
   }
-}
-
-const REDUCE = "(prefers-reduced-motion: reduce)";
-
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia(REDUCE).matches);
-  useEffect(() => {
-    const query = matchMedia(REDUCE);
-    const sync = () => setReduced(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  return reduced;
 }
 
 /** A blur filter value, with "blur(0px)" kept as the original writes it. */

@@ -1,4 +1,5 @@
-import { EASE_FADE, EASE_KICK, EASE_OUT, EASE_PRESS, Spring, Ticker, settle } from "./motion";
+import { ExactSpring, Ticker } from "../lib/spring";
+import { EASE_FADE, EASE_KICK, EASE_OUT, EASE_PRESS, settle } from "./motion";
 
 /**
  * Per-frame motion of the button, written straight to the DOM: the width spring, the label layers, the press
@@ -27,13 +28,13 @@ export const PRESS_SCALE = 0.96;
 const round = (v: number) => Math.round(v * 1000) / 1000;
 
 export class ButtonMotion {
-  private width = new Spring(0, 325, 36.5);
+  private width = new ExactSpring(0, { stiffness: 325, damping: 36.5 });
   private sized = false;
   private widthClock = 0;
   private layers = new Set<Layer>();
   private kick: number | null = null;
   private press = { from: 1, to: 1, start: 0, ms: 0, ease: EASE_OUT, value: 1, active: false };
-  private ticker = new Ticker((now) => this.frame(now));
+  private ticker = new Ticker((_, now) => this.frame(now));
 
   constructor(
     private readonly buttonRef: { current: HTMLButtonElement | null },
@@ -52,7 +53,7 @@ export class ButtonMotion {
       return;
     }
     if (px === this.width.target) return;
-    this.width.retarget(px);
+    this.width.set(px);
     this.widthClock = performance.now();
     this.wake();
   }

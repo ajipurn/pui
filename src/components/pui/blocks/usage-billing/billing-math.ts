@@ -1,21 +1,9 @@
+import { formatMoney } from "../../lib/money";
 import type { BillingPeriod, Meter, MeterUnit, Plan, SpendAlert } from "./model";
 
 type Tone = "ok" | "warning" | "critical";
 
 /* ---------- Formatting ---------- */
-
-const moneyFormats = new Map<string, Intl.NumberFormat>();
-
-/** "€1,184.80" with two decimals, or "€1,500" with none. */
-export function money(value: number, currency: string, decimals: 0 | 2 = 2) {
-  const key = `${currency}:${decimals}`;
-  let f = moneyFormats.get(key);
-  if (!f) {
-    f = new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-    moneyFormats.set(key, f);
-  }
-  return f.format(value);
-}
 
 /** The currency's symbol on its own, for the alert amount fields. */
 export function currencySymbol(currency: string) {
@@ -150,7 +138,7 @@ export function pace(model: SpendModel, period: BillingPeriod, alerts: SpendAler
     .map((a) => ({ a, day: dayReaching(model, period, a.amount) }))
     .find((x) => x.day !== null);
   if (!next) return { tone: "ok", text: "On pace to stay under every alert" };
-  return { tone: "warning", text: `On pace to reach your ${money(next.a.amount, currency, 0)} alert around ${periodDate(period, next.day!)}` };
+  return { tone: "warning", text: `On pace to reach your ${formatMoney(next.a.amount, currency, 0)} alert around ${periodDate(period, next.day!)}` };
 }
 
 /** What an alert row says next to its amount: when it fired, or its share of the budget. */

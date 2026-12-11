@@ -8,9 +8,10 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { ButtonMotion } from "./button-motion";
 import { Confetti, REACH } from "./confetti";
-import { Ticker, useReducedMotion } from "./motion";
+import { Ticker } from "../lib/spring";
 import "../lib/pui-foundation.css";
 import styles from "./celebrate-button.module.css";
 
@@ -193,7 +194,7 @@ export function CelebrateButton({
     }
     confetti.current.burst(particles, w, h, colors?.length ? colors : resolveColors(root), pendingBurst.current);
     pendingBurst.current = null;
-    ticker.current ??= new Ticker((now) => {
+    ticker.current ??= new Ticker((_, now) => {
       const c = canvasRef.current;
       const ctx = c?.getContext("2d");
       if (!c || !ctx) return false;

@@ -5,6 +5,7 @@
  * the floor dips the body, nods the lock and lights the keyhole. Every constant is fitted to per-frame traces of
  * the original.
  */
+import { Spring } from "../lib/spring";
 
 const DT = 1 / 240;
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -34,27 +35,8 @@ export const OPEN_LEAN = -7;
 /** The short leg lines up with its hole inside this swivel angle. */
 const ALIGN = 5;
 
-/** A mass-1 spring whose stiffness and damping can change with the phase of the motion. */
-class Spring {
-  v = 0;
-  constructor(
-    public x: number,
-    public target: number,
-    public k: number,
-    public c: number,
-  ) {}
-  tune(k: number, c: number) {
-    this.k = k;
-    this.c = c;
-  }
-  step(h: number) {
-    this.v += (-this.k * (this.x - this.target) - this.c * this.v) * h;
-    this.x += this.v * h;
-  }
-  get resting() {
-    return Math.abs(this.x - this.target) < 1e-3 && Math.abs(this.v) < 1e-2;
-  }
-}
+/** Every padlock spring rests within 0.001 of its target, moving slower than 0.01 a second. */
+const REST = { eps: 0.001, restSpeed: 0.01 };
 
 export interface Pointer {
   /** Pointer position across the pad, 0..1. */
@@ -80,20 +62,20 @@ export class PadlockEngine {
   /** While dragging: where the finger wants the shackle, in % of its box. */
   drag: number | null = null;
 
-  y = new Spring(OPEN_Y, OPEN_Y, 430, 15.8);
-  swivel = new Spring(OPEN_SWIVEL, OPEN_SWIVEL, 620, 34);
-  lean = new Spring(OPEN_LEAN, OPEN_LEAN, 217, 8.5);
-  dip = new Spring(0, 0, 560, 17);
-  squash = new Spring(0, 0, 900, 22);
-  nod = new Spring(0, 0, 129, 11);
-  tiltX = new Spring(0, 0, 143, 18.1);
-  tiltY = new Spring(0, 0, 143, 18.1);
-  press = new Spring(1, 1, 900, 60);
-  glow = new Spring(0, 0, 121, 22);
-  spill = new Spring(0, 0, 121, 22);
-  bloom = new Spring(0, 0, 121, 22);
-  sheenX = new Spring(63.636, 63.636, 77, 14.6);
-  sheenO = new Spring(0.42, 0.42, 36.4, 11.9);
+  y = new Spring(OPEN_Y, { stiffness: 430, damping: 15.8, ...REST });
+  swivel = new Spring(OPEN_SWIVEL, { stiffness: 620, damping: 34, ...REST });
+  lean = new Spring(OPEN_LEAN, { stiffness: 217, damping: 8.5, ...REST });
+  dip = new Spring(0, { stiffness: 560, damping: 17, ...REST });
+  squash = new Spring(0, { stiffness: 900, damping: 22, ...REST });
+  nod = new Spring(0, { stiffness: 129, damping: 11, ...REST });
+  tiltX = new Spring(0, { stiffness: 143, damping: 18.1, ...REST });
+  tiltY = new Spring(0, { stiffness: 143, damping: 18.1, ...REST });
+  press = new Spring(1, { stiffness: 900, damping: 60, ...REST });
+  glow = new Spring(0, { stiffness: 121, damping: 22, ...REST });
+  spill = new Spring(0, { stiffness: 121, damping: 22, ...REST });
+  bloom = new Spring(0, { stiffness: 121, damping: 22, ...REST });
+  sheenX = new Spring(63.636, { stiffness: 77, damping: 14.6, ...REST });
+  sheenO = new Spring(0.42, { stiffness: 36.4, damping: 11.9, ...REST });
 
   /** One drag asks for one change. */
   requested = false;
@@ -150,8 +132,8 @@ export class PadlockEngine {
     const now = this.time;
     if (locked) {
       this.landed = false;
-      this.swivel.tune(620, 34);
-      this.lean.tune(217, 8.5);
+      this.swivel.tune({ stiffness: 620, damping: 34 });
+      this.lean.tune({ stiffness: 217, damping: 8.5 });
       this.swivelAt = now;
       this.leanAt = now + 0.05;
     } else {
@@ -159,11 +141,11 @@ export class PadlockEngine {
       this.y.v = -295;
       this.dip.v += 12.5;
       this.squash.v += 0.6;
-      this.swivel.tune(206, 13.8);
-      this.lean.tune(127, 7.5);
+      this.swivel.tune({ stiffness: 206, damping: 13.8 });
+      this.lean.tune({ stiffness: 127, damping: 7.5 });
       this.swivelAt = now + 0.035;
       this.leanAt = now + 0.06;
-      for (const s of [this.glow, this.spill, this.bloom]) s.tune(121, 22);
+      for (const s of [this.glow, this.spill, this.bloom]) s.tune({ stiffness: 121, damping: 22 });
       this.igniteAt = -9;
     }
     this.sheenX.x = 247;
@@ -231,7 +213,7 @@ export class PadlockEngine {
     // spring, then the body, the collar and the floor.
     const aligned = Math.abs(this.swivel.x) < ALIGN;
     // Once the leg is in line, the latch pulls a locking shackle in harder than its spring alone.
-    this.y.tune(this.locked && aligned ? 900 : 430, 15.8);
+    this.y.tune({ stiffness: this.locked && aligned ? 900 : 430, damping: 15.8 });
     if (this.drag !== null) {
       this.y.x = open ? clamp(this.drag, COLLAR_Y, 0) : clamp(this.drag * 0.25, -2.5, 0);
       this.y.v = 0;
@@ -271,9 +253,9 @@ export class PadlockEngine {
     if (this.lit && !lit) this.sheenO.v -= 3.5;
     this.lit = lit;
     this.sheenO.target = lit ? 1 : 0.42;
-    this.sheenO.tune(lit ? 390 : 36.4, lit ? 70 : 11.9);
+    this.sheenO.tune({ stiffness: lit ? 390 : 36.4, damping: lit ? 70 : 11.9 });
     this.press.target = this.pressed || this.drag !== null ? 0.97 : 1;
-    this.press.tune(this.pressed ? 3025 : 900, this.pressed ? 110 : 60);
+    this.press.tune({ stiffness: this.pressed ? 3025 : 900, damping: this.pressed ? 110 : 60 });
 
     if (this.locked && this.landed) {
       const breath = Math.sin(1.4 * t);
@@ -300,9 +282,9 @@ export class PadlockEngine {
     Object.assign(this.glow, { x: 0.29, v: 0 });
     Object.assign(this.spill, { x: 0.313, v: 4.8 });
     Object.assign(this.bloom, { x: 0.5, v: 4.2 });
-    this.glow.tune(392, 51);
-    this.spill.tune(105, 11.7);
-    this.bloom.tune(64.7, 11.7);
+    this.glow.tune({ stiffness: 392, damping: 51 });
+    this.spill.tune({ stiffness: 105, damping: 11.7 });
+    this.bloom.tune({ stiffness: 64.7, damping: 11.7 });
     this.onSnap(true);
   }
 

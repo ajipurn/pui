@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { EASE, SPRING, SPRING_MS, enter, prefersReduced } from "./motion";
+import { prefersReducedMotion } from "../../lib/use-reduced-motion";
+import { EASE, SPRING, SPRING_MS, enter } from "./motion";
 import styles from "./import-wizard.module.css";
 
 const STEP = { duration: 520, easing: EASE };
@@ -38,7 +39,7 @@ export function StepViewport({ stepKey, dir, children }: { stepKey: string; dir:
       const from = v.getBoundingClientRect().height;
       resize.current?.cancel();
       v.style.height = `${h}px`;
-      if (!measured.current || prefersReduced() || Math.abs(from - h) < 1) {
+      if (!measured.current || prefersReducedMotion() || Math.abs(from - h) < 1) {
         measured.current = true;
         return;
       }
@@ -90,7 +91,7 @@ function Pane({
   useLayoutEffect(() => {
     const node = el.current;
     if (!leaving || !node) return;
-    if (prefersReduced()) {
+    if (prefersReducedMotion()) {
       onGone?.();
       return;
     }

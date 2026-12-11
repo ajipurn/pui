@@ -1,19 +1,23 @@
 .counter {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
 }
 
+/* The rolling glyphs are drawn for the eye only; the screen-reader copy beside them is what selects and copies. */
 .value {
   display: flex;
   align-items: flex-start;
-  white-space: nowrap;
   user-select: none;
 }
 
 .symbol {
   display: block;
   white-space: pre;
+}
+
+/* A symbol's leading space collapses: "100 GB" reads aloud with it and shows as "100GB". */
+.counter[data-spaces="collapse"] .symbol {
+  white-space: nowrap;
 }
 
 /* A digit column clips its rolling glyphs a little beyond the line box. */
@@ -43,6 +47,7 @@
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);

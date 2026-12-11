@@ -309,11 +309,11 @@
   min-width: 0;
 }
 
-.swapIn {
+.swapItem[data-phase="enter"] {
   animation: kbSwapIn 180ms var(--kb-ease) both;
 }
 
-.swapOut {
+.swapItem[data-phase="exit"] {
   position: absolute;
   top: 0;
   left: 0;
@@ -335,34 +335,9 @@
 }
 
 /* Working label */
+/* The muted copy keeps the light-mode grey in both themes, as the original does. */
 .shimmer {
-  --ts-highlight: currentColor;
-  --ts-base: color-mix(in oklab, currentColor 12%, oklch(59% 0 0));
-  display: inline-block;
-  max-width: 100%;
-  white-space: nowrap;
-}
-
-.stage {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.shimmerLabel {
-  display: inline-block;
-  max-width: 100%;
-  min-width: 0;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-image: linear-gradient(90deg, var(--ts-base), var(--ts-base));
-}
-
-.shimmer[data-state="idle"] .shimmerLabel {
-  background-image: none;
-  -webkit-text-fill-color: currentColor;
+  --pui-shimmer-base: color-mix(in oklab, currentColor 12%, oklch(59% 0 0));
 }
 
 /* Copy button */
@@ -448,13 +423,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .settings,
-.swapIn,
+.swapItem[data-phase="enter"],
 .copyLayer,
 .copyWord {
     animation: none;
   }
 
-  .swapOut {
+  .swapItem[data-phase="exit"] {
     display: none;
   }
 

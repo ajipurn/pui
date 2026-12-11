@@ -1,77 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
+import { Spring, Ticker } from "../../lib/spring";
 
 /**
  * One critically damped spring drives every moving part: the card-to-panel morph, the sliding
  * highlights, the chart's domain and line morphs, and the counter. ω = 17.5 rad/s settles in about
  * 0.6 s without overshoot.
  */
-const OMEGA = 17.5;
-const K = OMEGA * OMEGA;
-const C = 2 * OMEGA;
-const DT = 1 / 240;
-
-export class Spring {
-  v = 0;
-  target: number;
-  constructor(
-    public x: number,
-    private readonly eps = 0.001,
-  ) {
-    this.target = x;
-  }
-  snap(to = this.target) {
-    this.x = this.target = to;
-    this.v = 0;
-  }
-  /** Fixed 240 Hz substeps keep the motion identical at any frame rate. */
-  step(dt: number) {
-    for (let left = Math.min(dt, 0.064); left > 1e-9; left -= DT) {
-      const h = Math.min(DT, left);
-      this.v += (-K * (this.x - this.target) - C * this.v) * h;
-      this.x += this.v * h;
-    }
-    if (this.resting) this.snap();
-  }
-  get resting() {
-    return Math.abs(this.x - this.target) < this.eps && Math.abs(this.v) < this.eps * 10;
-  }
-}
-
-/** A requestAnimationFrame loop that runs while `frame` returns true. */
-export class Ticker {
-  private raf = 0;
-  private last = 0;
-  constructor(private readonly frame: (dt: number) => boolean) {}
-  kick() {
-    if (this.raf) return;
-    this.last = performance.now();
-    this.raf = requestAnimationFrame(this.run);
-  }
-  stop() {
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
-  }
-  private run = (now: number) => {
-    const dt = Math.max(0, (now - this.last) / 1000);
-    this.last = now;
-    this.raf = 0;
-    if (this.frame(dt)) this.raf = requestAnimationFrame(this.run);
-  };
-}
-
-const REDUCE = "(prefers-reduced-motion: reduce)";
-
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia(REDUCE).matches);
-  useEffect(() => {
-    const query = matchMedia(REDUCE);
-    const sync = () => setReduced(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  return reduced;
-}
+export const OMEGA = 17.5;
 
 /**
  * Slides an absolutely positioned indicator under the selected child of a track. The first placement
@@ -88,8 +23,8 @@ export function useIndicator(
   const latest = useRef({ selected, reduced });
   latest.current = { selected, reduced };
   if (!state.current) {
-    const x = new Spring(0, 0.01);
-    const w = new Spring(0, 0.01);
+    const x = new Spring(0, { omega: OMEGA, eps: 0.01 });
+    const w = new Spring(0, { omega: OMEGA, eps: 0.01 });
     const ticker = new Ticker((dt) => {
       x.step(dt);
       w.step(dt);

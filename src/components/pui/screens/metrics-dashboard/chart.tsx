@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { Spring, Ticker } from "./motion";
+import { Spring, Ticker } from "../../lib/spring";
 import { addDays, dayLabel, fmtMetric, fmtTick, isCount, METRICS, monotonePath, weekdayLabel, xTicks, yTicks, type Metric, type MetricsData } from "./model";
+import { OMEGA } from "./motion";
 import styles from "./metrics-dashboard.module.css";
 
 const VW = 1000;
@@ -45,8 +46,8 @@ export function MainChart({ id, data, metric, compare, dataKey, reduced, onZoom 
   const domain = useRef<{ lo: Spring; hi: Spring; ticker: Ticker; key: string } | null>(null);
   const draw = useRef<() => void>(() => {});
   if (!domain.current) {
-    const dlo = new Spring(lo, 0.0005);
-    const dhi = new Spring(hi, 0.0005);
+    const dlo = new Spring(lo, { omega: OMEGA, eps: 0.0005 });
+    const dhi = new Spring(hi, { omega: OMEGA, eps: 0.0005 });
     const ticker = new Ticker((dt) => {
       dlo.step(dt);
       dhi.step(dt);

@@ -1,6 +1,6 @@
 import { useState, type RefObject } from "react";
 import { Button, IconButton } from "../../button/button";
-import { AnimatedCounter } from "./animated-counter";
+import { AnimatedCounter } from "../../lib/animated-counter";
 import { Spark } from "./chart";
 import { Icon } from "./icons";
 import { addDays, changeDelta, dayLabel, DIMS, fmtDuration, fmtInt, fmtPct1, type BreakdownRow, type Dim, type Filter, type Goal, type MetricsData, type Related } from "./model";

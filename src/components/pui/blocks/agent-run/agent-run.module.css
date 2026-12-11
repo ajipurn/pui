@@ -193,11 +193,11 @@
   white-space: nowrap;
 }
 
-.swapIn {
+.swapItem[data-phase="enter"] {
   animation: swapIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.swapOut {
+.swapItem[data-phase="exit"] {
   position: absolute;
   top: 0;
   left: 0;
@@ -930,11 +930,11 @@ div.stepHead {
 @media (prefers-reduced-motion: reduce) {
   .spin,
   .checkPath,
-  .swapIn {
+  .swapItem[data-phase="enter"] {
     animation: none;
   }
 
-  .swapOut {
+  .swapItem[data-phase="exit"] {
     display: none;
   }
 

@@ -1,24 +1,14 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ElementType,
-  type ReactNode,
-  type RefObject,
-} from "react";
-import { SpringSet, type SpringConfig } from "./spring";
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ElementType, type ReactNode, type RefObject } from "react";
+import type { SpringConfig } from "../lib/spring";
+import { useReducedMotion } from "../lib/use-reduced-motion";
+import { SpringSet } from "./spring";
 import "../lib/pui-foundation.css";
 import styles from "./skeleton-morph.module.css";
 
 /** The placeholder stretching to the content's box: critically damped, about 0.4s. */
-const STRETCH: SpringConfig = { k: 310, c: 35 };
+const STRETCH: SpringConfig = { stiffness: 310, damping: 35 };
 /** The shell easing to its new height; each new height starts it again from rest. */
-const SHELL: SpringConfig = { k: 300, c: 34 };
+const SHELL: SpringConfig = { stiffness: 300, damping: 34 };
 /** The placeholder's fade once it starts stretching. */
 const FADE = { duration: 360, delay: 60, easing: "cubic-bezier(0.22, 1, 0.36, 1)" } as const;
 /** Reduced motion: no stretch, a short crossfade. */
@@ -26,20 +16,6 @@ const FADE_REDUCED = { duration: 100, delay: 0, easing: "ease-out" } as const;
 
 /** Seconds from the first block resolving to the last, at most. */
 const MAX_SPREAD = 0.4;
-
-const REDUCE = "(prefers-reduced-motion: reduce)";
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia(REDUCE).matches);
-  useEffect(() => {
-    const query = matchMedia(REDUCE);
-    const sync = () => setReduced(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  return reduced;
-}
 
 interface Region {
   loading: boolean;

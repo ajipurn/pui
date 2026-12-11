@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../../button/button";
+import { useControllable } from "../../lib/use-controllable";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { DetailPanel, type DetailTarget } from "./detail-panel";
 import { Icon } from "./icons";
 import { DateMenu, FilterPopover } from "./menus";
@@ -27,7 +29,6 @@ import {
   type Section,
   type Site,
 } from "./model";
-import { useReducedMotion } from "./motion";
 import { GROUPS, Overview, type Group, type Tabs } from "./overview";
 import { RowMarker } from "./parts";
 import { Sidebar } from "./sidebar";
@@ -99,17 +100,6 @@ export interface MetricsDashboardProps {
 }
 
 const TITLES: Record<Section, string> = { overview: "Overview", pages: "Pages", sources: "Sources", locations: "Locations", devices: "Devices", goals: "Goals" };
-
-/** A value the app may own: controlled when `value` is passed, otherwise kept here from `initial`. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
-  const [own, setOwn] = useState(initial);
-  const current = value ?? own;
-  const set = (next: T) => {
-    if (value === undefined) setOwn(next);
-    onChange?.(next);
-  };
-  return [current, set] as const;
-}
 
 const isPromise = (v: unknown): v is Promise<unknown> => typeof (v as Promise<unknown> | undefined)?.then === "function";
 

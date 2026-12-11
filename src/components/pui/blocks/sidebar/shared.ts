@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 /** True when a key press belongs to a text field, a menu, or a dialog, so shortcuts stay out of the way. */
 export function isTypingTarget(target: EventTarget | null) {
@@ -65,15 +65,6 @@ export function useHeightToggle(
       settle();
     };
   }, [open, reduced, duration, ref]);
-}
-
-/**
- * A value the app may own: while `value` is defined it wins; otherwise the component keeps its own copy,
- * starting at `initial`. The setter only moves the component's own copy; callers report changes themselves.
- */
-export function useControllable<T>(value: T | undefined, initial: T) {
-  const [own, setOwn] = useState(initial);
-  return [value === undefined ? own : value, setOwn] as const;
 }
 
 /**

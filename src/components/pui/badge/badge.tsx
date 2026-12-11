@@ -1,21 +1,19 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 "use client";
-
 import { isValidElement, useEffect, useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import {
   AnimatePresence,
   animate,
   motion,
-  useIsPresent,
   useMotionValue,
   useReducedMotion,
   type AnimationPlaybackControls,
-  type HTMLMotionProps,
   type TargetAndTransition,
   type Transition,
 } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
+import { PresenceSpan } from "../lib/presence";
 import "../lib/pui-foundation.css";
 import styles from "./badge.module.css";
 
@@ -73,17 +71,6 @@ const fadeOnly: TargetAndTransition = {
   opacity: 0,
   transition: { duration: motionTokens.duration.instant },
 };
-
-/** Outgoing copies are hidden from assistive tech while they fade, so only the current text is read. */
-function Swap(props: HTMLMotionProps<"span">) {
-  const present = useIsPresent();
-  return (
-    <motion.span
-      {...props}
-      aria-hidden={present ? props["aria-hidden"] : true}
-    />
-  );
-}
 
 /** A new icon component crossfades in; re-rendering the same icon stays still. */
 function iconKey(icon: ReactNode) {
@@ -188,7 +175,7 @@ export function Badge({
           {icon ? (
             <span className={styles.icon} aria-hidden="true">
               <AnimatePresence mode="popLayout" initial={false}>
-                <Swap
+                <PresenceSpan
                   key={glyphKey}
                   className={styles.glyph}
                   initial={reduce ? { opacity: 0 } : iconIn}
@@ -197,7 +184,7 @@ export function Badge({
                   transition={reduce ? enter : motionTokens.spring.snappy}
                 >
                   {icon}
-                </Swap>
+                </PresenceSpan>
               </AnimatePresence>
             </span>
           ) : null}
@@ -206,7 +193,7 @@ export function Badge({
           ) : (
             <span className={styles.label}>
               <AnimatePresence mode="popLayout" initial={false}>
-                <Swap
+                <PresenceSpan
                   key={text}
                   className={styles.text}
                   initial={reduce ? { opacity: 0 } : textIn}
@@ -215,7 +202,7 @@ export function Badge({
                   transition={enter}
                 >
                   {text}
-                </Swap>
+                </PresenceSpan>
               </AnimatePresence>
             </span>
           )}

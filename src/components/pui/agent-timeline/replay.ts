@@ -1,6 +1,6 @@
-import { Ticker } from "./motion";
-
 /** playing and paused replay a finished run; finished rests on the summary; live follows a run in progress. */
+import { Ticker } from "../lib/spring";
+
 export type Phase = "playing" | "paused" | "finished" | "live";
 
 export interface ClockState {

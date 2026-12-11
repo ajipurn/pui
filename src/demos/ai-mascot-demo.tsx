@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { AiMascot, type MascotStatus } from "@/components/pui/ai-mascot/ai-mascot";
-import { useReducedMotion } from "@/components/pui/ai-mascot/motion";
 import { Button } from "@/components/pui/button/button";
+import { TextShimmer } from "@/components/pui/lib/text-shimmer";
+import { useReducedMotion } from "@/components/pui/lib/use-reduced-motion";
 import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
-import { TextShimmer } from "./ai-mascot-text-shimmer";
 import styles from "./ai-mascot-demo.module.css";
 
 const STATES: { value: MascotStatus; label: string }[] = [
@@ -82,7 +82,7 @@ function StatusLine({ status, reduced }: { status: MascotStatus; reduced: boolea
     return () => clearTimeout(timer);
   }, [leaving]);
 
-  const caption = (s: MascotStatus) => (CAPTIONS[s].busy ? <TextShimmer>{CAPTIONS[s].text}</TextShimmer> : CAPTIONS[s].text);
+  const caption = (s: MascotStatus) => (CAPTIONS[s].busy ? <TextShimmer display="inline" delay={0} reducedTone="muted">{CAPTIONS[s].text}</TextShimmer> : CAPTIONS[s].text);
   return (
     <span className={styles.line}>
       {STATES.map(({ value }) => (

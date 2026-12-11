@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { MascotEngine } from "./ai-mascot-engine";
 import { DRAWINGS, LINE_DASH, PEBBLE, SQUINT, STAR, stillFrame, type Drawing, type Frame, type MascotStatus } from "./ai-mascot-model";
-import { useReducedMotion } from "./motion";
 import styles from "./ai-mascot.module.css";
 
 export type { MascotStatus };

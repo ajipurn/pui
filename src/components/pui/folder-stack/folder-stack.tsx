@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { FolderEngine, type CardTarget } from "./engine";
-import { EASE_IN, EASE_OUT, useReducedMotion } from "./motion";
+import { EASE_IN, EASE_OUT } from "./motion";
 import { ANCHOR_RISE, TRIGGER_RISE, fanPose, folderPose, previewPose, previewTitleTop, type Stage } from "./poses";
 import "../lib/pui-foundation.css";
 import styles from "./folder-stack.module.css";

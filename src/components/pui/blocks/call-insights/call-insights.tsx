@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Checkbox } from "../../checkbox/checkbox";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import "../../lib/pui-foundation.css";
 import styles from "./call-insights.module.css";
 import { callTime, ClipPlayer, useClipPlayer } from "./clip-player";
 import { CopyButton } from "./copy-button";
 import { MOMENT_ICON, RISK_ICON } from "./icons";
-import { useInView, useReducedMotion } from "./motion";
+import { useInView } from "./motion";
 import { SummaryStream } from "./summary-stream";
 import type { CallDetails, CallMoment, CallNextStep, CallSpeaker, DealRisk, MomentType } from "./types";
 

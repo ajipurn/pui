@@ -1,14 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "../../lib/use-reduced-motion";
 import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
-import { EASE, enter, prefersReduced, usePresence } from "./motion";
+import { EASE, enter, usePresence } from "./motion";
 import { examples, type ColumnMapping, type ImportTarget, type ParsedFile } from "./model";
 import { Roll } from "./roll";
 import { Button } from "../../button/button";
 import { Select } from "../../select/select";
 import styles from "./import-wizard.module.css";
-
-/** The option value for "Do not import": pui's Select keeps "" for its placeholder. */
-const SKIP = "__skip__";
 
 /** Mapping resolves one column at a time after the step has slid in. */
 const FIRST_MS = 240;
@@ -40,7 +38,7 @@ interface MapStepProps {
 
 export function MapStep({ file, targets, auto, mapping, matched, onMatched, onMap, onBack, onNext }: MapStepProps) {
   const total = file.headers.length;
-  const [resolved, setResolved] = useState(matched || prefersReduced() ? total : 0);
+  const [resolved, setResolved] = useState(matched || prefersReducedMotion() ? total : 0);
 
   useEffect(() => {
     if (resolved >= total) {
@@ -51,7 +49,7 @@ export function MapStep({ file, targets, auto, mapping, matched, onMatched, onMa
     return () => clearTimeout(t);
   }, [resolved, total, matched, onMatched]);
 
-  const options = [{ value: SKIP, label: "Do not import" }, ...targets.map((t) => ({ value: t.key, label: t.required ? `${t.label} (required)` : t.label }))];
+  const options = [{ value: "", label: "Do not import" }, ...targets.map((t) => ({ value: t.key, label: t.required ? `${t.label} (required)` : t.label }))];
   const count = mapping.filter((t, col) => t !== null && col < resolved).length;
   const used = new Set(mapping.filter(Boolean));
   const duplicate = mapping.some((t, col) => t !== null && mapping.indexOf(t) !== col);
@@ -79,9 +77,9 @@ export function MapStep({ file, targets, auto, mapping, matched, onMatched, onMa
                   label={`Field for ${header}`}
                   hideLabel
                   size="sm"
-                  value={mapping[col] ?? SKIP}
+                  value={mapping[col] ?? ""}
                   options={options}
-                  onValueChange={(v) => onMap(col, v === SKIP ? null : v)}
+                  onValueChange={(v) => onMap(col, v || null)}
                 />
               </div>
               <Confidence badge={col < resolved ? badgeFor(col, mapping, auto) : { kind: "matching" }} />

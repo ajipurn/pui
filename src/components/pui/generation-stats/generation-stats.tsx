@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { Breakdown, type Timing } from "./breakdown";
 import { Counter } from "./counter";
 import { PROVIDER_MARKS } from "./marks";
 import { announcement, costBreakdown, formatMs, formatSpeed, formatTokens, formatUsd, measureSpeed, settledSpeed, statsJson, statusLabel } from "./model";
-import { useOnScreen, useReducedMotion } from "./motion";
+import { useOnScreen } from "./motion";
 import { Reveal } from "./reveal";
 import { useGenerationSimulation } from "./simulation";
 import { Sparkline } from "./sparkline";

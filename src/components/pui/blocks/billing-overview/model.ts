@@ -1,6 +1,8 @@
 // The billing overview's records and the pure rules the block applies to them: formatting, the kind of plan
 // change a pick makes, meter captions, and card input. Prices and quotes come from the app.
 
+import { formatMoney } from "../../lib/money";
+
 export type BillingPeriod = "monthly" | "yearly";
 
 export interface Plan {
@@ -96,9 +98,7 @@ export const longDate = (d: Date) => `${shortDate(d)}, ${d.getUTCFullYear()}`;
 
 /** Whole units ("$199") and exact amounts from minor units ("$36.00") in one currency. */
 export function moneyFormat(currency: string) {
-  const whole = new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 0 });
-  const exact = new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return { whole: (n: number) => whole.format(n), exact: (cents: number) => exact.format(cents / 100) };
+  return { whole: (n: number) => formatMoney(n, currency, 0), exact: (cents: number) => formatMoney(cents / 100, currency, 2) };
 }
 
 export type Money = ReturnType<typeof moneyFormat>;

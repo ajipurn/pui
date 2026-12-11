@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/pui/button/button";
 import { GhostMascot, type GhostStatus, type GhostTone } from "@/components/pui/ghost-mascot/ghost-mascot";
-import { useReducedMotion } from "@/components/pui/ghost-mascot/motion";
+import { useReducedMotion } from "@/components/pui/lib/use-reduced-motion";
 import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
 import { TextShimmer } from "./ghost-mascot-text-shimmer";
 import styles from "./ghost-mascot-demo.module.css";

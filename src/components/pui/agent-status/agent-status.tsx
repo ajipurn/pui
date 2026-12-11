@@ -1,9 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Button, IconButton } from "../button/button";
+import { Spring, Ticker } from "../lib/spring";
+import { useCrossfade } from "../lib/swap";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { useRunClock } from "./clock";
 import { CheckIcon, PauseIcon, PlayIcon, RotateCcwIcon, SquareIcon, XIcon } from "./icons";
 import { announcement, formatClock, pillName, pillView, type PillView } from "./model";
-import { MORPH, SMOOTH, Spring, Ticker, useReducedMotion, useSwap } from "./motion";
+import { MORPH, SMOOTH } from "./motion";
 import { Orb } from "./orb";
 import { Panel, type PanelAction } from "./panel";
 import type { AgentRunStatus, AgentStatusProps } from "./types";
@@ -76,9 +79,9 @@ function usePillSize(refs: SizeRefs, expanded: boolean, available: number, reduc
   latest.current = { expanded, available, reduced };
   const engine = useRef<{ w: Spring; h: Spring; r: Spring; ticker: Ticker; placed: boolean; expanded: boolean } | null>(null);
   if (!engine.current) {
-    const w = new Spring(0, MORPH);
-    const h = new Spring(ROW_H, SMOOTH);
-    const r = new Spring(0, MORPH);
+    const w = new Spring(0, { omega: MORPH, eps: 0.3 });
+    const h = new Spring(ROW_H, { omega: SMOOTH, eps: 0.3 });
+    const r = new Spring(0, { omega: MORPH, eps: 0.3 });
     const ticker = new Ticker((dt) => {
       w.step(dt);
       h.step(dt);
@@ -112,7 +115,7 @@ function usePillSize(refs: SizeRefs, expanded: boolean, available: number, reduc
     const openH = ROW_H + (body.current?.offsetHeight ?? 0);
     const toggled = e.expanded !== expanded;
     e.expanded = expanded;
-    e.w.omega = toggled || expanded ? SMOOTH : MORPH;
+    e.w.tune({ omega: toggled || expanded ? SMOOTH : MORPH });
     e.w.target = expanded ? openW : closedW;
     e.h.target = expanded && body.current ? openH : ROW_H;
     e.r.target = closedW;
@@ -230,9 +233,9 @@ function StatusPill({
     return () => clearTimeout(t);
   }, [expanded, bodyMounted, reduced]);
 
-  const units = useSwap(`${view.state}|${view.text}|${view.icon?.name ?? ""}`, view, reduced);
-  const timer = useSwap(showTimer ? "on" : "off", showTimer, reduced);
-  const actions = useSwap(showInline ? inline.map((a) => a.key).join() : "", showInline ? inline : [], reduced);
+  const units = useCrossfade(`${view.state}|${view.text}|${view.icon?.name ?? ""}`, view, reduced);
+  const timer = useCrossfade(showTimer ? "on" : "off", showTimer, reduced);
+  const actions = useCrossfade(showInline ? inline.map((a) => a.key).join() : "", showInline && inline.length > 0 ? inline : null, reduced);
 
   // A focused control that disappears (or starts to leave) with a state change hands focus to the pill, not the page.
   useLayoutEffect(() => {
@@ -321,11 +324,11 @@ function StatusPill({
           >
             <Orb state={view.state} glyph={view.glyph} mark={mark} reduced={reduced} />
             <span ref={slot} className={styles.labelSlot}>
-              {units.items.map((u) => (
+              {units.layers.map((u) => (
                 <LabelUnit key={u.id} view={u.value} phase={u.phase} onExit={() => units.drop(u.id)} />
               ))}
             </span>
-            {timer.items
+            {timer.layers
               .filter((t) => t.value)
               .map((t) => (
                 <span
@@ -340,20 +343,21 @@ function StatusPill({
                 </span>
               ))}
           </button>
-          {actions.items
-            .filter((a) => a.value.length > 0)
-            .map((a) => (
-              <span
-                key={a.id}
-                className={styles.actions}
-                data-phase={a.phase}
-                onAnimationEnd={(e) => {
-                  if (e.target === e.currentTarget && a.phase === "exit") actions.drop(a.id);
-                }}
-              >
-                {inlineButtons(a.value, false)}
-              </span>
-            ))}
+          {actions.layers.map(
+            (a) =>
+              a.value && (
+                <span
+                  key={a.id}
+                  className={styles.actions}
+                  data-phase={a.phase}
+                  onAnimationEnd={(e) => {
+                    if (e.target === e.currentTarget && a.phase === "exit") actions.drop(a.id);
+                  }}
+                >
+                  {inlineButtons(a.value, false)}
+                </span>
+              ),
+          )}
         </div>
         {bodyMounted && (
             <Panel

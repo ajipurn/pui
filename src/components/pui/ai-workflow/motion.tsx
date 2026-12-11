@@ -1,38 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Swap as Crossfade } from "../lib/swap";
+import { prefersReducedMotion } from "../lib/use-reduced-motion";
 import styles from "./ai-workflow.module.css";
 
 export const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(" ");
 
-const REDUCE = "(prefers-reduced-motion: reduce)";
-export const prefersReducedMotion = () => typeof matchMedia === "function" && matchMedia(REDUCE).matches;
-
 /**
  * Content that crossfades when `id` changes: the old copy fades out in 100ms while the new one fades in
- * over 160ms, both in one grid cell so nothing shifts.
+ * over 160ms, both in one grid cell so nothing shifts. It crossfades under reduced motion too, without moving.
  */
 export function Swap({ id, children, className, itemClassName }: { id: string; children: ReactNode; className?: string; itemClassName?: string }) {
-  const last = useRef(children);
-  const [s, setS] = useState({ id, prev: null as ReactNode, n: 0 });
-  if (s.id !== id) setS({ id, prev: last.current, n: s.n + 1 });
-  useLayoutEffect(() => {
-    last.current = children;
-  });
-  useEffect(() => {
-    if (s.prev === null) return;
-    const t = setTimeout(() => setS((cur) => (cur.n === s.n ? { ...cur, prev: null } : cur)), 110);
-    return () => clearTimeout(t);
-  }, [s.n, s.prev]);
   return (
-    <span className={cx(styles.swap, className)}>
-      {s.prev !== null && (
-        <span key={`out${s.n}`} className={cx(styles.swapItem, itemClassName, styles.swapOut)} aria-hidden="true" inert>
-          {s.prev}
-        </span>
-      )}
-      <span key={s.n} className={cx(styles.swapItem, itemClassName, s.n > 0 && styles.swapIn)}>
-        {children}
-      </span>
-    </span>
+    <Crossfade swapKey={id} reduced={false} className={cx(styles.swap, className)} itemClassName={cx(styles.swapItem, itemClassName)}>
+      {children}
+    </Crossfade>
   );
 }
 

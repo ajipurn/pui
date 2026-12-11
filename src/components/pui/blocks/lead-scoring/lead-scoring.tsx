@@ -1,12 +1,14 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { IconButton } from "../../button/button";
+import { Spring, Ticker } from "../../lib/spring";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import "../../lib/pui-foundation.css";
 import { SegmentedControl, type Segment } from "../../segmented-control/segmented-control";
 import { Tooltip } from "../../tooltip/tooltip";
 import { RotateIcon } from "./icons";
 import { leadScore, type Lead, type LeadCrm, type LeadSort } from "./model";
 import { LeadRow, type PushState } from "./lead-row";
-import { Spring, Ticker, useReducedMotion } from "./motion";
+import { OMEGA } from "./motion";
 import styles from "./lead-scoring.module.css";
 
 export type { Lead, LeadCrm, LeadFactor, LeadSignal, LeadSignalKind, LeadSort } from "./model";
@@ -40,7 +42,7 @@ export interface LeadScoringProps {
   className?: string;
 }
 
-const SORT_OPTIONS: Segment[] = [
+const SORT_OPTIONS: Segment<LeadSort>[] = [
   { value: "score", label: "Score" },
   { value: "newest", label: "Newest" },
 ];
@@ -196,7 +198,7 @@ export function LeadScoring({
     for (const leadId of order) {
       const from = before.get(leadId);
       if (from === undefined) continue;
-      const s = g.springs.get(leadId) ?? new Spring(0, 0.05);
+      const s = g.springs.get(leadId) ?? new Spring(0, { omega: OMEGA, eps: 0.05 });
       g.springs.set(leadId, s);
       s.snap(from - after.get(leadId)! + (s.resting ? 0 : s.x));
       s.target = 0;
@@ -236,7 +238,7 @@ export function LeadScoring({
           </p>
         </div>
         <div className={styles.headActions}>
-          <SegmentedControl label="Sort leads" options={SORT_OPTIONS} value={sort} onValueChange={(v) => setSort(v as LeadSort)} size="sm" />
+          <SegmentedControl label="Sort leads" options={SORT_OPTIONS} value={sort} onValueChange={setSort} size="sm" />
           {onRescore && (
             <Tooltip content="Rescore">
               <IconButton variant="ghost" size="sm" aria-label="Rescore leads" disabled={anyScoring} onClick={rescore}>

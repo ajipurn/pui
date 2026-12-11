@@ -1,10 +1,10 @@
 import { memo } from "react";
+import { TextShimmer } from "../../lib/text-shimmer";
 import { ChangeReview } from "./change-review";
 import { DrawnCheck, Icon, MarkIcon } from "./icons";
 import { useCollapse } from "./motion";
 import { Reveal } from "./reveal";
 import { Swap } from "./swap";
-import { TextShimmer } from "./text-shimmer";
 import type { RunStep } from "./types";
 import styles from "./agent-run.module.css";
 

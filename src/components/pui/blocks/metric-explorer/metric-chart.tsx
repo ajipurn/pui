@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Spring, Ticker } from "../../lib/spring";
+import { Swap as Crossfade } from "../../lib/swap";
 import type { Metric, Range } from "./model";
+import { OMEGA } from "./motion";
 import {
   agoLabel,
   dayLabel,
@@ -12,7 +15,6 @@ import {
   type Domain,
   type Timeline,
 } from "./metric-math";
-import { Spring, Ticker } from "./motion";
 import styles from "./metric-explorer.module.css";
 
 // Plot geometry in px: room for the y labels on the left, the x labels below.
@@ -70,13 +72,13 @@ class ChartEngine {
   h = 0;
   reduced = false;
   scrub: number | null = null;
-  start = new Spring(0, 0.0005);
-  lo = new Spring(0, 1e-6);
-  hi = new Spring(0, 1e-6);
+  start = new Spring(0, { omega: OMEGA, eps: 0.0005 });
+  lo = new Spring(0, { omega: OMEGA, eps: 1e-6 });
+  hi = new Spring(0, { omega: OMEGA, eps: 1e-6 });
   /** Progress of a metric morph: the line blends from the old metric's pixels to the new one's. */
-  mix = new Spring(1, 0.0005);
+  mix = new Spring(1, { omega: OMEGA, eps: 0.0005 });
   /** 0 draws every day, 1 draws straight between weekly points, as the 12-month view does. */
-  smooth = new Spring(0, 0.0005);
+  smooth = new Spring(0, { omega: OMEGA, eps: 0.0005 });
   series: readonly number[] = [];
   from: { series: readonly number[]; lo: number; hi: number } | null = null;
   labels = new Map<number, Label>();
@@ -295,43 +297,32 @@ class ChartEngine {
 
 /** Text that blurs out while its replacement rises in, used for the y-axis labels. */
 function Swap({ text, reduced }: { text: string; reduced: boolean }) {
-  const [state, setState] = useState({ text, leaving: null as string | null, n: 0 });
-  if (state.text !== text) setState({ text, leaving: reduced ? null : state.text, n: state.n + 1 });
-  const enter = useRef<HTMLSpanElement>(null);
-  const leave = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    if (!state.n || reduced) return;
-    const out = leave.current?.animate(
-      [
-        { opacity: 1, filter: "blur(0px)" },
-        { opacity: 0, filter: "blur(2px)" },
-      ],
-      { duration: 150, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
-    );
-    const inn = enter.current?.animate(
-      [
-        { opacity: 0, filter: "blur(4px)", transform: "translateY(0.3em)" },
-        { opacity: 1, filter: "blur(0px)", transform: "none" },
-      ],
-      { duration: 220, delay: 120, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" },
-    );
-    if (out) out.onfinish = () => setState((s) => (s.n === state.n ? { ...s, leaving: null } : s));
-    return () => {
-      out?.cancel();
-      inn?.cancel();
-    };
-  }, [state.n, reduced]);
   return (
-    <span className={styles.swap}>
-      {state.leaving !== null && (
-        <span key={`out-${state.n}`} ref={leave}>
-          {state.leaving}
-        </span>
-      )}
-      <span key={`in-${state.n}`} ref={enter}>
-        {state.text}
-      </span>
-    </span>
+    <Crossfade
+      swapKey={text}
+      reduced={reduced}
+      className={styles.swap}
+      onEnter={(el) =>
+        el.animate(
+          [
+            { opacity: 0, filter: "blur(4px)", transform: "translateY(0.3em)" },
+            { opacity: 1, filter: "blur(0px)", transform: "none" },
+          ],
+          { duration: 220, delay: 120, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" },
+        )
+      }
+      onExit={(el) =>
+        el.animate(
+          [
+            { opacity: 1, filter: "blur(0px)" },
+            { opacity: 0, filter: "blur(2px)" },
+          ],
+          { duration: 150, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+        )
+      }
+    >
+      {text}
+    </Crossfade>
   );
 }
 

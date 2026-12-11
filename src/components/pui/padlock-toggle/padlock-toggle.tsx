@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { OPEN_Y, PadlockEngine } from "./padlock-engine";
 import styles from "./padlock-toggle.module.css";
 
@@ -30,19 +31,6 @@ export interface PadlockToggleProps {
 
 const SHACKLE = "M16 108V40a30 30 0 0 1 60 0v32";
 const KEYHOLE = "M15 7.9a4.6 4.6 0 0 1 2.3 8.58l1.3 6.72a1 1 0 0 1-1 1.2h-5.2a1 1 0 0 1-1-1.2l1.3-6.72A4.6 4.6 0 0 1 15 7.9Z";
-const REDUCE = "(prefers-reduced-motion: reduce)";
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia(REDUCE).matches);
-  useEffect(() => {
-    const query = matchMedia(REDUCE);
-    const sync = () => setReduced(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  return reduced;
-}
 
 /** A press that has not yet become a drag, or a drag in progress. */
 interface Grab {

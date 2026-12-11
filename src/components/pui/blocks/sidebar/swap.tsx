@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
+import { Swap as Crossfade, useGhostSwap } from "../../lib/swap";
 import styles from "./swap.module.css";
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -34,68 +35,35 @@ interface SwapProps {
  * inert, until its exit finishes, so the incoming layout never waits.
  */
 export function Swap({ swapKey, reduced, className, children }: SwapProps) {
-  const [exits, setExits] = useState<{ id: number; node: ReactNode }[]>([]);
-  const last = useRef({ key: swapKey, node: children });
-  const live = useRef<HTMLDivElement>(null);
-  const seq = useRef(0);
-
-  useLayoutEffect(() => {
-    const prev = last.current;
-    last.current = { key: swapKey, node: children };
-    if (prev.key === swapKey || reduced) return;
-    const id = ++seq.current;
-    setExits((list) => [...list, { id, node: prev.node }]);
-    enterItems(live.current);
-  });
-
   return (
-    <div className={`${styles.swap}${className ? ` ${className}` : ""}`}>
-      <div ref={live}>{children}</div>
-      {exits.map((exit) => (
-        <div
-          key={exit.id}
-          className={styles.exit}
-          aria-hidden="true"
-          inert
-          ref={(el) => {
-            if (!el || el.dataset.leaving) return;
-            el.dataset.leaving = "1";
-            el.animate(EXIT, { duration: 260, easing: EASE, fill: "forwards" }).onfinish = () =>
-              setExits((list) => list.filter((e) => e.id !== exit.id));
-          }}
-        >
-          {exit.node}
-        </div>
-      ))}
-    </div>
+    <Crossfade
+      as="div"
+      swapKey={swapKey}
+      reduced={reduced}
+      className={className ? `${styles.swap} ${className}` : styles.swap}
+      order="enter-first"
+      onEnter={(el) => enterItems(el)}
+      onExit={(el) => void el.animate(EXIT, { duration: 260, easing: EASE, fill: "forwards" })}
+    >
+      {children}
+    </Crossfade>
   );
 }
 
 /**
  * Text that rises into its new value: the old words lift and blur away above while the new ones
- * come up from below. The outgoing copy is a throwaway node outside React's tree.
+ * come up from below. The outgoing copy is lifted out of React's tree and placed where it stood in the parent.
  */
 export function TextSwap({ text, reduced, className }: { text: string; reduced: boolean; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const prev = useRef(text);
-  useLayoutEffect(() => {
-    const old = prev.current;
-    prev.current = text;
-    const el = ref.current;
-    if (old === text || reduced || !el) return;
-    const holder = el.parentElement;
-    if (holder) {
-      const ghost = document.createElement("span");
-      ghost.className = styles.ghost;
-      ghost.textContent = old;
-      ghost.setAttribute("aria-hidden", "true");
-      holder.appendChild(ghost);
-      ghost.animate(EXIT, { duration: 240, easing: EASE, fill: "forwards" }).onfinish = () => ghost.remove();
-    }
-    el.animate(ENTER, { duration: 320, easing: EASE, fill: "backwards" });
-  }, [text, reduced]);
+  const parent = useMemo(() => ({ get current() { return ref.current?.parentElement ?? null; } }), []);
+  useGhostSwap(parent, text, reduced, {
+    enter: (el) => el.animate(ENTER, { duration: 320, easing: EASE, fill: "backwards" }),
+    exit: (ghost) => ghost.animate(EXIT, { duration: 240, easing: EASE, fill: "forwards" }).finished,
+    ghostClassName: styles.ghost,
+  });
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} key={text} data-swap="" className={className}>
       {text}
     </span>
   );

@@ -1,6 +1,8 @@
 import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { AnimatedCounter } from "../../lib/animated-counter";
+import { Spring, Ticker } from "../../lib/spring";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import SegmentedControl from "../../segmented-control/segmented-control";
-import { AnimatedCounter } from "./animated-counter";
 import { MetricChart } from "./metric-chart";
 import {
   agoLabel,
@@ -14,7 +16,7 @@ import {
   type Timeline,
 } from "./metric-math";
 import { DEFAULT_RANGES, type Metric, type Range } from "./model";
-import { Spring, Ticker, useIndicator, useReducedMotion } from "./motion";
+import { OMEGA, useIndicator } from "./motion";
 import styles from "./metric-explorer.module.css";
 
 export { DEFAULT_RANGES } from "./model";
@@ -222,7 +224,7 @@ export function MetricExplorer({
       cell?.removeAttribute("data-morphing");
       morphing.current = null;
     };
-    const p = new Spring(0, 0.0005);
+    const p = new Spring(0, { omega: OMEGA, eps: 0.0005 });
     p.target = 1;
     const ticker = new Ticker((dt) => {
       p.step(dt);

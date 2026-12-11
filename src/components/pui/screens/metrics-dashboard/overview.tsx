@@ -1,8 +1,8 @@
 import { useRef, type KeyboardEvent } from "react";
 import { Button } from "../../button/button";
-import { SegmentedControl } from "../../segmented-control/segmented-control";
+import { AnimatedCounter } from "../../lib/animated-counter";
+import { SegmentedControl, type Segment } from "../../segmented-control/segmented-control";
 import { Switch } from "../../switch/switch";
-import { AnimatedCounter } from "./animated-counter";
 import { MainChart } from "./chart";
 import { Icon } from "./icons";
 import { DIMS, deltaOf, fmtDuration, fmtInt, fmtMetric, fmtShare, METRICS, type Dim, type Filter, type Metric, type MetricsData } from "./model";
@@ -12,7 +12,7 @@ import styles from "./metrics-dashboard.module.css";
 export type Group = "pages" | "sources" | "locations" | "devices";
 export type Tabs = Record<Group, Dim>;
 
-export const GROUPS: { group: Group; label: string; tabs: { value: Dim; label: string }[] }[] = [
+export const GROUPS: { group: Group; label: string; tabs: Segment<Dim>[] }[] = [
   { group: "pages", label: "Pages", tabs: [{ value: "page", label: "Top pages" }, { value: "entry", label: "Entry pages" }] },
   { group: "sources", label: "Sources", tabs: [{ value: "source", label: "Referrers" }, { value: "campaign", label: "Campaigns" }] },
   { group: "locations", label: "Locations", tabs: [{ value: "country", label: "Countries" }, { value: "city", label: "Cities" }] },
@@ -161,7 +161,7 @@ function BreakdownCard({ data, filters, tabs, onTab, onViewAll, openKey, onOpen,
   return (
     <section className={styles.card} aria-label={group.label}>
       <div className={styles.cardHead}>
-        <SegmentedControl label={group.label} options={group.tabs} value={dim} onValueChange={(v) => onTab(group.group, v as Dim)} className={styles.cardTabs} />
+        <SegmentedControl label={group.label} options={group.tabs} value={dim} onValueChange={(v) => onTab(group.group, v)} className={styles.cardTabs} />
         <span className={styles.cardColumn}>Visitors</span>
       </div>
       <ul className={styles.list} data-rows="">

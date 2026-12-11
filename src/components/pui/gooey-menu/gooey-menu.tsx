@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { GooeyEngine, type Direction } from "./engine";
-import { EXPO_OUT, useReducedMotion } from "./motion";
+import { EXPO_OUT } from "./motion";
 import "../lib/pui-foundation.css";
 import styles from "./gooey-menu.module.css";
 

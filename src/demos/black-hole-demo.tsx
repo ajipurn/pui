@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BlackHole, type BlackHoleHandle } from "@/components/pui/black-hole/black-hole";
-import { reducedMotion, springEasing } from "@/components/pui/black-hole/motion";
+import { springEasing } from "@/components/pui/black-hole/motion";
+import { prefersReducedMotion } from "@/components/pui/lib/use-reduced-motion";
 import styles from "@/components/pui/black-hole/demo.module.css";
 import { INBOX, PRESELECTED, type Mail } from "./black-hole-data";
 
@@ -52,7 +53,7 @@ function Row({ mail, on, disabled, appear, leaving, onToggle, onLeft, register }
   useLayoutEffect(() => {
     const el = ref.current;
     if (!appear || !el) return;
-    if (reducedMotion()) return;
+    if (prefersReducedMotion()) return;
     const anim = el.animate([{ height: "0px" }, { height: `${el.offsetHeight}px` }], { duration: HEIGHT.duration, easing: HEIGHT.easing });
     return () => anim.cancel();
   }, []);
@@ -60,7 +61,7 @@ function Row({ mail, on, disabled, appear, leaving, onToggle, onLeft, register }
   useLayoutEffect(() => {
     const el = ref.current;
     if (!leaving || !el) return;
-    if (reducedMotion()) return void left.current();
+    if (prefersReducedMotion()) return void left.current();
     const anim = el.animate([{ height: `${el.offsetHeight}px` }, { height: "0px" }], { duration: HEIGHT.duration, easing: HEIGHT.easing, fill: "forwards" });
     anim.onfinish = () => left.current();
     return () => anim.cancel();
@@ -142,7 +143,7 @@ function UndoToast({ toast, leaving, onUndo, onLeft }: { toast: Toast; leaving: 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const anim = reducedMotion()
+    const anim = prefersReducedMotion()
       ? el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 })
       : el.animate([{ opacity: 0, filter: "blur(4px)", transform: "translateY(6px)" }, { opacity: 1, filter: "blur(0px)", transform: "none" }], { duration: TOAST.duration, easing: TOAST.easing });
     return () => anim.cancel();
@@ -150,7 +151,7 @@ function UndoToast({ toast, leaving, onUndo, onLeft }: { toast: Toast; leaving: 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!leaving || !el) return;
-    const anim = el.animate([{ opacity: 1, filter: "blur(0px)", transform: "none" }, reducedMotion() ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", transform: "translateY(4px)" }], { duration: 250, easing: "ease-out", fill: "forwards" });
+    const anim = el.animate([{ opacity: 1, filter: "blur(0px)", transform: "none" }, prefersReducedMotion() ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", transform: "translateY(4px)" }], { duration: 250, easing: "ease-out", fill: "forwards" });
     anim.onfinish = () => left.current();
     return () => anim.cancel();
   }, [leaving]);

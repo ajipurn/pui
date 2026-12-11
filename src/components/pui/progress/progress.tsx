@@ -1,11 +1,11 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: adds an indeterminate state (value null), valueLabel, and keeps a passed aria-label when there is no label.
 "use client";
-
 import { useEffect } from "react";
-import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform, type HTMLMotionProps, type TargetAndTransition, type Transition } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type TargetAndTransition, type Transition } from "motion/react";
 import { Check } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
+import { PresenceSpan } from "../lib/presence";
 import "../lib/pui-foundation.css";
 import styles from "./progress.module.css";
 
@@ -25,12 +25,6 @@ const textOut: TargetAndTransition = { opacity: 0, y: "-0.3em", filter: `blur(${
 const iconIn: TargetAndTransition = { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)` };
 const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
 const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
-
-/** Outgoing copies are hidden from assistive tech while they fade. */
-function Swap(props: HTMLMotionProps<"span">) {
-  const present = useIsPresent();
-  return <motion.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
-}
 
 export function Progress({ value = 0, max = 100, label, showValue = false, valueLabel, className, ...props }: ProgressProps) {
   const reduce = useReducedMotion();
@@ -54,7 +48,7 @@ export function Progress({ value = 0, max = 100, label, showValue = false, value
   const classes = [styles.progress, className].filter(Boolean).join(" ");
   return <div {...props} className={classes} data-complete={complete ? "" : undefined} data-indeterminate={indeterminate ? "" : undefined} role="progressbar" aria-label={label ?? props["aria-label"] ?? "Progress"} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={indeterminate ? undefined : safeValue} aria-valuetext={indeterminate ? undefined : valueLabel ?? `${percentage}%`}>
     {(label || (showValue && !indeterminate)) ? <div className={styles.meta}>
-      {label ? <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><Swap key={label} className={styles.line} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={enter}>{label}</Swap></AnimatePresence></span> : <span />}
+      {label ? <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><PresenceSpan key={label} className={styles.line} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={enter}>{label}</PresenceSpan></AnimatePresence></span> : <span />}
       {showValue && !indeterminate ? <span className={styles.value}>
         {/* Completion lands as the fill arrives: a check settles in beside the final count. */}
         <AnimatePresence initial={false}>{complete && <motion.span key="done" className={styles.done} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : { ...motionTokens.spring.snappy, delay: .24 }}><Check size={14} strokeWidth={1.75} aria-hidden="true" /></motion.span>}</AnimatePresence>

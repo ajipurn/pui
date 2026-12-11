@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { ArmingEngine, COVER_OPEN, LEVER_ARMED, LEVER_SAFE } from "./arming-engine";
 import "../lib/pui-foundation.css";
 import styles from "./arming-switch.module.css";
@@ -75,17 +76,6 @@ const LOCKED = "This switch is locked.";
 
 type Result = "none" | "done" | "failed";
 type Drag = { id: number; y0: number; a0: number; moved: boolean };
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  useEffect(() => {
-    const q = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(q.matches);
-    q.addEventListener("change", sync);
-    return () => q.removeEventListener("change", sync);
-  }, []);
-  return reduced;
-}
 
 /** Calls `fn` when `value` changes after mount. */
 function useChange<T>(value: T, fn: (v: T) => void) {

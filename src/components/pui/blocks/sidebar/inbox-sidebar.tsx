@@ -10,14 +10,18 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../button/button";
-import { AnimatedCounter } from "./animated-counter";
+import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";
+import { AnimatedCounter } from "../../lib/animated-counter";
+import { Spring, Ticker } from "../../lib/spring";
+import { useControllable } from "../../lib/use-controllable";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
+import { Tooltip } from "../../tooltip/tooltip";
 import { Avatar } from "./avatar";
 import { Icon, PanelIcon, type IconName } from "./icons";
 import type { SidebarPerson, SidebarTone, SidebarUser } from "./model";
-import { Spring, Ticker, useReducedMotion } from "./motion";
-import { useControllable, useFoldShortcut, useHeightToggle } from "./shared";
+import { useFoldShortcut, useHeightToggle } from "./shared";
 import { Swap, TextSwap } from "./swap";
-import { Tip } from "./tip";
+import { OMEGA } from "./motion";
 import s from "./inbox-sidebar.module.css";
 
 export type InboxFolderId = "inbox" | "snoozed" | "sent" | "drafts" | "archive" | "spam" | "trash";
@@ -185,7 +189,7 @@ export function InboxSidebar({
   // The sidebar's open share springs through one CSS variable.
   const width = useRef<{ spring: Spring; ticker: Ticker } | null>(null);
   if (!width.current) {
-    const spring = new Spring(defaultCollapsed ? 0 : 1, 0.0005);
+    const spring = new Spring(defaultCollapsed ? 0 : 1, { omega: OMEGA, eps: 0.0005 });
     const ticker = new Ticker((dt) => {
       spring.step(dt);
       sidebar.current?.style.setProperty(
@@ -342,7 +346,7 @@ export function InboxSidebar({
     const n = count(v, kind);
     return (
       <li key={v}>
-        <Tip label={name} enabled={rail}>
+        <Tooltip content={name} disabled={!rail} side="right">
           <button
             type="button"
             className={s.navItem}
@@ -399,7 +403,7 @@ export function InboxSidebar({
               </span>
             ) : null}
           </button>
-        </Tip>
+        </Tooltip>
       </li>
     );
   };
@@ -417,7 +421,7 @@ export function InboxSidebar({
           aria-hidden={menuOpen || undefined}
         >
           <div className={s.composeSlot}>
-            <Tip label="Compose" enabled={rail && !composing}>
+            <Tooltip content="Compose" disabled={!rail || composing} side="right">
               <button
                 type="button"
                 className={s.compose}
@@ -431,7 +435,7 @@ export function InboxSidebar({
                   <span className={s.composeText}>Compose</span>
                 </span>
               </button>
-            </Tip>
+            </Tooltip>
           </div>
           <nav className={s.nav} aria-label="Mailboxes">
             <ul className={s.navList}>
@@ -643,7 +647,7 @@ function Section({
   return (
     <div className={s.section}>
       <span className={s.sectionRule} aria-hidden="true" />
-      <Tip label={title} enabled={rail}>
+      <Tooltip content={title} disabled={!rail} side="right">
         <button
           type="button"
           className={s.sectionToggle}
@@ -655,7 +659,7 @@ function Section({
           <span className={s.sectionTitle}>{title}</span>
           <Icon name="chevron-right" size={14} className={s.chevron} />
         </button>
-      </Tip>
+      </Tooltip>
       <div ref={body} className={s.sectionBody} id={id}>
         {mounted && children}
       </div>
@@ -818,7 +822,7 @@ function MessageList({
               </span>
             </button>
             <div className={s.actions}>
-              <Tip label={m.starred ? "Unstar" : "Star"} side="top">
+              <Tooltip content={m.starred ? "Unstar" : "Star"} side="top">
                 <button
                   type="button"
                   className={s.action}
@@ -828,8 +832,8 @@ function MessageList({
                 >
                   <Icon name="star" />
                 </button>
-              </Tip>
-              <Tip label={RETURNS.includes(m.folder) ? "Move to Inbox" : "Archive"} side="top">
+              </Tooltip>
+              <Tooltip content={RETURNS.includes(m.folder) ? "Move to Inbox" : "Archive"} side="top">
                 <button
                   type="button"
                   className={s.action}
@@ -844,11 +848,10 @@ function MessageList({
                     name={RETURNS.includes(m.folder) ? "inbox" : "archive"}
                   />
                 </button>
-              </Tip>
+              </Tooltip>
               <MoveMenu
                 message={m}
                 labels={labels}
-                reduced={reduced}
                 onMove={onMove}
                 onLabel={onLabel}
                 onStar={onStar}
@@ -865,7 +868,6 @@ function MessageList({
 interface MoveMenuProps {
   message: InboxMessage;
   labels: InboxLabel[];
-  reduced: boolean;
   onMove: (m: InboxMessage, folder: InboxFolderId) => void;
   onLabel: (m: InboxMessage, labelId: string) => void;
   onStar: (m: InboxMessage) => void;
@@ -886,26 +888,10 @@ const MOVE_TARGETS: {
 ];
 
 /** The keyboard and touch alternative to dragging: move to a folder or relabel. */
-function MoveMenu({
-  message: m,
-  labels,
-  reduced,
-  onMove,
-  onLabel,
-  onStar,
-  onOpenChange,
-}: MoveMenuProps) {
-  const id = useId();
-  const button = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
+function MoveMenu({ message: m, labels, onMove, onLabel, onStar, onOpenChange }: MoveMenuProps) {
   const [open, setOpen] = useState(false);
-  const [scheme, setScheme] = useState<string>();
-  const items = () => [
-    ...(menu.current?.querySelectorAll<HTMLElement>(
-      '[role="menuitem"]:not([aria-disabled])',
-    ) ?? []),
-  ];
 
+  // A row that leaves while its menu is open must not leave the rest of the shell hidden.
   useEffect(() => {
     onOpenChange(open);
     return () => {
@@ -913,143 +899,39 @@ function MoveMenu({
     };
   }, [open, onOpenChange]);
 
-  useLayoutEffect(() => {
-    const el = menu.current;
-    const b = button.current;
-    if (!open || !el || !b) return;
-    setScheme(getComputedStyle(b).colorScheme);
-    const r = b.getBoundingClientRect();
-    el.style.left = `${Math.round(r.right - el.offsetWidth)}px`;
-    el.style.top = `${Math.round(r.bottom + 6)}px`;
-    el.focus();
-    if (!reduced)
-      el.animate(
-        [
-          { opacity: 0, transform: "translateY(-6px) scale(0.96)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 220, easing: EASE },
-      );
-  }, [open, reduced]);
+  const items: DropdownEntry[] = [
+    { type: "label", label: "Move to" },
+    ...MOVE_TARGETS.filter((t) => t.id !== "inbox" || m.folder !== "inbox").map((t) => ({
+      label: t.name,
+      icon: <Icon name={t.icon} />,
+      disabled: t.id === "starred" ? !!m.starred : m.folder === t.id,
+      onSelect: () => (t.id === "starred" ? onStar(m) : onMove(m, t.id as InboxFolderId)),
+    })),
+  ];
+  if (labels.length > 0)
+    items.push(
+      { type: "label", label: "Label as", separatorBefore: true },
+      ...labels.map((l) => ({
+        label: l.name,
+        icon: <i className={s.swatch} data-tone={l.tone} />,
+        disabled: m.labelId === l.id,
+        onSelect: () => onLabel(m, l.id),
+      })),
+    );
 
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (
-        !menu.current?.contains(e.target as Node) &&
-        !button.current?.contains(e.target as Node)
-      )
-        setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
-
-  const close = () => {
-    setOpen(false);
-    button.current?.focus();
-  };
-  const run = (fn: () => void) => {
-    setOpen(false);
-    fn();
-  };
-  const onKey = (e: ReactKeyboardEvent) => {
-    const list = items();
-    const at = list.indexOf(document.activeElement as HTMLElement);
-    if (e.key === "ArrowDown") list[(at + 1) % list.length]?.focus();
-    else if (e.key === "ArrowUp")
-      list[at <= 0 ? list.length - 1 : at - 1]?.focus();
-    else if (e.key === "Home") list[0]?.focus();
-    else if (e.key === "End") list[list.length - 1]?.focus();
-    else if (e.key === "Escape") close();
-    else if (e.key === "Tab") setOpen(false);
-    else if ((e.key === "Enter" || e.key === " ") && at >= 0) list[at].click();
-    else return;
-    if (e.key !== "Tab") e.preventDefault();
-  };
-
-  const targets = MOVE_TARGETS.filter(
-    (t) => t.id !== "inbox" || m.folder !== "inbox",
-  );
   return (
-    <>
-      <Tip label="Move to" side="top" enabled={!open}>
-        <button
-          ref={button}
-          type="button"
-          className={s.action}
-          aria-label={`Move ${quote(m)}`}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-controls={open ? id : undefined}
-          onClick={() => setOpen((o) => !o)}
-        >
-          <Icon name="folder-input" />
-        </button>
-      </Tip>
-      {open &&
-        createPortal(
-          <div
-            ref={menu}
-            id={id}
-            className={s.menu}
-            role="menu"
-            aria-orientation="vertical"
-            aria-label={`Move ${quote(m)}`}
-            tabIndex={-1}
-            style={{ colorScheme: scheme }}
-            onKeyDown={onKey}
-          >
-            <div className={s.menuLabel}>Move to</div>
-            {targets.map((t) => {
-              const current =
-                t.id === "starred" ? !!m.starred : m.folder === t.id;
-              return (
-                <div
-                  key={t.id}
-                  role="menuitem"
-                  tabIndex={-1}
-                  className={s.menuItem}
-                  aria-disabled={current || undefined}
-                  onPointerMove={(e) => !current && e.currentTarget.focus()}
-                  onClick={() =>
-                    !current &&
-                    run(() =>
-                      t.id === "starred"
-                        ? onStar(m)
-                        : onMove(m, t.id as InboxFolderId),
-                    )
-                  }
-                >
-                  <Icon name={t.icon} />
-                  <span>{t.name}</span>
-                </div>
-              );
-            })}
-            {labels.length > 0 && (
-              <>
-                <div role="separator" aria-orientation="horizontal" className={s.menuSeparator} />
-                <div className={s.menuLabel}>Label as</div>
-                {labels.map((l) => (
-                  <div
-                    key={l.id}
-                    role="menuitem"
-                    tabIndex={-1}
-                    className={s.menuItem}
-                    aria-disabled={m.labelId === l.id || undefined}
-                    onPointerMove={(e) => m.labelId !== l.id && e.currentTarget.focus()}
-                    onClick={() => m.labelId !== l.id && run(() => onLabel(m, l.id))}
-                  >
-                    <i className={s.swatch} data-tone={l.tone} aria-hidden="true" />
-                    <span>{l.name}</span>
-                  </div>
-                ))}
-              </>
-            )}
-          </div>,
-          document.body,
-        )}
-    </>
+    <DropdownMenu
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Tooltip content="Move to" disabled={open} side="top">
+          <button type="button" className={s.action} aria-label={`Move ${quote(m)}`}>
+            <Icon name="folder-input" />
+          </button>
+        </Tooltip>
+      }
+      items={items}
+    />
   );
 }
 

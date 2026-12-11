@@ -2,7 +2,7 @@
   position: relative;
 }
 
-.exit {
+.swap > [data-phase="exit"] {
   position: absolute;
   inset: 0 0 auto;
   pointer-events: none;

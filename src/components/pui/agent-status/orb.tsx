@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Glyph } from "./model";
-import { useSwap } from "./motion";
+import { useCrossfade } from "../lib/swap";
 import type { AgentRunStatus } from "./types";
 import styles from "./agent-status.module.css";
 
@@ -51,8 +51,8 @@ export function Orb({
   mark: ReactNode;
   reduced: boolean;
 }) {
-  const glyphs = useSwap(glyph, glyph, reduced);
-  const dot = useSwap(
+  const glyphs = useCrossfade(glyph, glyph, reduced);
+  const dot = useCrossfade(
     state === "needs-input" ? "dot" : "none",
     state === "needs-input",
     reduced,
@@ -83,7 +83,7 @@ export function Orb({
           strokeDasharray="1 1"
         />
       </svg>
-      {glyphs.items.map((g) => (
+      {glyphs.layers.map((g) => (
         <span
           key={g.id}
           className={styles.glyph}
@@ -97,7 +97,7 @@ export function Orb({
           <GlyphContent glyph={g.key as Glyph} mark={mark} />
         </span>
       ))}
-      {dot.items
+      {dot.layers
         .filter((d) => d.value)
         .map((d) => (
           <span

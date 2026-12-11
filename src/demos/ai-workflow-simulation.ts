@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { WorkflowRun, WorkflowStep } from "@/components/pui/ai-workflow/ai-workflow";
+import { prefersReducedMotion } from "@/components/pui/lib/use-reduced-motion";
 import type { ScriptedStep } from "./data/ai-workflow";
 
 /** The gap between one step finishing and the next starting. */
@@ -8,8 +9,6 @@ const PAUSE_MS = 120;
 const TRAVEL_MS = 240;
 const AUTOPLAY_DELAY = 600;
 const AUTOPLAY_REPEAT = 4100;
-
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function wait(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -62,7 +61,7 @@ export function useWorkflowSimulation(steps: WorkflowStep[], { root, enabled }: 
         commit({ ...state, steps: { ...state.steps, [step.id]: { status: "running" } } });
         const attempt = (attempts.current[step.id] = (attempts.current[step.id] ?? 0) + 1);
         const ms = step.durationMs ?? 400;
-        await wait((step.id !== flow[0]?.id && !reducedMotion() ? TRAVEL_MS : 0) + ms, signal);
+        await wait((step.id !== flow[0]?.id && !prefersReducedMotion() ? TRAVEL_MS : 0) + ms, signal);
         if (step.error && attempt === 1) {
           commit({ status: "failed", steps: { ...state.steps, [step.id]: { status: "error", error: step.error, durationMs: ms } } });
           return;

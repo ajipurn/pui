@@ -8,10 +8,10 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { Engine, emptyParts } from "./engine";
 import { computeLayout, type Layout, type NodeBox } from "./layout";
 import { buildModel, type ServiceNode, type TraceLabels, type TraceModel, type TraceService, type TraceSpan } from "./model";
-import { useReducedMotion } from "./motion";
 import { cues } from "./story";
 import styles from "./observability-trace.module.css";
 

@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useReducer, useRef } from "react";
-import { VoiceControls, VoiceOrb, VoiceTranscript, useMicLevel, useMotionValue, type VoiceOrbState } from "@/components/pui/voice-orb/voice-orb";
-import { reducedMotion, settleEasing } from "@/components/pui/voice-orb/motion";
+import { prefersReducedMotion } from "@/components/pui/lib/use-reduced-motion";
+import { settleEasing } from "@/components/pui/voice-orb/motion";
 import { usePresence } from "@/components/pui/voice-orb/presence";
+import { VoiceControls, VoiceOrb, VoiceTranscript, useMicLevel, useMotionValue, type VoiceOrbState } from "@/components/pui/voice-orb/voice-orb";
 import styles from "@/components/pui/voice-orb/demo.module.css";
 import { EXCHANGES, NOTE, PROMPT, TIMING, WAITING, wordDelay } from "./voice-orb-data";
 
@@ -127,13 +128,13 @@ function StatusText({ text, appear, exiting, onExited }: { text: string; appear:
   exited.current = onExited;
   useLayoutEffect(() => {
     if (!appear) return;
-    const frames = reducedMotion() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, filter: "blur(4px)", transform: "translateY(4px)" }, { opacity: 1, filter: "blur(0px)", transform: "none" }];
+    const frames = prefersReducedMotion() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, filter: "blur(4px)", transform: "translateY(4px)" }, { opacity: 1, filter: "blur(0px)", transform: "none" }];
     ref.current?.animate(frames, { duration: 220, easing: STATUS_IN });
   }, []);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!exiting || !el) return;
-    const to = reducedMotion() ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", transform: "translateY(4px)" };
+    const to = prefersReducedMotion() ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", transform: "translateY(4px)" };
     const anim = el.animate([{ opacity: 1, filter: "blur(0px)", transform: "none" }, to], { duration: 105, easing: "cubic-bezier(0.3, 0.7, 0.5, 1)", fill: "forwards" });
     anim.onfinish = () => exited.current?.();
     return () => anim.cancel();

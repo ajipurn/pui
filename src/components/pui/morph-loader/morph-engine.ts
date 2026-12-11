@@ -1,3 +1,5 @@
+import { springStep, type SpringConfig } from "../lib/spring";
+
 /**
  * The Morph loader's drawing model. Four strokes on a 24-unit grid, each a pose (centre, length,
  * direction, bend, width, opacity) whose every field rides its own spring. A shape is four target
@@ -22,22 +24,17 @@ export interface Pose {
 const FIELDS = ["cx", "cy", "len", "dir", "bend", "width", "opacity"] as const;
 type Field = (typeof FIELDS)[number];
 
-export interface SpringConfig {
-  k: number;
-  c: number;
-}
-
 /** Variant morphs while loading: a whisker under critical, so strokes settle from just past their goal. */
-const MORPH: SpringConfig = { k: 128, c: 22.5 };
+const MORPH: SpringConfig = { stiffness: 128, damping: 22.5 };
 /** The gather back to loading after a check or cross: a whisker over critical. */
-const GATHER: SpringConfig = { k: 132, c: 23.3 };
+const GATHER: SpringConfig = { stiffness: 132, damping: 23.3 };
 /** Strokes drawing the check or the cross, one after another. */
-const MARK: SpringConfig = { k: 98, c: 19.5 };
+const MARK: SpringConfig = { stiffness: 98, damping: 19.5 };
 const MARK_STAGGER = 0.035;
 /** The group turning forward to upright. */
-const TURN: SpringConfig = { k: 84, c: 18 };
+const TURN: SpringConfig = { stiffness: 84, damping: 18 };
 /** The loop's strength: drops to zero when the status settles, returns in a few frames on loading. */
-const AMP: SpringConfig = { k: 2800, c: 110 };
+const AMP: SpringConfig = { stiffness: 2800, damping: 110 };
 
 const DOT = 0.01;
 const RING_RADIUS = 8.5;
@@ -45,41 +42,8 @@ const RING_HALF_SPAN = (32 * Math.PI) / 180;
 const SPIN = 330; // degrees per second
 const POP = { peak: 1.14, duration: 0.42, at: 0.35 };
 
-/** Closed-form unit-mass spring: offset d0 and velocity v0 after t seconds. */
-export function springStep(d0: number, v0: number, { k, c }: SpringConfig, t: number): [number, number] {
-  const w0 = Math.sqrt(k);
-  const z = c / (2 * w0);
-  let d: number;
-  let v: number;
-  if (z < 1) {
-    const wd = w0 * Math.sqrt(1 - z * z);
-    const e = Math.exp(-z * w0 * t);
-    const B = (v0 + z * w0 * d0) / wd;
-    const cos = Math.cos(wd * t);
-    const sin = Math.sin(wd * t);
-    d = e * (d0 * cos + B * sin);
-    v = e * ((B * wd - z * w0 * d0) * cos - (d0 * wd + z * w0 * B) * sin);
-  } else {
-    const s = Math.sqrt(Math.max(0, z * z - 1));
-    const r1 = -w0 * (z - s);
-    const r2 = -w0 * (z + s);
-    if (r1 - r2 < 1e-6) {
-      const e = Math.exp(-w0 * t);
-      const B = v0 + w0 * d0;
-      d = e * (d0 + B * t);
-      v = e * (B - w0 * (d0 + B * t));
-    } else {
-      const B = (v0 - r1 * d0) / (r2 - r1);
-      const A = d0 - B;
-      d = A * Math.exp(r1 * t) + B * Math.exp(r2 * t);
-      v = A * r1 * Math.exp(r1 * t) + B * r2 * Math.exp(r2 * t);
-    }
-  }
-  return [d, v];
-}
-
-/** One spring per field, integrated in closed form so a frame of any length lands exactly. */
-class Spring {
+/** One spring per field, integrated in closed form so a frame of any length lands exactly; a retarget can be scheduled ahead. */
+class ScheduledSpring {
   v = 0;
   target: number;
   config: SpringConfig = MORPH;
@@ -227,7 +191,7 @@ function strokePath(cx: number, cy: number, len: number, dir: number, bend: numb
  * now. An arc keeps its sweep, so only whole turns are equivalent; a straight stroke going to a straight
  * segment may also run end for end, so half turns are too. Exact ties round up, so they turn forward.
  */
-function nearestDirection(s: Record<Field, Spring>, p: Pose) {
+function nearestDirection(s: Record<Field, ScheduledSpring>, p: Pose) {
   const period = Math.abs(s.bend.x) < 1e-3 && p.bend === 0 ? 180 : 360;
   return p.dir + period * Math.round((s.dir.x - p.dir) / period);
 }
@@ -249,9 +213,9 @@ export interface MorphNodes {
  * the group transform straight to the DOM, and stops once the status has settled.
  */
 export class MorphEngine {
-  private strokes: Record<Field, Spring>[];
-  private rot = new Spring(0, 0.01);
-  private amp = new Spring(1);
+  private strokes: Record<Field, ScheduledSpring>[];
+  private rot = new ScheduledSpring(0, 0.01);
+  private amp = new ScheduledSpring(1);
   private rotMode: "spin" | "tumble" | "spring" = "spring";
   private rotVel = 0;
   private loopTime = 0;
@@ -268,7 +232,7 @@ export class MorphEngine {
   constructor(initial: MorphTarget) {
     this.target = initial;
     const shape = shapeOf(initial.variant, initial.status, initial.strokeWidth);
-    this.strokes = shape.map((p) => Object.fromEntries(FIELDS.map((f) => [f, new Spring(p[f], f === "dir" ? 0.01 : 0.001)])) as Record<Field, Spring>);
+    this.strokes = shape.map((p) => Object.fromEntries(FIELDS.map((f) => [f, new ScheduledSpring(p[f], f === "dir" ? 0.01 : 0.001)])) as Record<Field, ScheduledSpring>);
   }
 
   attach(nodes: MorphNodes | null) {

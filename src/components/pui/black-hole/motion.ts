@@ -9,4 +9,3 @@ export function springEasing(omega: number): { easing: string; duration: number 
   return { easing: `linear(${points.join(", ")})`, duration: Math.round(seconds * 1000) };
 }
 
-export const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

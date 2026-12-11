@@ -6,6 +6,7 @@
 import { type ComponentType, type ReactNode, type SVGProps, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Activity, Folder, Mail, Menu as MenuIcon, PanelLeftOpen, PanelRight, SquareCheck, Star, StickyNote, Users } from "@keyline-icons/react";
 import { Star as StarFill, Zap as ZapFill } from "@keyline-icons/react/fill";
+import { useControllable } from "../../lib/use-controllable";
 import { NavSidebarSheet } from "../../nav-sidebar/nav-sidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../tabs/tabs";
 import { Tooltip } from "../../tooltip/tooltip";
@@ -76,17 +77,6 @@ const TABS: { id: Tab; label: string; icon: Icon; filter?: Filter }[] = [
   { id: "team", label: "Team", icon: Users },
   { id: "tasks", label: "Tasks", icon: SquareCheck, filter: "tasks" },
 ];
-
-/** A value the app may own: controlled when `value` is passed, otherwise kept here from `initial`. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
-  const [own, setOwn] = useState(initial);
-  const current = value ?? own;
-  const set = (next: T) => {
-    if (value === undefined) setOwn(next);
-    onChange?.(next);
-  };
-  return [current, set] as const;
-}
 
 /**
  * The screen's width, measured before paint, so the JS side of the layout (which sheet may stay open) agrees with
