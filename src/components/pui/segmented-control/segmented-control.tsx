@@ -1,5 +1,6 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui adds the named export, the size prop, inherited letter-spacing and a keyboard focus outline in the stylesheet.
+// pui: the value type is generic, so `onValueChange` hands back the options' own value type, and the selected option scrolls into view from its measured box.
 "use client";
 
 import {
@@ -15,18 +16,19 @@ import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./segmented-control.module.css";
 
-export interface Segment {
-  value: string;
+/** pui: `V` is the value type, such as a union of string literals; it defaults to `string`. */
+export interface Segment<V extends string = string> {
+  value: V;
   label: string;
   /** Optional content after the label, such as a badge. */ accessory?: ReactNode;
 }
-export interface SegmentedControlProps {
-  options: Segment[];
-  value: string;
-  onValueChange: (value: string) => void;
+export interface SegmentedControlProps<V extends string = string> {
+  options: readonly Segment<V>[];
+  value: V;
+  onValueChange: (value: V) => void;
   label?: string;
   /** Called when the pointer or focus reaches an option, before it is chosen. Use it to start loading what that option shows. */
-  onOptionIntent?: (value: string) => void;
+  onOptionIntent?: (value: V) => void;
   /** pui: the control's outer height, from the --pui-control-height scale, like a Button of the same size. Defaults to md, Arc's look. */
   size?: "xs" | "sm" | "md" | "lg";
   /** Stretch to the container's width and share it equally between the segments, like an iOS segmented control on a phone. */
@@ -34,7 +36,7 @@ export interface SegmentedControlProps {
   className?: string;
 }
 
-export default function SegmentedControl({
+export default function SegmentedControl<V extends string = string>({
   options,
   value,
   onValueChange,
@@ -43,7 +45,7 @@ export default function SegmentedControl({
   fullWidth,
   size = "md",
   className,
-}: SegmentedControlProps) {
+}: SegmentedControlProps<V>) {
   const id = useId();
   const reduced = useReducedMotion();
   const track = useRef<HTMLDivElement>(null);
@@ -77,9 +79,16 @@ export default function SegmentedControl({
       first.current = false;
       return;
     }
+    // pui: measure the option against the track's scroll origin; offsetLeft counts from the nearest positioned ancestor, which is not the track.
+    const box = button.getBoundingClientRect();
+    const x =
+      box.left -
+      node.getBoundingClientRect().left -
+      node.clientLeft +
+      node.scrollLeft;
     const room = 20,
-      start = button.offsetLeft - room,
-      end = button.offsetLeft + button.offsetWidth + room - node.clientWidth;
+      start = x - room,
+      end = x + box.width + room - node.clientWidth;
     const left =
       node.scrollLeft > start
         ? start
