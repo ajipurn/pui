@@ -137,6 +137,7 @@ const DEMOS = {
   "resource-sidebar": { kind: "block", label: "Resource sidebar", Demo: demo(() => import("./demos/resource-sidebar-demo"), "ResourceSidebarDemo") },
   "crm-company": { kind: "screen", label: "CRM company", Demo: demo(() => import("./demos/crm-company-demo"), "CrmCompanyDemo") },
   "nav-sidebar": { kind: "component", label: "Nav sidebar", Demo: demo(() => import("./demos/nav-sidebar-demo"), "NavSidebarDemo") },
+  "stat-card": { kind: "component", label: "Stat card", Demo: demo(() => import("./demos/stat-card-demo"), "StatCardDemo") },
 } as const;
 
 type DemoKey = keyof typeof DEMOS;
@@ -169,7 +170,7 @@ const CATEGORIES: { [K in Kind]?: { label: string; keys: KeyOfKind<K>[] }[] } = 
     { label: "Overlays", keys: ["dialog", "drawer", "tooltip"] },
     { label: "Disclosure", keys: ["accordion", "tabs"] },
     { label: "Feedback", keys: ["progress", "badge", "undo-toast", "morph-loader", "dot-matrix-loader", "skeleton-morph"] },
-    { label: "Data and charts", keys: ["sunburst", "data-grid", "sortable-data-table", "table"] },
+    { label: "Data and charts", keys: ["sunburst", "data-grid", "sortable-data-table", "table", "stat-card"] },
     { label: "AI", keys: ["ai-workflow", "agent-status", "agent-timeline", "generation-stats", "provider-keys", "pii-redaction", "observability-trace"] },
     { label: "Characters and effects", keys: ["ai-mascot", "ghost-mascot", "voice-orb", "sand-text", "text-morph", "black-hole", "folder-stack"] },
   ],

@@ -1,0 +1,84 @@
+/* The Metrics dashboard's "Online now" card: a hairline rule, a head row, then the optional bars and axis.
+   The rule is --pui-border, not the screen's lighter divider (--pui-border-subtle), which vanishes on --pui-surface-muted in dark. */
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 8px 4px;
+  border-top: 1px solid var(--pui-border);
+  color: var(--pui-foreground);
+  font-family: var(--pui-font-body);
+  font-size: var(--pui-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--pui-leading-body);
+  letter-spacing: var(--pui-tracking-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.head {
+  display: flex;
+  min-width: 0;
+  min-height: 20px; /* size-ok: a text row, not a control */
+  align-items: center;
+  gap: 8px;
+}
+
+/* A 16px slot, so a small status dot puts its label where an icon would. */
+.icon {
+  display: flex;
+  min-width: 16px;
+  flex-shrink: 0;
+  justify-content: center;
+  color: var(--pui-text-secondary);
+}
+
+.label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--pui-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  display: flex;
+  flex-shrink: 0;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.bars {
+  display: flex;
+  height: 28px; /* size-ok: chart bars */
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.bars span {
+  height: 100%;
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in oklab, var(--pui-accent) 30%, transparent);
+  transform-origin: bottom;
+  transition: transform var(--pui-duration-considered) var(--pui-ease-standard);
+}
+
+.bars span:last-child {
+  background: var(--pui-accent);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars span {
+    transition: none;
+  }
+}
