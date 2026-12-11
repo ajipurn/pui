@@ -1,4 +1,5 @@
 import { ModelPicker } from "@/components/pui/blocks/model-picker/model-picker";
+import { featured, models, providers } from "./data/model-picker";
 
 // The docs preview canvas the block is shown on: its width, padding, height and fill at both breakpoints.
 const CANVAS = `
@@ -13,12 +14,17 @@ const CANVAS = `
 }
 `;
 
-/** The block with no props shows the sample lineup, as in the docs preview. */
+/** The docs preview's lineup: eight providers, four featured models and the rest under More models. */
 export function ModelPickerDemo() {
   return (
     <div className="mp-demo-canvas">
       <style>{CANVAS}</style>
-      <ModelPicker />
+      <ModelPicker
+        models={models}
+        providers={providers}
+        featured={featured}
+        note="Prices per million tokens. Non-Anthropic prices are sample values"
+      />
     </div>
   );
 }

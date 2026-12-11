@@ -1,37 +1,38 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { CheckIcon, ChevronDown, ChevronLeft, ChevronRight, GaugeIcon, LayersIcon } from "./icons";
 import { Surface, usePresence } from "./menu";
 import { SNAPPY, Spring, Ticker, useMediaQuery, useReducedMotion } from "./motion";
-import {
-  DEFAULT_FEATURED,
-  EFFORTS,
-  EFFORT_INFO,
-  sampleModels,
-  sampleProviders,
-  type Effort,
-  type PickerModel,
-  type PickerProvider,
-} from "./sample-models";
+import { EFFORTS, EFFORT_INFO, type Effort, type PickerModel, type PickerProvider } from "./model";
 import { Swap } from "./swap";
+import "../../lib/pui-foundation.css";
 import styles from "./model-picker.module.css";
 
-export type { Effort, PickerModel, PickerProvider } from "./sample-models";
-export { sampleModels, sampleProviders } from "./sample-models";
+export type { Effort, MarkProps, PickerMark, PickerModel, PickerProvider } from "./model";
 
 export interface ModelPickerProps {
-  models?: PickerModel[];
-  providers?: PickerProvider[];
+  /** Every model the picker offers. At least one. */
+  models: PickerModel[];
+  /** The providers the models belong to; More models groups by them, in this order. */
+  providers: PickerProvider[];
+  /** Ids of the models listed first, in order. Defaults to the first four models. */
   featured?: string[];
+  /** The selected model id (controlled). */
   value?: string;
+  /** The model selected at first. Defaults to the first featured model. */
   defaultValue?: string;
   onValueChange?: (id: string, model: PickerModel) => void;
+  /** The effort level (controlled). A level the model does not accept shows as the nearest one it does. */
   effort?: Effort;
+  /** The effort at first. Defaults to the selected model's default effort. */
   defaultEffort?: Effort;
   onEffortChange?: (effort: Effort) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Shows the selected model's description, context, prices and effort under the trigger. */
   showSummary?: boolean;
+  /** The line under the summary's facts. */
+  note?: ReactNode;
   className?: string;
 }
 
@@ -68,8 +69,8 @@ function inTriangle(x: number, y: number, [a, b, c]: [number, number][]) {
 }
 
 export function ModelPicker({
-  models = sampleModels,
-  providers = sampleProviders,
+  models,
+  providers,
   featured: featuredProp,
   value: valueProp,
   defaultValue,
@@ -81,6 +82,7 @@ export function ModelPicker({
   defaultOpen = false,
   onOpenChange,
   showSummary = true,
+  note = "Prices per million tokens",
   className,
 }: ModelPickerProps) {
   const id = useId();
@@ -90,7 +92,7 @@ export function ModelPicker({
   const byId = useMemo(() => new Map(models.map((m) => [m.id, m])), [models]);
   const providerOf = useMemo(() => new Map(providers.map((p) => [p.id, p])), [providers]);
   const featured = useMemo(() => {
-    const ids = featuredProp ?? (models === sampleModels ? DEFAULT_FEATURED : models.slice(0, 4).map((m) => m.id));
+    const ids = featuredProp ?? models.slice(0, 4).map((m) => m.id);
     return ids.map((i) => byId.get(i)).filter((m): m is PickerModel => !!m);
   }, [featuredProp, models, byId]);
   const groups = useMemo(() => {
@@ -603,9 +605,7 @@ export function ModelPicker({
                 </div>
               ))}
             </dl>
-            <p className={styles.note}>
-              Prices per million tokens{models === sampleModels ? ". Non-Anthropic prices are sample values" : ""}
-            </p>
+            {note && <p className={styles.note}>{note}</p>}
             <div className={styles.changeSlot}>
               <Swap id={confirm ? `c${confirm.n}` : "none"} as="p" className={styles.change} from="translateY(4px)" reduced={reduced}>
                 {confirm && (

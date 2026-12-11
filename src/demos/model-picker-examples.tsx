@@ -1,0 +1,80 @@
+import { useState, type CSSProperties } from "react";
+import { ModelPicker, type Effort, type MarkProps, type PickerModel, type PickerProvider } from "@/components/pui/blocks/model-picker/model-picker";
+
+const root: CSSProperties = { display: "grid", gap: 8, width: "min(520px, 100%)" };
+const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 13, textAlign: "center" };
+
+/** A lettered disc, for in-house models that have no logo. */
+const letter = (ch: string) =>
+  function LetterMark({ className, style }: MarkProps) {
+    return (
+      <svg viewBox="0 0 24 24" className={className} style={style} aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="11" fill="currentColor" opacity="0.16" />
+        <text x="12" y="16.5" textAnchor="middle" fontSize="13" fontWeight="600" fill="currentColor">
+          {ch}
+        </text>
+      </svg>
+    );
+  };
+
+const providers: PickerProvider[] = [
+  { id: "inhouse", name: "Northwind Labs", mark: letter("N"), color: "#2E9C84" },
+  { id: "partner", name: "Partner models hosted in the EU region", mark: letter("P"), color: "#8B6CF6" },
+];
+
+const models: PickerModel[] = [
+  {
+    id: "nw-draft-2",
+    name: "Northwind Draft 2",
+    provider: "inhouse",
+    blurb: "Support replies in your brand voice",
+    description: "Fine-tuned on two years of resolved tickets. Fast enough for live chat.",
+    context: 128_000,
+    price: { input: 0.25, output: 1 },
+  },
+  {
+    id: "nw-research-extended-context-preview-2026-11",
+    name: "Northwind Research Extended Context Preview (November 2026 build)",
+    provider: "inhouse",
+    blurb: "Reads whole contract archives and cites the clause it relied on, page by page",
+    description:
+      "A preview build with a very long context window for legal and compliance review. Expect slower first tokens on archives over a few thousand pages.",
+    context: 4_000_000,
+    price: { input: 12.5, output: 60 },
+    effort: { levels: ["low", "high", "max"], default: "high" },
+  },
+  {
+    id: "partner-small",
+    name: "Partner Small",
+    provider: "partner",
+    blurb: "Classification and routing",
+    description: "A small hosted model for tagging and routing inbound mail.",
+    context: 32_000,
+    price: { input: 0.05, output: 0.1 },
+    tag: "EU only",
+  },
+];
+
+/** An in-house lineup with no effort on most models, a very long model name, and the model and effort held by the app. */
+export function Examples() {
+  const [value, setValue] = useState("nw-research-extended-context-preview-2026-11");
+  const [effort, setEffort] = useState<Effort>("high");
+  const picked = models.find((m) => m.id === value);
+  return (
+    <div style={root}>
+      <ModelPicker
+        models={models}
+        providers={providers}
+        featured={["nw-draft-2", "nw-research-extended-context-preview-2026-11"]}
+        value={value}
+        onValueChange={setValue}
+        effort={effort}
+        onEffortChange={setEffort}
+        note="Prices per million tokens, billed to the Support team"
+      />
+      <p style={caption} data-testid="mp-app-state">
+        The app holds {picked?.id}, effort {picked?.effort ? effort : "fixed"}
+      </p>
+    </div>
+  );
+}

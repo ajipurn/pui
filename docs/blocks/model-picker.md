@@ -1,0 +1,90 @@
+# model-picker
+
+A pill that opens a menu of AI models. Featured models come first, an Effort submenu sets how long the selected model thinks, and More models lists the rest by provider. Under the pill, a summary shows the selected model's description, context window, prices and effort. On phones the submenus open as pages inside the menu. The app passes its models and providers and can hold the selected model, the effort and the open state.
+
+## Props
+
+| Prop | Type | Default | Note |
+| --- | --- | --- | --- |
+| `models` | `PickerModel[]` | required | Every model the picker offers. At least one. |
+| `providers` | `PickerProvider[]` | required | The providers the models belong to. More models groups by them, in this order. |
+| `featured` | `string[]` | first four model ids | Ids of the models listed first, in order. The rest go under More models. |
+| `value` | `string` | – | The selected model id. Controlled: pair it with `onValueChange`. |
+| `defaultValue` | `string` | first featured model | The model selected first when `value` is not set. |
+| `onValueChange` | `(id: string, model: PickerModel) => void` | – | The reader picked another model. |
+| `effort` | `Effort` | – | The effort level. Controlled: pair it with `onEffortChange`. A level the model does not accept shows as the nearest one it does. |
+| `defaultEffort` | `Effort` | the model's `effort.default` | The effort first shown when `effort` is not set. |
+| `onEffortChange` | `(effort: Effort) => void` | – | The reader picked a level, or a newly picked model does not accept the current one and the picker moved it to the nearest level. |
+| `open` | `boolean` | – | Whether the menu is open. Controlled: pair it with `onOpenChange`. |
+| `defaultOpen` | `boolean` | `false` | |
+| `onOpenChange` | `(open: boolean) => void` | – | |
+| `showSummary` | `boolean` | `true` | The description, facts and note under the pill. |
+| `note` | `ReactNode` | `"Prices per million tokens"` | The line under the facts. Pass `null` to hide it. |
+| `className` | `string` | – | Added to the root. |
+
+## Types
+
+Exported from `model-picker.tsx`.
+
+```ts
+type Effort = "low" | "medium" | "high" | "xhigh" | "max";
+
+interface MarkProps {
+  className?: string; // sizes the mark
+  style?: CSSProperties; // carries the tint as `color`
+}
+type PickerMark = ComponentType<MarkProps>;
+
+interface PickerProvider {
+  id: string;
+  name: string; // the group label under More models
+  mark: PickerMark;
+  color?: string; // tints the mark of every model of this provider without a mark of its own
+}
+
+interface PickerModel {
+  id: string; // what onValueChange reports
+  name: string;
+  provider: string; // a provider id
+  blurb: string; // the short line under the name in the menu
+  description: string; // the sentence in the summary
+  context: number; // context window, in tokens
+  price: { input: number; output: number }; // USD per million tokens
+  tag?: string; // a badge beside the name under More models, such as "Fast"
+  effort?: { levels: Effort[]; default: Effort }; // without it the model has no Effort row and the summary says "Fixed"
+  mark?: PickerMark; // the model's own mark, else the provider's
+  color?: string; // the tint of the model's own mark
+}
+```
+
+A mark draws in `currentColor`, so `color` tints it. Marks that carry their own colours ignore it.
+
+## Usage
+
+```tsx
+import { ModelPicker, type PickerModel, type PickerProvider } from "pui/model-picker";
+
+const providers: PickerProvider[] = [{ id: "acme", name: "Acme AI", mark: AcmeMark }];
+
+function ComposerModel({ models, settings, save }: { models: PickerModel[]; settings: { model: string }; save: (s: { model: string }) => void }) {
+  return (
+    <ModelPicker
+      models={models}
+      providers={providers}
+      featured={["acme-large", "acme-fast"]}
+      value={settings.model}
+      onValueChange={(model) => save({ model })}
+      note="Prices per million tokens, billed to your workspace"
+    />
+  );
+}
+```
+
+## Breaking changes from v0.3.0
+
+- `models` and `providers` are required. They defaulted to a sample lineup, which moved to `src/demos/data/model-picker.ts`. `sampleModels` and `sampleProviders` are no longer exported.
+- The brand marks (`ClaudeMark`, `OpenAIMark`, `GeminiMark` and the rest) moved out of the block into `src/demos/model-picker-marks.tsx`. Pass your own `mark` components. `MarkProps` and `PickerMark` are now exported from `model-picker.tsx`.
+- `PickerModel.maxOutput` and `PickerModel.released` are gone. The picker never showed them.
+- With no `featured`, the picker lists the first four models first. Only the sample lineup had its own default.
+- The note under the facts is the `note` prop. The "Non-Anthropic prices are sample values" sentence only showed for the sample lineup and is gone.
+- The pill's height reads `--pui-control-height-md`, and the facts box and menus read `--pui-radius-control` and `--pui-radius-panel`.

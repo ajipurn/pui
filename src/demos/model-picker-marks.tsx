@@ -1,10 +1,7 @@
-// Brand marks, drawn as inline SVG copied from the rendered docs page. Decorative: hidden from assistive technology.
-import { useId, type CSSProperties } from "react";
-
-export interface MarkProps {
-  className?: string;
-  style?: CSSProperties;
-}
+// Brand marks for the model-picker gallery's sample providers, drawn as inline SVG copied from the rendered docs page.
+// Decorative: hidden from assistive technology.
+import { useId } from "react";
+import type { MarkProps } from "@/components/pui/blocks/model-picker/model-picker";
 
 export function ClaudeMark({ className, style }: MarkProps) {
   return (
