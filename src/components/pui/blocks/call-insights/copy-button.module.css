@@ -1,50 +1,4 @@
 /* Colours come from the call insights root tokens. */
-.button {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
-  max-width: 100%;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--ci-secondary);
-  font: inherit;
-  font-weight: 500;
-  line-height: 13px;
-  white-space: nowrap;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 150ms var(--ci-ease),
-    border-color 150ms var(--ci-ease),
-    color 150ms var(--ci-ease),
-    transform 100ms var(--ci-ease);
-}
-
-.button:hover {
-  background: var(--ci-subtle);
-  color: var(--ci-fg);
-}
-
-.button:active {
-  transform: scale(0.97);
-}
-
-.button:focus {
-  outline: none;
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--ci-ring);
-  outline-offset: 2px;
-}
-
 .glyph {
   display: grid;
   place-items: center;
@@ -91,13 +45,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button,
   .glyphLayer,
   .tick {
     transition: none;
-  }
-
-  .button:active {
-    transform: none;
   }
 }

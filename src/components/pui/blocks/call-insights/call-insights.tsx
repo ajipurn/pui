@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Checkbox } from "../../checkbox/checkbox";
+import "../../lib/pui-foundation.css";
 import styles from "./call-insights.module.css";
-import { SAMPLE_CALL, SAMPLE_MOMENTS, SAMPLE_SPEAKERS, SAMPLE_STEPS, SAMPLE_SUMMARY } from "./call-data";
-import { Checkbox } from "./checkbox";
 import { callTime, ClipPlayer, useClipPlayer } from "./clip-player";
 import { CopyButton } from "./copy-button";
-import { ClaudeMark, MOMENT_ICON, RISK_ICON } from "./icons";
+import { MOMENT_ICON, RISK_ICON } from "./icons";
 import { useInView, useReducedMotion } from "./motion";
 import { SummaryStream } from "./summary-stream";
 import type { CallDetails, CallMoment, CallNextStep, CallSpeaker, DealRisk, MomentType } from "./types";
@@ -24,26 +24,44 @@ const TOUR_GAP_MS = 600;
  * The deal risk the card shows when `risk` is omitted: every risk step open (two or more) is high,
  * some open is medium, none open is low.
  */
-export function deriveRisk(steps: CallNextStep[], done: Record<string, boolean>): DealRisk {
+export function deriveRisk(steps: CallNextStep[], doneIds: Iterable<string>): DealRisk {
+  const done = new Set(doneIds);
   const risky = steps.filter((s) => s.risk !== false);
-  const open = risky.filter((s) => !done[s.id]).length;
+  const open = risky.filter((s) => !done.has(s.id)).length;
   if (open === 0) return "low";
   return open === risky.length && open >= 2 ? "high" : "medium";
 }
 
 export interface CallInsightsProps {
-  call?: CallDetails;
-  speakers?: CallSpeaker[];
-  moments?: CallMoment[];
-  summary?: string;
+  call: CallDetails;
+  /** Everyone on the call, your team and theirs. Talk time lists your team first. */
+  speakers: CallSpeaker[];
+  /** Flagged moments, in any order; the rail sorts them by time. None hides the section. */
+  moments: CallMoment[];
+  /** The call summary. An empty string shows "No summary for this call yet." */
+  summary: string;
+  /** The model that wrote the summary, shown after the heading. */
   summaryModel?: string;
-  nextSteps?: CallNextStep[];
+  /** A 14px mark before the Summary heading, such as the model's logo. */
+  summaryIcon?: ReactNode;
+  nextSteps: CallNextStep[];
+  /** Ids of the next steps that are done (controlled). */
+  doneStepIds?: readonly string[];
+  /** Ids of the next steps done at first. */
+  defaultDoneStepIds?: readonly string[];
+  /** Called when a step is checked or unchecked, with every done id in step order and the step that changed. */
+  onDoneStepIdsChange?: (ids: string[], step: CallNextStep) => void;
+  /** The deal risk. Derived from the open next steps when omitted. */
   risk?: DealRisk;
-  autoPlay?: boolean;
+  /** The selected moment's id (controlled). */
+  momentId?: string;
+  /** The moment selected at first. Defaults to the earliest. */
   defaultMomentId?: string;
+  onMomentIdChange?: (id: string, moment: CallMoment) => void;
+  /** Streams the summary in once the card is on screen, then plays each moment's clip in turn until the first interaction. */
+  autoPlay?: boolean;
+  /** Loads the moment's clip; resolve when it can play, reject for "Clip unavailable". Aborted when the user cancels or moves on. Without it the clip plays at once. */
   loadClip?: (moment: CallMoment, signal: AbortSignal) => Promise<void>;
-  onMomentChange?: (moment: CallMoment) => void;
-  onNextStepChange?: (step: CallNextStep, done: boolean) => void;
   className?: string;
 }
 
@@ -58,21 +76,25 @@ function Avatar({ speaker }: { speaker?: CallSpeaker }) {
 
 /**
  * A sales call distilled into one card: talk time, key moments with playable quotes, an AI summary
- * and owned next steps that drive the deal risk. With no props it renders a sample Ramp call.
+ * and owned next steps that drive the deal risk.
  */
 export function CallInsights({
-  call = SAMPLE_CALL,
-  speakers = SAMPLE_SPEAKERS,
-  moments = SAMPLE_MOMENTS,
-  summary = SAMPLE_SUMMARY,
-  summaryModel = "Claude Sonnet 5.5",
-  nextSteps = SAMPLE_STEPS,
+  call,
+  speakers,
+  moments,
+  summary,
+  summaryModel,
+  summaryIcon,
+  nextSteps,
+  doneStepIds,
+  defaultDoneStepIds,
+  onDoneStepIdsChange,
   risk,
-  autoPlay = true,
+  momentId,
   defaultMomentId,
+  onMomentIdChange,
+  autoPlay = false,
   loadClip,
-  onMomentChange,
-  onNextStepChange,
   className,
 }: CallInsightsProps) {
   const rootRef = useRef<HTMLElement>(null);
@@ -80,23 +102,25 @@ export function CallInsights({
   const { inView, seen } = useInView(rootRef);
   const [live, setLive] = useState("");
   const [stopped, setStopped] = useState(false);
-  const [done, setDone] = useState(() => Object.fromEntries(nextSteps.map((s) => [s.id, !!s.done])));
+  const [innerDone, setInnerDone] = useState(defaultDoneStepIds ?? []);
+  const doneIds = doneStepIds ?? innerDone;
+  const done = new Set(doneIds);
 
   const byId = useMemo(() => new Map(speakers.map((s) => [s.id, s])), [speakers]);
   const level = risk ?? deriveRisk(nextSteps, done);
   const minutes = Math.round(call.duration / 60);
 
   const toggleStep = (step: CallNextStep, value: boolean) => {
-    const next = { ...done, [step.id]: value };
-    setDone(next);
+    const next = nextSteps.filter((s) => (s.id === step.id ? value : done.has(s.id))).map((s) => s.id);
+    if (doneStepIds === undefined) setInnerDone(next);
     const after = deriveRisk(nextSteps, next);
-    const change = risk === undefined && after !== deriveRisk(nextSteps, done) ? ` Deal risk is now ${after}.` : "";
+    const change = risk === undefined && after !== level ? ` Deal risk is now ${after}.` : "";
     setLive(`${value ? "Done" : "Reopened"}: ${step.label}.${change}`);
-    onNextStepChange?.(step, value);
+    onDoneStepIdsChange?.(next, step);
   };
 
   const stopTour = () => setStopped(true);
-  const doneCount = nextSteps.filter((s) => done[s.id]).length;
+  const doneCount = nextSteps.filter((s) => done.has(s.id)).length;
 
   return (
     <section
@@ -168,9 +192,10 @@ export function CallInsights({
           moments={moments}
           speakers={byId}
           call={call}
+          momentId={momentId}
           defaultMomentId={defaultMomentId}
           loadClip={loadClip}
-          onMomentChange={onMomentChange}
+          onMomentIdChange={onMomentIdChange}
           touring={autoPlay && !reduced && !stopped}
           inView={inView}
           announce={setLive}
@@ -180,9 +205,13 @@ export function CallInsights({
       <div className={styles.section}>
         <div className={styles.sectionHead}>
           <h3 className={styles.sectionTitle}>
-            <ClaudeMark className={styles.titleMark} />
+            {summaryIcon && (
+              <span className={styles.titleMark} aria-hidden="true">
+                {summaryIcon}
+              </span>
+            )}
             <span>Summary</span>
-            <span className={styles.model}>{summaryModel}</span>
+            {summaryModel && <span className={styles.model}>{summaryModel}</span>}
           </h3>
           {summary && (
             <div className={styles.sectionMeta}>
@@ -190,7 +219,7 @@ export function CallInsights({
             </div>
           )}
         </div>
-        <SummaryStream text={summary} label={`Summarizing ${minutes} min call`} start={seen} reduced={reduced} />
+        <SummaryStream text={summary} label={`Summarizing ${minutes} min call`} start={seen} instant={reduced || !autoPlay} />
       </div>
 
       <div className={styles.section}>
@@ -207,8 +236,8 @@ export function CallInsights({
             const owner = byId.get(step.ownerId);
             const ownerSr = owner ? `, owner ${owner.name}${owner.side === "external" ? `, ${call.company}` : ""}` : "";
             return (
-              <li key={step.id} className={styles.step} data-done={done[step.id] || undefined}>
-                <Checkbox checked={done[step.id]} onCheckedChange={(v) => toggleStep(step, v)} label={step.label} reduced={reduced} />
+              <li key={step.id} className={styles.step} data-done={done.has(step.id) || undefined}>
+                <Checkbox className={styles.stepCheck} checked={done.has(step.id)} onCheckedChange={(v) => toggleStep(step, v)} aria-label={step.label} />
                 <span className={styles.stepLabel}>{step.label}</span>
                 <span className={styles.owner} title={owner?.name}>
                   <Avatar speaker={owner} />
@@ -251,14 +280,15 @@ function TalkTime({ speakers, company, revealed }: { speakers: CallSpeaker[]; co
   return (
     <div className={styles.section}>
       <div className={styles.sectionHead}>
-        <h3 className={styles.sectionTitle}>Talk time</h3>
+        <h3 className={`${styles.sectionTitle} ${styles.fixedTitle}`}>Talk time</h3>
         <div className={styles.sectionMeta}>
           <span className={styles.num}>Your team {team}%</span>
           <span className={styles.dot} aria-hidden="true">
             ·
           </span>
-          <span>
-            {company} <span className={styles.num}>{100 - team}%</span>
+          <span className={styles.share}>
+            <span className={styles.shareName}>{company}</span>
+            <span className={styles.num}>{100 - team}%</span>
           </span>
         </div>
       </div>
@@ -297,19 +327,20 @@ interface KeyMomentsProps {
   moments: CallMoment[];
   speakers: Map<string, CallSpeaker>;
   call: CallDetails;
+  momentId?: string;
   defaultMomentId?: string;
   loadClip?: CallInsightsProps["loadClip"];
-  onMomentChange?: (moment: CallMoment) => void;
+  onMomentIdChange?: CallInsightsProps["onMomentIdChange"];
   touring: boolean;
   inView: boolean;
   announce: (text: string) => void;
 }
 
 /** The moment rail, the quote well and the clip player, plus the tour that walks them. */
-function KeyMoments({ moments, speakers, call, defaultMomentId, loadClip, onMomentChange, touring, inView, announce }: KeyMomentsProps) {
+function KeyMoments({ moments, speakers, call, momentId, defaultMomentId, loadClip, onMomentIdChange, touring, inView, announce }: KeyMomentsProps) {
   const ordered = useMemo(() => [...moments].sort((a, b) => a.at - b.at), [moments]);
-  const [selectedId, setSelectedId] = useState(() => (ordered.some((m) => m.id === defaultMomentId) ? defaultMomentId! : ordered[0].id));
-  const index = Math.max(0, ordered.findIndex((m) => m.id === selectedId));
+  const [innerId, setInnerId] = useState(defaultMomentId);
+  const index = Math.max(0, ordered.findIndex((m) => m.id === (momentId ?? innerId)));
   const moment = ordered[index];
   const markerRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const tourTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -318,8 +349,8 @@ function KeyMoments({ moments, speakers, call, defaultMomentId, loadClip, onMome
   const select = (i: number) => {
     const m = ordered[i];
     if (m.id !== moment.id) {
-      setSelectedId(m.id);
-      onMomentChange?.(m);
+      if (momentId === undefined) setInnerId(m.id);
+      onMomentIdChange?.(m.id, m);
     }
   };
 

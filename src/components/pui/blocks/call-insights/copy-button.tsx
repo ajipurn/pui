@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { IconButton } from "../../button/button";
 import styles from "./copy-button.module.css";
 
 interface CopyButtonProps {
@@ -28,7 +29,7 @@ export function CopyButton({ text, label }: CopyButtonProps) {
   const state = copied ? "copied" : "idle";
   return (
     <>
-      <button type="button" className={styles.button} aria-label={label} data-copy-state={state} onClick={copy}>
+      <IconButton variant="ghost" size="sm" aria-label={label} data-copy-state={state} onClick={copy}>
         <span className={styles.glyph} data-state={state} aria-hidden="true">
           <span className={styles.glyphLayer} data-layer="copy">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -42,7 +43,7 @@ export function CopyButton({ text, label }: CopyButtonProps) {
             </svg>
           </span>
         </span>
-      </button>
+      </IconButton>
       <span className={styles.srOnly} role="status" aria-live="polite">
         {copied ? `${label}: Copied` : ""}
       </span>

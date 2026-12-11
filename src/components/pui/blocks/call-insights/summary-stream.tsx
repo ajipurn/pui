@@ -25,24 +25,25 @@ interface SummaryStreamProps {
   label: string;
   /** Starts the stream; it runs once. */
   start: boolean;
-  reduced: boolean;
+  /** Shows the whole text at once, with no thinking label or stream. */
+  instant: boolean;
 }
 
 /**
  * The AI summary: a muted thinking label, then the text streams in chunks over a hidden copy of the full
  * text that reserves its height, so the card never grows.
  */
-export function SummaryStream({ text, label, start, reduced }: SummaryStreamProps) {
+export function SummaryStream({ text, label, start, instant }: SummaryStreamProps) {
   const chunks = useMemo(() => chunk(text), [text]);
-  const [phase, setPhase] = useState<Phase>(reduced || !text ? "done" : "waiting");
-  const [shown, setShown] = useState(reduced ? chunks.length : 0);
+  const [phase, setPhase] = useState<Phase>(instant || !text ? "done" : "waiting");
+  const [shown, setShown] = useState(instant ? chunks.length : 0);
 
   useEffect(() => {
-    if (reduced || !text) {
+    if (instant || !text) {
       setPhase("done");
       setShown(chunks.length);
     }
-  }, [reduced, text, chunks.length]);
+  }, [instant, text, chunks.length]);
 
   useEffect(() => {
     if (phase === "waiting" && start) setPhase("thinking");

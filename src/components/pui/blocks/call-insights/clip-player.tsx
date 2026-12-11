@@ -1,15 +1,14 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import styles from "./call-insights.module.css";
-import { SAMPLE_PEAKS } from "./call-data";
 import { CircleAlertIcon, PauseIcon, PlayIcon, RotateCcwIcon, Spinner } from "./icons";
 import type { CallMoment } from "./types";
 
 export type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "error";
 
-const BARS = 52;
+/** The waveform of a moment that has no peaks: a row of flat bars at this height, in percent. */
+const FLAT_PEAKS = Array<number>(52).fill(40);
 /** How long a finished clip rests on its last frame before it rewinds (and the tour moves on). */
 const END_HOLD_MS = 500;
-const SIMULATED_LOAD_MS = 280;
 const KEY_END_GAP = 0.01;
 
 /** 0:07 for clip positions. */
@@ -23,39 +22,10 @@ export function callTime(s: number) {
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${String(m).padStart(2, "0")}:${sec}`;
 }
 
-/** 52 bar heights (percent) per moment: the traced sample peaks, or a seeded speech-like shape. */
-function peaksFor(moment: CallMoment) {
-  const sample = SAMPLE_PEAKS.get(moment);
-  if (sample) return sample;
-  let seed = 2166136261;
-  for (const c of `${moment.id}:${moment.quote}`) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
-  const rand = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const phase = rand() * 6;
-  return Array.from({ length: BARS }, (_, i) => {
-    const t = i / (BARS - 1);
-    const envelope = Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.6 * (0.7 + 0.3 * Math.sin(t * 9 + phase));
-    return Math.round(Math.max(22, Math.min(100, 100 * envelope * (0.4 + 0.6 * rand()))) * 10) / 10;
-  });
-}
-
-function simulateLoad(signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    const id = setTimeout(resolve, SIMULATED_LOAD_MS);
-    signal.addEventListener("abort", () => {
-      clearTimeout(id);
-      reject(signal.reason);
-    });
-  });
-}
-
 interface PlayerOptions {
   moment: CallMoment;
   speakerName: string;
+  /** Resolves when the clip can play; without it the clip plays at once. */
   loadClip?: (moment: CallMoment, signal: AbortSignal) => Promise<void>;
   announce: (text: string) => void;
   /** Playback time only advances while the card is on screen. */
@@ -139,10 +109,10 @@ export function useClipPlayer(options: PlayerOptions) {
   };
 
   const begin = () => {
-    const { moment: m, speakerName, loadClip, announce } = opts.current;
+    const { moment: m, speakerName, announce } = opts.current;
     clearTimeout(endTimer.current);
     setStatus("playing");
-    announce(`Playing the ${callTime(m.at)} clip from ${speakerName}.${loadClip ? "" : " Simulated, no audio."}`);
+    announce(`Playing the ${callTime(m.at)} clip from ${speakerName}.`);
     loop();
   };
 
@@ -154,10 +124,15 @@ export function useClipPlayer(options: PlayerOptions) {
       pos.current = 0;
       write();
     }
+    if (!loadClip) {
+      loaded.current = true;
+      begin();
+      return;
+    }
     const ctrl = new AbortController();
     abort.current = ctrl;
     setStatus("loading");
-    (loadClip ? loadClip(m, ctrl.signal) : simulateLoad(ctrl.signal)).then(
+    loadClip(m, ctrl.signal).then(
       () => {
         if (ctrl.signal.aborted) return;
         abort.current = null;
@@ -216,7 +191,7 @@ const PLAY_LABEL: Record<PlayerStatus, (at: string) => string> = {
 /** The play button, the seekable waveform and the clip time. */
 export function ClipPlayer({ player, moment }: { player: ClipPlayerHandle; moment: CallMoment }) {
   const { status, second, waveRef, toggle, seek, position } = player;
-  const peaks = useMemo(() => peaksFor(moment), [moment]);
+  const peaks = moment.peaks ?? FLAT_PEAKS;
   const dragging = useRef(false);
 
   const seekTo = (e: PointerEvent<HTMLDivElement>) => {
