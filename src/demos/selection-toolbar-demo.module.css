@@ -61,11 +61,11 @@
   font-size: var(--pui-text-xs);
 }
 
-/* Holds the bar's height, so the page does not jump when it mounts and leaves. */
+/* Holds the bar's height (a small button, the bar's padding and border), so the page does not jump when it mounts and leaves. */
 .slot {
   display: flex;
   width: 100%;
-  min-height: 46px;
+  min-height: calc(var(--pui-control-height-sm) + 12px);
   justify-content: center;
 }
 

@@ -9,6 +9,7 @@ import {
   type Variants,
 } from "motion/react";
 import { X } from "lucide-react";
+import { Button, IconButton } from "../../button/button";
 import { motionTokens } from "../../lib/motion-tokens";
 import "../../lib/pui-foundation.css";
 import styles from "./selection-toolbar.module.css";
@@ -17,7 +18,9 @@ export interface SelectionAction {
   /** Button text. Also the React key, so keep labels unique. */
   label: string;
   icon?: ReactNode;
+  /** Runs the action on your selection; the bar does not know which items are selected. */
   onClick: () => void;
+  /** Draws the action in the danger color, for deletes and other actions that lose data. */
   destructive?: boolean;
 }
 
@@ -30,6 +33,7 @@ export interface SelectionToolbarProps {
   onClear: () => void;
   /** Singular noun; an s is added when count is not 1. */
   noun?: string;
+  className?: string;
 }
 
 const { duration, ease, spring, blur } = motionTokens;
@@ -111,6 +115,7 @@ export function SelectionToolbar({
   actions,
   onClear,
   noun = "item",
+  className,
 }: SelectionToolbarProps) {
   const reduced = useReducedMotion() ?? false;
   return (
@@ -120,7 +125,7 @@ export function SelectionToolbar({
           key="bar"
           role="toolbar"
           aria-label="Selection actions"
-          className={styles.bar}
+          className={[styles.bar, className].filter(Boolean).join(" ")}
           variants={reduced ? barReduced : bar}
           initial="hidden"
           animate="shown"
@@ -130,9 +135,10 @@ export function SelectionToolbar({
           <span className={styles.divider} aria-hidden="true" />
           <div className={styles.actions}>
             {actions.map((action) => (
-              <button
+              <Button
                 key={action.label}
-                type="button"
+                variant="ghost"
+                size="sm"
                 className={action.destructive ? styles.destructive : undefined}
                 onClick={action.onClick}
               >
@@ -142,17 +148,18 @@ export function SelectionToolbar({
                   </span>
                 )}
                 {action.label}
-              </button>
+              </Button>
             ))}
           </div>
-          <button
-            type="button"
+          <IconButton
+            variant="ghost"
+            size="sm"
             className={styles.clear}
             aria-label="Clear selection"
             onClick={onClear}
           >
             <X size={15} strokeWidth={2} aria-hidden="true" />
-          </button>
+          </IconButton>
         </motion.div>
       )}
     </AnimatePresence>

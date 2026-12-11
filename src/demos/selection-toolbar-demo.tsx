@@ -1,15 +1,9 @@
 import { useState } from "react";
 import { Archive, Trash2 } from "lucide-react";
-import { Checkbox } from "@/components/pui/blocks/selection-toolbar/checkbox";
+import { Checkbox } from "@/components/pui/checkbox/checkbox";
 import { SelectionToolbar } from "@/components/pui/blocks/selection-toolbar/selection-toolbar";
-import styles from "@/components/pui/blocks/selection-toolbar/demo.module.css";
-
-const PROJECTS = [
-  { id: "atlas", name: "Atlas redesign", updated: "Updated 2 hours ago" },
-  { id: "spring", name: "Spring launch site", updated: "Updated yesterday" },
-  { id: "billing", name: "Billing migration", updated: "Updated 3 days ago" },
-  { id: "onboarding", name: "Onboarding emails", updated: "Updated last week" },
-];
+import { PROJECTS } from "./data/selection-toolbar";
+import styles from "./selection-toolbar-demo.module.css";
 
 /** The docs preview: a checkbox list of projects with the bar under it, and a status line for the last bulk action. */
 export function SelectionToolbarDemo() {
@@ -36,11 +30,11 @@ export function SelectionToolbarDemo() {
               <Checkbox
                 checked={selected.has(project.id)}
                 onCheckedChange={(checked) => toggle(project.id, checked)}
-                label={`Select ${project.name}`}
+                aria-label={`Select ${project.name}`}
               />
               <span className={styles.copy}>
                 <span className={styles.name}>{project.name}</span>
-                <span className={styles.meta}>{project.updated}</span>
+                <span className={styles.meta}>{project.meta}</span>
               </span>
             </li>
           ))}
