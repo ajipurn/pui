@@ -1,47 +1,64 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Button } from "../../button/button";
+import { SegmentedControl } from "../../segmented-control/segmented-control";
 import { ArrowUp, GitBranch, GitHubMark, ProviderMark, Undo } from "./icons";
 import { ChipMenu } from "./menu";
-import {
-  FILTERS,
-  branchFor,
-  inFilter,
-  isActive,
-  type AgentModel,
-  type AgentTask,
-  type Filter,
-  type PullRequest,
-  type Repository,
-  type StartRequest,
-} from "./model";
+import { FILTERS, inFilter, isActive, type AgentModel, type AgentTask, type Filter, type Repository, type StartRequest, type TaskStatus } from "./model";
 import { slideHeight, stopSlide, usePresence, useReducedMotion } from "./motion";
-import { FIRST_PR, FLAKY_RUN, PR_MS, sampleModels, sampleRepositories, seedTasks, standardRun } from "./sample-data";
-import { SegmentedControl } from "./segmented-control";
-import { DemoRunner } from "./simulation";
 import { TaskCard, type CardEnter, type PrPhase } from "./task-card";
 import { RollingCount } from "./transitions";
 import styles from "./agent-tasks.module.css";
 
-export type { AgentModel, AgentTask, ChangedFile, Filter, PullRequest, Repository, StartRequest, TaskStatus, TaskStep } from "./model";
-export { sampleModels, sampleRepositories } from "./sample-data";
+export type {
+  AgentModel,
+  AgentTask,
+  ChangedFile,
+  ChecksState,
+  FileChange,
+  Filter,
+  Provider,
+  PullRequest,
+  Repository,
+  StartRequest,
+  StepState,
+  TaskStatus,
+  TaskStep,
+} from "./model";
 
 export interface AgentTasksProps {
-  /** Newest first. Passing it makes the list controlled: nothing is simulated and every action calls back. */
-  tasks?: AgentTask[];
-  repositories?: Repository[];
-  models?: AgentModel[];
-  onStart?: (request: StartRequest) => void | Promise<void>;
-  onCreatePullRequest?: (task: AgentTask) => PullRequest | Promise<PullRequest>;
+  /** Newest first. The block shows them as given: progress, steps, files and pull requests all come from here. */
+  tasks: AgentTask[];
+  /** The composer's repository choices; the first is picked until the user picks another. */
+  repositories: Repository[];
+  /** The composer's model choices; the first is picked until the user picks another. */
+  models: AgentModel[];
+  /** Start pressed with a prompt. Return a Promise to keep Start busy until it settles; a rejection shows its message and keeps the prompt. */
+  onStart: (request: StartRequest) => void | Promise<void>;
+  /** Shows Create pull request on finished tasks. Busy while the returned Promise runs, Try again after a rejection. The pull request arrives on `task.pullRequest`. */
+  onCreatePullRequest?: (task: AgentTask) => void | Promise<void>;
+  /** Shows Cancel on queued and running tasks. Report the stop through `task.status`. */
   onCancel?: (task: AgentTask) => void;
+  /** Shows Retry on failed and cancelled tasks. */
   onRetry?: (task: AgentTask) => void;
+  /** Shows Archive on finished tasks. Remove the task from `tasks`. */
   onArchive?: (task: AgentTask) => void;
+  /** Offers Undo for a few seconds after an archive. Put the task back in `tasks`. */
+  onRestore?: (task: AgentTask) => void;
+  /** The selected filter, when the app owns it. */
+  filter?: Filter;
   defaultFilter?: Filter;
+  onFilterChange?: (filter: Filter) => void;
   className?: string;
 }
 
-const SIMULATED = "The agent run is simulated in this preview.";
 const UNDO_MS = 6000;
-const SEEDED_RUN = "task-flaky-checkout";
-const SEEDED_ELAPSED = 112_000;
+
+/** What a finished run announces, whoever moved it there. */
+const SETTLED: Partial<Record<TaskStatus, (title: string) => string>> = {
+  ready: (title) => `${title} is ready for review.`,
+  failed: (title) => `${title} failed.`,
+  cancelled: (title) => `Cancelled ${title}.`,
+};
 
 type FocusTarget = { id: string; target: "toggle" | "cancel" | "retry" } | "composer";
 
@@ -69,10 +86,10 @@ function UndoLine({ task, reduced, onUndo }: { task: AgentTask | null; reduced: 
         <span className={styles.undoText}>
           Archived <span className={styles.undoTitle}>{shown.title}</span>
         </span>
-        <button type="button" className={styles.action} onClick={() => onUndo(shown)}>
+        <Button variant="secondary" size="sm" className={styles.cardButton} onClick={() => onUndo(shown)}>
           <Undo />
           Undo
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -80,64 +97,52 @@ function UndoLine({ task, reduced, onUndo }: { task: AgentTask | null; reduced: 
 
 /**
  * A home for background coding agents: a composer starts a task on a repository, branch and model,
- * and each card follows it from queued to ready for review, then to a pull request. Without `tasks`
- * the block simulates its runs and says so to assistive technology.
+ * and each card follows it from queued to ready for review, then to a pull request. The app owns the
+ * tasks: every action calls back, and the result comes back through `tasks`.
  */
 export function AgentTasks({
-  tasks: controlled,
-  repositories = sampleRepositories,
-  models = sampleModels,
+  tasks,
+  repositories,
+  models,
   onStart,
   onCreatePullRequest,
   onCancel,
   onRetry,
   onArchive,
+  onRestore,
+  filter: filterProp,
   defaultFilter = "all",
+  onFilterChange,
   className,
 }: AgentTasksProps) {
   const id = useId();
   const reduced = useReducedMotion();
-  const demo = controlled === undefined;
-  const [demoTasks, setDemoTasks] = useState<AgentTask[]>(() => (demo ? seedTasks(Date.now()) : []));
-  const tasks = controlled ?? demoTasks;
 
-  const [filter, setFilter] = useState<Filter>(defaultFilter);
+  const [ownFilter, setOwnFilter] = useState<Filter>(defaultFilter);
+  const filter = filterProp ?? ownFilter;
+  const changeFilter = (next: Filter) => {
+    if (filterProp === undefined) setOwnFilter(next);
+    onFilterChange?.(next);
+  };
+
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
-  const [archived, setArchived] = useState<ReadonlySet<string>>(() => new Set());
   const [undo, setUndo] = useState<AgentTask | null>(null);
-  const [localPrs, setLocalPrs] = useState<Record<string, PullRequest>>({});
   const [prPhases, setPrPhases] = useState<Record<string, PrPhase>>({});
   const [live, setLive] = useState("");
 
+  // The picks fall back to the first choice, so lists that load after mount (or drop the pick) still start somewhere real.
   const [prompt, setPrompt] = useState("");
-  const [repo, setRepo] = useState(repositories[0]?.name ?? "");
-  const [branch, setBranch] = useState(repositories[0]?.defaultBranch ?? "");
-  const [model, setModel] = useState(models[0]?.id ?? "");
+  const [picked, setPicked] = useState({ repo: "", branch: "", model: "" });
+  const repository = repositories.find((r) => r.name === picked.repo) ?? repositories[0];
+  const repo = repository?.name ?? "";
+  const branch = repository?.branches.includes(picked.branch) ? picked.branch : (repository?.defaultBranch ?? "");
+  const model = (models.find((m) => m.id === picked.model) ?? models[0])?.id ?? "";
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const focusNext = useRef<FocusTarget | null>(null);
-  const nextPr = useRef(FIRST_PR);
-  const updateDemo = (taskId: string, change: (t: AgentTask) => AgentTask) => setDemoTasks((ts) => ts.map((t) => (t.id === taskId ? change(t) : t)));
-  const runner = useRef<DemoRunner | null>(null);
-  runner.current ??= new DemoRunner(updateDemo);
-  const latestDemo = useRef(demoTasks);
-  latestDemo.current = demoTasks;
-
-  // The seeded run continues from its live step, re-anchored so it reads 1m 52s as its timer starts.
-  // Every timer stops on unmount.
-  useEffect(() => {
-    const r = runner.current!;
-    const seeded = latestDemo.current.find((t) => t.id === SEEDED_RUN);
-    if (demo && seeded?.status === "running" && seeded.steps?.at(-1)?.text === FLAKY_RUN.steps[0].active) {
-      const startedAt = Date.now() - SEEDED_ELAPSED;
-      setDemoTasks((ts) => ts.map((t) => (t.id === SEEDED_RUN && t.status === "running" ? { ...t, startedAt } : t)));
-      r.run(SEEDED_RUN, FLAKY_RUN);
-    }
-    return () => r.stopAll();
-  }, [demo]);
 
   // One shared clock ticks once a second, only while something is queued, setting up or running.
   const anyActive = tasks.some((t) => isActive(t.status));
@@ -149,16 +154,17 @@ export function AgentTasks({
     return () => clearInterval(tick);
   }, [anyActive]);
 
-  // Announce runs that finish, whoever moved them there.
-  const statuses = useRef(new Map(tasks.map((t) => [t.id, t.status])));
+  // Announce what changed in the tasks: runs that settle and pull requests that open.
+  const previous = useRef(new Map(tasks.map((t) => [t.id, t])));
   useEffect(() => {
     for (const t of tasks) {
-      const was = statuses.current.get(t.id);
-      if (!was || was === t.status || !isActive(was)) continue;
-      if (t.status === "ready") setLive(`${t.title} is ready for review.`);
-      if (t.status === "failed") setLive(`${t.title} failed.`);
+      const was = previous.current.get(t.id);
+      if (!was) continue;
+      const settled = SETTLED[t.status];
+      if (t.pullRequest && !was.pullRequest) setLive(`Opened pull request #${t.pullRequest.number} for ${t.title}.`);
+      else if (settled && was.status !== t.status && isActive(was.status)) setLive(settled(t.title));
     }
-    statuses.current = new Map(tasks.map((t) => [t.id, t.status]));
+    previous.current = new Map(tasks.map((t) => [t.id, t]));
   }, [tasks]);
 
   useEffect(() => {
@@ -185,9 +191,8 @@ export function AgentTasks({
     }
   });
 
-  const kept = useMemo(() => tasks.filter((t) => !archived.has(t.id)), [tasks, archived]);
-  const visible = useMemo(() => kept.filter((t) => inFilter(t, filter)), [kept, filter]);
-  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.value, kept.filter((t) => inFilter(t, f.value)).length])) as Record<Filter, number>, [kept]);
+  const visible = useMemo(() => tasks.filter((t) => inFilter(t, filter)), [tasks, filter]);
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.value, tasks.filter((t) => inFilter(t, f.value)).length])) as Record<Filter, number>, [tasks]);
   const [entries, removeEntry] = usePresence(visible, (t) => t.id);
 
   // Tasks first seen after mount are new: they grow in and flash. Known ones only grow back.
@@ -199,33 +204,22 @@ export function AgentTasks({
   });
 
   const modelOf = (modelId: string) => models.find((m) => m.id === modelId);
-  const defaultBranchOf = (name: string) => repositories.find((r) => r.name === name)?.defaultBranch ?? "main";
 
   const start = async () => {
     const text = prompt.trim();
-    if (!text || starting) return;
-    const request: StartRequest = { prompt: text, repo, branch, model };
-    if (onStart) {
-      setStarting(true);
-      try {
-        await onStart(request);
-      } catch (error) {
-        setStarting(false);
-        setStartError(error instanceof Error && error.message ? error.message : "The task could not start. Try again.");
-        return;
-      }
+    if (!text || !repo || !model || starting) return;
+    setStarting(true);
+    try {
+      await onStart({ prompt: text, repo, branch, model });
+    } catch (error) {
       setStarting(false);
-    }
-    setPrompt("");
-    setStartError(null);
-    if (!demo) {
-      setLive(`Started ${text} on ${repo}.`);
+      setStartError(error instanceof Error && error.message ? error.message : "The task could not start. Try again.");
       return;
     }
-    const task: AgentTask = { id: `task-${Date.now().toString(36)}`, title: text, repo, branch: branchFor(text), baseBranch: branch, model, status: "queued", startedAt: Date.now() };
-    setDemoTasks((ts) => [task, ...ts]);
-    runner.current!.run(task.id, standardRun(repo, branch));
-    setLive(`Started ${text} on ${repo}. ${SIMULATED}`);
+    setStarting(false);
+    setPrompt("");
+    setStartError(null);
+    setLive(`Started ${text} on ${repo}.`);
   };
 
   const onSubmit = (e: FormEvent) => {
@@ -248,25 +242,20 @@ export function AgentTasks({
     el.style.height = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`;
   }, [prompt]);
 
+  const setPrPhase = (taskId: string, phase: PrPhase) => setPrPhases((p) => ({ ...p, [taskId]: phase }));
+
   const createPullRequest = (task: AgentTask) => {
-    setPrPhases((p) => ({ ...p, [task.id]: "creating" }));
-    const opened = (pr: PullRequest, simulated: boolean) => {
-      if (demo) updateDemo(task.id, (t) => ({ ...t, pullRequest: pr }));
-      else setLocalPrs((p) => ({ ...p, [task.id]: pr }));
-      setPrPhases((p) => ({ ...p, [task.id]: "idle" }));
-      setLive(`Opened pull request #${pr.number} for ${task.title}.${simulated ? " Simulated in this preview." : ""}`);
-      focusNext.current = { id: task.id, target: "toggle" };
-    };
-    if (!onCreatePullRequest) {
-      runner.current!.later(`pr:${task.id}`, PR_MS, () => opened({ number: nextPr.current++, state: "open" }, true));
-      return;
-    }
+    if (!onCreatePullRequest) return;
+    setPrPhase(task.id, "creating");
     Promise.resolve()
       .then(() => onCreatePullRequest(task))
       .then(
-        (pr) => opened(pr, false),
         () => {
-          setPrPhases((p) => ({ ...p, [task.id]: "error" }));
+          setPrPhase(task.id, "idle");
+          focusNext.current = { id: task.id, target: "toggle" };
+        },
+        () => {
+          setPrPhase(task.id, "error");
           setLive(`The pull request for ${task.title} could not be opened.`);
         },
       );
@@ -274,41 +263,14 @@ export function AgentTasks({
 
   const cancel = (task: AgentTask) => {
     onCancel?.(task);
-    if (demo) {
-      runner.current!.stop(task.id);
-      updateDemo(task.id, (t) => ({
-        ...t,
-        status: "cancelled",
-        finishedAt: Date.now(),
-        step: undefined,
-        steps: t.steps?.map((s) => (s.state === "active" ? { ...s, state: "stopped" } : s)),
-      }));
-    }
-    setLive(`Cancelled ${task.title}.`);
-    focusNext.current = { id: task.id, target: "retry" };
+    focusNext.current = { id: task.id, target: onRetry ? "retry" : "toggle" };
   };
 
   const retry = (task: AgentTask) => {
     onRetry?.(task);
-    setLocalPrs(({ [task.id]: _, ...rest }) => rest);
     setPrPhases(({ [task.id]: _, ...rest }) => rest);
-    if (demo) {
-      updateDemo(task.id, (t) => ({
-        ...t,
-        status: "queued",
-        startedAt: Date.now(),
-        finishedAt: undefined,
-        step: undefined,
-        steps: undefined,
-        files: undefined,
-        checks: undefined,
-        error: undefined,
-        pullRequest: undefined,
-      }));
-      runner.current!.run(task.id, standardRun(task.repo, task.baseBranch ?? defaultBranchOf(task.repo)));
-    }
-    setLive(`Retrying ${task.title}.${demo ? ` ${SIMULATED}` : ""}`);
-    focusNext.current = { id: task.id, target: "cancel" };
+    setLive(`Retrying ${task.title}.`);
+    focusNext.current = { id: task.id, target: onCancel ? "cancel" : "toggle" };
   };
 
   const archive = (task: AgentTask) => {
@@ -316,17 +278,12 @@ export function AgentTasks({
     const at = visible.findIndex((t) => t.id === task.id);
     const neighbour = visible[at + 1] ?? visible[at - 1];
     focusNext.current = neighbour ? { id: neighbour.id, target: "toggle" } : "composer";
-    setArchived((a) => new Set(a).add(task.id));
-    setUndo(task);
+    if (onRestore) setUndo(task);
     setLive(`Archived ${task.title}.`);
   };
 
   const restore = (task: AgentTask) => {
-    setArchived((a) => {
-      const next = new Set(a);
-      next.delete(task.id);
-      return next;
-    });
+    onRestore?.(task);
     setUndo(null);
     setLive(`Restored ${task.title}.`);
     focusNext.current = { id: task.id, target: "toggle" };
@@ -339,18 +296,9 @@ export function AgentTasks({
       return next;
     });
 
-  const filterOptions = FILTERS.map((f) => ({
-    value: f.value,
-    label: (
-      <>
-        {f.label}
-        <RollingCount value={counts[f.value]} reduced={reduced} />
-      </>
-    ),
-  }));
-
+  const filterOptions = FILTERS.map((f) => ({ value: f.value, label: f.label, accessory: <RollingCount value={counts[f.value]} reduced={reduced} /> }));
   const repoOptions = repositories.map((r) => ({ value: r.name, label: r.name, icon: <GitHubMark /> }));
-  const branchOptions = (repositories.find((r) => r.name === repo)?.branches ?? [branch]).map((b) => ({ value: b, label: b, icon: <GitBranch className={styles.lucideMark} /> }));
+  const branchOptions = (repository?.branches ?? []).map((b) => ({ value: b, label: b, icon: <GitBranch className={styles.lucideMark} /> }));
   const modelOptions = models.map((m) => ({ value: m.id, label: m.short, icon: <ProviderMark provider={m.provider} /> }));
   const empty = FILTERS.find((f) => f.value === filter)!.empty;
   const promptId = `${id}-prompt`;
@@ -381,28 +329,19 @@ export function AgentTasks({
             />
             <div className={styles.bar}>
               <div className={styles.pickers}>
-                <ChipMenu
-                  label="Repository"
-                  value={repo}
-                  options={repoOptions}
-                  reduced={reduced}
-                  onValueChange={(name) => {
-                    setRepo(name);
-                    setBranch(defaultBranchOf(name));
-                  }}
-                />
-                <ChipMenu label="Branch" value={branch} options={branchOptions} reduced={reduced} onValueChange={setBranch} />
-                <ChipMenu label="Model" value={model} options={modelOptions} reduced={reduced} onValueChange={setModel} />
+                <ChipMenu label="Repository" value={repo} options={repoOptions} reduced={reduced} onValueChange={(name) => setPicked((p) => ({ ...p, repo: name, branch: "" }))} />
+                <ChipMenu label="Branch" value={branch} options={branchOptions} reduced={reduced} onValueChange={(b) => setPicked((p) => ({ ...p, repo, branch: b }))} />
+                <ChipMenu label="Model" value={model} options={modelOptions} reduced={reduced} onValueChange={(m) => setPicked((p) => ({ ...p, model: m }))} />
               </div>
               <div className={styles.submit}>
                 <kbd aria-hidden="true" className={styles.hint}>
                   <kbd className={styles.key}>⌘</kbd>
                   <kbd className={styles.key}>↵</kbd>
                 </kbd>
-                <button type="submit" className={styles.start} disabled={!prompt.trim() || starting} aria-busy={starting || undefined}>
+                <Button type="submit" size="sm" className={styles.start} disabled={!prompt.trim() || !repo || !model} loading={starting}>
                   <span className={styles.startText}>Start</span>
                   <ArrowUp className={styles.startIcon} />
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -414,7 +353,7 @@ export function AgentTasks({
         </form>
 
         <div className={styles.toolbar}>
-          <SegmentedControl label="Filter tasks" options={filterOptions} value={filter} onValueChange={setFilter} reduced={reduced} className={styles.filters} />
+          <SegmentedControl label="Filter tasks" options={filterOptions} value={filter} onValueChange={(v) => changeFilter(v as Filter)} className={styles.filters} />
         </div>
 
         <ul className={styles.list} aria-label="Tasks">
@@ -426,16 +365,15 @@ export function AgentTasks({
               now={now}
               detailsId={`${id}-${task.id}-details`}
               expanded={expanded.has(task.id)}
-              pullRequest={task.pullRequest ?? localPrs[task.id]}
               prPhase={prPhases[task.id] ?? "idle"}
               enter={enterFor(task.id)}
               exiting={exiting}
               reduced={reduced}
               onToggle={() => toggle(task.id)}
-              onCreatePullRequest={() => createPullRequest(task)}
-              onCancel={() => cancel(task)}
-              onRetry={() => retry(task)}
-              onArchive={() => archive(task)}
+              onCreatePullRequest={onCreatePullRequest && (() => createPullRequest(task))}
+              onCancel={onCancel && (() => cancel(task))}
+              onRetry={onRetry && (() => retry(task))}
+              onArchive={onArchive && (() => archive(task))}
               onExited={() => removeEntry(key)}
             />
           ))}

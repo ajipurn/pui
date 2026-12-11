@@ -4,7 +4,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type FocusEvent as ReactFocusEvent,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -154,6 +153,7 @@ export function ChipMenu({ label, value, options, onValueChange, reduced }: Chip
     menu.current?.focus();
   };
 
+  if (!current) return null;
   return (
     <>
       <button
@@ -231,59 +231,4 @@ export function ChipMenu({ label, value, options, onValueChange, reduced }: Chip
         )}
     </>
   );
-}
-
-/**
- * A tooltip for an icon button: opens after a short hover delay or at once on keyboard focus, sits
- * above its trigger, and describes it while shown.
- */
-export function useTooltip(text: string) {
-  const id = useId();
-  const [open, setOpen] = useState(false);
-  const anchor = useRef<HTMLElement | null>(null);
-  const layer = useRef<HTMLDivElement>(null);
-  const timer = useRef(0);
-
-  useLayoutEffect(() => {
-    if (open && layer.current && anchor.current) place(layer.current, anchor.current, "top", "center", 8);
-  }, [open]);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const hide = () => {
-    clearTimeout(timer.current);
-    setOpen(false);
-  };
-
-  const props = {
-    "aria-describedby": open ? id : undefined,
-    "data-state": open ? "delayed-open" : "closed",
-    onPointerEnter: (e: ReactPointerEvent<HTMLElement>) => {
-      if (e.pointerType === "touch") return;
-      anchor.current = e.currentTarget;
-      clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setOpen(true), 500);
-    },
-    onPointerLeave: hide,
-    onPointerDown: hide,
-    onFocus: (e: ReactFocusEvent<HTMLElement>) => {
-      anchor.current = e.currentTarget;
-      if (e.currentTarget.matches(":focus-visible")) setOpen(true);
-    },
-    onBlur: hide,
-    onKeyDown: (e: KeyboardEvent) => e.key === "Escape" && hide(),
-  };
-
-  const node = open
-    ? createPortal(
-        <div className={styles.layer}>
-          <div ref={layer} id={id} role="tooltip" className={styles.tooltip}>
-            {text}
-          </div>
-        </div>,
-        document.body,
-      )
-    : null;
-
-  return { props, node };
 }

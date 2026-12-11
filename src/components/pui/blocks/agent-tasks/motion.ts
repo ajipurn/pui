@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 /**
  * Critically damped springs, named as the docs name them. ω in rad/s: the smooth spring moves heights
- * and the details, the morph spring moves widths and the filter highlight, the snappy spring rolls counts.
+ * and the details, the morph spring moves widths, the snappy spring rolls counts.
  */
 export const SMOOTH = 16;
 export const MORPH = 24;

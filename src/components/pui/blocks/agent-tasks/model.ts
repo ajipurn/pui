@@ -149,18 +149,6 @@ export function addShare({ additions, deletions }: DiffStat) {
   return total ? Math.round((additions / total) * 100) : 100;
 }
 
-const STOP_WORDS = new Set(["a", "an", "the", "to", "of", "for", "in", "on", "at", "by", "and", "or", "with", "from", "into", "onto", "our", "my", "is", "be"]);
-
-/** A branch name from the prompt: agent/ plus its first four meaningful words. */
-export function branchFor(prompt: string) {
-  const words = prompt
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w && !STOP_WORDS.has(w))
-    .slice(0, 4);
-  return `agent/${words.join("-") || "task"}`;
-}
-
 export function splitPath(path: string) {
   const cut = path.lastIndexOf("/");
   return cut < 0 ? { dir: "", base: path } : { dir: path.slice(0, cut + 1), base: path.slice(cut + 1) };

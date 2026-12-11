@@ -1,4 +1,4 @@
-/* The chip lives in the block and inherits its tokens; menus and tooltips render in a portal and carry their own. */
+/* The chip lives in the block and inherits its tokens; the menu renders in a portal and carries its own. */
 
 .layer {
   --mn-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
@@ -6,11 +6,7 @@
   --mn-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
   --mn-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
   --mn-surface: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --mn-tip-bg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --mn-tip-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --mn-tip-border: light-dark(oklab(0.269 0 0), oklab(0.8522 0 0));
   --mn-menu-shadow: 0 20px 48px oklch(0 0 0 / 0.105), 0 3px 10px oklch(0 0 0 / 0.045);
-  --mn-tip-shadow: 0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.035);
 
   display: contents;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -23,20 +19,17 @@
 @media (prefers-color-scheme: dark) {
   :global(:root:not(.light):not([data-theme="light"])) .layer {
     --mn-menu-shadow: 0 22px 55px oklch(0 0 0 / 0.34);
-    --mn-tip-shadow: 0 8px 22px oklch(0 0 0 / 0.22);
   }
 }
 
 :global(:is(.dark, [data-theme="dark"])) .layer {
   color-scheme: dark;
   --mn-menu-shadow: 0 22px 55px oklch(0 0 0 / 0.34);
-  --mn-tip-shadow: 0 8px 22px oklch(0 0 0 / 0.22);
 }
 
 :global(:is(.light, [data-theme="light"])) .layer {
   color-scheme: light;
   --mn-menu-shadow: 0 20px 48px oklch(0 0 0 / 0.105), 0 3px 10px oklch(0 0 0 / 0.045);
-  --mn-tip-shadow: 0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.035);
 }
 
 /* Chip */
@@ -201,36 +194,8 @@
   height: 15px;
 }
 
-/* Tooltip */
-.tooltip {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 90;
-  box-sizing: border-box;
-  padding: 12px 16px;
-  border: 1px solid var(--mn-tip-border);
-  border-radius: 14px;
-  background: var(--mn-tip-bg);
-  box-shadow: var(--mn-tip-shadow);
-  color: var(--mn-tip-fg);
-  font-size: 13px;
-  line-height: 19px;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: tipIn 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes tipIn {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .menu,
-  .tooltip {
+  .menu {
     animation-duration: 1ms;
   }
 

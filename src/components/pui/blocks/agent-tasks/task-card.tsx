@@ -1,4 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { Button, IconButton } from "../../button/button";
+import { Tooltip } from "../../tooltip/tooltip";
 import {
   Archive,
   Check,
@@ -22,7 +24,6 @@ import {
   Spinner,
   Square,
 } from "./icons";
-import { useTooltip } from "./menu";
 import {
   CHANGE_WORD,
   STATUS_LABEL,
@@ -52,26 +53,25 @@ interface TaskCardProps {
   now: number;
   detailsId: string;
   expanded: boolean;
-  /** The pull request to show: the task's own wins over a locally created one. */
-  pullRequest?: PullRequest;
   prPhase: PrPhase;
   enter: CardEnter;
   exiting: boolean;
   reduced: boolean;
   onToggle: () => void;
-  onCreatePullRequest: () => void;
-  onCancel: () => void;
-  onRetry: () => void;
-  onArchive: () => void;
+  /** Each action shows only when the app handles it. */
+  onCreatePullRequest?: () => void;
+  onCancel?: () => void;
+  onRetry?: () => void;
+  onArchive?: () => void;
   onExited: () => void;
 }
 
 type ActionsKind = "cancel" | "create" | "pr" | "retry";
 
-function actionsKind(task: AgentTask, pr?: PullRequest): ActionsKind {
+function actionsKind(task: AgentTask): ActionsKind {
   if (isActive(task.status)) return "cancel";
   if (task.status === "failed" || task.status === "cancelled") return "retry";
-  return pr ? "pr" : "create";
+  return task.pullRequest ? "pr" : "create";
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -314,7 +314,6 @@ export function TaskCard(props: TaskCardProps) {
     now,
     detailsId,
     expanded,
-    pullRequest,
     prPhase,
     enter,
     exiting,
@@ -322,8 +321,7 @@ export function TaskCard(props: TaskCardProps) {
   } = props;
   const card = useRef<HTMLLIElement>(null);
   const clip = useRef<HTMLDivElement>(null);
-  const archiveTip = useTooltip("Archive");
-  const kind = actionsKind(task, pullRequest);
+  const kind = actionsKind(task);
   const active = isActive(task.status);
   const elapsed =
     ((active ? now : (task.finishedAt ?? now)) - task.startedAt) / 1000;
@@ -390,86 +388,55 @@ export function TaskCard(props: TaskCardProps) {
     </>
   );
 
-  const archive = (
-    <>
-      <button
-        type="button"
-        className={styles.iconAction}
-        data-focus="archive"
-        aria-label={`Archive ${task.title}`}
-        onClick={props.onArchive}
-        {...archiveTip.props}
-      >
+  const archive = props.onArchive && (
+    <Tooltip content="Archive">
+      <IconButton variant="ghost" size="sm" className={styles.cardButton} data-focus="archive" aria-label={`Archive ${task.title}`} onClick={props.onArchive}>
         <Archive />
-      </button>
-      {archiveTip.node}
-    </>
+      </IconButton>
+    </Tooltip>
   );
 
   const actions: Record<ActionsKind, () => ReactNode> = {
-    cancel: () => (
-      <button
-        type="button"
-        className={styles.action}
-        data-focus="cancel"
-        aria-label={`Cancel ${task.title}`}
-        onClick={props.onCancel}
-      >
-        <Square />
-        Cancel
-      </button>
-    ),
+    cancel: () =>
+      props.onCancel && (
+        <Button variant="secondary" size="sm" className={styles.cardButton} data-focus="cancel" aria-label={`Cancel ${task.title}`} onClick={props.onCancel}>
+          <Square />
+          Cancel
+        </Button>
+      ),
     retry: () => (
       <>
-        <button
-          type="button"
-          className={styles.action}
-          data-focus="retry"
-          aria-label={`Retry ${task.title}`}
-          onClick={props.onRetry}
-        >
-          <RotateCcw />
-          Retry
-        </button>
+        {props.onRetry && (
+          <Button variant="secondary" size="sm" className={styles.cardButton} data-focus="retry" aria-label={`Retry ${task.title}`} onClick={props.onRetry}>
+            <RotateCcw />
+            Retry
+          </Button>
+        )}
         {archive}
       </>
     ),
     create: () => (
       <>
-        <button
-          type="button"
-          className={styles.primary}
-          data-focus="create"
-          aria-busy={prPhase === "creating" || undefined}
-          aria-disabled={prPhase === "creating" || undefined}
-          onClick={() => prPhase !== "creating" && props.onCreatePullRequest()}
-        >
-          <Swap k={prPhase} reduced={reduced}>
-            <span className={styles.primaryLabel}>
-              {prPhase === "creating" ? (
-                <>
-                  <Spinner className={styles.spin} />
-                  Creating pull request
-                </>
-              ) : prPhase === "error" ? (
-                <>
-                  <RotateCcw />
-                  Try again
-                </>
-              ) : (
-                <>
-                  <PullRequestArrow />
-                  Create pull request
-                </>
-              )}
-            </span>
-          </Swap>
-        </button>
+        {props.onCreatePullRequest && (
+          <Button size="sm" className={styles.cardButton} data-focus="create" loading={prPhase === "creating"} onClick={props.onCreatePullRequest}>
+            {prPhase === "error" ? (
+              <>
+                <RotateCcw />
+                Try again
+              </>
+            ) : (
+              <>
+                <PullRequestArrow />
+                Create pull request
+              </>
+            )}
+          </Button>
+        )}
         {archive}
       </>
     ),
     pr: () => {
-      const pr = pullRequest!;
+      const pr = task.pullRequest!;
       const content = (
         <>
           <GitHubMark />
@@ -480,13 +447,7 @@ export function TaskCard(props: TaskCardProps) {
       return (
         <>
           {pr.url ? (
-            <a
-              className={styles.prChip}
-              href={pr.url}
-              target="_blank"
-              rel="noreferrer"
-              data-focus="pr"
-            >
+            <a className={styles.prChip} href={pr.url} target="_blank" rel="noreferrer" data-focus="pr">
               {content}
             </a>
           ) : (
@@ -527,7 +488,7 @@ export function TaskCard(props: TaskCardProps) {
               <GitHubMark />
               <span className={styles.metaText}>{task.repo}</span>
             </span>
-            <span className={`${styles.metaItem} ${styles.metaBranch}`}>
+            <span className={styles.metaItem}>
               <GitBranch className={styles.lucideMark} />
               <span className={styles.metaText}>{task.branch}</span>
             </span>

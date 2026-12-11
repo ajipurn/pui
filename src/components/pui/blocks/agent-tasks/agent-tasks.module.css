@@ -177,51 +177,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.start {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-sizing: border-box;
-  min-width: 32px;
-  height: 32px;
-  margin: 0;
-  padding: 0 14px;
-  border: 1px solid var(--at-accent);
-  border-radius: 10px;
-  background: var(--at-accent);
-  color: var(--at-on-accent);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: inherit;
-  cursor: pointer;
-  transition:
-    color 150ms var(--at-ease),
-    background 150ms var(--at-ease),
-    border-color 150ms var(--at-ease),
-    opacity 150ms var(--at-ease),
-    box-shadow 150ms var(--at-ease);
-}
-
-.start:disabled {
-  opacity: 0.52;
-  cursor: not-allowed;
-}
-
-@media (hover: hover) {
-  .start:not(:disabled):hover {
-    opacity: 0.9;
-  }
-}
-
-.start:focus-visible {
-  outline: 2px solid var(--at-ring);
-  outline-offset: 2px;
-}
-
 .startIcon {
   display: none;
   flex: none;
@@ -427,19 +382,17 @@
   white-space: nowrap;
 }
 
+/* Every item shrinks with its length, so one long repository or branch name cannot push the others out. */
 .metaItem {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
   align-items: center;
   gap: 5px;
   min-width: 0;
 }
 
-.metaBranch {
-  flex: 0 1 auto;
-}
-
 .metaItem svg {
+  flex: none;
   width: 12px;
   height: 12px;
 }
@@ -459,7 +412,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  min-height: 30px;
+  min-height: var(--pui-control-height-sm);
   margin-top: 6px;
 }
 
@@ -740,19 +693,24 @@
   gap: 4px;
 }
 
-.action,
-.primary,
-.iconAction,
+/* Buttons come from pui; their icons keep the block's 14px. */
+.cardButton svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
 .prChip {
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: center;
   gap: 6px;
   box-sizing: border-box;
-  height: 30px;
+  height: var(--pui-control-height-sm);
   margin: 0;
-  border-radius: 9999px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--pui-radius-control);
+  color: var(--at-fg);
   font: inherit;
   font-size: 13px;
   line-height: 1;
@@ -761,52 +719,6 @@
   text-decoration: none;
 }
 
-.action,
-.primary,
-.iconAction {
-  cursor: pointer;
-  transition:
-    background-color 150ms var(--at-ease),
-    color 150ms var(--at-ease),
-    border-color 150ms var(--at-ease),
-    opacity 150ms var(--at-ease),
-    transform 100ms var(--at-ease);
-}
-
-.action {
-  padding: 0 12px 0 10px;
-  border: 1px solid var(--at-border);
-  background: var(--at-surface);
-  color: var(--at-secondary);
-}
-
-.primary {
-  padding: 0 12px 0 10px;
-  border: 1px solid var(--at-accent);
-  background: var(--at-accent);
-  color: var(--at-on-accent);
-}
-
-.primary[aria-busy] {
-  cursor: progress;
-}
-
-.iconAction {
-  width: 30px;
-  padding: 0;
-  border: 1px solid transparent;
-  background: none;
-  color: var(--at-muted);
-}
-
-.prChip {
-  padding: 0 10px 0 8px;
-  color: var(--at-fg);
-}
-
-.action svg,
-.primary svg,
-.iconAction svg,
 .prChip svg {
   display: block;
   flex: none;
@@ -815,41 +727,15 @@
 }
 
 @media (hover: hover) {
-  .action:hover,
-  .iconAction:hover {
-    background: var(--at-hover);
-    color: var(--at-fg);
-  }
-
-  .primary:not([aria-busy]):hover {
-    opacity: 0.9;
-  }
-
   a.prChip:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 }
 
-.action:active,
-.primary:not([aria-busy]):active,
-.iconAction:active {
-  transform: scale(0.97);
-}
-
-:is(.action, .primary, .iconAction, .prChip):focus-visible {
+.prChip:focus-visible {
   outline: 2px solid var(--at-ring);
   outline-offset: 2px;
-}
-
-:is(.action, .primary, .iconAction):focus:not(:focus-visible) {
-  outline: none;
-}
-
-.primaryLabel {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
 /* Details */
@@ -1097,9 +983,9 @@
 }
 
 @container (max-width: 399.98px) {
-  .start {
-    width: 32px;
-    padding: 0;
+  .submit .start {
+    width: var(--pui-control-height-sm);
+    padding-inline: 0;
   }
 
   .startText {
@@ -1133,11 +1019,7 @@
   .card,
   .card + .card::before,
   .chevron,
-  .field,
-  .start,
-  .action,
-  .primary,
-  .iconAction {
+  .field {
     transition: none;
   }
 }

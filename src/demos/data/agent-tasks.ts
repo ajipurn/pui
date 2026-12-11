@@ -1,4 +1,4 @@
-import type { AgentModel, AgentTask, ChangedFile, ChecksState, Repository, TaskStatus } from "./model";
+import type { AgentModel, AgentTask, ChangedFile, ChecksState, Repository, TaskStatus } from "@/components/pui/blocks/agent-tasks/agent-tasks";
 
 export const sampleRepositories: Repository[] = [
   { name: "pui/web", branches: ["main", "release/2026-10", "next"], defaultBranch: "main" },
@@ -200,3 +200,44 @@ export function standardRun(repo: string, base: string): RunScript {
 export const FIRST_PR = 482;
 /** How long the simulated pull request takes to open. */
 export const PR_MS = 1100;
+
+/** The Examples section's second team: other repositories and models, and one name long enough to wrap. */
+export const exampleRepositories: Repository[] = [
+  { name: "northwind/mobile-app", branches: ["develop", "main"], defaultBranch: "develop" },
+  { name: "northwind/payments-reconciliation-service-for-enterprise-customers", branches: ["main"], defaultBranch: "main" },
+];
+
+export const exampleModels: AgentModel[] = [
+  { id: "gpt-6-1-sol", name: "GPT-6.1 Sol", short: "GPT-6.1 Sol", provider: "openai" },
+  { id: "gemini-4-argon", name: "Gemini 4 Argon", short: "Gemini 4 Argon", provider: "google" },
+];
+
+export function exampleTasks(now: number): AgentTask[] {
+  return [
+    {
+      id: "nw-queued",
+      title: "Translate the onboarding screens into Brazilian Portuguese",
+      repo: "northwind/mobile-app",
+      branch: "agent/translate-onboarding-pt-br",
+      baseBranch: "develop",
+      model: "gemini-4-argon",
+      status: "queued",
+      startedAt: now - 8_000,
+    },
+    {
+      id: "nw-long",
+      title:
+        "Reconcile every settlement report from the acquiring bank against the ledger and flag mismatches above one cent for the finance team's weekly review",
+      repo: "northwind/payments-reconciliation-service-for-enterprise-customers",
+      branch: "agent/reconcile-settlement-reports-against-ledger-and-flag-mismatches",
+      baseBranch: "main",
+      model: "gpt-6-1-sol",
+      status: "ready",
+      startedAt: now - 4_000_000,
+      finishedAt: now - 1_200_000,
+      steps: [done("Cloned northwind/payments-reconciliation-service-for-enterprise-customers at main", 6), done("Ran the reconciliation suite, 1,204 passed", 412)],
+      files: [file("src/reconciliation/settlement/acquirer/parsers/fixed-width-settlement-report-parser.ts", "added", 1_284, 0)],
+      checks: "pending",
+    },
+  ];
+}
