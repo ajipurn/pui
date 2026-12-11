@@ -11,7 +11,8 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { IconButton } from "./button";
+import { IconButton } from "../button/button";
+import { SegmentedControl } from "../segmented-control/segmented-control";
 import { CircleCheckIcon, CircleXIcon, CornerDownRightIcon, modelMark, PauseIcon, PlayIcon, RotateCcwIcon, RotateCwIcon } from "./marks";
 import {
   barEnd,
@@ -25,8 +26,6 @@ import {
   totals,
   tracePath,
   working,
-  type AgentTimelineAgent,
-  type AgentTimelineHandoff,
   type AgentTimelineRun,
   type AgentTimelineSpan,
   type Bar,
@@ -35,23 +34,22 @@ import {
 } from "./model";
 import { prefersReducedMotion, useReducedMotion } from "./motion";
 import { Replay, type ClockState } from "./replay";
-import { sampleRun } from "./sample-run";
-import { SegmentedControl } from "./segmented-control";
 import { SpanCard } from "./span-card";
 import { TextShimmer } from "./text-shimmer";
 import styles from "./agent-timeline.module.css";
 
-export type { AgentTimelineAgent, AgentTimelineHandoff, AgentTimelineRun, AgentTimelineSpan } from "./model";
-export { sampleRun } from "./sample-run";
+export type { AgentTimelineAgent, AgentTimelineHandoff, AgentTimelineRun, AgentTimelineSpan, AgentTimelineTool, SpanKind } from "./model";
 
 export interface AgentTimelineProps {
-  run?: AgentTimelineRun;
-  agents?: AgentTimelineAgent[];
-  spans?: AgentTimelineSpan[];
-  handoffs?: AgentTimelineHandoff[];
-  title?: string;
+  /** The recorded run, or a run in progress with `live`. */
+  run: AgentTimelineRun;
+  /** Replay the run from the start on mount, unless reduced motion is on. Otherwise it rests on the finished run. */
   autoPlay?: boolean;
+  /** Playback speed, controlled. */
   speed?: number;
+  defaultSpeed?: number;
+  onSpeedChange?: (speed: number) => void;
+  /** The speeds the speed control offers. One or none hides the control. */
   speeds?: number[];
   live?: boolean;
   onSpanSelect?: (span: AgentTimelineSpan | null) => void;
@@ -188,12 +186,10 @@ function Count({ value, final }: { value: string; final?: string }) {
  */
 export function AgentTimeline({
   run,
-  agents,
-  spans,
-  handoffs,
-  title,
-  autoPlay,
-  speed: initialSpeed = 1,
+  autoPlay = false,
+  speed: speedProp,
+  defaultSpeed = 1,
+  onSpeedChange,
   speeds = [1, 2],
   live = false,
   onSpanSelect,
@@ -202,15 +198,10 @@ export function AgentTimeline({
   style,
 }: AgentTimelineProps) {
   const uid = useId();
-  const data = run ?? sampleRun;
-  const isSample = !run && !agents && !spans;
-  const model = useMemo(
-    () => normalize(agents ?? data.agents, spans ?? data.spans, handoffs ?? data.handoffs ?? []),
-    [agents, spans, handoffs, data],
-  );
-  const duration = data.duration ?? model.end;
+  const model = useMemo(() => normalize(run.agents, run.spans, run.handoffs ?? []), [run]);
+  const duration = run.duration ?? model.end;
   const reduced = useReducedMotion();
-  const heading = title ?? data.title ?? "Agent run";
+  const heading = run.title ?? "Agent run";
 
   const rootRef = useRef<HTMLElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -221,10 +212,11 @@ export function AgentTimeline({
 
   const [clock, setClock] = useState<ClockState>(() => {
     if (live) return { t: 0, phase: "live" };
-    if ((autoPlay ?? isSample) && !prefersReducedMotion()) return { t: 0, phase: "playing" };
+    if (autoPlay && !prefersReducedMotion()) return { t: 0, phase: "playing" };
     return { t: duration, phase: "finished" };
   });
-  const [speed, setSpeed] = useState(initialSpeed);
+  const [ownSpeed, setOwnSpeed] = useState(defaultSpeed);
+  const speed = speedProp ?? ownSpeed;
   const [message, setMessage] = useState(() => (clock.phase === "finished" ? `Run finished: ${finishedSummary(model, duration).join(", ")}` : ""));
   const [drawn, setDrawn] = useState(clock.phase !== "finished");
   const [pinned, setPinned] = useState<string | null>(null);
@@ -313,7 +305,7 @@ export function AgentTimeline({
   const wasLive = useRef(live);
   useEffect(() => {
     if (live) {
-      replay.follow(data.startedAt ?? Date.now() - replay.t * 1000);
+      replay.follow(run.startedAt ?? Date.now() - replay.t * 1000);
     } else if (wasLive.current) {
       replay.duration = duration;
       replay.finish();
@@ -321,7 +313,7 @@ export function AgentTimeline({
       latest.current.onComplete?.();
     }
     wasLive.current = live;
-  }, [live, replay, data.startedAt, duration]);
+  }, [live, replay, run.startedAt, duration]);
 
   // Re-anchor the span card when the frame resizes.
   useEffect(() => {
@@ -361,8 +353,8 @@ export function AgentTimeline({
   };
 
   const changeSpeed = (s: number) => {
-    setSpeed(s);
-    replay.speed = s;
+    if (speedProp === undefined) setOwnSpeed(s);
+    onSpeedChange?.(s);
     if (replay.phase === "playing") announcePlay(s);
   };
 
@@ -657,22 +649,22 @@ export function AgentTimeline({
         <footer className={styles.footer}>
           {clock.phase === "live" ? null : (
             <div className={styles.controls}>
-              <IconButton variant="secondary" aria-label={clock.phase === "playing" ? "Pause" : finished ? "Replay" : "Play"} onClick={toggle}>
+              <IconButton size="sm" variant="secondary" aria-label={clock.phase === "playing" ? "Pause" : finished ? "Replay" : "Play"} onClick={toggle}>
                 <span className={styles.glyph} data-playing={clock.phase === "playing" || undefined} aria-hidden="true">
                   <PlayIcon className={styles.glyphPlay} />
                   <PauseIcon className={styles.glyphPause} />
                 </span>
               </IconButton>
-              <IconButton variant="ghost" aria-label="Restart" onClick={restart}>
-                <RotateCcwIcon />
+              <IconButton size="sm" variant="ghost" aria-label="Restart" onClick={restart}>
+                <RotateCcwIcon width={16} height={16} />
               </IconButton>
               {speeds.length > 1 ? (
                 <SegmentedControl
+                  size="sm"
                   label="Playback speed"
                   options={speeds.map((s) => ({ value: String(s), label: `${s}x` }))}
                   value={String(speed)}
                   onValueChange={(v) => changeSpeed(Number(v))}
-                  reduced={reduced}
                 />
               ) : null}
             </div>

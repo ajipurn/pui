@@ -2,7 +2,6 @@
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. Override --series-1…4 to recolour agents. */
   --at-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
   --at-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --at-surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
   --at-surface-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
   --at-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
   --at-border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
@@ -15,7 +14,6 @@
   --at-series-2: var(--series-2, light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316)));
   --at-series-3: var(--series-3, light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65)));
   --at-series-4: var(--series-4, light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160)));
-  --at-shadow-resting: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
   --at-shadow-floating: 0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34)), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
   --at-shine: light-dark(oklab(1 0 0 / 0.62), oklab(0.96 0 0 / 0.22));
   --at-ease: cubic-bezier(0.22, 1, 0.36, 1);

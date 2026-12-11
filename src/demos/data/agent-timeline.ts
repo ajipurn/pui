@@ -1,4 +1,4 @@
-import type { AgentTimelineRun } from "./model";
+import type { AgentTimelineRun } from "@/components/pui/agent-timeline/agent-timeline";
 
 /** An incident investigation: the orchestrator fans out to three subagents, merges, and hands the write-up to a fourth. */
 export const sampleRun: AgentTimelineRun = {
@@ -55,5 +55,26 @@ export const sampleRun: AgentTimelineRun = {
     { from: "analyst", to: "lead", at: 14.6, label: "Safari only, 1,284 orders affected" },
     { from: "lead", to: "writer", at: 16.8, label: "Draft the incident summary" },
     { from: "writer", to: "lead", at: 23, label: "Draft ready for review" },
+  ],
+};
+
+/** A second, smaller run for the examples: a support triage where one lookup fails and a very long agent name has to fit. */
+export const triageRun: AgentTimelineRun = {
+  title: "Ticket #88213: refund request flagged by the billing agent for a manual review",
+  agents: [
+    { id: "triage", name: "Triage", model: "Claude Haiku 5.5", price: 0.2 },
+    { id: "billing", name: "Billing reconciliation and refund eligibility specialist", role: "Internal tool agent", price: 1.2 },
+  ],
+  spans: [
+    { agentId: "triage", kind: "thinking", start: 0, end: 0.8, label: "Classified the ticket as a refund request", tokens: 640 },
+    { agentId: "triage", kind: "waiting", start: 0.8, end: 5.6, label: "Waiting on billing" },
+    { agentId: "triage", kind: "thinking", start: 5.6, end: 6.4, label: "Routed the ticket to a person with the evidence attached", tokens: 910 },
+    { agentId: "billing", kind: "tool", tool: "Stripe", start: 1.1, end: 2.3, label: "Looked up the customer's charges", status: "failed", detail: "Rate limited, 429", tokens: 120 },
+    { agentId: "billing", kind: "tool", tool: "Stripe", start: 2.5, end: 3.6, label: "Retried the charge lookup", retry: true, tokens: 1480 },
+    { agentId: "billing", kind: "thinking", start: 3.6, end: 5.3, label: "Found a refund above the automatic limit of $500", tokens: 1220 },
+  ],
+  handoffs: [
+    { from: "triage", to: "billing", at: 0.8, label: "Check refund eligibility" },
+    { from: "billing", to: "triage", at: 5.6, label: "Needs a manual review" },
   ],
 };
