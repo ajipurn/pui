@@ -147,7 +147,8 @@ export function computeLayout(model: TraceModel, rootWidth: number, hideMap: boo
           : 8 + durText(r.duration).length * DUR_CHAR;
       if (r.end > 0) s = Math.min(s, (right - x0 - after) / r.end);
     }
-    x1 = Math.round(x0 + Math.max(s, 0) * total);
+    // With no span to fit (an empty trace, or one that ends at zero), the axis takes the whole width.
+    x1 = Math.round(x0 + Math.max(Number.isFinite(s) ? s : (right - x0) / total, 0) * total);
   } else {
     x0 = 16;
     x1 = W - 16;

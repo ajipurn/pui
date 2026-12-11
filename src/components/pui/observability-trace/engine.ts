@@ -81,12 +81,16 @@ export class Engine {
     this.kick();
   }
 
-  /** The pace the story eases to; `snap` jumps there, as on first mount. */
+  /** The pace the story eases to; `snap` jumps there, as on first mount. Mounted still, the story rests on the settled trace. */
   setTarget(target: number, snap = false) {
     this.target = target;
     if (snap) {
       this.rate = target;
       this.rateV = 0;
+      if (target === 0) {
+        this.t = T.still;
+        this.paint();
+      }
     }
     this.kick();
   }

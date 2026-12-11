@@ -12,19 +12,19 @@ import { Engine, emptyParts } from "./engine";
 import { computeLayout, type Layout, type NodeBox } from "./layout";
 import { buildModel, type ServiceNode, type TraceLabels, type TraceModel, type TraceService, type TraceSpan } from "./model";
 import { useReducedMotion } from "./motion";
-import { SAMPLE_SERVICES, SAMPLE_SPANS } from "./sample-trace";
 import { cues } from "./story";
 import styles from "./observability-trace.module.css";
 
 export type { TraceLabels, TraceService, TraceSpan } from "./model";
-export { SAMPLE_SERVICES, SAMPLE_SPANS } from "./sample-trace";
 
 export interface ObservabilityTraceProps {
-  spans?: TraceSpan[];
+  /** The trace: one entry per span, times in milliseconds. */
+  spans: TraceSpan[];
+  /** Labels, icons and hover text for the services the spans name. A service left out shows its id. */
   services?: TraceService[];
   title?: string;
   labels?: TraceLabels;
-  /** Multiplies the pace. At 1 the trace builds in about 4.6 seconds and the loop takes about 9.5. 0 holds still. */
+  /** Multiplies the pace. At 1 the trace builds in about 4.6 seconds and the loop takes about 9.5. 0 holds still; mounted at 0 or paused, it holds the settled trace. */
   speed?: number;
   paused?: boolean;
   accent?: string;
@@ -36,6 +36,8 @@ export interface ObservabilityTraceProps {
 }
 
 type Hover = { kind: "row" | "node"; index: number };
+
+const NO_SERVICES: TraceService[] = [];
 
 const isPathData = (s: string) => /^\s*[Mm][\d\s.,-]/.test(s) && !/[/:]/.test(s);
 
@@ -84,8 +86,8 @@ function litBy(model: TraceModel, hover: Hover | null) {
  * span, while a small service map lights each service as a packet carries the request to it.
  */
 export function ObservabilityTrace({
-  spans = SAMPLE_SPANS,
-  services = SAMPLE_SERVICES,
+  spans,
+  services = NO_SERVICES,
   title,
   labels,
   speed = 1,
