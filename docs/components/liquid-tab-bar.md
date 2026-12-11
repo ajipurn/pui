@@ -59,3 +59,7 @@ function AppNav({ unread, section, onNavigate }: { unread: number; section: stri
 ## Breaking changes from v0.3.0
 
 None. `LabelMode` is now exported, so an app can type the `labels` value. The gallery's label picker moved out of the component folder into `src/demos` and uses pui's `SegmentedControl`.
+
+## Changed in v0.4.0
+- A badge above 99 shows `99+` with tighter padding; the tab's accessible name keeps the full count (or `badgeLabel`).
+- A badge wider than the room left in a collapsed tab (two digits and up) slides left over its icon instead of running into the next tab. A one-digit badge, Arc's case, is where it was.

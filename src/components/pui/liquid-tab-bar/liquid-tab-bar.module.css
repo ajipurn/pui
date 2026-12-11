@@ -162,6 +162,17 @@
   left: 25px;
   display: flex;
   pointer-events: none;
+  /* pui: a badge wider than the 19px left in a 44px slot slides left over the icon instead of running into the next tab. */
+  transform: translateX(min(0px, calc(19px - 100%)));
+}
+
+/* pui: "99+" takes a tighter padding so it covers less of the icon. */
+.badge[data-capped] {
+  padding: 0 3px;
+}
+
+.plus {
+  display: block;
 }
 
 .badge {
