@@ -103,7 +103,6 @@ export interface RunState {
   /** Counts runs, so a new run's rows never reuse the old run's keys. */
   run: number;
   status: RunStatus;
-  simulated: boolean;
   startedAt: number | null;
   endedAt: number | null;
   plan: OrchestratorSubtask[];
@@ -119,7 +118,7 @@ export interface RunState {
 }
 
 export type Action =
-  | { type: "start"; at: number; simulated: boolean; workers: OrchestratorWorker[] }
+  | { type: "start"; at: number; workers: OrchestratorWorker[] }
   | { type: "event"; at: number; event: OrchestratorEvent }
   | { type: "stop"; at: number };
 
@@ -144,7 +143,6 @@ const blankLane = (worker: OrchestratorWorker): LaneState => ({
 export const initialState = (workers: OrchestratorWorker[]): RunState => ({
   run: 0,
   status: "idle",
-  simulated: true,
   startedAt: null,
   endedAt: null,
   plan: [],
@@ -327,9 +325,8 @@ export function reduce(s: RunState, a: Action): RunState {
         ...initialState(a.workers),
         run: s.run + 1,
         status: "planning",
-        simulated: a.simulated,
         startedAt: a.at,
-        announcement: a.simulated ? "Planning. This is a simulated run; nothing is sent." : "Planning.",
+        announcement: "Planning.",
       };
     case "event":
       return s.status === "idle" || s.status === "done" || s.status === "stopped" ? s : onEvent(s, a.event, a.at);

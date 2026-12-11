@@ -1,5 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { CopyButton, RunButton } from "./controls";
+import { Button } from "../../button/button";
+import { SegmentedControl } from "../../segmented-control/segmented-control";
+import { CopyButton } from "./controls";
 import { ChevronIcon, PlayIcon, RotateIcon, StopIcon, ToolIcon, ZapIcon } from "./icons";
 import {
   formatLaneCost,
@@ -27,8 +29,6 @@ import {
 } from "./model";
 import { ReducedMotion, useReducedMotion } from "./motion";
 import { ChunkText, Collapse, Countdown, Counter, Elapsed, Glyph, OutputLine, Shimmer, Swap, chunkWords, useReveal, type GlyphKind } from "./parts";
-import { SegmentedControl } from "./segmented-control";
-import { sampleGoal, sampleLead, samplePlan, sampleWorkers, simulateOrchestration } from "./simulation";
 import { Wires, type WiresHandle } from "./wires";
 import styles from "./agent-orchestrator.module.css";
 
@@ -42,18 +42,25 @@ export type {
   OrchestratorSubtask,
   OrchestratorWorker,
 } from "./model";
-export { samplePlan, simulateOrchestration } from "./simulation";
 
 export interface AgentOrchestratorProps {
-  goal?: string;
+  /** What the lead was asked to do, shown as the card title. */
+  goal: string;
+  /** The subagents, one lane each, in order. */
+  workers: OrchestratorWorker[];
+  /** The lead agent that plans and merges. */
+  lead: OrchestratorLead;
+  /** Runs the orchestration: Run and Run again call it, Stop aborts its signal, and the card renders the events it yields. */
+  run: OrchestratorRun;
+  /** Subtasks known before the run. They reach `run` in its context; leave it out when the lead plans at run time. */
   plan?: OrchestratorSubtask[];
-  workers?: OrchestratorWorker[];
-  lead?: OrchestratorLead;
-  run?: OrchestratorRun;
+  /** How many lanes may work at once. `run` reads the live value through `context.concurrency()`. */
   concurrency?: number;
   defaultConcurrency?: number;
   onConcurrencyChange?: (value: number) => void;
+  /** Calls `run` once, the first time the card scrolls into view, unless the reader prefers reduced motion. */
   autoStart?: boolean;
+  /** The run finished: the summary, the totals and every lane's result. */
   onComplete?: (result: OrchestratorResult) => void;
   className?: string;
 }
@@ -382,15 +389,15 @@ const plainSummary = (text: string) =>
     .join("\n");
 
 export function AgentOrchestrator({
-  goal = sampleGoal,
-  plan = samplePlan,
-  workers = sampleWorkers,
-  lead = sampleLead,
+  goal,
+  workers,
+  lead,
   run,
+  plan,
   concurrency,
   defaultConcurrency,
   onConcurrencyChange,
-  autoStart = true,
+  autoStart = false,
   onComplete,
   className,
 }: AgentOrchestratorProps) {
@@ -439,9 +446,9 @@ export function AgentOrchestrator({
     const { goal, plan, workers, run } = latest.current;
     const prev = stateRef.current;
     setLeavingPlan(prev.plan.length ? { run: prev.run, rows: planRows(prev) } : null);
-    apply({ type: "start", at: performance.now(), simulated: !run, workers });
+    apply({ type: "start", at: performance.now(), workers });
     try {
-      const events = (run ?? simulateOrchestration)({ goal, plan, workers, concurrency: () => limitRef.current, signal: ctl.signal });
+      const events = run({ goal, plan: plan ?? [], workers, concurrency: () => limitRef.current, signal: ctl.signal });
       for await (const event of events) {
         if (ctl.signal.aborted) break;
         handle(event);
@@ -487,7 +494,7 @@ export function AgentOrchestrator({
   const busy = state.status === "planning" || state.status === "running" || state.status === "merging" || state.status === "summarizing";
   const ran = state.status === "done" || state.status === "stopped";
   const lStatus = leadStatus(state, limit);
-  const sStatus = summaryStatus(state, plan.length);
+  const sStatus = summaryStatus(state, plan?.length ?? workers.length);
   // The totals keep the finished run's numbers while they collapse away for the next run.
   const [shownTotals, setShownTotals] = useState<(ReturnType<typeof totals> & { run: number; speed: string; summary: string }) | null>(null);
   if (state.status === "done" && shownTotals?.run !== state.run) {
@@ -516,18 +523,15 @@ export function AgentOrchestrator({
               </span>
               <SegmentedControl
                 label="Concurrency limit"
-                options={Array.from({ length: maxLimit }, (_, k) => ({ value: k + 1, label: String(k + 1) }))}
-                value={limit}
-                onChange={pickLimit}
+                options={Array.from({ length: maxLimit }, (_, k) => ({ value: String(k + 1), label: String(k + 1) }))}
+                value={String(limit)}
+                onValueChange={(v) => pickLimit(Number(v))}
               />
             </div>
-            {busy ? (
-              <RunButton id="stop" variant="secondary" icon={<StopIcon />} label="Stop" onClick={stop} />
-            ) : ran ? (
-              <RunButton id="again" variant="primary" icon={<RotateIcon />} label="Run again" onClick={() => void start()} />
-            ) : (
-              <RunButton id="run" variant="primary" icon={<PlayIcon />} label="Run" onClick={() => void start()} />
-            )}
+            <Button type="button" variant={busy ? "secondary" : "primary"} className={styles.run} onClick={busy ? stop : () => void start()}>
+              {busy ? <StopIcon /> : ran ? <RotateIcon /> : <PlayIcon />}
+              {busy ? "Stop" : ran ? "Run again" : "Run"}
+            </Button>
           </div>
         </header>
 

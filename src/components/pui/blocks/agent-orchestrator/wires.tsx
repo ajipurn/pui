@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { PULSE_MS } from "./simulation";
 import styles from "./agent-orchestrator.module.css";
 
 /** Measured connector geometry in the flow's own coordinates. */
@@ -16,6 +15,8 @@ export interface WiresHandle {
 
 const R = 8;
 const PACKET = 18;
+/** How long a packet takes to run down or up a connector. */
+export const PULSE_MS = 460;
 
 function measure(flow: HTMLElement, mark: HTMLElement, summary: HTMLElement, lanes: HTMLElement[]): Geometry | null {
   if (!lanes.length) return null;
