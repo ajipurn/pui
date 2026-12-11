@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
+import type { PromptRunHandler, PromptRunRequest, PromptRunResult, PromptRunStats, PromptRunText } from "./model";
 import { Ticker } from "./motion";
-import { THINKING_MS, type Effort, type PromptModel, type PromptRunRequest } from "./prompt-data";
-import { estimateTokens, formatCost, formatSeconds } from "./prompt-math";
 import styles from "./prompt-studio.module.css";
-
-export type RunFn = (
-  request: PromptRunRequest,
-  signal: AbortSignal,
-) => Promise<string | AsyncIterable<string>> | AsyncIterable<string>;
 
 export type RunStatus = "thinking" | "streaming" | "done" | "stopped" | "error";
 
@@ -15,31 +9,22 @@ export type RunStatus = "thinking" | "streaming" | "done" | "stopped" | "error";
 export interface RunView {
   id: number;
   status: RunStatus;
+  /** The test case the run used, or an empty string. */
   caseLabel: string;
-  model: PromptModel;
-  effort: Effort;
-  simulated: boolean;
   /** The reply as far as it was shown, kept for Copy. */
   text: string;
   error?: string;
-  /** Latency, token count and cost of a finished reply. */
-  stats?: { seconds: string; tokens: number; cost: string };
+  /** What `onRun` reported for a finished reply. */
+  stats?: PromptRunStats;
 }
 
 export interface RunJob {
   request: PromptRunRequest;
   caseLabel: string;
-  model: PromptModel;
-  effort: Effort;
-  inputTokens: number;
-  /** Runs the prompt for real; without it the run is simulated from `simulated`. */
-  onRun?: RunFn;
-  simulated: { text: string; fail: boolean };
+  onRun: PromptRunHandler;
 }
 
 const TICK = 0.04;
-/** The simulated source writes ahead of the clock, so chunks stay three to six words. */
-const SIM_WORDS_PER_SECOND = 160;
 const BLANK_LINE = /\n[^\S\n]*\n/;
 
 interface Step {
@@ -84,6 +69,8 @@ class Stream {
   }
 }
 
+const isText = (x: PromptRunResult): x is PromptRunText => typeof x === "string" || Symbol.asyncIterator in x;
+
 /**
  * Runs prompts one at a time. The reply streams into `reply` on a 40ms requestAnimationFrame clock,
  * three to six whole words a tick, wider when a backlog builds; earlier chunks are never touched.
@@ -91,7 +78,7 @@ class Stream {
 export function useRunner(reply: RefObject<HTMLDivElement | null>, announce: (message: string) => void) {
   const [run, setRun] = useState<RunView | null>(null);
   const seq = useRef(0);
-  const current = useRef<{ abort: AbortController; ticker: Ticker; timer: number; stream: Stream } | null>(null);
+  const current = useRef<{ abort: AbortController; ticker: Ticker; stream: Stream } | null>(null);
   const view = useRef<RunView | null>(null);
   const update = (next: RunView) => {
     view.current = next;
@@ -103,7 +90,6 @@ export function useRunner(reply: RefObject<HTMLDivElement | null>, announce: (me
     if (!c) return;
     c.abort.abort();
     c.ticker.stop();
-    clearTimeout(c.timer);
     current.current = null;
   };
 
@@ -112,14 +98,13 @@ export function useRunner(reply: RefObject<HTMLDivElement | null>, announce: (me
   const start = (job: RunJob) => {
     halt();
     const id = ++seq.current;
-    const simulated = !job.onRun;
-    const t0 = performance.now();
     const abort = new AbortController();
     const stream = new Stream();
+    let stats: PromptRunStats | undefined;
     reply.current?.replaceChildren();
-    const base: RunView = { id, status: "thinking", caseLabel: job.caseLabel, model: job.model, effort: job.effort, simulated, text: "" };
+    const base: RunView = { id, status: "thinking", caseLabel: job.caseLabel, text: "" };
     update(base);
-    announce(`Running ${job.caseLabel} on ${job.model.name}${simulated ? ", simulated" : ""}`);
+    announce(job.caseLabel ? `Running ${job.caseLabel}` : "Running the prompt");
 
     const fail = (message: string) => {
       halt();
@@ -129,28 +114,12 @@ export function useRunner(reply: RefObject<HTMLDivElement | null>, announce: (me
 
     const finish = () => {
       halt();
-      const text = stream.text.trim();
-      const out = estimateTokens(text);
-      const tokens = job.inputTokens + out;
-      const stats = {
-        seconds: formatSeconds(performance.now() - t0),
-        tokens,
-        cost: formatCost((job.inputTokens * job.model.input + out * job.model.output) / 1e6),
-      };
-      update({ ...base, status: "done", text, stats });
-      announce(`Reply ready, ${simulated ? "simulated, " : ""}${stats.seconds}, ${tokens} tokens, ${stats.cost}`);
+      update({ ...base, status: "done", text: stream.text.trim(), stats });
+      announce(stats ? `Reply ready, ${stats.inputTokens + stats.outputTokens} tokens` : "Reply ready");
     };
 
     let clock = 0;
-    let simStart = 0;
-    let simWords: string[] | null = null;
-    let fed = 0;
     const tick = (dt: number) => {
-      if (simWords) {
-        const due = Math.floor(((performance.now() - simStart) / 1000) * SIM_WORDS_PER_SECOND) + 1;
-        while (fed < Math.min(due, simWords.length)) stream.text += simWords[fed++];
-        stream.ended = fed === simWords.length;
-      }
       clock += dt;
       if (clock < TICK) return true;
       clock %= TICK;
@@ -181,28 +150,20 @@ export function useRunner(reply: RefObject<HTMLDivElement | null>, announce: (me
       return true;
     };
     const ticker = new Ticker(tick);
-    const entry = { abort, ticker, timer: 0, stream };
-    current.current = entry;
-
-    if (simulated) {
-      entry.timer = window.setTimeout(() => {
-        if (job.simulated.fail) return fail(`${job.model.name} is overloaded right now (529). Nothing was billed, so it is safe to retry.`);
-        simWords = job.simulated.text.match(/\S+\s*/g) ?? [];
-        simStart = performance.now();
-        ticker.kick();
-      }, THINKING_MS[job.effort]);
-      return;
-    }
-
+    current.current = { abort, ticker, stream };
     ticker.kick();
     (async () => {
       try {
-        const result = await job.onRun!(job.request, abort.signal);
-        if (typeof result === "string") stream.text = result;
-        else for await (const delta of result) {
-          if (abort.signal.aborted) return;
-          stream.text += delta;
-        }
+        const result = await job.onRun(job.request, abort.signal);
+        const text = isText(result) ? result : result.text;
+        if (typeof text === "string") stream.text = text;
+        else
+          for await (const delta of text) {
+            if (abort.signal.aborted) return;
+            stream.text += delta;
+          }
+        if (!isText(result) && result.stats) stats = await result.stats;
+        if (abort.signal.aborted) return;
         stream.ended = true;
       } catch (err) {
         if (abort.signal.aborted) return;

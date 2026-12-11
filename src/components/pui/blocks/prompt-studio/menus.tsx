@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from "react";
-import { ArrowUpFromLine, Check, CompareArrows, ModelMark } from "./icons";
+import { Button } from "../../button/button";
+import { ArrowUpFromLine, CompareArrows, FileOpen, Trash } from "./icons";
+import type { PromptVersion } from "./model";
 import { SMOOTH, useSprings } from "./motion";
-import { EFFORTS, type Effort, type PromptModel, type PromptVersion } from "./prompt-data";
-import { formatPrice, relativeDate } from "./prompt-math";
-import { Segmented, Swap, stepKey } from "./parts";
+import { relativeDate } from "./prompt-math";
+import { Swap, stepKey } from "./parts";
 import styles from "./prompt-studio.module.css";
 
 /** Up and down move between radio rows and select them; focus follows. */
@@ -34,9 +35,11 @@ export function VersionMenu({
   reduced,
   listRef,
   onPick,
+  onOpen,
   onCompare,
   onPromote,
   onUndo,
+  onDiscard,
 }: {
   versions: PromptVersion[];
   openId: string;
@@ -47,9 +50,13 @@ export function VersionMenu({
   reduced: boolean;
   listRef: RefObject<HTMLDivElement | null>;
   onPick: (id: string) => void;
+  onOpen: () => void;
   onCompare: () => void;
-  onPromote: () => void;
+  /** Absent when the app does not promote from here. */
+  onPromote?: () => void;
   onUndo: () => void;
+  /** Discards the open draft; absent when the open version is published. */
+  onDiscard?: () => void;
 }) {
   const pickIndex = Math.max(0, versions.findIndex((v) => v.id === pickId));
   const pick = versions[pickIndex];
@@ -80,7 +87,7 @@ export function VersionMenu({
 
   return (
     <>
-      <div ref={listRef} className={styles.versionList} role="radiogroup" aria-label="Pick a version to compare or promote">
+      <div ref={listRef} className={styles.versionList} role="radiogroup" aria-label="Pick a version to open, compare or promote">
         {versions.map((v, i) => (
           <button
             key={v.id}
@@ -103,6 +110,7 @@ export function VersionMenu({
                   <span className={styles.versionLabel}>{v.label}</span> · {v.author.name} · {relativeDate(v.createdAt, now)}
                 </span>
                 <span className={styles.versionSlot}>
+                  {v.status === "draft" && <span className={styles.draftMarker}>Draft</span>}
                   {v.id === productionId && (
                     <span ref={marker} className={styles.prodMarker}>
                       <span className={styles.liveDot} aria-hidden="true" />
@@ -116,14 +124,32 @@ export function VersionMenu({
         ))}
       </div>
       <div className={styles.menuActions}>
-        <button type="button" className={styles.menuAction} disabled={pick.id === openId} onClick={onCompare}>
+        <Button variant="ghost" size="sm" className={styles.menuAction} disabled={pick.id === openId} onClick={onOpen}>
+          <FileOpen />
+          Open {pick.label}
+        </Button>
+        <Button variant="ghost" size="sm" className={styles.menuAction} disabled={pick.id === openId} onClick={onCompare}>
           <CompareArrows />
           Compare with {pick.label}
-        </button>
-        <button type="button" className={styles.menuAction} disabled={pick.id === productionId} onClick={onPromote}>
-          <ArrowUpFromLine />
-          Promote to production
-        </button>
+        </Button>
+        {onPromote && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.menuAction}
+            disabled={pick.id === productionId || pick.status === "draft"}
+            onClick={onPromote}
+          >
+            <ArrowUpFromLine />
+            Promote to production
+          </Button>
+        )}
+        {onDiscard && (
+          <Button variant="ghost" size="sm" className={styles.menuAction} data-tone="danger" onClick={onDiscard}>
+            <Trash />
+            Discard draft
+          </Button>
+        )}
       </div>
       <div className={styles.menuStatus} role="status">
         <Swap value={status} reduced={reduced}>
@@ -131,72 +157,12 @@ export function VersionMenu({
         </Swap>
         {canUndo && (
           <span className={styles.menuUndo}>
-            <button type="button" className={styles.button} onClick={onUndo}>
+            <Button variant="secondary" size="xs" onClick={onUndo}>
               Undo
-            </button>
+            </Button>
           </span>
         )}
       </div>
-    </>
-  );
-}
-
-const BRAND_NAMES: Record<PromptModel["mark"], string> = { claude: "Claude", openai: "GPT", gemini: "Gemini" };
-
-const EFFORT_OPTIONS = EFFORTS.map((e) => ({ value: e.id, label: e.short }));
-
-export function ModelMenu({
-  models,
-  modelId,
-  effort,
-  reduced,
-  listRef,
-  onModel,
-  onEffort,
-}: {
-  models: PromptModel[];
-  modelId: string;
-  effort: Effort;
-  reduced: boolean;
-  listRef: RefObject<HTMLDivElement | null>;
-  onModel: (id: string) => void;
-  onEffort: (effort: Effort) => void;
-}) {
-  const index = Math.max(0, models.findIndex((m) => m.id === modelId));
-  const samples = [...new Set(models.filter((m) => m.sample).map((m) => BRAND_NAMES[m.mark]))];
-  const note = `Input · output per 1M tokens.${samples.length ? ` ${samples.join(" and ")} prices are samples.` : ""}`;
-  return (
-    <>
-      <div ref={listRef} className={styles.modelList} role="radiogroup" aria-label="Model">
-        {models.map((m, i) => (
-          <button
-            key={m.id}
-            type="button"
-            role="radio"
-            aria-checked={i === index}
-            tabIndex={i === index ? 0 : -1}
-            className={styles.modelRow}
-            data-on={i === index || undefined}
-            onClick={() => onModel(m.id)}
-            onKeyDown={(e) => rowKeys(e, models, index, (x) => onModel(x.id))}
-          >
-            <ModelMark mark={m.mark} className={styles.mark} />
-            <span className={styles.modelRowName}>{m.name}</span>
-            <span
-              className={styles.modelPrice}
-              aria-label={`${formatPrice(m.input)} input, ${formatPrice(m.output)} output per million tokens${m.sample ? ", sample price" : ""}`}
-            >
-              {formatPrice(m.input)} · {formatPrice(m.output)}
-            </span>
-            <Check className={styles.modelCheck} />
-          </button>
-        ))}
-      </div>
-      <div className={styles.effortRow}>
-        <span className={styles.effortLabel}>Effort</span>
-        <Segmented label="Effort" options={EFFORT_OPTIONS} value={effort} onChange={onEffort} className={styles.effortSeg} reduced={reduced} />
-      </div>
-      <p className={styles.menuNote}>{note}</p>
     </>
   );
 }

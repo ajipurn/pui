@@ -1,56 +1,30 @@
-import danielKim from "./avatars/daniel-kim.svg";
-import hannahWalsh from "./avatars/hannah-walsh.svg";
-import jordanReyes from "./avatars/jordan-reyes.svg";
+// The prompt studio preview's sample prompt: Fernwood's support reply, its four versions, three test cases, the
+// sample models the gallery's model picker offers, and the replies the demo's simulated runs write.
+import type { PromptTestCase, PromptVersion } from "@/components/pui/blocks/prompt-studio/prompt-studio";
+import type { ModelMarkKind } from "../prompt-studio-marks";
+import danielKim from "../prompt-studio-avatars/daniel-kim.svg";
+import hannahWalsh from "../prompt-studio-avatars/hannah-walsh.svg";
+import jordanReyes from "../prompt-studio-avatars/jordan-reyes.svg";
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
-export interface PromptTemplate {
-  system: string;
-  user: string;
-}
-
-export type PromptPart = keyof PromptTemplate;
-
-export interface PromptVersion extends PromptTemplate {
-  id: string;
-  /** Short label such as "v4". */
-  label: string;
-  message: string;
-  author: { name: string; avatar?: string };
-  /** ISO date. */
-  createdAt: string;
-}
-
-export interface PromptTestCase {
-  id: string;
-  label: string;
-  values: Record<string, string>;
-}
-
-export interface PromptModel {
+/** A model the gallery's picker offers. Prices are dollars per million tokens and illustrative. */
+export interface SampleModel {
   id: string;
   name: string;
   /** Chip label. */
   short: string;
-  mark: "claude" | "openai" | "gemini";
-  /** Dollars per million input tokens. */
+  mark: ModelMarkKind;
   input: number;
-  /** Dollars per million output tokens. */
   output: number;
-  /** The prices are illustrative. */
-  sample?: boolean;
+  /** Dollars per million cached input tokens; absent prices nothing. */
+  cached?: number;
+  /** The run has no price, so the footer reads "unpriced". */
+  unpriced?: boolean;
   defaultEffort: Effort;
 }
 
-export interface PromptRunRequest {
-  template: PromptTemplate;
-  rendered: PromptTemplate;
-  values: Record<string, string>;
-  model: string;
-  effort: Effort;
-  testCaseId: string;
-  versionId: string;
-}
+export const SAMPLE_NAME = "Support reply";
 
 export const EFFORTS: readonly { id: Effort; short: string; long: string }[] = [
   { id: "low", short: "Low", long: "Low" },
@@ -93,10 +67,11 @@ Refund policy: {{policy}}`;
 
 const HANNAH = { name: "Hannah Walsh", avatar: hannahWalsh };
 
-export const sampleVersions: PromptVersion[] = [
+export const SAMPLE_VERSIONS: PromptVersion[] = [
   {
     id: "v4",
     label: "v4",
+    status: "published",
     message: "Escalate when the policy falls short",
     author: HANNAH,
     createdAt: "2026-10-16T15:20:00Z",
@@ -106,6 +81,7 @@ export const sampleVersions: PromptVersion[] = [
   {
     id: "v3",
     label: "v3",
+    status: "published",
     message: "Shorter replies that quote the order",
     author: { name: "Jordan Reyes", avatar: jordanReyes },
     createdAt: "2026-10-11T10:05:00Z",
@@ -115,6 +91,7 @@ export const sampleVersions: PromptVersion[] = [
   {
     id: "v2",
     label: "v2",
+    status: "published",
     message: "Greet by name, no promised dates",
     author: { name: "Daniel Kim", avatar: danielKim },
     createdAt: "2026-10-04T09:40:00Z",
@@ -124,6 +101,7 @@ export const sampleVersions: PromptVersion[] = [
   {
     id: "v1",
     label: "v1",
+    status: "published",
     message: "First draft from the support macros",
     author: HANNAH,
     createdAt: "2026-09-28T16:00:00Z",
@@ -133,12 +111,12 @@ export const sampleVersions: PromptVersion[] = [
 ];
 
 /** The sample prompt's colour order. */
-export const sampleVariables = ["customer_name", "order_id", "policy"];
+export const SAMPLE_VARIABLES = ["customer_name", "order_id", "policy"];
 
 /** The sample versions are dated relative to this moment so the demo never ages. */
 export const SAMPLE_NOW = "2026-10-20T12:00:00Z";
 
-export const sampleCases: PromptTestCase[] = [
+export const SAMPLE_CASES: PromptTestCase[] = [
   {
     id: "late-order",
     label: "Late order",
@@ -168,12 +146,12 @@ export const sampleCases: PromptTestCase[] = [
   },
 ];
 
-export const studioModels: PromptModel[] = [
-  { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", short: "Sonnet 5.5", mark: "claude", input: 2, output: 10, defaultEffort: "high" },
+export const SAMPLE_MODELS: SampleModel[] = [
+  { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", short: "Sonnet 5.5", mark: "claude", input: 2, output: 10, cached: 0.2, defaultEffort: "high" },
   { id: "claude-opus-5-5", name: "Claude Opus 5.5", short: "Opus 5.5", mark: "claude", input: 4, output: 20, defaultEffort: "medium" },
   { id: "claude-haiku-5-5", name: "Claude Haiku 5.5", short: "Haiku 5.5", mark: "claude", input: 0.1, output: 0.5, defaultEffort: "medium" },
-  { id: "gpt-6-1-sol", name: "GPT-6.1 Sol", short: "GPT-6.1 Sol", mark: "openai", input: 5, output: 30, sample: true, defaultEffort: "medium" },
-  { id: "gemini-4-argon", name: "Gemini 4 Argon", short: "Gemini 4 Argon", mark: "gemini", input: 3.5, output: 21, sample: true, defaultEffort: "medium" },
+  { id: "gpt-6-1-sol", name: "GPT-6.1 Sol", short: "GPT-6.1 Sol", mark: "openai", input: 5, output: 30, defaultEffort: "medium" },
+  { id: "gemini-4-argon", name: "Gemini 4 Argon", short: "Gemini 4 Argon", mark: "gemini", input: 3.5, output: 21, unpriced: true, defaultEffort: "medium" },
 ];
 
 /** The sample case whose first simulated run fails, so the retry path can be seen. */
@@ -204,10 +182,36 @@ I don't want to leave you without options, so I've asked a team lead to review y
 Fernwood Support`,
 };
 
-export function simulatedReply(testCase: PromptTestCase, values: Record<string, string>): string {
+export function sampleReply(testCase: PromptTestCase | undefined, values: Record<string, string>): string {
   const first = (values.customer_name ?? "").trim().split(/\s+/)[0] || "there";
   const order = values.order_id?.trim() || "{{order_id}}";
-  const sample = SAMPLE_REPLIES[testCase.id];
+  const sample = testCase && SAMPLE_REPLIES[testCase.id];
   if (sample) return sample(first, order);
-  return `This is a simulated reply for the ${testCase.label} case.\n\nPass onRun to send the rendered prompt to your model and stream its reply here.`;
+  return `This is a simulated reply${testCase ? ` for the ${testCase.label} case` : ""}.\n\nIn an app, onRun sends the rendered prompt to the model and streams its reply here.`;
 }
+
+/** The examples' second prompt: a triage classifier with a long name, a draft open and no saved test cases. */
+export const TRIAGE_NAME = "Enterprise support queue ticket triage and severity classifier";
+
+export const TRIAGE_VERSIONS: PromptVersion[] = [
+  {
+    id: "triage-2",
+    label: "v2",
+    status: "draft",
+    message: "",
+    author: { name: "Mei Tanaka" },
+    createdAt: "2026-10-19T09:00:00Z",
+    system: "Classify the ticket for the {{ queue_name }} queue. Answer with one of P1, P2, P3 and a one line reason.",
+    user: "Subject: {{ ticket_subject }}\n\n{{ ticket_body }}",
+  },
+  {
+    id: "triage-1",
+    label: "v1",
+    status: "published",
+    message: "First triage rules",
+    author: { name: "Mei Tanaka" },
+    createdAt: "2026-09-02T09:00:00Z",
+    system: "Classify the ticket. Answer with P1, P2 or P3.",
+    user: "{{ ticket_body }}",
+  },
+];

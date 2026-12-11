@@ -1,11 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DT = 1 / 240;
 
 /** Critically damped, by angular frequency: the smooth spring (heights, the Production marker), the
  * highlight spring (tabs and segmented controls) and the fast one (label widths). */
 export const SMOOTH = 17.5;
-export const HIGHLIGHT = 22;
 export const FAST = 25;
 
 /** A critically damped spring stepped at a fixed 240 Hz, so it moves the same at any frame rate. */
@@ -107,44 +106,4 @@ export function useSprings(count: number, omega: number, write: (x: number[]) =>
       return s.springs.map((sp) => sp.target);
     },
   };
-}
-
-/**
- * Slides an absolutely positioned highlight under the selected child of a track. The first placement
- * and every resize snap; a change of selection springs x and width together.
- */
-export function useIndicator(
-  track: RefObject<HTMLElement | null>,
-  indicator: RefObject<HTMLElement | null>,
-  selector: string,
-  selected: number,
-  reduced: boolean,
-) {
-  const placed = useRef(false);
-  const latest = useRef({ selected, reduced });
-  latest.current = { selected, reduced };
-  const springs = useSprings(2, HIGHLIGHT, ([x, w]) => {
-    const el = indicator.current;
-    if (!el) return;
-    el.style.width = `${w}px`;
-    el.style.transform = x ? `translateX(${x}px)` : "none";
-  });
-
-  const measure = (animate: boolean) => {
-    const item = track.current?.querySelectorAll<HTMLElement>(selector)[latest.current.selected];
-    if (!item) return;
-    springs.set([item.offsetLeft, item.offsetWidth], animate && placed.current && !latest.current.reduced);
-    placed.current = true;
-  };
-
-  useLayoutEffect(() => measure(true));
-
-  useLayoutEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => measure(false));
-    ro.observe(el);
-    for (const child of el.querySelectorAll(selector)) ro.observe(child);
-    return () => ro.disconnect();
-  }, [track, selector]);
 }

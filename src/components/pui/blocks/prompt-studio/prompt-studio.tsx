@@ -1,55 +1,79 @@
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Check, ChevronDown, CircleAlert, Copy, ModelMark, Play, Square } from "./icons";
-import { ModelMenu, VersionMenu } from "./menus";
-import { useIndicator, useReducedMotion } from "./motion";
-import {
-  EFFORTS,
-  FLAKY_CASE,
-  SAMPLE_NOW,
-  sampleCases,
-  sampleVariables,
-  sampleVersions,
-  simulatedReply,
-  studioModels,
-  type Effort,
-  type PromptModel,
-  type PromptPart,
-  type PromptTemplate,
-  type PromptTestCase,
-  type PromptVersion,
-} from "./prompt-data";
+import { Button, IconButton } from "../../button/button";
+import { Input } from "../../input/input";
+import SegmentedControl from "../../segmented-control/segmented-control";
+import { Switch } from "../../switch/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../tabs/tabs";
+import { Check, ChevronDown, CircleAlert, Copy, Pencil, Play, Square } from "./icons";
+import { VersionMenu } from "./menus";
+import type {
+  PromptPart,
+  PromptPublishOptions,
+  PromptRunHandler,
+  PromptRunStats,
+  PromptSaveState,
+  PromptTemplate,
+  PromptTestCase,
+  PromptVersion,
+} from "./model";
+import { useReducedMotion } from "./motion";
 import { PromptEditor } from "./prompt-editor";
-import { estimateTokens, parse, render, variablesIn, wordDiff, type DiffRun } from "./prompt-math";
-import { AutoHeight, Popover, Roll, Segmented, Swap, cx, stepKey } from "./parts";
-import { useRunner, type RunFn, type RunView } from "./run";
+import { formatCost, formatSeconds, parse, render, variablesIn, wordDiff, type DiffRun } from "./prompt-math";
+import { AutoHeight, Popover, Roll, Swap, cx } from "./parts";
+import { useRunner, type RunView } from "./run";
 import styles from "./prompt-studio.module.css";
 
-export type { Effort, PromptModel, PromptRunRequest, PromptTemplate, PromptTestCase, PromptVersion } from "./prompt-data";
-export { sampleCases, sampleVersions, studioModels } from "./prompt-data";
+export type {
+  PromptPart,
+  PromptPublishOptions,
+  PromptRunHandler,
+  PromptRunRequest,
+  PromptRunResult,
+  PromptRunStats,
+  PromptRunText,
+  PromptSaveState,
+  PromptTemplate,
+  PromptTestCase,
+  PromptVersion,
+  PromptVersionStatus,
+} from "./model";
 
 export interface PromptStudioProps {
   /** Name of the prompt, shown in the header. */
-  name?: string;
-  /** Saved versions, newest first. */
-  versions?: PromptVersion[];
-  /** The version open in the editor. Defaults to the newest. */
+  name: string;
+  /** Every version, newest first; at least one. At most one is a draft. */
+  versions: PromptVersion[];
+  /** The version production serves, or null. */
+  productionId: string | null;
+  /** Runs the prompt with the current values. Return the reply, or `{ text, stats }`; the text may stream. */
+  onRun: PromptRunHandler;
+  /** The version open in the editor, controlled. */
   versionId?: string;
-  /** The version production serves. Defaults to the open version. */
-  productionId?: string | null;
-  /** The draft the editor opens with. Defaults to the open version's text. */
-  template?: PromptTemplate;
-  /** Variable order for colours and fields. */
-  variables?: string[];
-  /** Saved test cases; the first is loaded on mount. */
+  /** The version open first when uncontrolled. Defaults to the draft, then production, then the newest. */
+  defaultVersionId?: string;
+  onVersionIdChange?: (versionId: string) => void;
+  /** Saved inputs for the variables; the first is loaded on mount. Without them the fields start empty. */
   testCases?: PromptTestCase[];
-  models?: PromptModel[];
-  defaultModel?: string;
-  defaultEffort?: Effort;
-  /** Reference moment for the version menu's relative dates. */
+  /** Variable order for colours and fields. Defaults to the order they appear in the open version. */
+  variables?: string[];
+  /** The app's model picker, shown at the right of the header. */
+  modelPicker?: ReactNode;
+  /** The open draft's autosave state, shown next to the version chip. */
+  saveState?: PromptSaveState;
+  /** Counts the tokens of the open part with its values filled in; without it no count shows. */
+  countTokens?: (text: string) => number;
+  /** Reference moment for the version menu's relative dates. Defaults to now. */
   now?: string | number | Date;
-  onRun?: RunFn;
+  /** Every edit to the open draft, for the app to save. */
+  onTemplateChange?: (template: PromptTemplate, versionId: string) => void;
+  /** Edit as new draft on a published version. Add the draft to `versions`; it opens when it appears. */
+  onStartDraft?: (fromVersionId: string) => void;
+  /** Publishes the open draft, with its current text. Pending while the Promise runs; a rejection keeps the form open. */
+  onPublish?: (draft: PromptVersion, options: PromptPublishOptions) => void | Promise<void>;
+  /** Discards the open draft. Drop it from `versions`. */
+  onDiscardDraft?: (draft: PromptVersion) => void | Promise<void>;
+  /** Promote to production from the version menu, and its Undo. */
   onPromote?: (versionId: string, previousId: string | null) => void;
-  onTemplateChange?: (template: PromptTemplate) => void;
   className?: string;
 }
 
@@ -61,7 +85,7 @@ const PARTS: { id: PromptPart; tab: string; label: string; placeholder: string }
 /** A variable is laid out wide when any of its values runs long. */
 const WIDE_VALUE = 28;
 
-const effortOf = (id: Effort) => EFFORTS.find((e) => e.id === id) ?? EFFORTS[2];
+const SAVE_LABEL: Record<PromptSaveState, string> = { unsaved: "Unsaved changes", saving: "Saving", saved: "Saved", error: "Not saved" };
 
 /** Diff text with placeholders drawn as static chips. */
 function DiffText({ text, toneOf }: { text: string; toneOf: (name: string) => number }) {
@@ -108,16 +132,16 @@ function CopyButton({ text, disabled }: { text: string; disabled: boolean }) {
   }, [copied]);
   return (
     <>
-      <button
-        type="button"
-        className={styles.copy}
+      <IconButton
+        variant="ghost"
+        size="sm"
         aria-label="Copy reply"
         data-copy-state={copied ? "copied" : "idle"}
         disabled={disabled}
         onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {})}
       >
-        {copied ? <Check key="done" width={16} height={16} /> : <Copy key="copy" />}
-      </button>
+        {copied ? <Check key="done" width={16} height={16} /> : <Copy key="copy" width={16} height={16} />}
+      </IconButton>
       <span className={styles.srOnly} role="status" aria-live="polite">
         {copied ? "Copy reply: Copied" : ""}
       </span>
@@ -133,69 +157,99 @@ const STATUS: Record<RunView["status"], { label: string; icon?: ReactNode; shimm
   error: { label: "Run failed", icon: <CircleAlert className={styles.statusIcon} /> },
 };
 
-function footer(run: RunView): string {
-  const sim = run.simulated ? "Simulated · " : "";
-  if (run.status === "done" && run.stats) return `${sim}${run.stats.seconds} · ${run.stats.tokens} tokens · ${run.stats.cost}`;
-  if (run.status === "error") return `${run.simulated ? "Simulated error" : "Error"} · ${run.model.name}`;
-  return `${sim}${run.model.name} · ${effortOf(run.effort).long} effort`;
+const count = (n: number) => n.toLocaleString("en-US");
+
+/** The stats line under a finished reply: latency, tokens, cached tokens and cost, as `onRun` reported them. */
+function statsLine({ latencyMs, inputTokens, outputTokens, cachedTokens, costUsd }: PromptRunStats): string {
+  return [
+    formatSeconds(latencyMs),
+    `${count(inputTokens + outputTokens)} tokens`,
+    cachedTokens ? `${count(cachedTokens)} cached` : "",
+    costUsd === null ? "unpriced" : formatCost(costUsd),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /**
- * One card for editing, testing and shipping a prompt template: a header with the version and model
- * chips, System and User editors with {{variable}} chips, a field per variable filled from saved
- * test cases, and a run panel that streams the reply with its latency, tokens and cost.
+ * One card for editing, testing and shipping a prompt template: a header with the version chip, the save state,
+ * Publish and the app's model picker; System and User editors with {{variable}} chips; a field per variable,
+ * filled from saved test cases; and a run panel that streams the reply from `onRun` with the stats it reports.
+ * A published version is read-only: editing it starts a draft through `onStartDraft`.
  */
 export function PromptStudio({
-  name = "Support reply",
-  versions = sampleVersions,
-  versionId,
-  productionId: productionProp,
-  template,
-  variables: variableOrder,
-  testCases = sampleCases,
-  models = studioModels,
-  defaultModel = "claude-sonnet-5-5",
-  defaultEffort,
-  now,
+  name,
+  versions,
+  productionId,
   onRun,
-  onPromote,
+  versionId: versionIdProp,
+  defaultVersionId,
+  onVersionIdChange,
+  testCases = NO_CASES,
+  variables: variableOrder,
+  modelPicker,
+  saveState,
+  countTokens,
+  now,
   onTemplateChange,
+  onStartDraft,
+  onPublish,
+  onDiscardDraft,
+  onPromote,
   className,
 }: PromptStudioProps) {
   const id = useId();
   const reduced = useReducedMotion();
-  const open = versions.find((v) => v.id === versionId) ?? versions[0];
-  const nowMs = now !== undefined ? new Date(now).getTime() : versions === sampleVersions ? Date.parse(SAMPLE_NOW) : Date.now();
+  const nowMs = now !== undefined ? new Date(now).getTime() : Date.now();
 
-  const [draft, setDraft] = useState<PromptTemplate>(() => template ?? { system: open.system, user: open.user });
+  // The open version: the one asked for, else the draft, else production, else the newest.
+  const [ownVersionId, setOwnVersionId] = useState<string | null>(defaultVersionId ?? null);
+  const draftVersion = versions.find((v) => v.status === "draft");
+  const wanted = versionIdProp ?? ownVersionId;
+  const open = versions.find((v) => v.id === wanted) ?? draftVersion ?? versions.find((v) => v.id === productionId) ?? versions[0];
+  const editable = open.status === "draft";
+  const selectVersion = (vid: string) => {
+    if (versionIdProp === undefined) setOwnVersionId(vid);
+    onVersionIdChange?.(vid);
+  };
+  // After Edit as new draft, the draft opens as soon as the app adds it.
+  const [awaitingDraft, setAwaitingDraft] = useState(false);
+  useEffect(() => {
+    if (!awaitingDraft || !draftVersion) return;
+    setAwaitingDraft(false);
+    selectVersion(draftVersion.id);
+  }, [awaitingDraft, draftVersion]);
+
+  // The editor's text, reset whenever another version opens.
+  const [edit, setEdit] = useState(() => ({ id: open.id, text: { system: open.system, user: open.user } }));
+  let draft = edit.text;
+  if (edit.id !== open.id) {
+    const next = { id: open.id, text: { system: open.system, user: open.user } };
+    setEdit(next);
+    draft = next.text;
+  }
+
   const [part, setPart] = useState<PromptPart>("system");
   const [caseId, setCaseId] = useState(testCases[0]?.id ?? "");
   const [values, setValues] = useState<Record<string, string>>(() => ({ ...testCases[0]?.values }));
-  const [modelId, setModelId] = useState(defaultModel);
-  const model = models.find((m) => m.id === modelId) ?? models[0];
-  const [effort, setEffort] = useState<Effort>(defaultEffort ?? model.defaultEffort);
-  const [production, setProduction] = useState<string | null>(productionProp === undefined ? open.id : productionProp);
-  const [undo, setUndo] = useState<{ from: string | null; to: string } | null>(null);
+  const [undo, setUndo] = useState<{ from: string; to: string } | null>(null);
   const [pick, setPick] = useState(() => (versions.find((v) => v.id !== open.id) ?? open).id);
   const [compare, setCompare] = useState<string | null>(null);
-  const [menu, setMenu] = useState<"version" | "model" | null>(null);
+  const [menu, setMenu] = useState<"version" | "publish" | null>(null);
+  const [publishForm, setPublishForm] = useState({ message: "", activate: true, pending: false });
   const [live, setLive] = useState("");
   const [activeVar, setActiveVar] = useState<string | null>(null);
   const [flash, setFlash] = useState<{ name: string; at: number } | null>(null);
 
   const versionChip = useRef<HTMLButtonElement>(null);
-  const modelChip = useRef<HTMLButtonElement>(null);
+  const publishButton = useRef<HTMLButtonElement>(null);
   const versionList = useRef<HTMLDivElement>(null);
-  const modelList = useRef<HTMLDivElement>(null);
-  const tabs = useRef<HTMLDivElement>(null);
-  const tabHighlight = useRef<HTMLSpanElement>(null);
+  const messageField = useRef<HTMLInputElement>(null);
   const reply = useRef<HTMLDivElement>(null);
-  const failed = useRef(new Set<string>());
   const { run, start, stop } = useRunner(reply, setLive);
-  useIndicator(tabs, tabHighlight, '[role="tab"]', PARTS.findIndex((p) => p.id === part), reduced);
 
   const testCase = testCases.find((c) => c.id === caseId) ?? testCases[0];
-  const listed = variableOrder ?? (versions === sampleVersions ? sampleVariables : variablesIn(open.system, open.user));
+  const listed = variableOrder ?? variablesIn(open.system, open.user);
   const inDraft = variablesIn(draft.system, draft.user);
   const order = [...listed, ...inDraft.filter((n) => !listed.includes(n))];
   const toneOf = (n: string) => (Math.max(0, order.indexOf(n)) % 4) + 1;
@@ -205,29 +259,21 @@ export function PromptStudio({
   const compared = compare ? versions.find((v) => v.id === compare) : undefined;
   const diff = compared ? wordDiff(compared[part], draft[part]) : null;
   const busy = run?.status === "thinking" || run?.status === "streaming";
-  const effortInfo = effortOf(effort);
   const label = (vid: string | null) => versions.find((v) => v.id === vid)?.label ?? "";
 
   const updateDraft = (p: PromptPart, text: string) => {
-    if (draft[p] === text) return;
+    if (!editable || draft[p] === text) return;
     const next = { ...draft, [p]: text };
-    setDraft(next);
-    onTemplateChange?.(next);
+    setEdit({ id: open.id, text: next });
+    onTemplateChange?.(next, open.id);
   };
 
   const runPrompt = () => {
-    if (!testCase) return;
     const rendered = { system: render(draft.system, values), user: render(draft.user, values) };
-    const fail = !onRun && testCases === sampleCases && testCase.id === FLAKY_CASE && !failed.current.has(testCase.id);
-    if (fail) failed.current.add(testCase.id);
     start({
-      request: { template: draft, rendered, values: { ...values }, model: model.id, effort, testCaseId: testCase.id, versionId: open.id },
-      caseLabel: testCase.label,
-      model,
-      effort,
-      inputTokens: estimateTokens(`${rendered.system} ${rendered.user}`),
+      request: { template: draft, rendered, values: { ...values }, versionId: open.id, testCaseId: testCase?.id },
+      caseLabel: testCase?.label ?? "",
       onRun,
-      simulated: { text: simulatedReply(testCase, values), fail },
     });
   };
 
@@ -239,17 +285,12 @@ export function PromptStudio({
     setLive(`${c.label} test case loaded`);
   };
 
-  const selectModel = (mid: string) => {
-    const m = models.find((x) => x.id === mid);
-    if (!m) return;
-    setModelId(mid);
-    setEffort(m.defaultEffort);
-    setLive(`${m.name} selected, ${m.defaultEffort} effort`);
-  };
-
-  const selectEffort = (e: Effort) => {
-    setEffort(e);
-    setLive(`${e} effort`);
+  const openPicked = () => {
+    setCompare(null);
+    selectVersion(pick);
+    setMenu(null);
+    setLive(`${label(pick)} opened`);
+    versionChip.current?.focus();
   };
 
   const startCompare = () => {
@@ -265,19 +306,55 @@ export function PromptStudio({
   };
 
   const promote = () => {
-    const previous = production;
-    setProduction(pick);
-    setUndo({ from: previous, to: pick });
+    const previous = productionId;
+    setUndo(previous ? { from: previous, to: pick } : null);
     onPromote?.(pick, previous);
-    setLive(`${label(pick)} promoted to production. Undo is available.`);
+    setLive(`${label(pick)} promoted to production.${previous ? " Undo is available." : ""}`);
   };
 
   const undoPromotion = () => {
     if (!undo) return;
-    setProduction(undo.from);
     setUndo(null);
-    if (undo.from) onPromote?.(undo.from, undo.to);
-    setLive(`Promotion undone. ${undo.from ? `Production serves ${label(undo.from)}.` : "No version is in production."}`);
+    onPromote?.(undo.from, undo.to);
+    setLive(`Promotion undone. Production serves ${label(undo.from)}.`);
+  };
+
+  const startDraft = () => {
+    if (draftVersion) {
+      selectVersion(draftVersion.id);
+      setLive(`${draftVersion.label} opened`);
+      return;
+    }
+    setAwaitingDraft(true);
+    onStartDraft?.(open.id);
+    setLive(`Starting a draft from ${open.label}`);
+  };
+
+  const discard = async () => {
+    setMenu(null);
+    versionChip.current?.focus();
+    await onDiscardDraft?.({ ...open, ...draft });
+    setLive(`${open.label} discarded`);
+  };
+
+  const openPublish = () => {
+    setPublishForm({ message: open.message, activate: true, pending: false });
+    setMenu((m) => (m === "publish" ? null : "publish"));
+  };
+
+  const publish = async () => {
+    if (!onPublish || publishForm.pending) return;
+    const options = { message: publishForm.message.trim(), activate: publishForm.activate };
+    setPublishForm((f) => ({ ...f, pending: true }));
+    try {
+      await onPublish({ ...open, ...draft }, options);
+      setMenu(null);
+      setLive(`${open.label} published${options.activate ? " and promoted to production" : ""}`);
+    } catch {
+      setLive(`${open.label} was not published`);
+    } finally {
+      setPublishForm((f) => ({ ...f, pending: false }));
+    }
   };
 
   const focusField = (n: string) => document.getElementById(`${id}-field-${n}`)?.focus();
@@ -292,20 +369,12 @@ export function PromptStudio({
     }
   };
 
-  const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") return;
-    const next = stepKey(e.key, PARTS.findIndex((p) => p.id === part), PARTS.length);
-    if (next === null) return;
-    e.preventDefault();
-    setPart(PARTS[next].id);
-    tabs.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
-  };
-
-  const inProduction = production === open.id;
-  const chipState = inProduction ? "Production" : open.id === versions[0].id ? "Latest" : "";
-  const tokens = estimateTokens(render(draft[part], values));
+  const inProduction = productionId === open.id;
+  const chipState = inProduction ? "Production" : editable ? "Draft" : open.id === versions[0].id ? "Latest" : "";
+  const tokens = countTokens?.(render(draft[part], values));
   const status = run ? STATUS[run.status] : null;
   const copyable = !!run && (run.status === "done" || run.status === "stopped") && run.text.length > 0;
+  const foot = run?.status === "done" && run.stats ? statsLine(run.stats) : null;
 
   return (
     <div className={cx(styles.root, className)}>
@@ -313,13 +382,14 @@ export function PromptStudio({
         <header className={styles.header}>
           <div className={styles.titleGroup}>
             <h2 className={styles.title}>{name}</h2>
-            <button
+            <Button
               ref={versionChip}
-              type="button"
+              variant="secondary"
+              size="sm"
               aria-haspopup="dialog"
               aria-expanded={menu === "version"}
               data-state={menu === "version" ? "open" : "closed"}
-              aria-label={`Version ${open.label}${inProduction ? ", in production" : ""}. Open versions`}
+              aria-label={`Version ${open.label}${inProduction ? ", in production" : editable ? ", draft" : ""}. Open versions`}
               className={styles.chip}
               onClick={() => setMenu((m) => (m === "version" ? null : "version"))}
             >
@@ -327,66 +397,55 @@ export function PromptStudio({
               {chipState && (
                 <Swap value={chipState} className={styles.chipState} reduced={reduced}>
                   {inProduction && <span className={styles.liveDot} aria-hidden="true" />}
+                  {chipState === "Draft" && <span className={styles.draftDot} aria-hidden="true" />}
                   {chipState}
                 </Swap>
               )}
               <ChevronDown className={styles.chevron} />
-            </button>
+            </Button>
+            {editable && saveState && (
+              <span className={styles.saveState} data-state={saveState} role="status">
+                <Swap value={saveState} reduced={reduced}>
+                  {SAVE_LABEL[saveState]}
+                </Swap>
+              </span>
+            )}
           </div>
-          <button
-            ref={modelChip}
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={menu === "model"}
-            data-state={menu === "model" ? "open" : "closed"}
-            aria-label={`Model ${model.name}, ${effortInfo.long} effort. Change model`}
-            className={cx(styles.chip, styles.modelChip)}
-            onClick={() => setMenu((m) => (m === "model" ? null : "model"))}
-          >
-            <Swap value={model.id} reduced={reduced}>
-              <ModelMark mark={model.mark} className={styles.mark} />
-              <span>{model.short}</span>
-            </Swap>
-            <Swap value={effort} className={styles.chipState} reduced={reduced}>
-              {effortInfo.short}
-            </Swap>
-            <ChevronDown className={styles.chevron} />
-          </button>
+          <div className={styles.headerEnd}>
+            {editable && onPublish && (
+              <Button
+                ref={publishButton}
+                variant="primary"
+                size="sm"
+                aria-haspopup="dialog"
+                aria-expanded={menu === "publish"}
+                onClick={openPublish}
+              >
+                Publish
+              </Button>
+            )}
+            {modelPicker}
+          </div>
         </header>
 
-        <div className={styles.editor}>
+        <Tabs value={part} onValueChange={(next) => setPart(next as PromptPart)} className={styles.editor}>
           <div className={styles.editorBar}>
-            <div ref={tabs} className={styles.tabs} role="tablist" aria-label="Prompt part">
-              <span ref={tabHighlight} className={styles.highlight} aria-hidden="true" />
+            <TabsList aria-label="Prompt part">
               {PARTS.map((p) => {
                 const changed = !!compared && compared[p.id] !== draft[p.id];
                 return (
-                  <button
-                    key={p.id}
-                    id={`${id}-tab-${p.id}`}
-                    type="button"
-                    className={styles.tab}
-                    role="tab"
-                    aria-selected={part === p.id}
-                    aria-controls={`${id}-${p.id}`}
-                    tabIndex={part === p.id ? 0 : -1}
-                    data-on={part === p.id || undefined}
-                    onClick={() => setPart(p.id)}
-                    onKeyDown={onTabKeyDown}
-                  >
-                    <span className={styles.segLabel}>
-                      {p.tab}
-                      {changed && (
-                        <>
-                          <span className={styles.tabDot} aria-hidden="true" />
-                          <span className={styles.srOnly}>, changed</span>
-                        </>
-                      )}
-                    </span>
-                  </button>
+                  <TabsTrigger key={p.id} value={p.id}>
+                    {p.tab}
+                    {changed && (
+                      <>
+                        <span className={styles.tabDot} aria-hidden="true" />
+                        <span className={styles.srOnly}>, changed</span>
+                      </>
+                    )}
+                  </TabsTrigger>
                 );
               })}
-            </div>
+            </TabsList>
             <div className={styles.corner}>
               {diff ? (
                 <div key="diff" className={styles.cornerItem}>
@@ -402,17 +461,19 @@ export function PromptStudio({
                       <span className={styles.srOnly}> words removed</span>
                     </span>
                   </span>
-                  <button type="button" className={styles.button} onClick={exitCompare}>
+                  <Button variant="secondary" size="xs" onClick={exitCompare}>
                     Back to editing
-                  </button>
+                  </Button>
                 </div>
               ) : (
-                <div key="tokens" className={styles.cornerItem}>
-                  <span className={styles.tokens}>
-                    <Roll value={tokens} />
-                    <span>tokens</span>
-                  </span>
-                </div>
+                tokens !== undefined && (
+                  <div key="tokens" className={styles.cornerItem}>
+                    <span className={styles.tokens}>
+                      <Roll value={tokens} />
+                      <span>tokens</span>
+                    </span>
+                  </div>
+                )
               )}
             </div>
           </div>
@@ -422,15 +483,7 @@ export function PromptStudio({
               {PARTS.map((p) => {
                 const hidden = !!compared || part !== p.id;
                 return (
-                  <div
-                    key={p.id}
-                    id={`${id}-${p.id}`}
-                    role="tabpanel"
-                    aria-labelledby={`${id}-tab-${p.id}`}
-                    className={styles.pane}
-                    data-hidden={hidden || undefined}
-                    inert={hidden}
-                  >
+                  <TabsContent key={p.id} value={p.id} forceMount tabIndex={-1} className={styles.pane} data-hidden={hidden || undefined} inert={hidden}>
                     <PromptEditor
                       value={draft[p.id]}
                       onChange={(text) => updateDraft(p.id, text)}
@@ -443,11 +496,11 @@ export function PromptStudio({
                       onChipClick={focusField}
                       onSubmit={runPrompt}
                       placeholder={p.placeholder}
+                      readOnly={hidden || !editable}
                       aria-describedby={`${id}-hint`}
-                      contentEditable={!hidden}
                       tabIndex={hidden ? -1 : 0}
                     />
-                  </div>
+                  </TabsContent>
                 );
               })}
               {compared && diff && (
@@ -463,35 +516,51 @@ export function PromptStudio({
           </AutoHeight>
 
           <div className={styles.hint} id={`${id}-hint`}>
-            <Swap value={compared ? `compare-${compared.id}` : "edit"} reduced={reduced}>
-              {compared ? (
-                <>
-                  <span className={styles.hintVersions}>
-                    {compared.label} to {open.label}
-                  </span>
-                  <span className={styles.legendAdd}>+ added</span>
-                  <span className={styles.legendRemove}>− removed</span>
-                </>
-              ) : (
-                <>
-                  Type <span className={styles.hintKey}>{"{{"}</span> to add a variable
-                </>
-              )}
-            </Swap>
+            {!compared && !editable ? (
+              // The read-only note wraps on narrow cards, so it stays out of the one-line Swap.
+              <span className={styles.readOnly}>
+                {open.label} is published and read-only.
+                {(draftVersion || onStartDraft) && (
+                  <Button variant="secondary" size="xs" onClick={startDraft}>
+                    <Pencil width={13} height={13} />
+                    {draftVersion ? `Open draft ${draftVersion.label}` : "Edit as new draft"}
+                  </Button>
+                )}
+              </span>
+            ) : (
+              <Swap value={compared ? `compare-${compared.id}` : "edit"} reduced={reduced}>
+                {compared ? (
+                  <>
+                    <span className={styles.hintVersions}>
+                      {compared.label} to {open.label}
+                    </span>
+                    <span className={styles.legendAdd}>+ added</span>
+                    <span className={styles.legendRemove}>− removed</span>
+                  </>
+                ) : (
+                  <>
+                    Type <span className={styles.hintKey}>{"{{"}</span> to add a variable
+                  </>
+                )}
+              </Swap>
+            )}
           </div>
-        </div>
+        </Tabs>
 
         <div className={styles.vars}>
           <AutoHeight reduced={reduced}>
             <div className={styles.fields}>
               {fields.map((n) => (
-                <label key={n} className={styles.field} data-tone={toneOf(n)} data-wide={wide(n) || undefined}>
-                  <span className={styles.fieldLabel}>
-                    <span className={styles.fieldDot} aria-hidden="true" />
-                    {n}
-                  </span>
-                  <input
+                <div key={n} className={styles.field} data-tone={toneOf(n)} data-wide={wide(n) || undefined}>
+                  <Input
                     id={`${id}-field-${n}`}
+                    label={
+                      <span className={styles.fieldLabel}>
+                        <span className={styles.fieldDot} aria-hidden="true" />
+                        {n}
+                      </span>
+                    }
+                    size="sm"
                     className={styles.input}
                     spellCheck={false}
                     autoComplete="off"
@@ -505,21 +574,26 @@ export function PromptStudio({
                     onFocus={() => setActiveVar(n)}
                     onBlur={() => setActiveVar((a) => (a === n ? null : a))}
                   />
-                </label>
+                </div>
               ))}
             </div>
           </AutoHeight>
           <div className={styles.runRow}>
-            <Segmented
-              label="Test case"
-              options={testCases.map((c) => ({ value: c.id, label: c.label }))}
-              value={caseId}
-              onChange={selectCase}
-              className={styles.cases}
-              reduced={reduced}
-            />
-            <button
-              type="button"
+            {testCases.length > 0 ? (
+              <SegmentedControl
+                label="Test case"
+                size="sm"
+                options={testCases.map((c) => ({ value: c.id, label: c.label }))}
+                value={testCase?.id ?? ""}
+                onValueChange={selectCase}
+                className={styles.cases}
+              />
+            ) : (
+              <span />
+            )}
+            <Button
+              variant="primary"
+              size="sm"
               className={styles.run}
               aria-label={busy ? "Stop run" : "Run prompt"}
               aria-keyshortcuts="Meta+Enter Control+Enter"
@@ -537,7 +611,7 @@ export function PromptStudio({
               <span className={styles.runKeys} aria-hidden="true">
                 ⌘↵
               </span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -545,9 +619,13 @@ export function PromptStudio({
           <div className={styles.output} data-state={run?.status ?? "idle"}>
             {!run || !status ? (
               <div className={styles.outputIdle}>
-                <span>
-                  Run <span className={styles.idleCase}>{testCase?.label}</span> to see the reply here.{onRun ? "" : " Runs are simulated."}
-                </span>
+                {testCase ? (
+                  <span>
+                    Run <span className={styles.idleCase}>{testCase.label}</span> to see the reply here.
+                  </span>
+                ) : (
+                  <span>Run the prompt to see the reply here.</span>
+                )}
               </div>
             ) : (
               <>
@@ -556,7 +634,7 @@ export function PromptStudio({
                     <span className={styles.outputStatusInner} data-status={run.status}>
                       {status.icon}
                       <span className={status.shimmer ? styles.shimmer : undefined}>{status.label}</span>
-                      <span className={styles.outputCase}>{run.caseLabel}</span>
+                      {run.caseLabel && <span className={styles.outputCase}>{run.caseLabel}</span>}
                     </span>
                   </Swap>
                   <span className={styles.outputCopy} data-on={copyable || undefined}>
@@ -568,20 +646,22 @@ export function PromptStudio({
                     {run.status === "error" ? (
                       <div className={styles.errorBox} role="alert">
                         <p className={styles.errorText}>{run.error}</p>
-                        <button type="button" className={styles.button} data-variant="secondary" onClick={runPrompt}>
+                        <Button variant="secondary" size="sm" onClick={runPrompt}>
                           Retry
-                        </button>
+                        </Button>
                       </div>
                     ) : (
                       <div ref={reply} className={styles.reply} aria-busy={busy || undefined} />
                     )}
                   </div>
                 </div>
-                <div className={styles.outputFoot}>
-                  <Swap value={footer(run)} className={styles.outputFootText} reduced={reduced}>
-                    {footer(run)}
-                  </Swap>
-                </div>
+                {foot && (
+                  <div className={styles.outputFoot}>
+                    <Swap value={foot} className={styles.outputFootText} reduced={reduced}>
+                      {foot}
+                    </Swap>
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -605,38 +685,66 @@ export function PromptStudio({
         <VersionMenu
           versions={versions}
           openId={open.id}
-          productionId={production}
+          productionId={productionId}
           pickId={pick}
           canUndo={!!undo}
           now={nowMs}
           reduced={reduced}
           listRef={versionList}
           onPick={setPick}
+          onOpen={openPicked}
           onCompare={startCompare}
-          onPromote={promote}
+          onPromote={onPromote && promote}
           onUndo={undoPromotion}
+          onDiscard={editable && onDiscardDraft ? discard : undefined}
         />
       </Popover>
       <Popover
-        open={menu === "model"}
-        anchor={modelChip}
+        open={menu === "publish"}
+        anchor={publishButton}
         align="end"
-        label="Model and effort"
-        className={styles.modelMenu}
+        label={`Publish ${open.label}`}
+        className={styles.publishMenu}
         onClose={() => setMenu(null)}
-        initialFocus={() => modelList.current?.querySelector<HTMLElement>('[aria-checked="true"]')}
+        initialFocus={() => messageField.current}
         reduced={reduced}
       >
-        <ModelMenu
-          models={models}
-          modelId={model.id}
-          effort={effort}
-          reduced={reduced}
-          listRef={modelList}
-          onModel={selectModel}
-          onEffort={selectEffort}
-        />
+        <form
+          className={styles.publishForm}
+          onSubmit={(e) => {
+            e.preventDefault();
+            publish();
+          }}
+        >
+          <p className={styles.publishTitle}>Publish {open.label}</p>
+          <p className={styles.publishText}>Published versions are read-only. Edit one later and it starts a new draft.</p>
+          <Input
+            ref={messageField}
+            label="Change note"
+            size="sm"
+            placeholder="What changed"
+            value={publishForm.message}
+            onChange={(e) => {
+              const message = e.target.value;
+              setPublishForm((f) => ({ ...f, message }));
+            }}
+          />
+          <label className={styles.publishToggle}>
+            <span>Promote to production</span>
+            <Switch checked={publishForm.activate} onCheckedChange={(activate) => setPublishForm((f) => ({ ...f, activate }))} aria-label="Promote to production" />
+          </label>
+          <div className={styles.publishActions}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setMenu(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" size="sm" loading={publishForm.pending}>
+              {publishForm.activate ? "Publish and promote" : "Publish"}
+            </Button>
+          </div>
+        </form>
       </Popover>
     </div>
   );
 }
+
+const NO_CASES: PromptTestCase[] = [];

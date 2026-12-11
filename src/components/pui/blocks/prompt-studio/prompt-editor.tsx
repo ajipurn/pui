@@ -26,6 +26,8 @@ export interface PromptEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** Called on Mod+Enter. */
   onSubmit?: () => void;
   placeholder?: string;
+  /** Shows the text without letting it change; Mod+Enter still submits. */
+  readOnly?: boolean;
 }
 
 /* The string is the model. Every edit is applied to the string and the DOM is rebuilt from it, so a
@@ -159,6 +161,7 @@ export function PromptEditor({
   onChipClick,
   onSubmit,
   placeholder,
+  readOnly = false,
   className,
   onKeyDown,
   ...rest
@@ -421,6 +424,14 @@ export function PromptEditor({
     onKeyDown?.(e);
     if (e.defaultPrevented) return;
     const mod = e.metaKey || e.ctrlKey;
+    if (readOnly) {
+      if (mod && e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        onSubmit?.();
+      }
+      return;
+    }
     if (suggest && !mod) {
       const n = suggest.items.length;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -464,9 +475,10 @@ export function PromptEditor({
       <div
         ref={ref}
         className={cx(styles.editable, className)}
-        contentEditable
+        contentEditable={!readOnly}
         role="textbox"
         aria-multiline="true"
+        aria-readonly={readOnly || undefined}
         aria-label={label}
         aria-autocomplete="list"
         aria-controls={open ? listId : undefined}

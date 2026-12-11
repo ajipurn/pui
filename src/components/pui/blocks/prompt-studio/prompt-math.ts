@@ -1,4 +1,4 @@
-/** Pure helpers: template parsing and rendering, token and cost estimates, dates, and the word diff. */
+/** Pure helpers: template parsing and rendering, formatting run stats and dates, and the word diff. */
 
 const NAME = "[A-Za-z_][\\w.-]*";
 const PLACEHOLDER = new RegExp(`\\{\\{\\s*(${NAME})\\s*\\}\\}`, "g");
@@ -35,27 +35,11 @@ export function render(text: string, values: Record<string, string>): string {
   return text.replace(PLACEHOLDER, (whole, name: string) => values[name] || whole);
 }
 
-/**
- * A rough token count: about 4.2 characters a token, plus half a character per word for its
- * boundary and a sixteenth per line break.
- */
-export function estimateTokens(text: string): number {
-  if (!text) return 0;
-  const words = text.match(/\S+/g)?.length ?? 0;
-  const breaks = text.match(/\n/g)?.length ?? 0;
-  return Math.max(1, Math.round((text.length + words / 2 + breaks / 16) / 4.2));
-}
-
 export function formatCost(usd: number): string {
   if (usd < 0.0001) return "<$0.0001";
   if (usd < 0.01) return `$${usd.toFixed(4)}`;
   if (usd < 1) return `$${usd.toFixed(3)}`;
   return `$${usd.toFixed(2)}`;
-}
-
-/** Prices per million tokens: whole dollars without decimals, the rest with cents. */
-export function formatPrice(usd: number): string {
-  return Number.isInteger(usd) ? `$${usd}` : `$${usd.toFixed(2)}`;
 }
 
 export function formatSeconds(ms: number): string {

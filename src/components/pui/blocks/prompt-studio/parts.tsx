@@ -4,12 +4,11 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { FAST, SMOOTH, useIndicator, useSprings } from "./motion";
+import { FAST, SMOOTH, useSprings } from "./motion";
 import styles from "./prompt-studio.module.css";
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -142,62 +141,6 @@ export function stepKey(key: string, index: number, count: number): number | nul
   if (key === "Home") return 0;
   if (key === "End") return count - 1;
   return null;
-}
-
-export interface Option<T extends string> {
-  value: T;
-  label: string;
-}
-
-/** A radio group drawn as a segmented control; the highlight slides on the smooth spring. */
-export function Segmented<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  className,
-  reduced,
-}: {
-  label: string;
-  options: readonly Option<T>[];
-  value: T;
-  onChange: (value: T) => void;
-  className?: string;
-  reduced: boolean;
-}) {
-  const track = useRef<HTMLDivElement>(null);
-  const highlight = useRef<HTMLSpanElement>(null);
-  const selected = Math.max(0, options.findIndex((o) => o.value === value));
-  useIndicator(track, highlight, '[role="radio"]', selected, reduced);
-
-  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const next = stepKey(e.key, selected, options.length);
-    if (next === null) return;
-    e.preventDefault();
-    onChange(options[next].value);
-    track.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
-  };
-
-  return (
-    <div ref={track} className={cx(styles.seg, className)} role="radiogroup" aria-label={label}>
-      <span ref={highlight} className={styles.highlight} aria-hidden="true" />
-      {options.map((o, i) => (
-        <button
-          key={o.value}
-          type="button"
-          className={styles.segOption}
-          role="radio"
-          aria-checked={i === selected}
-          tabIndex={i === selected ? 0 : -1}
-          data-on={i === selected || undefined}
-          onClick={() => onChange(o.value)}
-          onKeyDown={onKeyDown}
-        >
-          <span className={styles.segLabel}>{o.label}</span>
-        </button>
-      ))}
-    </div>
-  );
 }
 
 /**
