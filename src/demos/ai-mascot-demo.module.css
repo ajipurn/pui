@@ -4,8 +4,6 @@
   --am-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
   --am-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
   --am-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --am-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --am-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
   --am-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   box-sizing: border-box;
@@ -110,70 +108,14 @@
   border-top: 1px solid var(--am-divider);
 }
 
-.button {
+/* SegmentedControl scrolls the selected option into view from its offsetLeft. Positioning the control makes
+   that offset relative to the control instead of the page, so the first option starts in view. */
+.states {
   position: relative;
-  display: flex;
+}
+
+.play {
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--am-secondary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 150ms var(--am-ease),
-    background 150ms var(--am-ease),
-    border-color 150ms var(--am-ease),
-    transform 150ms var(--am-ease);
-}
-
-@media (hover: hover) {
-  .button:hover {
-    background: var(--am-hover);
-    color: var(--am-fg);
-  }
-}
-
-.button:active {
-  transform: scale(0.97);
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--am-ring);
-  outline-offset: 2px;
-}
-
-.labelSlot {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.labelPhase {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.labelPhase[data-entering] {
-  animation: rise 150ms var(--am-ease) backwards;
-}
-
-.labelPhase[data-leaving] {
-  position: absolute;
-  left: 0;
-  animation: leave 90ms ease-out forwards;
 }
 
 /* The Play label needs room; below 460px of card it steps aside. */
@@ -189,12 +131,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lineText[data-entering],
-  .lineText[data-leaving],
-  .labelPhase[data-entering] {
+  .lineText[data-leaving] {
     animation: none;
-  }
-
-  .button {
-    transition: none;
   }
 }

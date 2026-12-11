@@ -1,4 +1,4 @@
-import styles from "./text-shimmer.module.css";
+import styles from "./ai-mascot-text-shimmer.module.css";
 
 /** A calm highlight sweeping across the words while something is in progress. */
 export function TextShimmer({ children }: { children: string }) {
