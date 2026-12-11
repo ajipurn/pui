@@ -1,8 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { LiquidTabBar, liquidPanelId, liquidTabId, type LiquidTab } from "@/components/pui/liquid-tab-bar/liquid-tab-bar";
+import { LiquidTabBar, liquidPanelId, liquidTabId, type LabelMode, type LiquidTab } from "@/components/pui/liquid-tab-bar/liquid-tab-bar";
 import { MORPH_EASING, useReducedMotion } from "@/components/pui/liquid-tab-bar/motion";
-import { SegmentedControl } from "@/components/pui/liquid-tab-bar/segmented-control";
-import styles from "@/components/pui/liquid-tab-bar/demo.module.css";
+import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
+import styles from "./liquid-tab-bar-demo.module.css";
 
 const icon = (children: ReactNode) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,13 +47,11 @@ const TABS: LiquidTab[] = [
 
 const NOTES: Record<string, string> = { home: "Your feed", saved: "3 saved places", inbox: "2 unread messages", profile: "Your profile" };
 
-const MODES = [
+const MODES: { value: LabelMode; label: string }[] = [
   { value: "active", label: "Active label" },
   { value: "always", label: "All labels" },
   { value: "none", label: "Icons only" },
-] as const;
-
-type Mode = (typeof MODES)[number]["value"];
+];
 
 /**
  * The selected tab's panel. A new note rises in on the morph spring while the old one lifts out and fades over
@@ -113,7 +111,7 @@ export function LiquidTabBarDemo() {
   const base = useId();
   const reduced = useReducedMotion();
   const [tab, setTab] = useState("home");
-  const [mode, setMode] = useState<Mode>("active");
+  const [mode, setMode] = useState<LabelMode>("active");
 
   return (
     <div className={styles.demo}>
@@ -122,7 +120,7 @@ export function LiquidTabBarDemo() {
         <PanelNote base={base} tab={tab} reduced={reduced} />
       </div>
       <div className={styles.modes}>
-        <SegmentedControl label="Tab labels" options={MODES} value={mode} onValueChange={setMode} reduced={reduced} />
+        <SegmentedControl label="Tab labels" options={MODES} value={mode} onValueChange={(next) => setMode(next as LabelMode)} />
       </div>
     </div>
   );

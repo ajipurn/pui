@@ -3,6 +3,8 @@ import { GAP, HEIGHT, LiquidEngine, PAD, SLOT, type LabelMode } from "./engine";
 import { MORPH_EASING, useReducedMotion } from "./motion";
 import styles from "./liquid-tab-bar.module.css";
 
+export type { LabelMode } from "./engine";
+
 export interface LiquidTab {
   value: string;
   label: string;
