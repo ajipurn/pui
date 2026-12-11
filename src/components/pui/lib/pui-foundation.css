@@ -109,15 +109,23 @@
   --pui-space-16: 3rem;
   --pui-space-20: 3.5rem;
   --pui-space-24: 4rem;
-  --pui-radius-control: 0.875rem;
-  --pui-radius-panel: 1.25rem;
-  --pui-radius-surface: 1.5rem;
-  --pui-radius-pill: 9999px;
-  /* pui: the extra-small control (24px) for dense toolbars and table rows; Arc stops at sm. */
+  /* pui: one size scale for every control. Heights step 8px (24, 32, 40, 48). Each size's radius is about 30% of its
+     height and is derived from --pui-radius-control, so overriding that one token rescales every size in proportion.
+     Menus and popovers wrap 32px items in 4px of padding, so their radius is the item's plus 4px. Cards take
+     --pui-radius-panel and dialogs, drawers and sheets --pui-radius-surface. */
   --pui-control-height-xs: 1.5rem;
   --pui-control-height-sm: 2rem;
   --pui-control-height-md: 2.5rem;
-  --pui-control-height-lg: 2.75rem;
+  --pui-control-height-lg: 3rem;
+  --pui-radius-control: 0.75rem;
+  --pui-radius-xs: calc(var(--pui-radius-control) * 7 / 12);
+  --pui-radius-sm: calc(var(--pui-radius-control) * 10 / 12);
+  --pui-radius-md: var(--pui-radius-control);
+  --pui-radius-lg: calc(var(--pui-radius-control) * 14 / 12);
+  --pui-radius-menu: calc(var(--pui-radius-sm) + 4px);
+  --pui-radius-panel: 1rem;
+  --pui-radius-surface: 1.25rem;
+  --pui-radius-pill: 9999px;
   --pui-font-display: Geist, "Geist Variable", sans-serif;
   --pui-font-body: Inter, "Inter Variable", sans-serif;
   --pui-text-xs: 0.75rem;
@@ -189,7 +197,7 @@
 }
 
 /* The scale above is compact, modelled on the iOS and Material ramps: 12 caption, 13 secondary, 15 body, 17 emphasis, then 20, 22, 28, 34 and 40
-   for headings; controls 32, 40 and 44px; radii 14, 20 and 24px. On phones typed text goes to 16px so focusing a field never zooms the page. */
+   for headings; controls 24, 32, 40 and 48px; radii 7, 10, 12 and 14px, cards 16px, dialogs 20px. On phones typed text goes to 16px so focusing a field never zooms the page. */
 @media (max-width: 640px) {
   :where(:root) {
     --pui-text-field: 1rem;
