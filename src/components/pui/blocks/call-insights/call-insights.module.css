@@ -745,9 +745,9 @@
   min-height: 44px;
 }
 
-/* pui's checkbox keeps its full hit area but sits in the 18px column the box is drawn in. */
+/* pui's 18px checkbox fills the 18px column. Its hit area reaches past the box on its own. */
 .stepCheck {
-  margin: 0 calc((18px - var(--pui-control-height-md)) / 2);
+  margin: 0;
 }
 
 .stepLabel {
