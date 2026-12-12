@@ -224,7 +224,8 @@ export function ModelPicker({
   const pillText = (
     <>
       <span className={styles.triggerName}>{model.name}</span>
-      {effort && <span className={styles.triggerEffort}>{EFFORT_INFO[effort].label}</span>}
+      {/* The space keeps the visible text "Name Effort", which the accessible name has to contain. */}
+      {effort && <>{" "}<span className={styles.triggerEffort}>{EFFORT_INFO[effort].label}</span></>}
     </>
   );
   const facts: [string, string][] = [
