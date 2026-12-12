@@ -1,17 +1,18 @@
 /* The Toggle group preview on uiarc.dev, rebuilt from its rendered DOM and computed styles: a formatting toolbar over a page of text it formats. */
-.demo { display: grid; width: 100%; max-width: 520px; gap: 12px; color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: 15px; letter-spacing: -0.15px; line-height: 1.4; }
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-.page { padding: 20px; border: 1px solid var(--pui-border); border-radius: 20px; background: var(--pui-surface); }
-.text { margin: 0; font-size: 15px; font-weight: 400; line-height: 26px; text-wrap: pretty; }
+.demo { display: grid; width: 100%; max-width: 520px; gap: var(--pui-space-3); color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-md); letter-spacing: var(--pui-tracking-body); line-height: 1.4; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--pui-space-2); }
+.page { padding: var(--pui-space-5); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-surface); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
+.text { margin: 0; font-size: var(--pui-text-md); font-weight: 400; line-height: 26px; text-wrap: pretty; }
 .text[data-bold] { font-weight: 600; }
 .text[data-italic] { font-style: italic; }
 
-/* Each word draws its own underline, stretched across the space after it (--gap, measured), so the line wipes in word by word. */
+/* Each word draws its own underline, stretched across the space after it (--gap, measured), so the line wipes in word by word.
+   The stretch reaches past the word's box on purpose, which the overflow probe counts. It sits 23px down a 26px line. */
 .word { position: relative; display: inline-block; }
-.word::after { position: absolute; inset: 23px calc(var(--gap, 0px) * -1) 2px 0; background: currentColor; content: ""; opacity: 0; transform: scaleX(0); transform-origin: 0 50%; transition: opacity var(--pui-duration-fast) var(--pui-ease-standard), transform 320ms var(--pui-ease-standard); }
-.text[data-underline] .word::after { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 5ms); }
+.word::after { position: absolute; inset: 23px calc(var(--gap, 0px) * -1) 2px 0; background: currentColor; content: ""; opacity: 0; transform: scaleX(0); transform-origin: 0 50%; transition: opacity var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-considered) var(--pui-ease-standard); }
+.text[data-underline] .word::after { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 5ms * var(--pui-motion-distance)); }
 
-@media (prefers-reduced-motion: reduce) {
-  .word::after { transform: none; transition: opacity var(--pui-duration-instant) var(--pui-ease-standard); }
-  .text[data-underline] .word::after { transition-delay: 0ms; }
-}
+/* Durations already zero under reduced motion; the stagger and the wipe's start width go too. */
+@media (prefers-reduced-motion: reduce) { .word::after { transform: none; } .text[data-underline] .word::after { transition-delay: 0ms; } }
+:global([data-pui-motion="reduced"]) .word::after { transform: none; }
+:global([data-pui-motion="reduced"]) .text[data-underline] .word::after { transition-delay: 0ms; }

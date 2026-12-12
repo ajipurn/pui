@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Circle, CircleCheck, CircleDashed, CircleDot, CircleDotDashed, CircleX, Minus, OctagonExclamationPoint, SignalHigh, SignalLow, SignalMedium, UserRound } from "lucide-react";
 import { MorphSelect, type MorphSelectItem, type MorphSelectOption } from "@/components/pui/morph-select/morph-select";
@@ -13,9 +13,6 @@ import mateoAlvarez from "@/components/pui/morph-select/avatars/mateo-alvarez.sv
 import nathanCole from "@/components/pui/morph-select/avatars/nathan-cole.svg";
 import oliviaBennett from "@/components/pui/morph-select/avatars/olivia-bennett.svg";
 import styles from "./morph-select-demo.module.css";
-
-// uiarc's page typography, which its preview inherits.
-const type: CSSProperties = { fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
 
 const icon = { size: 16, strokeWidth: 1.75 } as const;
 const avatar = (src: string) => <img src={src} alt="" width={40} height={40} loading="lazy" decoding="async" />;
@@ -78,7 +75,7 @@ export function MorphSelectDemo() {
   };
 
   return (
-    <div className={styles.canvas} style={type}>
+    <div className={styles.canvas}>
       <div className={styles.stage}>
         <article className={styles.card}>
           <header className={styles.header}>

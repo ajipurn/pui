@@ -1,5 +1,6 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* pui: tokens carry the --pui- prefix; the pui rule at the end draws a keyboard focus outline. */
+/* Chips sit a step below buttons: 32px tall with 12px sides, 14px in the comfortable density. On touch, an invisible band fills the row gap so each chip still answers a 40px tap. */
 /* The frame follows the chip rows' height on a spring; the rows re-flow once and every chip glides to its new place. */
 .frame {
   min-width: 0;
@@ -42,12 +43,14 @@
   min-width: 0;
   height: var(--pui-control-height-sm);
   align-items: center;
-  padding: 0 14px;
+  --_pad: var(--pui-space-3);
+  padding: 0 var(--_pad);
   transition: scale var(--pui-duration-spring) var(--pui-ease-spring);
 }
+:where([data-pui-density="comfortable"]) .body { --_pad: calc(3.5 * var(--pui-unit)); }
 .chip:active .body {
-  scale: 0.97;
-  transition-duration: var(--pui-duration-instant);
+  scale: calc(1 - .03 * var(--pui-motion-distance));
+  transition-duration: var(--pui-duration-press);
   transition-timing-function: var(--pui-ease-standard);
 }
 .surface {
@@ -68,7 +71,7 @@
 .check {
   position: absolute;
   top: calc(50% - 7px);
-  left: 12px;
+  left: calc(var(--_pad) - .5 * var(--pui-unit));
   display: grid;
   width: 14px;
   height: 14px;
@@ -93,10 +96,10 @@
   white-space: nowrap;
 }
 
-/* Selected reads as a quiet tint of the accent (neutral by default) plus the check, never color alone. */
+/* Selected reads as the shared selection tint plus the check, never color alone. */
 .body[data-selected="true"] .surface {
-  border-color: color-mix(in oklab, var(--pui-detail) 42%, var(--pui-border));
-  background: color-mix(in oklab, var(--pui-detail) 11%, var(--pui-surface));
+  border-color: var(--pui-line);
+  background: var(--pui-wash);
 }
 .chip[aria-pressed="true"] {
   color: var(--pui-foreground);
@@ -109,8 +112,8 @@
     border-color: var(--pui-border-strong);
   }
   .chip[aria-pressed="true"]:hover .surface {
-    border-color: color-mix(in oklab, var(--pui-detail) 60%, var(--pui-border));
-    background: color-mix(in oklab, var(--pui-detail) 16%, var(--pui-surface));
+    border-color: color-mix(in oklab, var(--pui-detail) 45%, var(--pui-border));
+    background: color-mix(in oklab, var(--pui-detail) 11%, var(--pui-surface));
   }
 }
 
@@ -136,13 +139,6 @@
   white-space: nowrap;
 }
 
-/* Chips sit a step below buttons (32px, 12px sides). The comfortable density keeps the earlier padding. On touch, an invisible band fills the row gap so each chip still answers a 40px tap. */
-:root:not([data-pui-density="comfortable"]) .body {
-  padding: 0 12px;
-}
-:root:not([data-pui-density="comfortable"]) .check {
-  left: 10px;
-}
 @media (pointer: coarse) {
   .chip::after {
     position: absolute;
@@ -150,23 +146,8 @@
     content: "";
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .chip,
-  .body,
-  .surface {
-    transition: none;
-  }
-  .chip:active .body {
-    scale: none;
-  }
-}
 /* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the chips draw their own. */
 .chip:focus-visible {
-  outline: var(--pui-focus-outline-width, 2px) solid
-    var(
-      --pui-focus-outline,
-      color-mix(in oklab, var(--pui-detail) 72%, transparent)
-    );
-  outline-offset: var(--pui-focus-outline-offset, 2px);
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }

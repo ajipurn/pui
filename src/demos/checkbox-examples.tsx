@@ -5,12 +5,12 @@ const root: CSSProperties = {
   display: "grid",
   gap: 24,
   width: "min(360px, 100%)",
-  letterSpacing: "-0.15px",
+  letterSpacing: "var(--pui-tracking-body)",
   lineHeight: 1.4,
 };
 const group: CSSProperties = { display: "grid", justifyItems: "start" };
 const nested: CSSProperties = { display: "grid", justifyItems: "start", paddingLeft: 24 };
-const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13 };
+const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 const FILES = [
   { id: "brief", name: "Brief.pdf" },

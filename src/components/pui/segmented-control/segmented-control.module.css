@@ -7,7 +7,8 @@
   padding: var(--_pad);
   background: var(--pui-segments-background, var(--pui-surface-muted));
   border: 1px solid var(--pui-border-subtle);
-  border-radius: calc(var(--_pui-corner) + var(--_pad) * var(--pui-rounding));
+  /* Concentric with the segments: their corner plus the padding and the 1px border. */
+  border-radius: calc(var(--_pui-corner) + (var(--_pad) + 1px) * var(--pui-rounding));
   max-width: 100%;
   min-width: 0;
   width: fit-content;
@@ -15,7 +16,7 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
-  box-shadow: inset 0 1px 3px #10172c0a;
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--pui-shadow-ink) 5%, transparent);
 }
 .option {
   position: relative;
@@ -24,7 +25,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--pui-space-1);
-  padding: 0 calc(.83 * var(--_pui-inset));
+  padding: 0 calc(var(--_pui-inset) - .5 * var(--pui-unit));
   min-width: max-content;
   margin: 0;
   border: 0;
@@ -35,7 +36,7 @@
   white-space: nowrap;
   font: 550 var(--_pui-type)/1.1 var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
-  transition: color var(--pui-duration-exit), background-color var(--pui-duration-exit);
+  transition: color var(--pui-duration-exit) var(--pui-ease-standard), background-color var(--pui-duration-exit) var(--pui-ease-standard);
 }
 .strip[data-full] { width: 100%; }
 .strip[data-full] .option { flex: 1 0 0; }
@@ -56,9 +57,9 @@
   background: var(--pui-segment-selected, var(--pui-surface-raised));
   box-shadow: var(--pui-shadow-control), 0 0 0 1px var(--pui-border);
 }
-.option:disabled { cursor: not-allowed; opacity: .45; }
+.option:disabled { cursor: not-allowed; opacity: .5; }
 .option:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: -1px; }
 @media (hover: hover) and (pointer: fine) {
-  .option:enabled[aria-pressed="false"]:hover { color: var(--pui-foreground); background: var(--pui-accent-subtle); }
+  .option:enabled[aria-pressed="false"]:hover { color: var(--pui-foreground); background: color-mix(in oklab, var(--pui-foreground) 5%, transparent); }
 }
 @media (forced-colors: active) { .option[aria-pressed="true"] { border: 2px solid Highlight; } }

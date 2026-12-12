@@ -7,8 +7,10 @@
   border: 0;
   color: var(--pui-foreground);
   font: 500 var(--pui-text-base)/1.5 var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
 }
-.legend { padding: 0; margin-bottom: var(--pui-space-2); font-weight: 600; }
+/* Set like every field label. */
+.legend { padding: 0; margin-bottom: var(--pui-space-2); font-size: var(--pui-text-sm); font-weight: 550; }
 .option {
   display: flex;
   align-items: flex-start;
@@ -17,7 +19,9 @@
   border-radius: min(var(--pui-radius-md), var(--pui-space-4));
   cursor: pointer;
   overflow-wrap: anywhere;
-  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
+  transition-property: background-color, border-color, box-shadow;
+  transition-duration: var(--pui-duration-standard);
+  transition-timing-function: var(--pui-ease-enter);
   background: var(--pui-surface);
   border: 1px solid var(--pui-border);
 }
@@ -46,16 +50,27 @@
   width: calc(4.5 * var(--pui-unit));
   aspect-ratio: 1;
   cursor: inherit;
+  box-shadow: var(--pui-shadow-control);
   transition: border-color var(--pui-duration-exit), background-color var(--pui-duration-exit),
+    box-shadow var(--pui-duration-fast), scale var(--pui-duration-press) var(--pui-ease-standard),
     --_pui-radio-dot var(--pui-duration-exit) var(--pui-ease-exit);
 }
+/* Checked, hovered and pressed read as they do on a Checkbox. */
 .radio:checked {
   --_pui-radio-dot: 50%;
   border-color: var(--pui-control-on);
   background-color: var(--pui-control-on);
-  box-shadow: 0 0 0 3px var(--pui-focus-ring);
+  box-shadow: var(--pui-bevel), var(--pui-shadow-resting);
   transition: border-color var(--pui-duration-exit), background-color var(--pui-duration-exit),
+    box-shadow var(--pui-duration-fast), scale var(--pui-duration-press) var(--pui-ease-standard),
     --_pui-radio-dot var(--pui-duration-spring) var(--pui-ease-spring);
+}
+.option:active .radio:enabled { scale: calc(1 - .06 * var(--pui-motion-distance)); }
+@media (hover: hover) and (pointer: fine) {
+  .option:hover:not(:has(:disabled)) { border-color: var(--pui-border-strong); }
+  .option:has(:checked):hover:not(:has(:disabled)) { border-color: color-mix(in oklab, var(--pui-detail) 45%, var(--pui-border)); }
+  .option:hover .radio:enabled:not(:checked) { border-color: var(--pui-accent); box-shadow: 0 0 0 3px var(--pui-accent-subtle), var(--pui-shadow-control); }
+  .option:hover .radio:enabled:checked { background-color: var(--pui-accent-strong); border-color: var(--pui-accent-strong); }
 }
 @media (resolution >= 2dppx) { .radio { --_edge: .25px; } }
 @media (resolution >= 3dppx) { .radio { --_edge: .17px; } }

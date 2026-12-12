@@ -1,25 +1,19 @@
 /* The Rating preview on uiarc.dev, read from its computed styles (.re/rating/orig-*-dump.json, explore*.json): a 380px column that
    keeps room (376px) for the open note, holding one card whose follow-up row grows under the stars. Colours are Arc tokens. */
-.demo { display: grid; align-content: start; width: min(380px, 100%); min-height: 376px; color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: -0.15px; line-height: 1.4; }
-.card { display: grid; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); padding: 18px 20px 20px; background: var(--pui-surface); }
-.from { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+.demo { display: grid; align-content: start; width: min(380px, 100%); min-height: 376px; color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: 1.4; }
+.card { display: grid; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); padding: var(--pui-space-5); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
+.from { display: flex; align-items: center; gap: var(--pui-space-2); margin-bottom: var(--pui-space-4); color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
 .from strong { color: var(--pui-foreground); font-weight: 500; }
-.avatar { position: relative; display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-pill); background: var(--pui-surface-muted); color: var(--pui-foreground); font-size: 10px; font-weight: 500; }
+.avatar { position: relative; display: grid; width: calc(7 * var(--pui-unit)); height: calc(7 * var(--pui-unit)); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-pill); background: var(--pui-surface-muted); }
 .avatar img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: inherit; }
 /* The row reaches 4px past the card's content on each side so focus outlines and the field's ring have room when it clips. */
-.follow { margin: 0 -4px; }
+.follow { margin: 0 calc(-1 * var(--pui-space-1)); }
 .body { position: relative; }
-.view { position: relative; display: grid; padding: 31px 4px 4px; }
-/* A hairline 16px under the stars opens each view; it arrives and leaves with the view. */
-.view::before { position: absolute; box-sizing: border-box; top: 16px; right: 4px; left: 4px; height: 1px; border-top: 1px solid var(--pui-border-subtle); content: ""; }
-.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+/* A hairline 16px under the stars opens each view, with 16px under it before the content; it arrives and leaves with the view. */
+.view { position: relative; display: grid; padding: calc(2 * var(--pui-space-4) + 1px) var(--pui-space-1) var(--pui-space-1); }
+.view::before { position: absolute; box-sizing: border-box; top: var(--pui-space-4); inset-inline: var(--pui-space-1); height: 1px; border-top: 1px solid var(--pui-border-subtle); content: ""; }
+.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pui-space-2) var(--pui-space-3); }
 .line p { display: grid; gap: 1px; margin: 0; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); }
 .line strong { color: var(--pui-foreground); font-weight: 500; }
-.note { display: grid; gap: 12px; }
-.actions { display: flex; justify-content: flex-end; gap: 8px; }
-.button { display: flex; height: var(--pui-control-height-sm); align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-sm); padding: 0 12px; background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-xs); font-weight: 500; letter-spacing: inherit; cursor: pointer; transition: transform var(--pui-duration-spring) var(--pui-ease-spring), background var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard); }
-@media (hover: hover) and (pointer: fine) { .button:hover { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); } }
-.button:active { transform: scale(.97); }
-.button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: 3px; }
-.primary, .primary:hover { border-color: var(--pui-accent); background: var(--pui-accent); color: var(--pui-accent-foreground); }
-.button:disabled { opacity: .5; pointer-events: none; }
+.note { display: grid; gap: var(--pui-space-3); }
+.actions { display: flex; justify-content: flex-end; gap: var(--pui-space-2); }

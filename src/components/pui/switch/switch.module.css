@@ -29,14 +29,14 @@
   border: 0;
   border-radius: var(--pui-radius-pill);
   background: var(--pui-control-track);
-  box-shadow: inset 0 1px 3px #0b15332e, inset 0 0 0 1px #0b15330d;
-  box-shadow: inset 0 1px 2px #10182e1f;
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--pui-shadow-ink) 12%, transparent);
   cursor: pointer;
-  transition: background-color calc(var(--pui-duration-fast) * var(--pui-motion-distance));
+  transition: background-color var(--pui-duration-fast);
 }
 .track[data-size="sm"] { --_pui-side: var(--pui-space-5); --_pui-travel: calc(3.5 * var(--pui-unit)); }
 .track[data-size="lg"] { --_pui-side: calc(7 * var(--pui-unit)); --_pui-travel: var(--pui-space-5); }
-.track::after { content: ""; position: absolute; inset: -4px 0; }
+/* A 4px band above and below widens the hit area without growing the track. */
+.track::after { content: ""; position: absolute; inset: calc(-1 * var(--pui-space-1)) 0; }
 .thumb {
   flex: none;
   box-sizing: border-box;
@@ -48,24 +48,26 @@
   background: radial-gradient(circle closest-side, var(--pui-control-on) calc(var(--_pui-switch-dot) - var(--_edge)),
     transparent calc(var(--_pui-switch-dot) + var(--_edge))) var(--pui-control-thumb);
   border-radius: inherit;
-  box-shadow: inset 0 1px 0 #ffffff55, var(--pui-control-thumb-shadow);
+  box-shadow: var(--pui-bevel), var(--pui-control-thumb-shadow);
   position: relative;
-  transition: transform var(--pui-duration-spring) var(--pui-ease-spring),
-    width var(--pui-duration-exit) var(--pui-ease-enter), background-color var(--pui-duration-exit),
-    --_pui-switch-dot var(--pui-duration-spring) var(--pui-ease-spring);
+  /* +1 when the track runs left to right. */
+  --_side: 1;
+  /* token-ok: a scaleX stretch turns the pill into an ellipse and the on dot into an oval; this 18px width change relayouts only the thumb. */
+  transition: translate var(--pui-duration-spring) var(--pui-ease-spring), width var(--pui-duration-exit) var(--pui-ease-enter),
+    background-color var(--pui-duration-exit), --_pui-switch-dot var(--pui-duration-spring) var(--pui-ease-spring);
 }
 @media (resolution >= 2dppx) { .thumb { --_edge: .25px; } }
 @media (resolution >= 3dppx) { .thumb { --_edge: .17px; } }
-.track:enabled:active .thumb { width: calc(var(--_pui-knob) + var(--_pui-stretch)); }
+/* A press stretches the thumb toward the middle; a checked thumb steps back by the stretch so its outer end stays put. */
+.thumb:dir(rtl) { --_side: -1; }
 .track[data-state="checked"] { background: var(--pui-control-on); }
 .thumb[data-state="checked"] {
   --_pui-switch-dot: 28%;
-  transform: translateX(var(--_pui-travel));
+  translate: calc(var(--_side) * var(--_pui-travel)) 0;
   background-color: var(--pui-control-thumb-on);
 }
-.track:enabled:active .thumb[data-state="checked"] { transform: translateX(calc(var(--_pui-travel) - var(--_pui-stretch))); }
-.thumb[data-state="checked"]:dir(rtl) { transform: translateX(calc(-1 * var(--_pui-travel))); }
-.track:enabled:active .thumb[data-state="checked"]:dir(rtl) { transform: translateX(calc(var(--_pui-stretch) - var(--_pui-travel))); }
+.track:enabled:active .thumb { width: calc(var(--_pui-knob) + var(--_pui-stretch)); }
+.track:enabled:active .thumb[data-state="checked"] { translate: calc(var(--_side) * (var(--_pui-travel) - var(--_pui-stretch))) 0; }
 .track:disabled, .track:disabled + label { opacity: .5; cursor: not-allowed; }
 @media (hover: hover) and (pointer: fine) {
   .track:enabled[data-state="unchecked"]:hover { background: var(--pui-control-track-hover); }
@@ -77,4 +79,3 @@
   .thumb { background: ButtonText; }
   .thumb[data-state="checked"] { background: HighlightText; }
 }
-

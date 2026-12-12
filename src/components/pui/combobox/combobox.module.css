@@ -8,12 +8,13 @@
   display: flex;
   flex-direction: column;
   max-height: min(var(--_max-height, 50vh), calc(17rem * var(--pui-scale)));
-  padding: 3px;
+  padding: var(--pui-space-1);
   border-radius: var(--pui-radius-menu);
   border: 1px solid var(--pui-border);
   background: var(--pui-surface-raised);
   color: var(--pui-foreground);
-  font: 450 var(--pui-text-sm)/1.5 var(--pui-font-body);
+  font: 450 var(--pui-text-base)/1.4 var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
   box-shadow: var(--pui-shadow-floating);
 }
 .viewport {
@@ -34,13 +35,16 @@
   justify-content: space-between;
   gap: var(--pui-space-2);
 }
-.option { transition: background-color var(--pui-duration-press); cursor: pointer; border-radius: var(--pui-radius-sm); }
+.option {
+  /* Concentric with the menu: its corner minus the 4px inset. */
+  border-radius: var(--pui-radius-menu-item);
+  cursor: pointer;
+  transition: background-color var(--pui-duration-press) var(--pui-ease-standard);
+}
 .option > span { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .option svg { flex: none; }
-.option[aria-selected="true"] {
-  color: var(--pui-detail);
-  font-weight: 600;
-}
+/* As in Select, the check marks the choice, so the label never changes weight or reflows. */
+.option[aria-selected="true"] svg { color: var(--pui-detail); }
 .option[data-active] {
   background: var(--pui-wash);
 }

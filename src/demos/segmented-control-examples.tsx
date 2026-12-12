@@ -7,10 +7,10 @@ const root: CSSProperties = {
   alignItems: "center",
   gap: "16px 20px",
   width: "min(420px, 100%)",
-  letterSpacing: "-0.15px",
+  letterSpacing: "var(--pui-tracking-body)",
   lineHeight: 1.4,
 };
-const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13 };
+const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 const VIEWS: Segment[] = [
   { value: "review", label: "Review" },

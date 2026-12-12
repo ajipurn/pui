@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode, type Ref }
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
 import emmaCollins from "./sidebar-avatars/emma-collins.svg";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
+import { Button } from "@/components/pui/button/button";
 import { Rating } from "@/components/pui/rating/rating";
 import { Textarea } from "@/components/pui/textarea/textarea";
 import styles from "./rating-demo.module.css";
@@ -59,8 +60,8 @@ export function RatingDemo() {
             <View key="note" className={styles.note} as="form" onSubmit={send}>
               <Textarea label={feedback.noteOpen ? "Anything Emma should know?" : "What would have made it smoother?"} placeholder="Missing states, unclear specs, timing" rows={3} value={feedback.draft} onChange={(event) => { const draft = event.target.value; setFeedback((f) => ({ ...f, draft })); }} autoFocus={feedback.noteOpen} />
               <div className={styles.actions}>
-                <button type="button" className={styles.button} onClick={() => setFeedback((f) => ({ ...f, noteOpen: false, dismissed: true }))}>Not now</button>
-                <button type="submit" className={`${styles.button} ${styles.primary}`} disabled={!feedback.draft.trim()}>Send note</button>
+                <Button size="sm" variant="secondary" onClick={() => setFeedback((f) => ({ ...f, noteOpen: false, dismissed: true }))}>Not now</Button>
+                <Button size="sm" type="submit" disabled={!feedback.draft.trim()}>Send note</Button>
               </div>
             </View>
           )}
@@ -127,7 +128,7 @@ function Line({ ref, children, action, onAction, autoFocus }: { ref?: Ref<HTMLDi
   return (
     <View ref={ref} className={styles.line}>
       {children}
-      <button type="button" className={styles.button} onClick={onAction} autoFocus={autoFocus}>{action}</button>
+      <Button size="sm" variant="secondary" onClick={onAction} autoFocus={autoFocus}>{action}</Button>
     </View>
   );
 }

@@ -1,22 +1,23 @@
 /* The Chip group preview on uiarc.dev, rebuilt from its rendered DOM and computed styles (.re/chip-group/orig-*-dump.json, orig-probe.json). */
-.demo { display: flex; width: min(100%, 576px); flex-direction: column; justify-self: center; gap: 18px; color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: 15px; letter-spacing: -0.15px; line-height: 1.4; }
+.demo { display: flex; width: min(100%, 576px); flex-direction: column; justify-self: center; gap: var(--pui-space-5); color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-md); letter-spacing: var(--pui-tracking-body); line-height: 1.4; }
 
 /* The list sits in a quiet frame whose height follows the rows; the frame clips, so outgoing content never spills. */
-.listFrame { overflow: hidden; box-sizing: border-box; border: 1px solid var(--pui-border-subtle); border-radius: 14px; background: color-mix(in oklab, var(--pui-surface) 55%, transparent); }
+.listFrame { overflow: hidden; box-sizing: border-box; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
 .listContent { position: relative; }
-.list { position: relative; display: grid; margin: 0; padding: 4px 0; list-style: none; }
-.row { position: relative; display: flex; min-height: 44px; box-sizing: border-box; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; font-size: var(--pui-text-sm); line-height: 1.4; }
+.list { position: relative; display: grid; margin: 0; padding: var(--pui-space-1) 0; list-style: none; }
+.row { position: relative; display: flex; min-height: var(--pui-control-height-md); box-sizing: border-box; align-items: center; justify-content: space-between; gap: var(--pui-space-4); padding: var(--pui-space-2) var(--pui-space-4); font-size: var(--pui-text-sm); line-height: 1.4; }
+.row + .row { border-top: 1px solid var(--pui-border-subtle); }
 .rowTitle { font-weight: 500; }
 .rowMeta { flex: none; color: var(--pui-text-muted); white-space: nowrap; }
-.rest { min-height: 40px; justify-content: flex-start; gap: 0; color: var(--pui-text-muted); font-variant-numeric: tabular-nums; }
+.rest { justify-content: flex-start; gap: 0; color: var(--pui-text-muted); font-variant-numeric: tabular-nums; }
 .inlineCount { display: inline-flex; }
 
-.empty { display: grid; gap: 4px; padding: 20px 16px; text-align: center; }
+.empty { display: grid; gap: var(--pui-space-1); padding: var(--pui-space-5) var(--pui-space-4); text-align: center; }
 .emptyTitle, .emptyText { margin: 0; font-size: var(--pui-text-sm); line-height: 1.4; }
 .emptyTitle { font-weight: 500; }
 .emptyText { color: var(--pui-text-muted); }
 
-.footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: var(--pui-space-3); }
 .clear { margin-left: auto; }
 
 /* The rolling count: a strip of digits per place, clipped to one line with a little room above and below for the blur. */

@@ -1,9 +1,10 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* pui: tokens carry the --pui- prefix, and the pui rules at the end give the star radios their colour, type and a keyboard focus outline. */
 /* pui: the rows keep their own height when a form grid stretches the field. */
-.field { display: grid; align-content: start; justify-items: start; gap: 6px; min-width: 0; }
-.label { color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
-.row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; max-width: 100%; }
+.field { display: grid; align-content: start; justify-items: start; gap: calc(1.5 * var(--pui-unit)); min-width: 0; }
+/* Set like every field label. */
+.label { color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 550; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
+.row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--pui-space-2); row-gap: 2px; max-width: 100%; }
 /* Cells are wider than their stars; the negative inline margin lines the first star up with the label. */
 /* pui: each size's cells take their side and focus radius from one step of the --pui-control-height and --pui-radius scales. */
 .stars { --cell: var(--pui-control-height-md); --cell-radius: var(--pui-radius-md); --glyph: 24px; display: inline-flex; gap: 2px; margin-inline: calc((var(--glyph) - var(--cell)) / 2); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -11,8 +12,8 @@
 .lg .stars { --cell: var(--pui-control-height-lg); --cell-radius: var(--pui-radius-lg); --glyph: 30px; }
 .cell { position: relative; display: grid; width: var(--cell); height: var(--cell); flex: none; place-items: center; border-radius: var(--cell-radius); }
 /* The radio covers the cell; with half stars a second radio takes the leading half. */
-.hit { position: absolute; inset: 0; margin: 0; border: 0; border-radius: inherit; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.hit:focus-visible { outline: none; }
+.hit { position: absolute; inset: 0; margin: 0; border: 0; border-radius: inherit; padding: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hit:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 .half { z-index: 1; inset-inline-end: 50%; border-start-end-radius: 0; border-end-end-radius: 0; }
 .hit:disabled { cursor: default; }
 /* The lift answers press and softening; the pop inside carries the commit impulse, so the two transforms never fight. */
@@ -40,8 +41,3 @@
 .word { display: inline-block; white-space: pre; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .field[data-disabled] .stars, .field[data-disabled] .value { opacity: .5; }
-@media (prefers-reduced-motion: reduce) { .base svg, .value { transition: none; } }
-/* pui: browsers give buttons their own colour, font and letter-spacing; Arc's pages reset them globally, so the star radios take their surroundings' colour and type themselves. */
-.hit { color: inherit; font: inherit; letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline over the rule above that clears it, and pui's foundation leaves that outline out, so the star radios draw their own. */
-.hit:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }

@@ -1,7 +1,7 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* pui: Arc tokens carry the --pui- prefix; the last rules restore button type and draw the keyboard focus outline that Arc's pages add globally. */
 /* The root lays out the label and the anchor. The anchor holds the closed trigger's place; the shape floats over it and grows past it when open. */
-.root { --ms-h: var(--pui-control-height-md); --ms-trigger-w: 0px; position: relative; display: inline-grid; justify-items: start; gap: var(--pui-space-2); min-width: 0; color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-sm); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
+.root { --ms-h: var(--pui-control-height-md); --ms-trigger-w: 0px; --ms-inset: var(--pui-space-1); --ms-pad: calc(2.5 * var(--pui-unit)); --ms-corner: calc(var(--pui-radius-menu) - var(--ms-inset)); position: relative; display: inline-grid; justify-items: start; gap: var(--pui-space-2); min-width: 0; color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-sm); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
 .root[data-align="end"] { justify-items: end; }
 .root[data-open] { z-index: 30; }
 .label { color: var(--pui-text-secondary); font-size: var(--pui-text-sm); font-weight: 500; }
@@ -23,16 +23,17 @@
 .shape::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--pui-border); border-radius: inherit; pointer-events: none; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard); }
 .root[data-align="end"] .shape { right: 0; left: auto; }
 .root[data-open] .shape { background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); }
-.root[data-disabled] .shape { opacity: .55; }
+.root[data-disabled] .shape { opacity: .5; }
 @media (hover: hover) and (pointer: fine) {
   .root:not([data-open], [data-disabled]) .shape:hover { background: var(--pui-surface-muted); }
   .root:not([data-open], [data-disabled]) .shape:hover::after { border-color: var(--pui-border-strong); }
 }
 
-/* The lid is the trigger row. It stays at the top of the surface in both states and sits above the list, so a lifted label passes over it. */
+/* The lid is the trigger row. It stays at the top of the surface in both states and sits above the list, so a lifted label passes over it.
+   Its text starts at the list inset plus the option padding, so a lifted label starts level with where it lands. */
 .lid { position: absolute; z-index: 1; top: 0; right: 0; left: 0; height: var(--ms-h); }
 
-.trigger { box-sizing: border-box; display: flex; height: var(--ms-h); align-items: center; gap: var(--pui-space-2); padding: 0 36px 0 14px; font-size: var(--pui-text-sm); font-weight: 500; white-space: nowrap; }
+.trigger { box-sizing: border-box; display: flex; height: var(--ms-h); align-items: center; gap: var(--pui-space-2); padding: 0 calc(var(--pui-space-3) + 16px + var(--pui-space-2)) 0 calc(var(--ms-inset) + var(--ms-pad)); font-size: var(--pui-text-sm); font-weight: 500; white-space: nowrap; }
 .lid .trigger { position: absolute; inset: 0; width: 100%; margin: 0; border: 0; background: transparent; color: inherit; cursor: pointer; font-family: inherit; letter-spacing: inherit; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .lid .trigger:disabled { cursor: not-allowed; }
 /* An invisible copy that says how wide the closed trigger wants to be. It sits in flow until the first measurement lands, so the server render already has the right size. */
@@ -45,33 +46,33 @@
 .layer { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--pui-space-2); min-width: 0; }
 .valueText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placeholder { color: var(--pui-text-muted); font-weight: 400; }
-.icon { display: grid; width: 20px; height: 20px; flex: none; place-items: center; color: var(--pui-text-secondary); } /* size-ok: the option's icon or avatar slot. */
+.icon { display: grid; width: var(--pui-space-5); height: var(--pui-space-5); flex: none; place-items: center; color: var(--pui-text-secondary); }
 .icon > svg { width: 16px; height: 16px; }
-.icon > img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; } /* size-ok: avatar. */
+.icon > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
-.chevron { position: absolute; top: 50%; right: 12px; display: grid; width: 16px; height: 16px; margin-top: -8px; place-items: center; color: var(--pui-text-muted); pointer-events: none; }
+.chevron { position: absolute; top: 50%; right: var(--pui-space-3); display: grid; width: 16px; height: 16px; margin-top: -8px; place-items: center; color: var(--pui-text-muted); pointer-events: none; }
 
 /* Search takes the lid's place when the list is long. */
-.searchRow { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--pui-space-2); padding: 0 4px 0 14px; }
+.searchRow { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--pui-space-2); padding: 0 var(--pui-space-1) 0 calc(var(--ms-inset) + var(--ms-pad)); }
 .searchRow[inert] { pointer-events: none; }
 .searchIcon { flex: none; color: var(--pui-text-muted); }
 .input { min-width: 0; height: 100%; flex: 1; padding: 0; border: 0; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); outline: none; }
 .input::placeholder { color: var(--pui-text-muted); }
-.clear { display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); color: var(--pui-text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.clear { display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); color: var(--pui-text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
 /* Sits exactly over the shared chevron, so the chevron closes the list in both lid states. pui: an sm circle, its centre 20px in from the edge like the chevron's. */
 .closeHit { width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); flex: none; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); }
 @media (hover: hover) and (pointer: fine) {
-  .closeHit:hover, .clear:hover { background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); }
-  .clear:hover { color: var(--pui-foreground); }
+  .closeHit:hover { background: color-mix(in oklab, var(--pui-foreground) 5%, transparent); }
+  .clear:hover { background: color-mix(in oklab, var(--pui-foreground) 12%, transparent); color: var(--pui-foreground); }
 }
 
 /* The list hangs under the lid at its own width, so it measures the same whatever size the surface is mid spring.
-   pui: the open surface follows the menu rule: --pui-radius-menu around a 4px inset, rows --pui-control-height-sm with --pui-radius-sm. */
-.listFace { position: absolute; top: var(--ms-h); left: 0; box-sizing: border-box; width: max(var(--ms-trigger-w), min(var(--ms-panel-w), calc(100vw - 2rem))); padding: 0 4px 4px; }
+   pui: the open surface follows the menu rule: --pui-radius-menu around a 4px inset, rows --pui-control-height-sm with the concentric corner. */
+.listFace { position: absolute; top: var(--ms-h); left: 0; box-sizing: border-box; width: max(var(--ms-trigger-w), min(var(--ms-panel-w), calc(100vw - 2rem))); padding: 0 var(--ms-inset) var(--ms-inset); }
 .root[data-align="end"] .listFace { right: 0; left: auto; }
-.listFace::before { content: ""; position: absolute; top: 0; right: 14px; left: 14px; height: 1px; background: var(--pui-border-subtle); }
+.listFace::before { content: ""; position: absolute; top: 0; inset-inline: calc(var(--ms-inset) + var(--ms-pad)); height: 1px; background: var(--pui-border-subtle); }
 .listFace[inert] { pointer-events: none; }
-.scroll { overflow-anchor: none; max-height: var(--ms-list-max); overflow-y: auto; overscroll-behavior: contain; padding-top: 4px; scrollbar-width: thin; }
+.scroll { overflow-anchor: none; max-height: var(--ms-list-max); overflow-y: auto; overscroll-behavior: contain; padding-top: var(--ms-inset); scrollbar-width: thin; }
 /* Keep a departing highlight from extending the scroll range after filtering. */
 .options { position: relative; display: grid; gap: 2px; overflow: clip; }
 .highlight {
@@ -79,21 +80,21 @@
   top: 0;
   right: 0;
   left: 0;
-  border-radius: var(--pui-radius-sm);
+  border-radius: var(--ms-corner);
   background: var(--pui-wash);
   pointer-events: none;
 }
 
 .group { display: grid; gap: 2px; }
-.group + .group { margin-top: 4px; }
+.group + .group { margin-top: var(--pui-space-1); }
 /* Virtual headings and options share one measured row height and the same 2px gap. */
 .options[data-virtual], .options[data-virtual] .group { display: block; margin: 0; }
 .options[data-virtual] .groupLabel { box-sizing: border-box; height: var(--pui-control-height-sm); display: flex; align-items: center; padding-block: 0; overflow: hidden; white-space: nowrap; }
-.groupLabel { padding: 8px 10px 4px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-weight: 400; }
+.groupLabel { padding: var(--pui-space-2) var(--ms-pad) var(--pui-space-1); color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-weight: 400; }
 
-.option { position: relative; display: flex; min-height: var(--pui-control-height-sm); box-sizing: border-box; align-items: center; gap: var(--pui-space-2); padding: 0 10px; border-radius: var(--pui-radius-sm); color: var(--pui-text-secondary); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.option { position: relative; display: flex; min-height: var(--pui-control-height-sm); box-sizing: border-box; align-items: center; gap: var(--pui-space-2); padding: 0 var(--ms-pad); border-radius: var(--ms-corner); color: var(--pui-text-secondary); cursor: pointer; user-select: none; -webkit-user-select: none; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 .option[data-active], .option[aria-selected="true"] { color: var(--pui-foreground); }
-.option[aria-disabled="true"] { color: var(--pui-text-muted); cursor: not-allowed; opacity: .6; }
+.option[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
 /* Lid padding minus list inset, so a lifted label starts exactly level with where it lands. */
 .optionValue { display: flex; min-width: 0; flex: 1; align-items: center; gap: var(--pui-space-2); font-weight: 500; }
 .meta { flex: none; color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; }
@@ -109,14 +110,10 @@
   transition: opacity var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-standard) var(--pui-ease-standard);
 }
 .check[data-on] { opacity: 1; transform: none; }
-.empty { margin: 0; padding: 12px 10px 14px; color: var(--pui-text-muted); font-size: var(--pui-text-sm); }
+.empty { margin: 0; padding: var(--pui-space-3) var(--ms-pad); color: var(--pui-text-muted); font-size: var(--pui-text-sm); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
-:global([data-pui-motion="reduced"]) :is(.shape, .check, .slot) { transition-duration: 0ms; }
-@media (prefers-reduced-motion: reduce) {
-  .shape, .check, .slot { transition-duration: 0ms; }
-}
 @media (prefers-contrast: more) {
   .shape::after { border-color: var(--pui-border-strong); }
 }
@@ -125,8 +122,8 @@
 :where(.root button) { font: inherit; letter-spacing: inherit; }
 /* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out. The shape clips its children, so the closed trigger's ring goes on the shape itself, around the pill; once open, the gliding highlight marks the keyboard position. */
 .lid .trigger:focus-visible { outline: none; }
-.root:not([data-open]) .shape:has(> .lid > .trigger:focus-visible) { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+.root:not([data-open]) .shape:has(> .lid > .trigger:focus-visible) { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 /* pui: the clear button sits clear of the edges and takes the usual ring; the close hit touches the clipped right edge, so its ring is inset. */
-.clear:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
-.closeHit:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: calc(-1 * var(--pui-focus-outline-width, 2px)); }
+.clear:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
+.closeHit:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: calc(-1 * var(--pui-focus-outline-width)); }
 .trigger .icon { color: var(--pui-detail); }
