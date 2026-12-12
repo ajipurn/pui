@@ -1,56 +1,33 @@
-/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: tokens carry the --pui- prefix; the pui rules at the end give the field and clear button their type and the clear button a keyboard focus outline. */
-/* pui: the rows keep their own height when a form grid stretches the field. */
-.field { position: relative; display: grid; align-content: start; gap: var(--pui-space-2); min-width: 0; }
-.field label { font-size: var(--pui-text-sm); font-weight: 500; }
-.control { position: relative; z-index: 2; display: flex; min-height: var(--pui-control-height-md); align-items: center; gap: var(--pui-space-2); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); padding: 0 var(--pui-space-3); background: var(--pui-surface); color: var(--pui-foreground); transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-fast) var(--pui-ease-standard); }
-@media (hover: hover) and (pointer: fine) { .control:hover:not(.disabled) { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); } }
-.control:focus-within { border-color: var(--pui-accent); box-shadow: 0 0 0 3px var(--pui-focus-ring); }
-.control.open { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); }
-.control.disabled { opacity: .5; cursor: not-allowed; }
-.searchIcon { flex: 0 0 auto; color: var(--pui-text-muted); }
-.control input { width: 100%; min-width: 0; border: 0; outline: 0; padding: 0; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-field); }
-.control input:focus-visible { outline: none; }
-.control input::placeholder { color: var(--pui-text-muted); }
-.chevron { flex: 0 0 auto; color: var(--pui-text-muted); transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
-.open .chevron { transform: rotate(180deg); }
-.clear { display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); flex: 0 0 auto; place-items: center; border: 0; border-radius: var(--pui-radius-pill); background: transparent; color: var(--pui-text-muted); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
-@media (hover: hover) and (pointer: fine) { .clear:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } }
-.clear:focus-visible { --pui-focus-outline-offset: 1px; }
-.hint { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
-.popover { position: absolute; z-index: 80; top: calc(100% + 8px); right: 0; left: 0; overflow: hidden; transform-origin: top center; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); padding: 4px; background: var(--pui-surface-raised); color: var(--pui-foreground); box-shadow: var(--pui-shadow-floating); will-change: transform, opacity; }
-.autoHeight { overflow: hidden; }
-.listbox { max-height: min(300px, 40vh); overflow-y: auto; overscroll-behavior: contain; } /* size-ok: max-height is the list's scroll cap, not a control height. */
-/* Arrow keys move the highlight often, so it changes almost instantly. */
-.option { display: flex; min-height: var(--pui-control-height-sm); align-items: center; justify-content: space-between; gap: var(--pui-space-3); border-radius: var(--pui-radius-sm); padding: 0 12px; color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: pointer; outline: none; user-select: none; transition: background-color 80ms var(--pui-ease-standard), color 80ms var(--pui-ease-standard); }
-.option > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.option[data-active="true"] { background: var(--pui-surface-muted); }
-.option[data-disabled="true"] { opacity: .42; cursor: not-allowed; }
-.check { flex: 0 0 auto; color: var(--pui-foreground); }
-.empty { padding: var(--pui-space-3); color: var(--pui-text-muted); font-size: var(--pui-text-sm); }
-@media (prefers-reduced-motion: reduce) { .control, .chevron, .clear, .option { transition: none; } }
-/* pui: browsers give inputs and buttons their own font, letter-spacing and padding; Arc's pages reset them globally, so the field and clear button do it themselves. */
-.clear { padding: 0; font: inherit; }
-.control input, .clear { letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the clear button draws its own at the offset set above. */
-.clear:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
-/* pui: the listbox is its rows' offset parent, so the arrow keys scroll a row into view by its own offset (Arc measured from the popover, 5px off). */
-.listbox { position: relative; }
-/* pui: renderOption's content fills the row beside the check and may wrap; the row grows to fit it. */
-.custom { flex: 1 1 auto; min-width: 0; padding-block: 6px; }
-/* pui: hideLabel keeps the label for screen readers only. */
-.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* pui: error copy reads like the hint in the danger colour, and the border turns with it, focused or not. */
-.error { color: var(--pui-danger); font-size: var(--pui-text-xs); }
-.control:has(> input[aria-invalid="true"]), .control:has(> input[aria-invalid="true"]):focus-within { border-color: var(--pui-danger); }
-@media (hover: hover) and (pointer: fine) { .control:has(> input[aria-invalid="true"]):hover:not(.disabled) { border-color: var(--pui-danger); } }
-/* pui: each size takes its height and radius from the scale (--pui-control-height-* and --pui-radius-*), like Input and Select; md is Arc's field. The two small sizes take smaller type (never under the phone floor) and smaller icons and clear button; lg widens the padding. */
-.field[data-size="xs"] .control { min-height: var(--pui-control-height-xs); padding: 0 var(--pui-space-2); border-radius: var(--pui-radius-xs); }
-.field[data-size="xs"] .control input { font-size: max(var(--pui-text-xs), var(--pui-text-field-floor, 0px)); }
-.field[data-size="xs"] .control svg { width: 12px; height: 12px; }
-.field[data-size="xs"] .clear { width: 16px; height: 16px; }
-.field[data-size="sm"] .control { min-height: var(--pui-control-height-sm); border-radius: var(--pui-radius-sm); }
-.field[data-size="sm"] .control input { font-size: max(var(--pui-text-sm), var(--pui-text-field-floor, 0px)); }
-.field[data-size="sm"] .control svg { width: 14px; height: 14px; }
-.field[data-size="sm"] .clear { width: 20px; height: 20px; } /* size-ok: the clear button is an icon hit area that steps down with the sm field (20px, 6px clear of its edges). */
-.field[data-size="lg"] .control { min-height: var(--pui-control-height-lg); padding: 0 var(--pui-space-4); border-radius: var(--pui-radius-lg); }
+.popup {
+  pointer-events: auto;
+  box-sizing: border-box;
+  z-index: var(--pui-combobox-z-index, 65);
+  max-height: min(var(--_max-height, 50vh), calc(17rem * var(--pui-scale)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  padding: 3px;
+  border-radius: var(--pui-radius-menu);
+  border: 1px solid var(--pui-border);
+  background: var(--pui-surface-raised);
+  color: var(--pui-foreground);
+  font: 450 var(--pui-text-sm)/1.5 var(--pui-font-body);
+  box-shadow: var(--pui-shadow-floating);
+}
+.option, .empty {
+  box-sizing: border-box;
+  min-height: var(--pui-control-height-sm);
+  padding: var(--pui-space-1) var(--pui-space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pui-space-2);
+}
+.option { cursor: pointer; border-radius: var(--pui-radius-sm); }
+.option > span { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.option svg { flex: none; }
+.option[aria-selected="true"] { color: var(--pui-accent); font-weight: 600; }
+.option[data-active] { background: var(--pui-accent-subtle); }
+.option[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.empty { color: var(--pui-text-secondary); }
+@media (forced-colors: active) { .option[data-active] { outline: 2px solid Highlight; outline-offset: -2px; } }

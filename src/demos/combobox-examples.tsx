@@ -3,8 +3,7 @@ import type { CSSProperties } from "react";
 import { Combobox } from "@/components/pui/combobox/combobox";
 import type { ComboboxOption } from "@/components/pui/combobox/combobox";
 
-// uiarc's page typography, as on the preview.
-const type: CSSProperties = { fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
+const type: CSSProperties = { fontSize: "var(--pui-text-base)", letterSpacing: "var(--pui-tracking-body)", lineHeight: 1.4 };
 
 interface Model extends ComboboxOption {
   price: string;
@@ -66,7 +65,7 @@ const owners: ComboboxOption[] = [
 ];
 
 const SIZES = ["xs", "sm", "md", "lg"] as const;
-const muted: CSSProperties = { color: "var(--pui-text-muted)", fontSize: 12 };
+const muted: CSSProperties = { color: "var(--pui-text-muted)", fontSize: "var(--pui-text-xs)" };
 
 /** What pui adds: a 5,000-model catalogue with two-line rows, an error, the four sizes, and a hidden label in a toolbar. */
 export function Examples() {
