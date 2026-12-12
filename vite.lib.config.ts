@@ -52,10 +52,15 @@ function importOwnCss(): Plugin {
 function emitPackageFiles(entries: Entry[]): Plugin {
   return {
     name: "pui:package-files",
-    generateBundle() {
+    generateBundle(_options, bundle) {
       this.emitFile({ type: "asset", fileName: "base.css", source: readFileSync("src/base.css", "utf8") });
       for (const { name, path } of entries) {
-        this.emitFile({ type: "asset", fileName: `${name}.d.ts`, source: `export * from "./types/${path}";\n` });
+        const chunk = bundle[`${name}.js`];
+        if (chunk?.type !== "chunk") this.error(`Missing entry chunk for ${name}`);
+        // A wildcard only forwards named exports. Match the actual JS entry for default imports.
+        let source = `export * from "./types/${path}";\n`;
+        if (chunk.exports.includes("default")) source += `export { default } from "./types/${path}";\n`;
+        this.emitFile({ type: "asset", fileName: `${name}.d.ts`, source });
       }
     },
   };

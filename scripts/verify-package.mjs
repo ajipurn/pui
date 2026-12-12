@@ -74,7 +74,7 @@ const motion = `motion@${process.env.PUI_VERIFY_MOTION ?? "15"}`;
 console.log(`consumer app installs ${motion}`);
 mustRun("npm install", "npm", ["install", "--no-audit", "--no-fund", tarball, "react@19", "react-dom@19", motion, ...toolSpecs], app);
 
-// 3. Import one named export from every entry the package ships.
+// 3. Import a named export from each entry and check any default export as well.
 const dist = join(app, "node_modules", "pui", "dist");
 const entries = readdirSync(dist)
   .filter((file) => file.endsWith(".js"))
@@ -83,13 +83,15 @@ const entries = readdirSync(dist)
     const exports = namedExports(readFileSync(join(dist, file), "utf8"));
     const binding =
       exports.find((e) => e === pascalCase(name)) ?? exports.find((e) => /^[A-Z][a-z]/.test(e)) ?? exports[0];
-    return { name, binding };
+    return { name, binding, hasDefault: exports.includes("default") };
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 
 const imports = entries
   .filter((entry) => entry.binding)
-  .map(({ name, binding }, i) => `import { ${binding} as e${i} } from "pui/${name}";`);
+  .flatMap(({ name, binding, hasDefault }) => [binding, ...(hasDefault && binding !== "default" ? ["default"] : [])]
+    .map((symbol) => ({ name, symbol })))
+  .map(({ name, symbol }, i) => `import { ${symbol} as e${i} } from "pui/${name}";`);
 writeFileSync(
   join(app, "src", "main.tsx"),
   `import "pui/base.css";\n${imports.join("\n")}\n\nconsole.log([${imports.map((_, i) => `e${i}`).join(", ")}]);\n`,

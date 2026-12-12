@@ -1,0 +1,311 @@
+import { strict as assert } from "node:assert";
+import axe from "axe-core";
+import { chromium } from "playwright-core";
+import { createServer } from "vite";
+import { checkControls } from "./check-controls.mjs";
+import { checkFilters } from "./check-filters.mjs";
+
+// Run against the working tree. Each run gets a private port and an empty browser profile.
+const server = await createServer({ server: { host: "127.0.0.1", port: 0, open: false } });
+let browser;
+try {
+  await server.listen();
+  const url = server.resolvedUrls.local[0];
+  browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1366, height: 940 }, colorScheme: "light" });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.setDefaultTimeout(6000);
+  const role = (role, name) => page.getByRole(role, { name, exact: true });
+  const press = (key) => page.keyboard.press(key);
+  const height = async (locator) => (await locator.boundingBox()).height;
+  const css = (locator, property) => locator.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
+  const studio = role("region", "Live preview");
+  const input = role("textbox", "Project name");
+  const select = role("combobox", "Visibility");
+  const review = role("button", "Review project");
+  const scale = role("slider", "Scale");
+  const go = async (key) => {
+    await page.goto(url + "#" + key);
+    await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "pui/" + key, key);
+    await page.locator("#preview .stage-frame > *").first().waitFor();
+  };
+  async function checkAccessibility(scope) {
+    const issues = await page.evaluate(async (scope) => {
+      const { violations } = await window.axe.run(scope, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+      });
+      return violations.map(({ id, nodes }) => [id, nodes.length, nodes[0].target, nodes[0].failureSummary]);
+    }, scope);
+    assert.deepEqual(issues, [], "Accessibility check failed for " + scope + ": " + JSON.stringify(issues));
+  }
+
+  await page.goto(url);
+  await page.addScriptTag({ content: axe.source });
+  await input.waitFor();
+  assert.equal(await studio.getAttribute("data-pui-accent"), "graphite");
+  assert.ok(await role("radio", "graphite").isChecked());
+  assert.equal(await css(review, "background-color"), "rgb(51, 51, 51)");
+  await checkAccessibility("main");
+  await page.evaluate(() => document.fonts.ready);
+  for (const [scheme, gray] of [["Light", 51], ["Dark", 229]]) {
+    await role("button", scheme).click();
+    await page.waitForFunction((scheme) => document.documentElement.classList.contains(scheme), scheme.toLowerCase());
+    await page.waitForFunction((gray) => getComputedStyle(document.querySelector('button[type="submit"]')).backgroundColor
+      === "rgb(" + [gray, gray, gray].join(", ") + ")", gray);
+    const accent = await css(review, "background-color");
+    assert.equal(await css(role("checkbox", "Add a README"), "background-color"), accent);
+    assert.equal(await css(role("switch", "Email updates"), "background-color"), accent);
+    await checkAccessibility("main");
+    if (process.argv.includes("--screenshots")) {
+      await page.mouse.move(0, 0);
+      await page.screenshot({ path: ".github/assets/gallery-" + scheme.toLowerCase() + ".png", animations: "disabled" });
+    }
+  }
+  await role("button", "System").click();
+  await role("radio", "iris").check();
+  assert.equal(await studio.getAttribute("data-pui-accent"), "iris");
+  for (const [key, density, expected] of [["Home", "compact", 28.8], ["End", "comfortable", 52.8]]) {
+    await role("radio", density).check();
+    await scale.press(key);
+    for (const item of [input, select, review]) assert.ok(Math.abs(await height(item) - expected) < .05);
+  }
+  await role("button", "Reset").click();
+  assert.equal(await studio.getAttribute("data-pui-accent"), "graphite");
+  assert.ok(await role("radio", "graphite").isChecked());
+  console.log("ok    Graphite defaults in light and dark, accent override and reset");
+  await role("button", "Usage").click();
+  const report = role("region", "Usage report");
+  await report.waitFor();
+  await checkAccessibility("main");
+  if (process.argv.includes("--screenshots")) {
+    await page.mouse.move(0, 0);
+    await report.screenshot({ path: ".github/assets/usage-light.png", animations: "disabled" });
+  }
+  const requests = report.locator("tbody tr td:nth-child(2)").first();
+  const before = await requests.innerText();
+  await role("combobox", "Region").click();
+  await role("option", "Jakarta").click();
+  assert.notEqual(await requests.innerText(), before);
+  await role("button", "Next page").click();
+  await report.getByText("5–7 of 7 days").waitFor();
+  await role("button", "Requests").click();
+  await report.getByText("1–4 of 7 days").waitFor();
+  await report.getByRole("button", { name: /^Usage period/ }).click();
+  await role("button", "Last 30 days").click();
+  await role("button", "Apply").click();
+  await report.getByText("1–4 of 30 days").waitFor();
+  console.log("ok    usage report region, dates, cross-page sorting and pagination");
+  await checkFilters({ page, go, role, checkAccessibility });
+  await page.goto(url + "#theme");
+  await input.waitFor();
+  for (const item of [input, select, review]) assert.equal(await height(item), 40);
+  await role("radio", "none").check();
+  assert.equal(await css(input, "border-top-left-radius"), "0px");
+  await role("radio", "jade").check();
+  await role("switch", "Reduce motion").click();
+  await role("button", "Dark").click();
+  assert.equal(await css(studio, "color-scheme"), "dark");
+  await checkAccessibility("main");
+  await input.fill(" ");
+  assert.equal(await input.getAttribute("aria-invalid"), "true");
+  assert.equal(await input.getAttribute("aria-describedby"), await page.getByRole("alert").getAttribute("id"));
+  assert.ok(await review.isDisabled());
+  await input.fill("Vega");
+  await select.press("Enter");
+  const list = page.getByRole("listbox");
+  await list.waitFor();
+  await checkAccessibility('[role="listbox"]');
+  await role("option", "Team Everyone in this workspace").waitFor();
+  assert.equal(await list.getAttribute("data-pui-accent"), "jade");
+  assert.equal(await css(list, "animation-duration"), "0s");
+  await page.waitForFunction(() => document.activeElement.getAttribute("role") === "option");
+  await press("End");
+  await page.waitForFunction(() => document.activeElement.textContent.includes("Public"));
+  await press("Enter");
+  await list.waitFor({ state: "hidden" });
+  assert.equal(await select.innerText(), "Public");
+  await role("checkbox", "Add a README").press("Space");
+  await role("switch", "Email updates").press("Space");
+  await review.press("Enter");
+  const dialog = role("dialog", "Review project");
+  await dialog.waitFor();
+  await checkAccessibility('[role="dialog"]');
+  assert.equal(await dialog.getAttribute("data-pui-accent"), "jade");
+  assert.match(await dialog.innerText(), /Vega/);
+  assert.match(await dialog.innerText(), /None/);
+  assert.match(await dialog.innerText(), /Off/);
+  await press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  await page.waitForFunction(() => document.activeElement.matches("button[type=submit]"));
+  assert.ok(await review.evaluate((el) => el === document.activeElement));
+  console.log("ok    studio size, radius, appearance, validation, keyboard, portals, focus return");
+
+  console.log("ok    axe on light and dark studio, open list and dialog");
+  await role("button", "Workspace").click();
+  const search = role("searchbox", "Find files");
+  await search.waitFor();
+  await checkAccessibility("main");
+  await search.fill("brief");
+  assert.equal(await role("list", "Files").getByRole("listitem").count(), 1);
+  await search.press("Escape");
+  assert.equal(await search.inputValue(), "");
+  const actions = role("button", "Folder actions");
+  await actions.click();
+  await role("menuitemcheckbox", "Sort by name").click();
+  assert.equal(await role("menuitemcheckbox", "Sort by name").getAttribute("aria-checked"), "true");
+  await role("menuitem", "Access settings").click();
+  const drawer = role("dialog", "Access settings");
+  await drawer.waitFor();
+  assert.equal(await drawer.getAttribute("data-pui-accent"), "jade");
+  await checkAccessibility('[role="dialog"]');
+  await drawer.getByRole("radio", { name: "Public link" }).check();
+  await press("Escape");
+  await drawer.waitFor({ state: "detached" });
+  await page.waitForFunction(() => document.activeElement.getAttribute("aria-label") === "Folder actions");
+  console.log("ok    workspace search, menu to drawer, focus return");
+  await go("checkbox");
+  const all = role("checkbox", "Select all files");
+  await all.waitFor();
+  assert.equal(await all.getAttribute("aria-checked"), "mixed");
+  await all.press("Space");
+  assert.ok(await all.isChecked());
+  await all.press("Space");
+  assert.equal(await all.getAttribute("aria-checked"), "false");
+  await go("button");
+  const save = role("button", "Save draft");
+  const width = (await save.boundingBox()).width;
+  await save.click();
+  assert.equal(await save.getAttribute("aria-busy"), "true");
+  assert.equal((await save.boundingBox()).width, width);
+  await role("button", "Saved").waitFor();
+  await go("dialog");
+  const edit = role("button", "Edit project");
+  await edit.click();
+  const project = role("dialog", "Edit project");
+  await project.waitFor();
+  await project.getByRole("textbox").fill("Nova");
+  await project.getByRole("combobox").click();
+  await role("option", "Private").click();
+  await role("button", "Save changes").click();
+  await project.waitFor({ state: "detached" });
+  await page.getByText("Nova · Private", { exact: true }).waitFor();
+  await role("checkbox", "Make the next delete fail").check();
+  const trigger = page.locator("#examples").getByRole("button", { name: "Delete project" });
+  await trigger.click();
+  const decision = page.getByRole("alertdialog");
+  await decision.waitFor();
+  await page.waitForFunction(() => document.activeElement.textContent === "Cancel");
+  await decision.getByRole("button", { name: "Delete project" }).click();
+  await press("Escape");
+  assert.equal(await decision.getAttribute("aria-busy"), "true");
+  assert.ok(await decision.getByRole("button", { name: "Cancel" }).isDisabled());
+  await page.getByText(/Delete failed, so/).waitFor();
+  assert.ok(await decision.isVisible());
+  await press("Escape");
+  await decision.waitFor({ state: "detached" });
+  console.log("ok    mixed state, loading, form submission inside dialog, rejected confirmation");
+  await checkControls({ page, go, role, checkAccessibility });
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url + "#theme");
+  await role("button", "Reset").click();
+  await scale.press("End");
+  for (const width of [320, 375, 768, 920, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page overflow at " + width);
+    assert.ok(await studio.evaluate((node) => node.scrollWidth <= node.clientWidth), "preview overflow at " + width);
+    if (width < 640) assert.ok(parseFloat(await css(input, "font-size")) >= 16);
+    await role("button", "Workspace").click();
+    const workspace = role("region", "Workspace preview");
+    assert.ok(await workspace.evaluate((node) => node.scrollWidth <= node.clientWidth), "workspace overflow at " + width);
+    await role("button", "Usage").click();
+    await report.waitFor();
+    assert.ok(await report.evaluate((node) => node.scrollWidth <= node.clientWidth), "report overflow at " + width);
+    assert.ok(await report.locator("table").evaluate((node) => node.scrollWidth <= node.parentElement.clientWidth),
+      "report columns clipped at " + width);
+    await role("button", "Project").click();
+  }
+  assert.equal(await css(studio, "--pui-motion-distance"), "0");
+  await role("button", "Light").click();
+  await page.evaluate(() => import("/scripts/ui-fixture.tsx").then(() => undefined));
+  const nested = role("textbox", "Nested name");
+  await nested.waitFor();
+  await role("button", "Open filters").click();
+  const filters = role("dialog", "Filters");
+  const location = role("combobox", "Location");
+  await location.click();
+  await role("option", "Jakarta").click();
+  assert.equal(await location.inputValue(), "Jakarta");
+  assert.equal(await role("form", "Report filters").evaluate((form) => new FormData(form).get("location")), "jkt");
+  await location.click();
+  await press("Escape");
+  await page.getByRole("listbox").waitFor({ state: "detached" });
+  assert.ok(await filters.isVisible());
+  await role("button", "Start day").click();
+  await page.waitForFunction(() => document.activeElement.hasAttribute("data-day"));
+  await press("Escape");
+  await role("dialog", "Start day").waitFor({ state: "detached" });
+  assert.ok(await filters.isVisible());
+  await press("Escape");
+  await filters.waitFor({ state: "detached" });
+  console.log("ok    nested popup focus, form value and Escape inside a modal");
+  assert.equal(await css(nested, "color-scheme"), "dark");
+  assert.equal(await css(studio, "color-scheme"), "light");
+  assert.equal(await css(role("button", "Unthemed action"), "background-color"), "rgb(51, 51, 51)");
+  const localSearch = role("searchbox", "Uncontrolled search");
+  await localSearch.press("Escape");
+  assert.equal(await localSearch.inputValue(), "");
+  await role("button", "Restore search").click();
+  assert.equal(await localSearch.inputValue(), "Orbit");
+  await role("form", "Search test").getByRole("button", { name: "Clear search" }).click();
+  assert.equal(await localSearch.inputValue(), "");
+  assert.equal(await role("form", "Search test").getByRole("button", { name: "Clear search" }).count(), 0);
+  const upload = role("group", "Upload test");
+  const pick = (name) => upload.locator('input[type="file"]').setInputFiles({
+    name, mimeType: "text/plain", buffer: Buffer.from("file"),
+  });
+  await pick("retry.txt");
+  await role("button", "Retry retry.txt").click();
+  await upload.getByText(/Uploaded/).waitFor();
+  await pick("cancel.txt");
+  assert.equal(await role("progressbar", "Uploading cancel.txt").getAttribute("aria-valuenow"), "42");
+  await role("button", "Remove cancel.txt").click();
+  await page.locator('[data-aborted="cancel.txt"]').waitFor({ state: "attached" });
+  console.log("ok    native search reset, upload retry, progress and cancellation");
+  assert.equal(await height(role("button", "Outer action")), 48);
+  assert.ok(Math.abs(await height(nested) - 28.8) < .05);
+  assert.equal(await role("link", "Custom adapter").getAttribute("data-router"), "custom");
+  await role("combobox", "Review policy").click();
+  await list.waitFor();
+  assert.equal(await css(list, "background-color"), "rgb(31, 38, 48)");
+  assert.equal(await css(list, "color-scheme"), "dark");
+  assert.equal(await list.getAttribute("data-pui-accent"), "rose");
+  await role("option", "Skip").click();
+  const policy = await role("form", "Settings test").evaluate((form) => new FormData(form).getAll("policy"));
+  assert.deepEqual(policy, [""]);
+  await page.setViewportSize({ width: 375, height: 780 });
+  assert.ok(parseFloat(await css(nested, "font-size")) >= 16);
+  console.log("ok    nested themes, clamping, token overrides, router adapter and empty form value");
+  console.log("ok    reduced motion, responsive layout from 320px to 1280px");
+
+  if (process.argv.includes("--catalog")) {
+    await page.setViewportSize({ width: 1440, height: 920 });
+    await page.reload();
+    await studio.waitFor();
+    const links = await page.locator(".sidebar a").evaluateAll((nodes) =>
+      nodes.filter((el) => el.hash && el.hash !== "#theme").map((el) => [el.hash, el.textContent]));
+    assert.ok(links.length >= 96);
+    for (const [hash, label] of links) {
+      await page.goto(url + hash);
+      await role("heading", label).first().waitFor();
+      await page.locator("#preview .stage-frame > *").first().waitFor({ state: "attached" });
+      assert.deepEqual(errors, [], hash);
+    }
+    console.log("ok    mounted " + links.length + " catalog previews");
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser?.close();
+  await server.close();
+}
