@@ -3,10 +3,13 @@
   z-index: var(--pui-dialog-z-index, 52);
   animation: fade var(--pui-duration-standard) var(--pui-ease-enter);
 }
+/* The page behind dims and softens, so the dialog reads as the only sharp surface. */
 .veil {
   inset: 0;
   background: var(--pui-scrim);
+  backdrop-filter: blur(var(--pui-scrim-blur, 4px));
 }
+@media (prefers-reduced-transparency: reduce) { .veil { backdrop-filter: none; } }
 .panel {
   --_pui-gutter: min(6vw, var(--pui-space-6));
   display: flex;

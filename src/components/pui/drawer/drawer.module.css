@@ -1,9 +1,12 @@
 .shade, .panel { position: fixed; z-index: var(--pui-drawer-z-index, 50); }
+/* The same dimmed, softened page as behind a dialog. */
 .shade {
   inset: 0;
   background: var(--pui-scrim);
+  backdrop-filter: blur(var(--pui-scrim-blur, 4px));
   animation: fade var(--pui-duration-standard) var(--pui-ease-enter);
 }
+@media (prefers-reduced-transparency: reduce) { .shade { backdrop-filter: none; } }
 .shade[data-state="closed"] { animation: veilOut var(--pui-duration-exit) var(--pui-ease-exit) both; }
 .panel {
   --_gap: var(--pui-space-3);
