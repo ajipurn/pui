@@ -7,7 +7,11 @@ import { checkMotion } from "./check-motion.mjs";
 import { checkFilters } from "./check-filters.mjs";
 
 // Run against the working tree. Each run gets a private port and an empty browser profile.
-const server = await createServer({ server: { host: "127.0.0.1", port: 0, open: false } });
+// A separate dependency cache keeps a running `bun run dev` from serving chunks this run optimized.
+const server = await createServer({
+  cacheDir: "node_modules/.vite-check-ui",
+  server: { host: "127.0.0.1", port: 0, open: false },
+});
 let browser;
 try {
   await server.listen();
