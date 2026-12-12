@@ -1,10 +1,34 @@
-# sortable-data-table: `DataTable` (new export)
+# Sortable tables
 
-`pui/sortable-data-table` now exports `DataTable`, a data grid for app lists, next to Arc's `SortableDataTable`. `SortableDataTable` is unchanged: same props, same rendering, still the uiarc preview.
+`pui/sortable-data-table` provides a native table and a keyboard-navigable grid. Both use PUI checkboxes, common sorting rules and the same theme tokens.
 
-`DataTable` is a separate export because it differs from `SortableDataTable` in role (`grid` with focusable rows, not `table` with a tab stop per control), in what a row click does (opens the row, or ticks it once something is ticked), in its column shape (`header` and `cell(row)`, not `label` and `render(value)`), and in its selection (a `Set` that keeps ids from other pages). One component with a switch for all four would branch on that switch in every handler. Both share Arc's checkbox, sort arrow, collator and CSS, so they look the same.
+## SortableDataTable
 
-## Exports
+```tsx
+import { SortableDataTable } from "pui/sortable-data-table";
+
+<SortableDataTable
+  caption="Storage by folder"
+  rows={folders}
+  rowKey="id"
+  selectable
+  defaultSort={{ key: "size", direction: "desc" }}
+  columns={[
+    { key: "name", label: "Folder" },
+    { key: "size", label: "Storage", numeric: true, render: (value) => String(value) + " MB" },
+  ]}
+/>
+```
+
+The default export is `SortableDataTable`. Give each row a stable ID using a property key or `rowKey(row)` callback. Each column accepts `key`, `label`, `width`, `numeric`, `render(value, row)` and `sortable`. Sorting is enabled by default. `onSortChange` receives a new sort state. Use `emptyMessage` when there are no rows.
+
+`selectable` enables row clicks, shift-click ranges, a select-all checkbox and the selection count. Set `itemName` to an object with `one` and `other` for custom count nouns. Pass an array of string IDs through `selectedKeys` and `onSelectionChange`, or use `defaultSelectedKeys` for initial selection. Interactions with controls inside cells stay local.
+
+## DataTable
+
+Use `DataTable` for row actions, keyboard navigation, asynchronous data and server sorting. Selection uses a set of string IDs that can include other pages.
+
+### Imports
 
 ```ts
 import { DataTable, type DataTableColumn, type DataTableProps, type SortState, type SortValue } from "pui/sortable-data-table";
@@ -12,7 +36,7 @@ import { DataTable, type DataTableColumn, type DataTableProps, type SortState, t
 
 `SortState` is `{ key: string; direction: "asc" | "desc" }` (shared with `SortableDataTable`). `SortValue` is `string | number | boolean | Date | null | undefined`.
 
-## `DataTable<T>` props
+### `DataTable<T>` props
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -33,7 +57,7 @@ import { DataTable, type DataTableColumn, type DataTableProps, type SortState, t
 | `canSelect` | `(row: T) => boolean` | every row | Rows it rejects get a disabled box and are skipped by ranges and select-all. They still open. |
 | `className` | `string` | | On the outer frame. |
 
-## `DataTableColumn<T>`
+### `DataTableColumn<T>`
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -47,7 +71,7 @@ import { DataTable, type DataTableColumn, type DataTableProps, type SortState, t
 | `rowHeader` | `boolean` | The cell that names the row (`role="rowheader"`); first column by default. |
 | `className` | `string` | On the column's header and cells. |
 
-## Keyboard and pointer
+### Keyboard and pointer
 
 - Rows are one tab stop (the last one focused). ↑/↓, Home, End move between rows; typing jumps to a row; ↑ from the first row reaches the header controls (←/→ between them, ↓ back to the rows).
 - Enter opens a row (`onRowAction`), or ticks it when there is no row action. Space ticks.
@@ -55,7 +79,7 @@ import { DataTable, type DataTableColumn, type DataTableProps, type SortState, t
 - Escape clears the rows shown and stops there (an enclosing dialog stays open) only when something shown is ticked. ⌘A or Ctrl+A ticks the rows shown. The header box ticks or clears the rows shown.
 - Rows that open or tick can't be drag-selected (`user-select: none`), so values people copy belong in the row's detail.
 
-## Usage
+### Usage
 
 ```tsx
 const columns: DataTableColumn<Agent>[] = [
@@ -76,10 +100,9 @@ const columns: DataTableColumn<Agent>[] = [
 />
 ```
 
-## For the template (moving off `src/ui/Table.tsx`)
 
-- Rename per column: `id` → `key`. Per table: `selected` → `selectedKeys`, `onSelectedChange` → `onSelectionChange`. Directions: `"ascending"`/`"descending"` → `"asc"`/`"desc"` in `sort`, `defaultSort`, `onSortChange` and `firstSort`; the sort's `column` field is `key`. `lib/sortRows.ts` and `lib/rangeSelect.ts` are no longer needed by the table.
-- Not ported: `stickyHeader` (no page uses it). Narrow screens (≤620px viewport) fold rows into two lines like Arc's table instead of scrolling sideways; in a narrow container on a wide screen the table scrolls sideways (min width 560px).
-- Styling hooks: `tbody tr[data-key]`, `[data-selected]`, `[data-skeleton]`; the frame carries `aria-busy` and `data-busy`. There is no `table-actions` / `table-select` class; the look is Arc's on pui's size scale (40px header and footer, 48px rows, a `--pui-radius-panel` frame). Inside a template `Panel`, the frame's border may double the panel's; pass a `className` to drop it if so.
-- Headers sort with a real `<button>` inside the `<th>`; a test that clicks the `<th>` element with a synthetic event must click the button.
-- Behaviour is checked by `/tmp/scripts/sortable-data-table-grid-test.mjs`, a port of `src/ui/Table.test.tsx` (all 11 cases) plus keyboard navigation and the Examples section.
+## Theming and layout
+
+The outer frames expose `data-slot="sortable-table"` and `data-slot="data-table"`. Both accept `className`. Use `--pui-table-min-width` to reserve space for columns and `--pui-table-row-height` to adjust row height. When the columns need more room, the frame scrolls horizontally. The grid exposes `tbody tr[data-key]`, `[data-selected]` and `[data-skeleton]`. The frame carries `aria-busy` and `data-busy` while refreshing stale rows.
+
+`bun run check:ui` tests numeric sorting, partial selection, shift-click, keyboard selection and disabled rows.
