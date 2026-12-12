@@ -5,7 +5,7 @@
 }
 .veil {
   inset: 0;
-  background: var(--pui-dialog-scrim, light-dark(#0b163c57, #030719a6));
+  background: var(--pui-scrim);
 }
 .panel {
   --_pui-gutter: min(6vw, var(--pui-space-6));
@@ -17,8 +17,8 @@
   margin: auto;
   height: fit-content;
   width: var(--pui-dialog-width, calc(27.5rem * var(--pui-scale)));
-  max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 24px);
+  max-width: calc(100vw - var(--pui-space-6));
+  max-height: calc(100dvh - var(--pui-space-6));
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--pui-surface-raised);
@@ -26,7 +26,8 @@
   border-radius: var(--pui-radius-surface);
   box-shadow: var(--pui-shadow-floating);
   color: var(--pui-foreground);
-  font: 400 var(--pui-text-base)/1.5 var(--pui-font-body);
+  font: 400 var(--pui-text-base)/calc(5 * var(--pui-unit)) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
   outline: none;
   animation-name: reveal;
   animation-duration: var(--pui-duration-spring);
@@ -39,7 +40,7 @@
   background: var(--pui-panel-sheen);
 }
 .title {
-  font: 600 var(--pui-text-xl)/1.3 var(--pui-font-display);
+  font: 600 var(--pui-text-xl)/calc(6 * var(--pui-unit)) var(--pui-font-display);
   letter-spacing: var(--pui-tracking-display);
   margin: 0;
 }
@@ -65,8 +66,9 @@
 }
 .panel .close {
   position: absolute;
-  top: calc(var(--_pui-gutter) * .75);
-  inset-inline-end: calc(var(--_pui-gutter) * .75);
+  /* Centred on the title's 24px line. */
+  top: calc(var(--_pui-gutter) - var(--pui-space-1));
+  inset-inline-end: calc(var(--_pui-gutter) - var(--pui-space-1));
   color: var(--pui-text-secondary);
 }
 .veil[data-state="closed"], .panel[data-state="closed"] {

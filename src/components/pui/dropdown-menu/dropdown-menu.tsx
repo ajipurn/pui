@@ -93,7 +93,7 @@ function Branch({ entry, defer }: { entry: DropdownSubmenu; defer: Defer }) {
       </Menu.SubTrigger>
       <Menu.Portal>
         <Menu.SubContent {...portal} data-slot="submenu" className={s.popup} sideOffset={offset}
-          alignOffset={-4} collisionPadding={8} loop>
+          alignOffset={-5} collisionPadding={8} loop>
           <div ref={overlayScrollbars} className={s.viewport}><Entries items={entry.items} defer={defer} /></div>
         </Menu.SubContent>
       </Menu.Portal>

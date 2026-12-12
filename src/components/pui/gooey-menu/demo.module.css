@@ -3,15 +3,15 @@
   display: grid;
   width: min(440px, 100%);
   color: var(--pui-foreground);
-  font-size: 15px;
+  font-size: var(--pui-text-md);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
 }
 
 .board {
   position: relative;
   height: 460px; /* size-ok: preview board the menu opens in */
-  padding: 24px;
+  padding: var(--pui-space-6);
   overflow: clip;
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
@@ -19,12 +19,12 @@
 }
 
 .heading {
-  margin: 0 0 12px;
+  margin: 0 0 var(--pui-space-3);
   font-family: var(--pui-font-display);
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 22px;
-  letter-spacing: -0.03em;
+  font-size: var(--pui-text-xl);
+  font-weight: 600;
+  line-height: calc(6 * var(--pui-unit));
+  letter-spacing: var(--pui-tracking-display);
 }
 
 .list {
@@ -40,8 +40,8 @@
   display: grid;
   grid-template-columns: 20px 1fr auto;
   align-items: center;
-  gap: 12px;
-  min-height: 48px; /* size-ok: read-only list row, not a control */
+  gap: var(--pui-space-3);
+  min-height: var(--pui-space-12);
   border-bottom: 1px solid var(--pui-border-subtle);
 }
 
@@ -54,7 +54,7 @@
 }
 
 .rowIcon[data-fresh] {
-  color: var(--pui-accent);
+  color: var(--pui-detail);
 }
 
 .rowIcon svg {
@@ -63,7 +63,7 @@
 
 .rowTitle {
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.4;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -71,13 +71,13 @@
 
 .rowMeta {
   color: var(--pui-text-muted);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 
 .fab {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
+  right: var(--pui-space-6);
+  bottom: var(--pui-space-6);
 }

@@ -1,36 +1,16 @@
 /*
  * Gooey menu. The root is exactly the trigger; bubbles, icons and labels overflow it on purpose. The liquid follows
- * the accent: set --goo-color and --goo-ink on the root to change the liquid and its icons.
+ * the detail colour: set --goo-color and --goo-ink on the root to change the liquid and its icons.
  */
 .root {
-  --goo-color: var(--accent, var(--pui-detail));
-  --goo-ink: var(--accent-foreground, var(--pui-accent-foreground));
-  --goo-fg: var(--pui-foreground);
-  --goo-surface: var(--pui-surface-raised);
-  --goo-edge: var(--pui-border);
-  --goo-shadow: 0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.035);
+  --goo-color: var(--pui-detail);
+  --goo-ink: var(--pui-accent-foreground);
 
   position: relative;
   display: inline-block;
   flex: none;
   width: var(--goo-size);
   height: var(--goo-size);
-}
-
-@media (prefers-color-scheme: dark) {
-  .root {
-    --goo-shadow: 0 8px 22px oklch(0 0 0 / 0.22);
-  }
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
-  --goo-shadow: 0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.035);
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-  --goo-shadow: 0 8px 22px oklch(0 0 0 / 0.22);
 }
 
 .defs {
@@ -61,7 +41,11 @@
   border-radius: 50%;
   background: var(--goo-color);
   pointer-events: none;
-  will-change: transform;
+}
+
+/* The springs move the bubbles only while the menu is open, so only then do they get layers of their own. */
+.root[data-open] .blob {
+  will-change: transform; /* token-ok: set on the open state, the one whose springs move the bubbles */
 }
 
 .blob[data-item] {
@@ -117,37 +101,42 @@
   height: 20px; /* size-ok: icon */
 }
 
+/* A floating chip as tall as a menu row, so centring it on the bubble lands on whole pixels. */
 .label {
   position: absolute;
   top: 50%;
-  right: calc(100% + 12px);
+  right: calc(100% + var(--pui-space-3));
   translate: 0 -50%;
-  padding: 5px 10px;
-  border: 1px solid var(--goo-edge);
-  border-radius: var(--pui-radius-sm);
-  background: var(--goo-surface);
-  box-shadow: var(--goo-shadow);
-  color: var(--goo-fg);
-  font-size: 13px;
-  line-height: 1.4;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  height: var(--pui-control-height-sm);
+  padding: 0 var(--pui-space-3);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-md);
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
+  color: var(--pui-foreground);
+  font: 450 var(--pui-text-sm)/1 var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
   white-space: nowrap;
   pointer-events: none;
 }
 
 .label[data-side="end"] {
   right: auto;
-  left: calc(100% + 12px);
+  left: calc(100% + var(--pui-space-3));
 }
 
 /* Horizontal menus show one label, above the hovered or focused bubble. */
 .root:is([data-direction="left"], [data-direction="right"]) .label {
   top: auto;
   right: auto;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + var(--pui-space-3));
   left: 50%;
   translate: -50% 0;
   opacity: 0;
-  transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-spring);
 }
 
 .root:is([data-direction="left"], [data-direction="right"]) .item:is(:hover, :focus-visible) .label {
@@ -174,8 +163,8 @@
 }
 
 .trigger:focus-visible {
-  outline: 2px solid var(--pui-focus-outline);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .triggerIcon {

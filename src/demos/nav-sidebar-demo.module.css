@@ -57,8 +57,12 @@
   font-size: var(--pui-text-sm);
 }
 
-/* Below 640px the preview frame shows the sidebar alone. */
+/* Below 640px the preview frame shows the sidebar alone, filling the frame as it fills the sheet. */
 @media (max-width: 640px) {
+  .solo {
+    --nav-sidebar-width: 100%;
+  }
+
   .solo .page {
     display: none;
   }
@@ -69,8 +73,8 @@
 .tile {
   display: grid;
   place-items: center;
-  color: #fff;
-  font-size: 11px;
+  color: white; /* token-ok: logo ink on the tile's fixed brand colour */
+  font-size: var(--pui-text-2xs);
   font-weight: 600;
 }
 
@@ -80,7 +84,7 @@
   align-items: center;
   gap: 8px;
   padding-inline-start: 2px;
-  font-size: 14px;
+  font-size: var(--pui-text-base);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -109,10 +113,10 @@
   height: 2rem;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: color-mix(in oklab, var(--pui-foreground) 7%, transparent);
   color: color-mix(in oklab, var(--pui-foreground) 70%, transparent);
-  font-size: 11px;
+  font-size: var(--pui-text-2xs);
   font-weight: 600;
 }
 
@@ -131,25 +135,25 @@
 }
 
 .name {
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
 }
 
 .email {
   color: var(--pui-text-muted);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
 }
 
 .workers {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  padding: 8px 10px;
+  gap: var(--pui-space-2);
+  margin-bottom: var(--pui-space-2);
+  padding: var(--pui-space-2) var(--pui-space-3);
   border-radius: var(--pui-radius-sm);
   background: var(--pui-surface);
   box-shadow: 0 0 0 1px var(--pui-border), var(--pui-shadow-resting);
-  font-size: 12.5px;
+  font-size: var(--pui-text-xs);
 }
 
 .workersText {
@@ -161,7 +165,7 @@
 .workersMeta {
   display: block;
   color: var(--pui-text-muted);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
 }
 
 /* ---------- The responsive recipe ---------- */
@@ -183,7 +187,7 @@
   width: 248px;
   flex-shrink: 0;
   overflow: hidden;
-  transition: width 300ms cubic-bezier(0.77, 0, 0.175, 1);
+  transition: width var(--pui-duration-considered) var(--pui-ease-in-out); /* token-ok: the page beside the rail reflows into its room as it folds */
 }
 
 .rail[data-folded] {

@@ -4,36 +4,24 @@
  */
 .bar {
   --lt-fg: var(--pui-detail);
-  --lt-muted: var(--pui-text-secondary);
   --lt-fill: var(--pui-surface);
-  --lt-edge: var(--pui-border-subtle);
   --lt-on-fg: var(--pui-accent-foreground);
-  --lt-ring: var(--pui-focus-outline);
-  --lt-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   flex: none;
   max-width: 100%;
   height: calc(var(--liquid-height) + 2 * var(--liquid-pad));
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: var(--lt-fill);
   box-shadow: var(--pui-shadow-raised), inset 0 0 0 1px var(--pui-border);
   isolation: isolate;
-  color: var(--lt-muted);
-  font-size: 13px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-}
-
-:global(:is(.light, [data-theme="light"])) .bar {
-  color-scheme: light;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .bar {
-  color-scheme: dark;
 }
 
 .row {
@@ -56,7 +44,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: none;
   color: inherit;
   font: inherit;
@@ -64,7 +52,7 @@
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.15s var(--lt-ease);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -72,15 +60,15 @@
   cursor: grab;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   button.tab:hover {
     color: var(--lt-fg);
   }
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--lt-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .tab:focus:not(:focus-visible) {
@@ -112,11 +100,13 @@
   fill: currentColor;
 }
 
+/* A 14px line box, so the label centres on a whole pixel in the 40px tab. */
 .label {
   position: absolute;
   top: 50%;
   left: 40px;
-  margin-top: -6.5px;
+  margin-top: -7px;
+  line-height: 14px;
   pointer-events: none;
 }
 
@@ -130,7 +120,7 @@
   background: var(--pui-glaze) var(--lt-fg);
   color: var(--lt-on-fg);
   pointer-events: none;
-  will-change: clip-path;
+  will-change: clip-path; /* token-ok: the engine rewrites this clip every frame of a glide or drag; its own layer keeps those repaints off the row */
   box-shadow: var(--pui-bevel);
 }
 
@@ -182,11 +172,11 @@
   height: 16px;
   padding: 0 5px;
   overflow: hidden;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: var(--pui-danger);
   box-shadow: 0 0 0 2px var(--lt-fill);
   color: var(--lt-on-fg);
-  font-size: 11px;
+  font-size: var(--pui-text-2xs);
   line-height: 16px;
   font-variant-numeric: tabular-nums;
 }
@@ -206,17 +196,10 @@
 .column {
   display: flex;
   flex-direction: column;
-  transition: transform 0.55s;
+  transition: transform var(--pui-duration-slow) var(--pui-ease-spring);
 }
 
 .column > span {
   display: block;
   height: 16px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tab,
-  .column {
-    transition: none;
-  }
 }

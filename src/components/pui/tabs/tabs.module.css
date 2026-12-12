@@ -12,7 +12,8 @@
   box-shadow: inset 0 -1px var(--pui-border);
 }
 .tab {
-  --_pad: calc(var(--_pui-inset) * 2 / 3);
+  /* One step in from the control inset, so every size lands on whole pixels (xs 4, sm 6, md 8, lg 12). */
+  --_pad: calc(var(--_pui-inset) - var(--pui-space-1));
   flex: none;
   position: relative;
   display: inline-flex;
@@ -38,12 +39,12 @@
   inset-block-end: 0;
   inset-inline: var(--_pad);
   height: 2px;
-  border-radius: 2px 2px 0 0;
+  border-radius: 2px 2px 0 0; /* token-ok: the indicator's rounded cap, drawn at its 2px thickness */
   background: var(--pui-detail);
 }
 .tab[aria-selected="true"]::after { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .tab:enabled:hover { color: var(--pui-foreground); } }
-.tab:disabled { opacity: .45; cursor: not-allowed; }
+.tab:disabled { opacity: .5; cursor: not-allowed; }
 .tab:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: -3px; border-radius: var(--_pui-corner); }
 .panel { padding-block-start: var(--pui-space-4); min-width: 0; }
 .panel[data-state="active"] { animation: settle var(--pui-duration-standard) var(--pui-ease-enter); }
@@ -59,7 +60,7 @@
   width: 2px;
   height: auto;
   border-radius: 0;
-  border-start-start-radius: 2px;
-  border-end-start-radius: 2px;
+  border-start-start-radius: 2px; /* token-ok: the indicator's rounded cap */
+  border-end-start-radius: 2px; /* token-ok: the indicator's rounded cap */
 }
 .panel[data-orientation="vertical"] { flex: 1; padding: 0; }

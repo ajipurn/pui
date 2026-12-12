@@ -1,5 +1,6 @@
 "use client";
 
+import { useDrag } from "../lib/use-drag";
 import { createContext, useContext, useEffect, useRef, type ComponentPropsWithRef, type ReactNode, type PointerEvent } from "react";
 import * as Panel from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
@@ -50,34 +51,28 @@ export function DrawerContent({
   const portal = usePuiPortalProps();
   const lateral = side === "left" || side === "right";
   const direction = side === "right" || side === "bottom" ? 1 : -1;
-  const gesture = useRef<{ pointer: number; from: number; panel: HTMLElement } | null>(null);
-  const coordinate = (e: PointerEvent) => lateral ? e.clientX : e.clientY;
+  const startDrag = useDrag();
 
   function begin(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0 || gesture.current) return;
+    if (!event.isPrimary || event.button !== 0) return;
     const panel = event.currentTarget.closest<HTMLElement>('[data-slot="drawer"]');
     if (!panel) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    gesture.current = { pointer: event.pointerId, from: coordinate(event), panel };
+    const from = lateral ? event.clientX : event.clientY;
+    const distance = (x: number, y: number) => direction * ((lateral ? x : y) - from);
     panel.style.removeProperty("--_drag");
     panel.dataset.dragging = "";
-  }
-  function move(event: PointerEvent<HTMLDivElement>) {
-    const drag = gesture.current;
-    if (drag?.pointer !== event.pointerId) return;
-    const delta = direction * Math.max(0, direction * (coordinate(event) - drag.from));
-    drag.panel.style.setProperty("--_drag", delta + "px");
-  }
-  function end(event: PointerEvent<HTMLDivElement>) {
-    const drag = gesture.current;
-    if (drag?.pointer !== event.pointerId) return;
-    gesture.current = null;
-    const { panel } = drag;
-    delete panel.dataset.dragging;
-    const distance = direction * (coordinate(event) - drag.from);
-    const threshold = (lateral ? panel.offsetWidth : panel.offsetHeight) / 3;
-    if (event.type === "pointerup" && distance >= threshold) close();
-    else panel.style.removeProperty("--_drag");
+    startDrag(event, {
+      onMove: ({ x, y }) => {
+        const offset = direction * Math.max(0, distance(x, y));
+        panel.style.setProperty("--_drag", offset + "px");
+      },
+      onEnd: (up, canceled) => {
+        delete panel.dataset.dragging;
+        const threshold = (lateral ? panel.offsetWidth : panel.offsetHeight) / 3;
+        if (!canceled && distance(up.clientX, up.clientY) >= threshold) close();
+        else panel.style.removeProperty("--_drag");
+      },
+    });
   }
 
   return (
@@ -90,8 +85,7 @@ export function DrawerContent({
         style={{ ...portal.style, width: lateral ? width : undefined, ...style }}
       >
         <header className={s.header}>
-          <div data-slot="drag-handle" className={s.handle} onPointerDown={begin} onPointerMove={move}
-            onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
+          <div data-slot="drag-handle" className={s.handle} onPointerDown={begin}>
             <Panel.Title className={s.title}>{title}</Panel.Title>
             {description && <Panel.Description className={s.description}>{description}</Panel.Description>}
           </div>

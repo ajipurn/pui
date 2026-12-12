@@ -1,10 +1,10 @@
 .shade, .panel { position: fixed; z-index: var(--pui-drawer-z-index, 50); }
 .shade {
   inset: 0;
-  background: var(--pui-dialog-scrim, light-dark(#0b163c57, #030719a6));
-  animation: fade var(--pui-duration-standard) ease-out;
+  background: var(--pui-scrim);
+  animation: fade var(--pui-duration-standard) var(--pui-ease-enter);
 }
-.shade[data-state="closed"] { animation: veilOut calc(var(--pui-duration-fast) * var(--pui-motion-distance)) ease-out; }
+.shade[data-state="closed"] { animation: veilOut var(--pui-duration-exit) var(--pui-ease-exit) both; }
 .panel {
   --_gap: var(--pui-space-3);
   display: flex;
@@ -18,7 +18,8 @@
   border-radius: var(--pui-radius-surface);
   box-shadow: var(--pui-shadow-floating);
   outline: none;
-  font: 400 var(--pui-text-base)/var(--pui-leading-body) var(--pui-font-body);
+  font: 400 var(--pui-text-base)/calc(5 * var(--pui-unit)) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
   transition: transform var(--pui-duration-considered) var(--pui-ease-enter);
   overflow: hidden;
 }
@@ -46,13 +47,13 @@
   gap: var(--pui-space-2);
   flex-wrap: wrap;
   padding: var(--pui-space-4) var(--pui-space-5);
-  border-bottom: 1px solid var(--pui-border);
+  border-bottom: 1px solid var(--pui-border-subtle);
   background: var(--pui-panel-sheen);
 }
 .handle { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; cursor: grab; user-select: none; touch-action: none; }
 .handle:active { cursor: grabbing; }
-.title { font: 600 var(--pui-text-lg)/1.3 var(--pui-font-display); margin: 0; letter-spacing: var(--pui-tracking-body); }
-.description { font-size: var(--pui-text-sm); color: var(--pui-text-secondary); margin: var(--pui-space-1) 0 0; }
+.title { margin: 0; font: 600 var(--pui-text-lg)/calc(6 * var(--pui-unit)) var(--pui-font-display); }
+.description { margin: 0; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); }
 .actions { display: flex; gap: var(--pui-space-1); flex-wrap: wrap; align-items: center; }
 .body { overflow: auto; overscroll-behavior: contain; padding: var(--pui-space-5); min-height: 0; flex: 1 1 auto; }
 @keyframes fade { from { opacity: 0; } }
