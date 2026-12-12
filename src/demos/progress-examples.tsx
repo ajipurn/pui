@@ -4,14 +4,14 @@ import { Progress } from "@/components/pui/progress/progress";
 
 const root: CSSProperties = {
   display: "grid",
-  gap: 28,
+  gap: "var(--pui-space-8)",
   width: "min(380px, 100%)",
-  letterSpacing: "-0.15px",
+  letterSpacing: "var(--pui-tracking-body)",
   lineHeight: 1.4,
 };
-const example: CSSProperties = { display: "grid", gap: 10 };
-const row: CSSProperties = { display: "flex", alignItems: "center", gap: 10 };
-const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13 };
+const example: CSSProperties = { display: "grid", gap: "var(--pui-space-3)" };
+const row: CSSProperties = { display: "flex", alignItems: "center", gap: "var(--pui-space-3)" };
+const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 const ROWS = 120;
 

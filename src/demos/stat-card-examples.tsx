@@ -3,10 +3,10 @@ import { ListTodo } from "lucide-react";
 import { Button } from "@/components/pui/button/button";
 import { StatCard } from "@/components/pui/stat-card/stat-card";
 
-const root: CSSProperties = { display: "grid", gap: 28, width: "min(248px, 100%)", lineHeight: 1.4 };
-const example: CSSProperties = { display: "grid", gap: 10 };
-const row: CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 };
-const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13 };
+const root: CSSProperties = { display: "grid", gap: "var(--pui-space-8)", width: "min(248px, 100%)", lineHeight: 1.4, letterSpacing: "var(--pui-tracking-body)" };
+const example: CSSProperties = { display: "grid", gap: "var(--pui-space-3)" };
+const row: CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--pui-space-2)" };
+const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 type Tone = "success" | "warning" | "danger";
 

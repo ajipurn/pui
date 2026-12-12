@@ -1,26 +1,15 @@
 /* The docs preview around the Morph loader: a stage, the shape picker and two status buttons. */
 .demo {
-  --ml-fg: var(--pui-foreground);
-  --ml-accent: var(--pui-accent);
-  --ml-secondary: var(--pui-text-secondary);
-  --ml-border: var(--pui-border);
-  --ml-surface: var(--pui-surface);
-  --ml-surface-muted: var(--pui-surface-muted);
-  --ml-surface-raised: var(--pui-surface-raised);
-  --ml-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --ml-ring: var(--pui-focus-outline);
-  --ml-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   display: grid;
   width: 100%;
   max-width: 480px;
-  gap: 20px;
+  gap: var(--pui-space-5);
   margin-inline: auto;
   justify-items: center;
-  color: var(--ml-fg);
-  font-size: 15px;
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-md);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
 }
 
 :global(:is(.dark, [data-theme="dark"])) .demo {
@@ -34,9 +23,9 @@
 .stage {
   display: grid;
   width: 100%;
-  height: 220px; /* size-ok: preview stage for the loader */
+  height: 220px;
   place-items: center;
-  color: var(--ml-accent);
+  color: var(--pui-accent);
 }
 
 .controls {
@@ -44,48 +33,47 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--pui-space-3);
 }
 
 .segment {
   display: flex;
   height: var(--pui-control-height-sm);
   padding: 2px;
-  border: 1px solid var(--ml-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-sm);
-  background: var(--ml-surface-muted);
+  background: var(--pui-surface-muted);
 }
 
 .option {
   position: relative;
   display: grid;
-  min-width: 60px;
+  min-width: calc(15 * var(--pui-unit));
   place-items: center;
-  padding: 0 12px;
+  padding: 0 var(--pui-space-3);
   border: 0;
-  border-radius: max(2px, calc(var(--pui-radius-sm) - 3px));
+  /* Concentric with the segment: 2px padding plus its 1px border. */
+  border-radius: calc(var(--pui-radius-sm) - 3px);
   background: none;
-  color: var(--ml-secondary);
+  color: var(--pui-text-secondary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   letter-spacing: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 150ms var(--ml-ease);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .option[aria-checked="true"] {
-  color: var(--ml-fg);
+  color: var(--pui-foreground);
 }
 
 .thumb {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--ml-surface-raised);
-  box-shadow:
-    0 1px 2px var(--ml-shadow),
-    0 0 0 1px var(--ml-border);
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-control), 0 0 0 1px var(--pui-border);
 }
 
 .optionLabel {
@@ -94,63 +82,57 @@
 
 .actions {
   display: flex;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .action {
   min-height: var(--pui-control-height-sm);
-  padding: 0 14px;
-  border: 1px solid var(--ml-border);
+  padding: 0 var(--pui-space-3);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-sm);
-  background: var(--ml-surface);
-  color: var(--ml-fg);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-control);
+  color: var(--pui-foreground);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   letter-spacing: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 150ms var(--ml-ease),
-    opacity 150ms var(--ml-ease),
-    transform 100ms var(--ml-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
 }
 
 .action:active:not(:disabled) {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 
 .action:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: default;
 }
 
 .option:focus-visible,
 .action:focus-visible {
-  outline: 2px solid var(--ml-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .option:hover {
-    color: var(--ml-fg);
+    color: var(--pui-foreground);
   }
 
   .action:hover:not(:disabled) {
-    background: var(--ml-surface-muted);
+    background: var(--pui-surface-muted);
   }
 }
 
 @media (max-width: 420px) {
   .option {
     min-width: 0;
-    padding: 0 10px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .option,
-  .action {
-    transition-duration: 100ms;
+    padding: 0 var(--pui-space-2);
   }
 }

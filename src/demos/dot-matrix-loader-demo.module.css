@@ -1,21 +1,13 @@
 .demo {
-  --demo-fg: var(--pui-foreground);
-  --demo-secondary: var(--pui-text-secondary);
-  --demo-muted: var(--pui-text-muted);
-  --demo-rule: var(--pui-border-subtle);
-  --demo-success: var(--pui-success);
-  --demo-danger: var(--pui-danger);
-  --demo-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   display: grid;
   width: 100%;
   max-width: 720px;
-  gap: 12px;
+  gap: var(--pui-space-3);
   margin-inline: auto;
-  color: var(--demo-fg);
-  font-family: Inter, "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
-  font-size: 13px;
-  letter-spacing: -0.01em;
+  color: var(--pui-foreground);
+  font-family: var(--pui-font-body);
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
   container-type: inline-size;
 }
@@ -33,7 +25,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .frame {
@@ -53,16 +45,17 @@
   min-width: 0;
   justify-items: center;
   align-content: center;
-  gap: 14px;
-  padding: 36px 12px 22px;
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-8) var(--pui-space-3) var(--pui-space-6);
+  /* Hairlines on two sides; the grid's negative margin hides the outer ones. */
   box-shadow:
-    1px 0 0 var(--demo-rule),
-    0 1px 0 var(--demo-rule);
+    1px 0 0 var(--pui-border-subtle),
+    0 1px 0 var(--pui-border-subtle);
 }
 
 .name {
-  color: var(--demo-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
 }
 
@@ -70,11 +63,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 20px;
+  gap: var(--pui-space-2);
+  min-height: var(--pui-space-5);
   margin: 0;
-  color: var(--demo-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -84,19 +77,19 @@
 
 .dot {
   flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
+  width: calc(1.5 * var(--pui-unit));
+  height: calc(1.5 * var(--pui-unit));
   border-radius: 50%;
-  background: var(--demo-muted);
-  transition: background-color 200ms var(--demo-ease);
+  background: var(--pui-text-muted);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .dot[data-state="success"] {
-  background: var(--demo-success);
+  background: var(--pui-success);
 }
 
 .dot[data-state="error"] {
-  background: var(--demo-danger);
+  background: var(--pui-danger);
 }
 
 @container (max-width: 460px) {
@@ -105,12 +98,6 @@
   }
 
   .cell {
-    padding: 28px 8px 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot {
-    transition-duration: 100ms;
+    padding: var(--pui-space-6) var(--pui-space-2) var(--pui-space-4);
   }
 }

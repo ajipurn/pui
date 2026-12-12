@@ -44,7 +44,7 @@ export function SkeletonMorphDemo() {
   }, []);
 
   return (
-    <div className={styles.demo} style={{ width: "min(521.625px, 100%)" }}>
+    <div className={styles.demo} style={{ width: "min(520px, 100%)" }}>
       <div className={styles.cards}>
         <SkeletonMorph loading={loading} loadingLabel="Loading profile" className={styles.card}>
           <div className={styles.head}>

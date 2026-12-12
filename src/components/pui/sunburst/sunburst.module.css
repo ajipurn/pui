@@ -1,27 +1,17 @@
 .figure {
   /* Colours follow the inherited color-scheme. Override --sb-series-1…4 to recolour branches. */
-  --sb-surface: var(--pui-surface);
-  --sb-fg: var(--pui-foreground);
-  --sb-secondary: var(--pui-text-secondary);
-  --sb-muted: var(--pui-text-muted);
   --sb-series-1: var(--pui-series-1);
   --sb-series-2: var(--pui-series-2);
   --sb-series-3: var(--pui-series-3);
   --sb-series-4: var(--pui-series-4);
-  --sb-ink: color-mix(in oklab, var(--sb-fg) 34%, var(--sb-surface));
-  --sb-track: color-mix(in oklab, var(--sb-fg) 3%, transparent);
-  --sb-hover: color-mix(in oklab, var(--sb-fg) 5%, transparent);
-  --sb-ring: var(--pui-focus-outline);
-  --sb-tip: var(--pui-surface-raised);
-  --sb-tip-shadow: light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34));
-  --sb-tip-shadow-near: light-dark(oklch(0 0 0 / 0.045), oklch(0 0 0 / 0.2));
-  --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Branches past the fourth share one neutral ink. */
+  --sb-ink: color-mix(in oklab, var(--pui-foreground) 34%, var(--pui-surface));
 
   display: grid;
-  gap: 16px;
+  gap: var(--pui-space-4);
   min-width: 0;
   margin: 0;
-  color: var(--sb-fg);
+  color: var(--pui-foreground);
 }
 
 :global(:is(.dark, [data-theme="dark"])) .figure {
@@ -41,7 +31,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin: 0 0 0 -4px;
+  margin: 0 0 0 calc(-1 * var(--pui-space-1));
   padding: 0;
   list-style: none;
 }
@@ -53,9 +43,9 @@
 }
 
 .crumbSep {
-  margin: 0 4px;
-  color: color-mix(in oklab, var(--sb-muted) 60%, transparent);
-  font-size: 13px;
+  margin: 0 var(--pui-space-1);
+  color: color-mix(in oklab, var(--pui-text-muted) 60%, transparent);
+  font-size: var(--pui-text-sm);
 }
 
 .crumbButton,
@@ -63,32 +53,39 @@
   display: flex;
   align-items: center;
   height: var(--pui-control-height-xs);
-  padding: 0 4px;
+  padding: 0 var(--pui-space-1);
   border-radius: var(--pui-radius-xs);
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
 }
 
 .crumbButton {
   border: 0;
   background: none;
-  color: var(--sb-muted);
+  color: var(--pui-text-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   letter-spacing: inherit;
   cursor: pointer;
   transition:
-    color 150ms var(--sb-ease),
-    background-color 150ms var(--sb-ease);
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-.crumbButton:hover {
-  background: var(--sb-hover);
-  color: var(--sb-fg);
+@media (hover: hover) and (pointer: fine) {
+  .crumbButton:hover {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
+  }
+
+  .center[data-out]:hover {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  }
 }
 
-.crumbButton:focus-visible {
-  outline: 2px solid var(--sb-ring);
-  outline-offset: 1px;
+.crumbButton:focus-visible,
+.ring:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .crumbCurrent {
@@ -101,7 +98,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 20px 24px;
+  gap: var(--pui-space-5) var(--pui-space-6);
 }
 
 .ring {
@@ -113,11 +110,6 @@
   outline: none;
 }
 
-.ring:focus-visible {
-  outline: 2px solid var(--sb-ring);
-  outline-offset: 2px;
-}
-
 .svg {
   display: block;
   width: 100%;
@@ -127,16 +119,16 @@
 
 .track {
   fill: none;
-  stroke: var(--sb-track);
+  stroke: color-mix(in oklab, var(--pui-foreground) 3%, transparent);
 }
 
 .arc {
   fill: var(--fill);
-  stroke: var(--sb-surface);
+  stroke: var(--pui-surface);
   stroke-width: 1.5px;
   stroke-linejoin: round;
   cursor: pointer;
-  transition: fill 150ms var(--sb-ease);
+  transition: fill var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .arc[data-state="active"] {
@@ -144,19 +136,19 @@
 }
 
 .arc[data-state="dim"] {
-  fill: color-mix(in oklab, var(--fill) 32%, var(--sb-surface));
+  fill: color-mix(in oklab, var(--fill) 32%, var(--pui-surface));
 }
 
 .arcLabel {
-  fill: var(--sb-fg);
-  stroke: var(--sb-surface);
+  fill: var(--pui-foreground);
+  stroke: var(--pui-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
   paint-order: stroke;
   font-weight: 500;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 200ms var(--sb-ease);
+  transition: opacity var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .arcLabel[data-on="true"] {
@@ -173,55 +165,75 @@
   justify-items: center;
   gap: 2px;
   aspect-ratio: 1;
-  padding: 0 8px;
+  padding: 0 var(--pui-space-2);
   border: 0;
   border-radius: 50%;
   background: radial-gradient(circle closest-side, var(--pui-wash), transparent 96%);
-  color: var(--sb-fg);
+  color: var(--pui-foreground);
   font: inherit;
   letter-spacing: inherit;
   text-align: center;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   transition:
-    background-color 150ms var(--sb-ease),
-    transform 100ms var(--sb-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
 }
 
 .center[data-out] {
   cursor: zoom-out;
 }
 
-.center[data-out]:hover {
-  background: var(--sb-hover);
-}
-
 .center[data-out]:active {
-  transform: translate(-50%, -50%) scale(0.97);
+  scale: 0.97;
 }
 
+/* The centre steps through the type scale with the ring's size instead of scaling fluidly. */
 .centerLabel,
 .centerMeta {
   max-width: 100%;
-  font-size: max(10px, 3.53cqi);
+  font-size: var(--pui-text-2xs);
   line-height: 1.4;
 }
 
 .centerLabel {
-  color: var(--sb-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .centerMeta {
-  color: var(--sb-muted);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .centerValue {
   font-family: var(--pui-font-display);
-  font-size: max(16px, 6.4cqi);
-  font-weight: 500;
+  font-size: var(--pui-text-lg);
+  font-weight: 550;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--pui-tracking-body);
   font-variant-numeric: tabular-nums;
+}
+
+@container (inline-size >= 300px) {
+  .centerLabel,
+  .centerMeta {
+    font-size: var(--pui-text-xs);
+  }
+
+  .centerValue {
+    font-size: var(--pui-text-xl);
+    letter-spacing: var(--pui-tracking-display);
+  }
+}
+
+@container (inline-size >= 420px) {
+  .centerLabel,
+  .centerMeta {
+    font-size: var(--pui-text-sm);
+  }
+
+  .centerValue {
+    font-size: var(--pui-text-2xl);
+  }
 }
 
 .swap {
@@ -250,21 +262,20 @@
   display: grid;
   gap: 2px;
   min-width: 180px;
-  padding: 10px 12px;
+  padding: calc(2.5 * var(--pui-unit)) var(--pui-space-3);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-menu);
-  background: var(--sb-tip);
-  box-shadow:
-    0 20px 48px var(--sb-tip-shadow),
-    0 3px 10px var(--sb-tip-shadow-near);
-  color: var(--sb-fg);
-  font-size: 13px;
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-sm);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
   scale: 0.96;
   transition:
-    opacity 150ms var(--sb-ease),
-    scale 150ms var(--sb-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .tooltip[data-show] {
@@ -278,15 +289,15 @@
 
 .tipTitle,
 .tipNote {
-  color: var(--sb-muted);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .tipValue {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  font-size: 14px;
+  gap: var(--pui-space-4);
+  font-size: var(--pui-text-base);
 }
 
 .tipAmount {
@@ -310,40 +321,41 @@
 
 .row {
   display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto minmax(5ch, auto);
+  grid-template-columns: var(--pui-space-2) minmax(0, 1fr) auto minmax(5ch, auto);
   align-items: center;
-  gap: 10px;
+  gap: calc(2.5 * var(--pui-unit));
   width: 100%;
   height: var(--pui-control-height-sm);
-  padding: 0 10px;
+  padding: 0 calc(2.5 * var(--pui-unit));
   border: 0;
   border-radius: var(--pui-radius-sm);
   background: transparent;
-  color: var(--sb-secondary);
+  color: var(--pui-text-secondary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   letter-spacing: inherit;
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 150ms var(--sb-ease),
-    color 150ms var(--sb-ease),
-    opacity 150ms var(--sb-ease),
-    transform 100ms var(--sb-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
 }
 
 .row:active {
-  transform: scale(0.99);
+  scale: 0.98;
 }
 
+/* Inset, because the legend box clips what falls outside it. */
 .row:focus-visible {
-  outline: 2px solid var(--sb-ring);
-  outline-offset: -2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 .row[data-active] {
-  background: var(--sb-hover);
-  color: var(--sb-fg);
+  background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  color: var(--pui-foreground);
 }
 
 .row[data-active] .dot {
@@ -355,11 +367,11 @@
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: var(--pui-space-2);
+  height: var(--pui-space-2);
   border-radius: 50%;
   background: var(--fill);
-  transition: background-color 150ms var(--sb-ease);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--fill) 15%, transparent);
 }
 
@@ -370,12 +382,12 @@
 }
 
 .rowValue {
-  color: var(--sb-fg);
+  color: var(--pui-foreground);
   font-variant-numeric: tabular-nums;
 }
 
 .rowShare {
-  color: var(--sb-muted);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -387,15 +399,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .arc,
-  .arcLabel,
-  .tooltip,
-  .row,
-  .center,
-  .crumbButton {
-    transition-duration: 1ms;
-  }
 }

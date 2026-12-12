@@ -6,9 +6,10 @@
   background: var(--pui-surface);
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  font: 450 var(--pui-text-sm)/1.5 var(--pui-font-body);
+  font: 400 var(--pui-text-sm)/1.5 var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
   color: var(--pui-foreground);
-  box-shadow: var(--pui-shadow-control);
+  box-shadow: var(--pui-shadow-resting);
 }
 .scroller { overflow-x: auto; overscroll-behavior-inline: contain; }
 .table {
@@ -27,33 +28,42 @@
   text-align: start;
   vertical-align: middle;
 }
-.table th { height: var(--pui-control-height-md); background: var(--pui-surface-muted); color: var(--pui-text-secondary); font-weight: 550; }
+.table th { height: var(--pui-control-height-md); background: var(--pui-surface-muted); color: var(--pui-text-secondary); font-weight: 500; }
 .table th[data-sortable] { padding: 0; }
-.table [data-primary] { font-weight: 550; }
+.table [data-primary] { font-weight: 500; }
 .table [data-numeric] { text-align: end; font-variant-numeric: tabular-nums; }
 .table :is(td,th).selectCell { padding: 0; text-align: center; }
 .selectCell { width: var(--pui-control-height-lg); }
+/* A flex box centres the label on the row, whichever side the arrow takes. */
 .sortButton {
+  display: flex;
+  align-items: center;
   height: var(--pui-control-height-md);
   padding: 0 var(--pui-space-3);
   width: 100%;
   cursor: pointer;
-  text-align: inherit;
   color: inherit;
   font: inherit;
+  letter-spacing: inherit;
   border: none;
   background: transparent;
+  transition: color var(--pui-duration-fast) var(--pui-ease-standard);
 }
-.sortInner { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--pui-space-1); }
+[data-numeric] .sortButton { justify-content: flex-end; }
+.sortInner { white-space: nowrap; display: flex; align-items: center; gap: var(--pui-space-1); }
 [data-numeric] .sortInner { flex-direction: row-reverse; }
-.arrow { flex: none; color: var(--pui-text-muted); }
-.table th:is([aria-sort="ascending"], [aria-sort="descending"]) .arrow { color: var(--pui-accent); }
+.arrow { flex: none; color: var(--pui-text-muted); transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.table th:is([aria-sort="ascending"], [aria-sort="descending"]) :is(.sortButton, .arrow) { color: var(--pui-foreground); }
 .table tbody tr:last-child td { border: none; }
 .table:is([data-selectable], [data-actions]) tbody tr:not([data-skeleton]) { cursor: pointer; user-select: none; }
 .table tr[data-selected] {
   background: var(--pui-wash);
 }
-.table tr:focus-visible, .sortButton:focus-visible { outline: 2px solid var(--pui-focus-outline); outline-offset: -2px; }
+/* Inset, because the wrapper clips what falls outside it. */
+.table tr:focus-visible, .sortButton:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
+}
 .summary {
   border-top: 1px solid var(--pui-border);
   padding: var(--pui-space-2) var(--pui-space-3);
@@ -67,8 +77,12 @@
 .summary, .emptyState { color: var(--pui-text-secondary); }
 .emptyState { text-align: center; margin: 0; padding: var(--pui-space-6); }
 .wrapper[data-busy] tbody { opacity: .5; transition: opacity var(--pui-duration-standard) var(--pui-duration-exit); }
-.skeletonBar { display: block; height: .85em; max-width: 9rem; border-radius: var(--pui-radius-xs); background: var(--pui-border); }
-@media (hover:hover) { .table tr:not([data-selected], [data-skeleton]):hover td, .sortButton:hover { background: var(--pui-surface-muted); } }
+.skeletonBar { display: block; height: var(--pui-space-3); max-width: 9rem; border-radius: var(--pui-radius-xs); background: var(--pui-border); }
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr:not([data-selected], [data-skeleton]):hover { background: color-mix(in oklab, var(--pui-foreground) 3%, transparent); }
+  .sortButton:hover { color: var(--pui-foreground); }
+  .sortButton:hover .arrow { color: var(--pui-text-secondary); }
+}
 
 .table th:is([aria-sort="ascending"], [aria-sort="descending"]) .arrow {
   animation: turn var(--pui-duration-spring) var(--pui-ease-spring);

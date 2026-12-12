@@ -1,6 +1,5 @@
 .root {
   --sm-skeleton: color-mix(in oklab, var(--pui-detail) 6%, var(--pui-surface-muted));
-  --sm-pulse-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 :global(:is(.dark, [data-theme="dark"])) .root {
@@ -66,10 +65,6 @@
   background: linear-gradient(105deg, var(--sm-skeleton) 10%, color-mix(in oklab, var(--sm-skeleton) 56%, var(--pui-surface)), var(--sm-skeleton) 90%);
 }
 
-.block[data-state="content"] .placeholder {
-  will-change: width, height, opacity;
-}
-
 .placeholder[data-lines] {
   display: flex;
   flex-direction: column;
@@ -80,7 +75,7 @@
   position: relative;
   flex: 0 0 auto;
   width: 100%;
-  height: var(--line, 20px); /* size-ok: skeleton line pitch, set from lineHeight */
+  height: var(--line, 20px);
 }
 
 .line::before {
@@ -89,9 +84,9 @@
   top: 50%;
   right: 0;
   left: 0;
-  height: min(12px, calc(var(--line, 20px) - 6px)); /* size-ok: skeleton bone */
+  height: min(var(--pui-space-3), calc(var(--line, 20px) - 1.5 * var(--pui-unit)));
   translate: 0 -50%;
-  border-radius: 6px; /* size-ok: skeleton bone */
+  border-radius: var(--pui-radius-sm);
   background: var(--sm-skeleton);
 }
 
@@ -102,7 +97,7 @@
 /* A calm pulse on the skeletons while loading. */
 .block[data-state="skeleton"] .line,
 .block[data-state="skeleton"] .placeholder:not([data-lines]) {
-  animation: pulse 1.4s var(--sm-pulse-ease) infinite alternate;
+  animation: pulse 1.4s var(--pui-ease-in-out) infinite alternate;
 }
 
 @keyframes pulse {
@@ -121,4 +116,8 @@
   .block[data-state="skeleton"] .placeholder:not([data-lines]) {
     animation: none;
   }
+}
+
+:global([data-pui-motion="reduced"]) :is(.block[data-state="skeleton"] .line, .block[data-state="skeleton"] .placeholder:not([data-lines])) {
+  animation: none;
 }

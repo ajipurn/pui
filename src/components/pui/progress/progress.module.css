@@ -19,16 +19,18 @@
   background: var(--pui-border);
   overflow: hidden;
   height: var(--pui-progress-height, var(--pui-space-2));
-  box-shadow: inset 0 1px 2px #0b163c14;
+  box-shadow: inset 0 1px 1px color-mix(in oklab, var(--pui-foreground) 6%, transparent);
 }
+/* RTL mirrors the track so the fill grows from the inline start. */
+.track:dir(rtl) { scale: -1 1; }
+/* A full-width fill slides in from the start: translate composites, and the track's pill clip keeps both ends round. */
 .fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(110deg, #ffffff26, transparent 65%), var(--pui-progress-color, var(--pui-detail));
-  transition: width var(--pui-duration-considered) var(--pui-ease-spring);
-  box-shadow: inset 0 1px 0 #ffffff33;
+  background: var(--pui-glaze), var(--pui-progress-color, var(--pui-detail));
+  transition: translate var(--pui-duration-considered) var(--pui-ease-spring), background-color var(--pui-duration-standard) var(--pui-ease-standard);
 }
-.progress:not([aria-valuenow]) .fill { width: 36%; margin-inline: auto; animation: scan 1.2s ease-in-out infinite alternate; }
+.progress:not([aria-valuenow]) .fill { width: 36%; margin-inline: auto; animation: scan 1.2s var(--pui-ease-in-out) infinite alternate; }
 @keyframes scan { from { transform: translateX(-89%); } to { transform: translateX(89%); } }
 :global([data-pui-motion="reduced"]) .progress:not([aria-valuenow]) .fill { animation: none; }
 @media (prefers-reduced-motion: reduce) { .progress:not([aria-valuenow]) .fill { animation: none; } }

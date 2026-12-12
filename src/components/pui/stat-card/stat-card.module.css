@@ -1,33 +1,34 @@
 .card {
   display: grid;
-  gap: 8px;
+  gap: var(--pui-space-2);
   padding: var(--pui-space-4);
   color: var(--pui-foreground);
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
   font-variant-numeric: tabular-nums;
-  line-height: var(--pui-leading-body);
+  /* Whole-pixel rows: every text line is 20px. */
+  line-height: var(--pui-space-5);
   letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
   border: 1px solid var(--pui-border);
   box-sizing: border-box;
   background: var(--pui-panel-sheen) var(--pui-surface);
-  box-shadow: var(--pui-shadow-control);
+  box-shadow: var(--pui-shadow-resting);
   border-radius: var(--pui-radius-panel);
 }
 
 .head {
   display: flex;
   min-width: 0;
-  min-height: 20px; /* size-ok: a text row, not a control */
+  min-height: var(--pui-space-5);
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 /* A 16px slot, so a small status dot puts its label where an icon would. */
 .icon {
   display: flex;
-  min-width: 16px;
+  min-width: var(--pui-space-4);
   flex-shrink: 0;
   justify-content: center;
   color: var(--pui-text-secondary);
@@ -46,25 +47,21 @@
   display: flex;
   flex-shrink: 0;
   font-weight: 500;
-  line-height: 20px;
-  letter-spacing: normal;
   white-space: nowrap;
 }
 
 .bars {
   display: flex;
-  height: 28px; /* size-ok: chart bars */
-  align-items: flex-end;
+  height: calc(7 * var(--pui-unit));
   gap: 2px;
 }
 
+/* Each bar is full height and clipped to its value, so its rounded cap stays round at any height. */
 .bars span {
-  height: 100%;
   flex: 1;
-  border-radius: var(--pui-radius-pill);
   background: linear-gradient(var(--pui-detail), var(--pui-line));
-  transform-origin: bottom;
-  transition: transform var(--pui-duration-considered) var(--pui-ease-standard);
+  clip-path: inset(calc((1 - var(--h)) * 100%) 0 0 round var(--pui-radius-xs));
+  transition: clip-path var(--pui-duration-considered) var(--pui-ease-standard);
 }
 
 .bars span:last-child {
@@ -74,13 +71,7 @@
 .axis {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bars span {
-    transition: none;
-  }
 }

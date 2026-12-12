@@ -1,31 +1,13 @@
 .root,
 .toastLayer {
-  /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
-  --ut-fg: var(--pui-foreground);
-  --ut-surface-raised: var(--pui-surface-raised);
-  --ut-surface-muted: var(--pui-surface-muted);
-  --ut-border: var(--pui-border);
-  --ut-secondary: var(--pui-text-secondary);
-  --ut-muted: var(--pui-text-muted);
-  --ut-accent: var(--pui-detail);
-  --ut-accent-strong: var(--pui-foreground);
-  --ut-success: var(--pui-success);
-  --ut-danger: var(--pui-danger);
-  --ut-ring: color-mix(in oklab, var(--ut-accent-strong) 72%, transparent);
-  /* Light and dark floating shadows differ in shape, so each layer fades out in the other scheme. */
-  --ut-shadow-floating:
-    0 20px 48px light-dark(oklch(0 0 0 / 0.105), transparent),
-    0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent),
-    0 22px 55px light-dark(transparent, oklch(0 0 0 / 0.34));
-  --ut-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  color: var(--ut-fg);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
 }
 
+/* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
 :global(:is(.dark, [data-theme="dark"])) :is(.root, .toastLayer) {
   color-scheme: dark;
 }
@@ -54,24 +36,35 @@
 
 .rowInner {
   position: relative;
-  will-change: transform, opacity;
 }
 
 /* The faint accent glow where a row came back. */
 .flash {
   position: absolute;
   inset: 1px 0;
-  border-radius: max(2px, calc(var(--pui-radius-panel) - 8px));
-  background: color-mix(in oklab, var(--ut-accent) 11%, transparent);
+  border-radius: calc(var(--pui-radius-panel) - var(--pui-space-2));
+  background: color-mix(in oklab, var(--pui-detail) 11%, transparent);
   pointer-events: none;
-  animation: flash 1.8s var(--ut-ease) 0.12s both;
+  animation: flash 1.8s var(--pui-ease-enter) var(--pui-duration-instant) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flash {
+  .flash,
+  .spin {
     animation: none;
+  }
+
+  .flash {
     opacity: 0;
   }
+}
+
+:global([data-pui-motion="reduced"]) :is(.flash, .spin) {
+  animation: none;
+}
+
+:global([data-pui-motion="reduced"]) .flash {
+  opacity: 0;
 }
 
 @keyframes flash {
@@ -93,21 +86,46 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: max(2px, calc(var(--pui-radius-panel) - 8px));
+  gap: var(--pui-space-3);
+  padding: calc(2.5 * var(--pui-unit)) var(--pui-space-3);
+  /* Concentric with a panel that insets its rows by 8px. */
+  border-radius: calc(var(--pui-radius-panel) - var(--pui-space-2));
   cursor: default;
-  transition: background-color 0.15s var(--ut-ease);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-.item:hover,
 .item:focus-within {
-  background: var(--ut-surface-muted);
+  background: var(--pui-surface-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: var(--pui-surface-muted);
+  }
+
+  .item:hover .actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .item:hover .meta {
+    opacity: 0;
+  }
+
+  .rowAction:hover {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
+  }
+
+  .undo:hover {
+    background: color-mix(in oklab, var(--pui-detail) 12%, var(--pui-surface-raised));
+  }
 }
 
 .item:focus-visible {
-  outline: 2px solid var(--ut-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .leading {
@@ -116,10 +134,11 @@
   place-items: center;
 }
 
+/* Two 18px lines match the 36px avatar, so every row is a whole 56px. */
 .body {
   display: grid;
-  gap: 1px;
   min-width: 0;
+  line-height: calc(4.5 * var(--pui-unit));
 }
 
 .title,
@@ -134,7 +153,7 @@
 }
 
 .description {
-  color: var(--ut-secondary);
+  color: var(--pui-text-secondary);
 }
 
 /* The time and the actions share one cell, so showing the actions never reflows the row. */
@@ -150,13 +169,13 @@
 }
 
 .meta {
-  color: var(--ut-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
   white-space: nowrap;
   pointer-events: none;
-  transition: opacity 0.15s var(--ut-ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .actions {
@@ -165,20 +184,20 @@
   display: flex;
   gap: 2px;
   opacity: 0;
-  transform: translateX(6px);
+  transform: translateX(calc(1.5 * var(--pui-unit)));
   pointer-events: none;
   transition:
-    opacity 0.15s var(--ut-ease),
-    transform 0.2s var(--ut-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
-.item:is(:hover, :focus-within) .actions {
+.item:focus-within .actions {
   opacity: 1;
   transform: none;
   pointer-events: auto;
 }
 
-.item:is(:hover, :focus-within) .meta {
+.item:focus-within .meta {
   opacity: 0;
 }
 
@@ -203,29 +222,26 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--ut-secondary);
+  color: var(--pui-text-secondary);
   font: inherit;
   letter-spacing: inherit;
   cursor: pointer;
   transition:
-    background-color 0.15s var(--ut-ease),
-    color 0.15s var(--ut-ease),
-    transform 0.15s var(--ut-ease);
-}
-
-.rowAction:is(:hover, :focus-visible) {
-  background: color-mix(in oklab, var(--ut-fg) 7%, transparent);
-  color: var(--ut-fg);
-}
-
-.rowAction:active {
-  background: color-mix(in oklab, var(--ut-fg) 11%, transparent);
-  transform: scale(0.96);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
 }
 
 .rowAction:focus-visible {
-  outline: 2px solid var(--ut-ring);
-  outline-offset: 2px;
+  background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  color: var(--pui-foreground);
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
+}
+
+.rowAction:active {
+  background: color-mix(in oklab, var(--pui-foreground) 9%, transparent);
+  scale: 0.97;
 }
 
 .empty {
@@ -236,11 +252,11 @@
 
 .toastLayer {
   position: absolute;
-  inset: auto 0 12px;
+  inset: auto 0 var(--pui-space-3);
   z-index: 3;
   display: flex;
   justify-content: center;
-  padding: 0 12px;
+  padding: 0 var(--pui-space-3);
   pointer-events: none;
   container-type: inline-size;
 }
@@ -255,7 +271,6 @@
   width: min(372px, 100%);
   pointer-events: auto;
   transform-origin: 50% 100%;
-  will-change: transform, opacity;
 }
 
 .toast {
@@ -263,14 +278,14 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 12px;
-  /* Keeps its height when the Undo button leaves. */
-  min-height: calc(var(--pui-control-height-md) + 18px);
-  padding: 8px 8px 8px 12px;
-  border: 1px solid var(--ut-border);
+  gap: var(--pui-space-3);
+  /* Keeps its height when the Undo button leaves: the button, its inset and the border. */
+  min-height: calc(var(--pui-control-height-md) + 2 * var(--pui-space-2) + 2px);
+  padding: var(--pui-space-2) var(--pui-space-2) var(--pui-space-2) var(--pui-space-3);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--pui-panel-sheen) var(--ut-surface-raised);
-  box-shadow: var(--ut-shadow-floating);
+  background: var(--pui-panel-sheen) var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
   transform-origin: 50% 100%;
 }
 
@@ -279,28 +294,28 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 24px;
-  height: 24px; /* size-ok: icon */
+  width: var(--pui-space-6);
+  height: var(--pui-space-6);
 }
 
 .leadFace {
   display: grid;
   grid-area: 1 / 1;
   place-items: center;
-  width: 24px;
-  height: 24px; /* size-ok: icon */
+  width: var(--pui-space-6);
+  height: var(--pui-space-6);
 }
 
 .leadFace[data-lead="done"] {
-  color: var(--ut-success);
+  color: var(--pui-success);
 }
 
 .leadFace[data-lead="alert"] {
-  color: var(--ut-danger);
+  color: var(--pui-danger);
 }
 
 .leadFace[data-lead="spinner"] {
-  color: var(--ut-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .spin {
@@ -317,15 +332,15 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px; /* size-ok: countdown ring */
+  width: var(--pui-space-6);
+  height: var(--pui-space-6);
 }
 
 .ring {
   position: absolute;
   inset: 0;
-  width: 24px;
-  height: 24px; /* size-ok: countdown ring */
+  width: 100%;
+  height: 100%;
   overflow: visible;
   rotate: -90deg;
 }
@@ -337,17 +352,17 @@
 }
 
 .ringTrack {
-  stroke: var(--ut-border);
+  stroke: var(--pui-border);
 }
 
 .ringFill {
-  stroke: var(--ut-accent);
+  stroke: var(--pui-detail);
   stroke-linecap: round;
 }
 
 .seconds {
   position: relative;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
   line-height: 1;
@@ -383,45 +398,41 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   height: var(--pui-control-height-md);
-  padding: 0 14px 0 16px;
+  padding: 0 calc(3.5 * var(--pui-unit)) 0 var(--pui-space-4);
   border: 0;
-  border-radius: max(2px, calc(var(--pui-radius-surface) - 9px));
+  /* Concentric with the toast: its 8px inset plus the 1px border. */
+  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-2) - 1px);
   background: var(--pui-wash);
-  color: var(--ut-accent);
+  color: var(--pui-detail);
   font: inherit;
   font-weight: 500;
   letter-spacing: inherit;
   cursor: pointer;
   transition:
-    background-color 0.15s var(--ut-ease),
-    color 0.15s var(--ut-ease),
-    scale 0.15s var(--ut-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
   box-shadow: inset 0 0 0 1px var(--pui-line);
 }
 
-.undo:hover {
-  background: color-mix(in oklab, var(--ut-surface-muted), var(--ut-fg) 9%);
-}
-
 .undo:active {
-  background: color-mix(in oklab, var(--ut-surface-muted), var(--ut-fg) 14%);
+  background: color-mix(in oklab, var(--pui-detail) 16%, var(--pui-surface-raised));
   scale: 0.97;
 }
 
 .undo:focus-visible {
-  background: color-mix(in oklab, var(--ut-surface-muted), var(--ut-fg) 12%);
-  outline: 2px solid var(--ut-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .kbd {
-  color: var(--ut-muted);
+  color: var(--pui-text-muted);
   font: inherit;
   /* The command glyph falls back past Inter; the generic family draws it at the original's width. */
   font-family: var(--pui-font-body);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   font-weight: 400;
   letter-spacing: normal;
   line-height: 1.4;

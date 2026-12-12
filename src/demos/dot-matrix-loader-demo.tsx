@@ -91,7 +91,7 @@ export function DotMatrixLoaderDemo() {
   };
 
   return (
-    <div style={{ display: "grid", width: "min(521.625px, 100%)" }}>
+    <div style={{ display: "grid", width: "min(520px, 100%)" }}>
       <div className={styles.demo} data-demo="dot-matrix-loader">
         <div className={styles.bar}>
           <SegmentedControl label="Loader state" options={MODES} value={mode} onValueChange={choose} />

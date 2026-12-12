@@ -1,21 +1,12 @@
 /* The docs preview around the component: an inbox card with a refill button and a note below. */
 .demo {
-  --d-fg: var(--pui-foreground);
-  --d-surface: var(--pui-surface);
-  --d-surface-muted: var(--pui-surface-muted);
-  --d-border: var(--pui-border);
-  --d-secondary: var(--pui-text-secondary);
-  --d-muted: var(--pui-text-muted);
-  --d-ring: color-mix(in oklab, var(--pui-foreground) 72%, transparent);
-  --d-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   display: grid;
-  gap: 12px;
+  gap: var(--pui-space-3);
   max-width: 760px;
-  color: var(--d-fg);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 15px;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-md);
+  letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
 }
 
@@ -30,51 +21,55 @@
 .card {
   display: grid;
   grid-template-rows: auto 1fr;
-  min-height: 540px; /* size-ok: inbox card keeps its height as rows leave */
-  padding: 8px;
-  border: 1px solid var(--d-border);
+  /* Keeps its height as rows leave. */
+  min-height: 540px;
+  padding: var(--pui-space-2);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  background: var(--d-surface);
-  box-shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-resting);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: calc(var(--pui-control-height-sm) + 12px);
-  padding: 6px 12px 6px 14px;
+  gap: var(--pui-space-3);
+  min-height: calc(var(--pui-control-height-sm) + var(--pui-space-3));
+  /* The heading lines up with the avatars, and Refill with the row edges. */
+  padding: calc(1.5 * var(--pui-unit)) 0 calc(1.5 * var(--pui-unit)) var(--pui-space-3);
 }
 
 .heading {
   margin: 0;
-  font-size: 15px;
-  font-weight: 580;
+  font-size: var(--pui-text-md);
+  font-weight: 600;
   line-height: 1.1;
 }
 
 .reset {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(1.5 * var(--pui-unit));
   height: var(--pui-control-height-sm);
-  padding: 0 12px;
+  padding: 0 var(--pui-space-3);
   border: 0;
-  border-radius: var(--pui-radius-sm);
+  border-radius: calc(var(--pui-radius-panel) - var(--pui-space-2));
   background: transparent;
-  color: var(--d-secondary);
+  color: var(--pui-text-secondary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   letter-spacing: inherit;
   cursor: pointer;
   opacity: 0;
-  transform: translateY(2px);
+  transform: translateY(calc(.5 * var(--pui-unit)));
   pointer-events: none;
   transition:
-    opacity 0.2s var(--d-ease),
-    transform 0.2s var(--d-ease),
-    background-color 0.15s var(--d-ease);
+    opacity var(--pui-duration-standard) var(--pui-ease-enter),
+    transform var(--pui-duration-standard) var(--pui-ease-enter),
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
 }
 
 .reset[data-visible] {
@@ -83,20 +78,26 @@
   pointer-events: auto;
 }
 
-.reset:hover {
-  background: var(--d-surface-muted);
-  color: var(--d-fg);
+@media (hover: hover) and (pointer: fine) {
+  .reset:hover {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
+  }
+}
+
+.reset:active {
+  scale: 0.97;
 }
 
 .reset:focus-visible {
-  outline: 2px solid var(--d-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .avatar {
   display: block;
-  width: 36px;
-  height: 36px; /* size-ok: avatar */
+  width: calc(9 * var(--pui-unit));
+  height: calc(9 * var(--pui-unit));
   border-radius: 50%;
   object-fit: cover;
 }
@@ -104,7 +105,7 @@
 .titleLine {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
 }
 
@@ -115,14 +116,14 @@
 .subject {
   min-width: 0;
   overflow: hidden;
-  color: var(--d-secondary);
+  color: var(--pui-text-secondary);
   font-weight: 400;
   text-overflow: ellipsis;
 }
 
 @media (max-width: 480px) {
   .card {
-    min-height: 600px; /* size-ok: inbox card keeps its height as rows leave */
+    min-height: 600px;
   }
 
   .titleLine {
@@ -135,15 +136,15 @@
   display: grid;
   place-content: center;
   place-items: center;
-  gap: 8px;
-  min-height: 120px; /* size-ok: empty-state area */
-  color: var(--d-muted);
+  gap: var(--pui-space-2);
+  min-height: 120px;
+  color: var(--pui-text-muted);
 }
 
 .note {
   margin: 0;
-  color: var(--d-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   text-align: center;
 }

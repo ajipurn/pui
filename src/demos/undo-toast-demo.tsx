@@ -12,7 +12,7 @@ export function UndoToastDemo() {
   const [threads, setThreads] = useState<readonly Thread[]>(THREADS);
   const dirty = threads.length !== THREADS.length;
   return (
-    <div className={styles.demo} style={{ width: "min(521.625px, 100%)" }}>
+    <div className={styles.demo} style={{ width: "min(520px, 100%)" }}>
       <section className={styles.card} aria-labelledby="undo-toast-demo-title">
         <header className={styles.header}>
           <h3 id="undo-toast-demo-title" className={styles.heading}>

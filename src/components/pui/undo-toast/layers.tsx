@@ -21,6 +21,9 @@ export function paint(el: HTMLElement, v: Visual, keys: readonly VisualKey[], un
   if (keys.includes("scale") && Math.abs(v.scale - 1) > 1e-6) t.push(`scale(${n(v.scale)})`);
   if (keys.includes("rotate") && Math.abs(v.rotate) > 1e-4) t.push(`rotate(${n(v.rotate)}deg)`);
   if (keys.some((k) => k === "x" || k === "y" || k === "scale" || k === "rotate")) el.style.transform = t.length ? t.join(" ") : "none";
+  // Promote the layer only while it is away from rest, so idle rows hold no compositor memory.
+  const away = t.length > 0 || (keys.includes("opacity") && v.opacity < 1) || (keys.includes("blur") && v.blur > 0);
+  el.style.willChange = away ? "transform, opacity" : "";
 }
 
 export interface Layer<V> {

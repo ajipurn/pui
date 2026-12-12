@@ -28,7 +28,7 @@ export function Progress({ value = 0, max = 100, label, showValue, valueLabel, c
         </div>
       )}
       <div className={s.track} data-slot="track">
-        <div className={s.fill} data-slot="indicator" style={now === undefined ? undefined : { width: percent + "%" }} />
+        <div className={s.fill} data-slot="indicator" style={now === undefined ? undefined : { translate: percent - 100 + "%" }} />
       </div>
     </div>
   );

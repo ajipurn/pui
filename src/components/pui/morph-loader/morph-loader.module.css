@@ -9,7 +9,7 @@
   place-items: center;
   vertical-align: middle;
   color: currentColor;
-  transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 :global(:is(.dark, [data-theme="dark"])) .root {
@@ -42,11 +42,6 @@
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .root {
-    transition-duration: 100ms;
-  }
-}
 .root[data-tone][data-status="loading"] .svg {
   stroke: var(--pui-detail);
 }

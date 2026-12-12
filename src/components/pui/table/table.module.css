@@ -71,9 +71,9 @@
   flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   border-bottom: 1px solid var(--pui-border);
-  padding: 10px 12px;
+  padding: calc(2.5 * var(--pui-unit)) var(--pui-space-3);
 }
 
 .group {
@@ -81,7 +81,7 @@
   min-width: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 6px;
+  gap: var(--pui-space-2) calc(1.5 * var(--pui-unit));
 }
 
 .end {
@@ -90,8 +90,8 @@
 
 .toolbar svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-space-4);
+  height: var(--pui-space-4);
   flex-shrink: 0;
 }
 
@@ -106,7 +106,7 @@
   align-items: center;
   gap: 2px;
   border-radius: var(--pui-radius-sm);
-  padding: 0 4px 0 12px;
+  padding: 0 var(--pui-space-1) 0 var(--pui-space-3);
   background: var(--pui-wash);
   color: var(--pui-detail);
   font-weight: 500;
@@ -115,12 +115,12 @@
 }
 
 .selection[data-empty] {
-  padding-right: 12px;
+  padding-right: var(--pui-space-3);
 }
 
 .toolbar .clear svg {
-  width: 14px;
-  height: 14px;
+  width: calc(3.5 * var(--pui-unit));
+  height: calc(3.5 * var(--pui-unit));
 }
 
 /* A ghost button's hover fill is the chip's own colour, so the clear button darkens a step instead. */
@@ -137,7 +137,7 @@
 
 .result {
   flex-shrink: 0;
-  padding-left: 4px;
+  padding-left: var(--pui-space-1);
   color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -146,14 +146,14 @@
 /* How many filters or sorts are on, after the label; on an icon-only button it sits on the icon's corner. */
 .count {
   display: inline-grid;
-  min-width: 18px;
-  height: 18px;
+  min-width: calc(4.5 * var(--pui-unit));
+  height: calc(4.5 * var(--pui-unit));
   place-items: center;
   border-radius: var(--pui-radius-pill);
-  padding: 0 5px;
+  padding: 0 var(--pui-space-1);
   background: var(--pui-foreground);
   color: var(--pui-background);
-  font-size: 11px;
+  font-size: var(--pui-text-2xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -178,13 +178,13 @@
 
   .collapsible .count {
     position: absolute;
-    top: -9px;
-    right: -11px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
+    top: calc(-2.25 * var(--pui-unit));
+    right: calc(-2.75 * var(--pui-unit));
+    min-width: var(--pui-space-4);
+    height: var(--pui-space-4);
+    padding: 0 var(--pui-space-1);
     box-shadow: 0 0 0 2px var(--pui-surface);
-    font-size: 10px;
+    font-size: var(--pui-text-2xs);
   }
 }
 
@@ -213,7 +213,7 @@
 
 .table th,
 .table td {
-  padding: 0 12px;
+  padding: 0 var(--pui-space-3);
   white-space: nowrap;
 }
 
@@ -270,7 +270,7 @@
 
 /* The 18px checkbox sits centred in its cell. Its hit area grows to an sm control, which fits the md row. */
 .table .selectCell {
-  width: 44px;
+  width: calc(11 * var(--pui-unit));
   padding: 0;
   text-align: center;
 }
@@ -285,11 +285,11 @@
   width: 100%;
   height: calc(var(--head-height) - 1px);
   align-items: center;
-  gap: 6px;
+  gap: calc(1.5 * var(--pui-unit));
   margin: 0;
   border: 0;
   border-radius: 0;
-  padding: 0 12px;
+  padding: 0 var(--pui-space-3);
   background: none;
   color: inherit;
   font: inherit;
@@ -307,20 +307,20 @@
   color: var(--pui-foreground);
 }
 
+/* Inset, so the sticky header's neighbours never cover it. */
 .sortButton:focus-visible {
-  outline: var(--pui-focus-outline-width, 2px) solid
-    var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent));
-  outline-offset: -2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 .sortIcon {
-  width: 14px;
-  height: 14px;
+  width: calc(3.5 * var(--pui-unit));
+  height: calc(3.5 * var(--pui-unit));
   flex-shrink: 0;
   opacity: 0;
   transition:
     opacity var(--pui-duration-fast) var(--pui-ease-standard),
-    transform var(--pui-duration-spring) var(--pui-ease-spring);
+    rotate var(--pui-duration-spring) var(--pui-ease-spring);
 }
 
 .sortButton:focus-visible .sortIcon {
@@ -332,7 +332,7 @@
 }
 
 .sortButton[data-sorted="desc"] .sortIcon {
-  transform: rotate(180deg);
+  rotate: 180deg;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -366,8 +366,8 @@
   width: 100cqi;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 40px 16px;
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-10) var(--pui-space-4);
   color: var(--pui-text-muted);
   white-space: normal;
 }
@@ -377,19 +377,20 @@
 .inline {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
+/* The priority mark is a drawing: four signal bars. */
 .bars {
   display: flex;
-  height: 14px;
+  height: calc(3.5 * var(--pui-unit));
   align-items: flex-end;
   gap: 2px;
 }
 
 .bar {
   width: 3px;
-  border-radius: 1px;
+  border-radius: 1px; /* token-ok: signal-bar drawing */
   background: var(--pui-border-strong);
 }
 
@@ -407,18 +408,18 @@
 .urgent {
   --tone: var(--pui-text-secondary);
   display: grid;
-  width: 20px;
-  height: 20px; /* size-ok: the type tile and urgent mark, small fixed marks */
+  width: var(--pui-space-5);
+  height: var(--pui-space-5);
   flex-shrink: 0;
   place-items: center;
-  border-radius: 6px; /* size-ok: small fixed mark */
+  border-radius: var(--pui-radius-sm);
   background: color-mix(in oklab, var(--tone) 12%, var(--pui-surface));
   color: color-mix(in oklab, var(--tone) 88%, var(--pui-foreground));
 }
 
 .tile svg {
-  width: 12px;
-  height: 12px;
+  width: var(--pui-space-3);
+  height: var(--pui-space-3);
 }
 
 .tile[data-color="teal"] { --tone: var(--pui-tone-teal); }
@@ -437,15 +438,15 @@
 
 .avatar {
   display: grid;
-  width: 20px;
-  height: 20px; /* size-ok: avatar */
+  width: var(--pui-space-6);
+  height: var(--pui-space-6);
   flex-shrink: 0;
   place-items: center;
   border-radius: var(--pui-radius-pill);
   background: var(--pui-surface-muted);
   box-shadow: inset 0 0 0 1px var(--pui-border);
   color: var(--pui-text-secondary);
-  font-size: 9px;
+  font-size: var(--pui-text-2xs);
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1;
@@ -459,15 +460,15 @@
 }
 
 .menu {
-  --menu-y: -5px;
+  --menu-y: calc(-1 * var(--pui-space-1));
   min-width: 12rem;
   max-width: var(--available-width);
-  max-height: min(var(--available-height), 420px); /* size-ok: a cap on the menu's scroll height, not a control size */
+  max-height: min(var(--available-height), 420px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-menu);
-  padding: 4px;
+  padding: var(--pui-space-1);
   background: var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
   color: var(--pui-foreground);
@@ -485,7 +486,7 @@
 }
 
 .menu[data-side="top"] {
-  --menu-y: 5px;
+  --menu-y: var(--pui-space-1);
 }
 
 .menu[data-starting-style] {
@@ -501,7 +502,7 @@
 }
 
 .groupLabel {
-  padding: 8px 10px 4px;
+  padding: var(--pui-space-2) var(--pui-space-2) var(--pui-space-1);
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
   font-weight: 500;
@@ -511,17 +512,19 @@
   display: flex;
   min-height: var(--pui-control-height-sm);
   align-items: center;
-  gap: 10px;
-  border-radius: var(--pui-radius-sm);
-  padding: 0 10px;
+  gap: var(--pui-space-2);
+  /* Items sit 4px inside the menu, so their corners are the menu's less that inset. */
+  border-radius: var(--pui-radius-menu-item);
+  padding: 0 var(--pui-space-2);
   color: var(--pui-foreground);
   cursor: pointer;
   outline: none;
   user-select: none;
+  transition: background-color var(--pui-duration-press);
 }
 
 .item[data-highlighted] {
-  background: var(--pui-surface-muted);
+  background: var(--pui-wash);
 }
 
 .item[data-destructive] {
@@ -529,17 +532,17 @@
 }
 
 .item[data-destructive][data-highlighted] {
-  background: color-mix(in oklab, var(--pui-danger) 8%, var(--pui-surface));
+  background: color-mix(in oklab, var(--pui-danger) 8%, transparent);
 }
 
 .item[data-disabled] {
   cursor: default;
-  opacity: 0.45;
+  opacity: 0.5;
 }
 
 .itemIcon {
   display: inline-flex;
-  width: 17px;
+  width: var(--pui-space-4);
   flex-shrink: 0;
   color: var(--pui-text-secondary);
 }
@@ -551,8 +554,8 @@
 .itemIcon svg,
 .itemTrail {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-space-4);
+  height: var(--pui-space-4);
 }
 
 .itemIcon .itemCheck {
@@ -572,20 +575,6 @@
 
 .separator {
   height: 1px;
-  margin: 4px -4px;
+  margin: var(--pui-space-1) calc(-1 * var(--pui-space-1));
   background: var(--pui-border-subtle);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sortButton,
-  .sortIcon {
-    transition: none;
-  }
-
-  .menu,
-  .menu[data-starting-style],
-  .menu[data-ending-style] {
-    transform: none;
-    transition: opacity var(--pui-duration-instant) linear;
-  }
 }
