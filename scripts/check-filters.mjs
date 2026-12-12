@@ -328,6 +328,10 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   await metricCard("Spend").click();
   await usage.getByRole("button", { name: "30D", exact: true }).click();
   await usage.getByText("vs the previous 30 days", { exact: true }).first().waitFor();
+  // Spend never goes below zero, so neither does its axis, even with an empty previous month on it.
+  await page.waitForTimeout(400);
+  const yTicks = await usage.locator('[class*="_yLabel_"]').allInnerTexts();
+  assert.ok(yTicks.length === 5 && yTicks.every((tick) => !/[-−]/.test(tick)), "spend axis has negative ticks: " + yTicks);
   await usage.getByRole("button", { name: "Close chart" }).click();
   await usage.getByRole("button", { name: /^Spend \$[\d,.]+ up from \$0\.00 over 30 days$/ }).waitFor();
   await usage.getByRole("button", { name: /^Error rate [\d.]+% no comparison over 30 days$/ }).waitFor();

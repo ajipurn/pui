@@ -130,6 +130,7 @@ const PAD = 0.03;
 /**
  * A y domain of five evenly spaced ticks on a readable step that covers the window and its
  * comparison line with a little air. Steps the tick format would have to round are skipped.
+ * A window that never goes below zero gets no air below zero, so no tick is negative.
  */
 export function niceDomain(t: Timeline, metric: Metric, range: Range): Domain {
   const s = metric.series;
@@ -142,7 +143,7 @@ export function niceDomain(t: Timeline, metric: Metric, range: Range): Domain {
     }
   }
   const pad = (max - min) * PAD || Math.abs(max) * 0.01 || 1;
-  min -= pad;
+  min = min >= 0 ? Math.max(0, min - pad) : min - pad;
   max += pad;
   const raw = (max - min) / (TICKS - 1);
   const mag = 10 ** Math.floor(Math.log10(raw));
