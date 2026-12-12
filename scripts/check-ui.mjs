@@ -228,6 +228,7 @@ try {
   const decision = page.getByRole("alertdialog");
   await decision.waitFor();
   await page.waitForFunction(() => document.activeElement.textContent === "Cancel");
+  const medium = (await decision.getByRole("button", { name: "Cancel" }).boundingBox()).height;
   await decision.getByRole("button", { name: "Delete project" }).click();
   await press("Escape");
   assert.equal(await decision.getAttribute("aria-busy"), "true");
@@ -236,7 +237,16 @@ try {
   assert.ok(await decision.isVisible());
   await press("Escape");
   await decision.waitFor({ state: "detached" });
-  console.log("ok    mixed state, loading, form submission inside dialog, rejected confirmation");
+  // ConfirmDialog's size reaches both footer buttons: Archive's are small, Delete's keep the default medium.
+  await page.locator("#examples").getByRole("button", { name: "Archive", exact: true }).click();
+  const archive = page.getByRole("alertdialog");
+  await archive.waitFor();
+  const [cancelSmall, confirmSmall] = await Promise.all(["Cancel", "Archive"]
+    .map(async (name) => (await archive.getByRole("button", { name, exact: true }).boundingBox()).height));
+  assert.ok(cancelSmall < medium && confirmSmall === cancelSmall, `ConfirmDialog size: ${cancelSmall}, ${confirmSmall} vs ${medium}`);
+  await press("Escape");
+  await archive.waitFor({ state: "detached" });
+  console.log("ok    mixed state, loading, form submission inside dialog, rejected confirmation, confirm size");
   await checkControls({ page, go, role, checkAccessibility });
   await checkMotion({ page, go, reduced: true });
 

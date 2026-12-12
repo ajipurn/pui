@@ -38,6 +38,7 @@ An `alertdialog`. Focus starts on Cancel. Escape, Cancel and the close button di
 | `confirmLabel` | `string` | `"Confirm"` | |
 | `cancelLabel` | `string` | `"Cancel"` | |
 | `tone` | `"default" \| "danger"` | `"default"` | `danger` draws the confirm button as `Button variant="danger"`. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | The size of Cancel and Confirm, to match the footers of the app's other dialogs. |
 | `pending` | `boolean` | `false` | Work tracked outside `onConfirm`. While true the confirm button spins, Cancel is disabled and the dialog cannot be dismissed. |
 | `onConfirm` | `() => void \| PromiseLike<unknown>` | required | Return nothing and the dialog closes at once. Return a promise and it stays open and pending until the promise settles: it closes on fulfil, and on reject it stays open, no longer pending, for a retry or a cancel. |
 | `children` | `ReactNode` | – | Rendered inside the root. Put a `DialogTrigger` here to skip managing `open`. |

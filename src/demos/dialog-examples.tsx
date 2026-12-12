@@ -11,7 +11,10 @@ const form: CSSProperties = { display: "grid", gap: 14 };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** What pui adds: DialogContent's `footer` and `width`, and ConfirmDialog with a sync, an async and a failing confirm. */
+/**
+ * What pui adds: DialogContent's `footer` and `width`, and ConfirmDialog with a sync, an async and a failing confirm.
+ * Archive's confirmation has small buttons; Delete's keeps the default medium ones.
+ */
 export function Examples() {
   const [name, setName] = useState("Northwind launch");
   const [renaming, setRenaming] = useState(false);
@@ -63,6 +66,7 @@ export function Examples() {
         title={`Archive ${name}?`}
         description="It leaves the project list. You can restore it from Archived."
         confirmLabel="Archive"
+        size="sm"
         onConfirm={() => setStatus(`Archived ${name}.`)}
       />
       <ConfirmDialog

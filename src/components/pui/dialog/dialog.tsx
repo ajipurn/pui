@@ -3,7 +3,7 @@
 import { createContext, useContext, useRef, useState, type ComponentPropsWithoutRef, type ReactNode, type Ref } from "react";
 import * as Modal from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { Button, IconButton } from "../button/button";
+import { Button, IconButton, type ButtonSize } from "../button/button";
 import { useOverlayFocus } from "../lib/use-overlay-focus";
 import { useControllable } from "../lib/use-controllable";
 import { usePuiPortalProps } from "../theme/theme";
@@ -77,12 +77,14 @@ export interface ConfirmDialogProps {
   closeLabel?: string;
   pending?: boolean;
   tone?: "danger" | "default";
+  /** The size of Cancel and Confirm, to match the app's other dialog footers. */
+  size?: ButtonSize;
   onConfirm: () => void | PromiseLike<unknown>;
 }
 
 export function ConfirmDialog({
   open, defaultOpen = false, onOpenChange, children, title, description, tone, closeLabel,
-  cancelLabel = "Cancel", confirmLabel = "Confirm", pending, onConfirm,
+  cancelLabel = "Cancel", confirmLabel = "Confirm", pending, size = "md", onConfirm,
 }: ConfirmDialogProps) {
   const [visible, change] = useControllable(open, defaultOpen, onOpenChange);
   const [waiting, setWaiting] = useState(false);
@@ -125,9 +127,9 @@ export function ConfirmDialog({
         onEscapeKeyDown={(event) => { if (busy) event.preventDefault(); }}
         footer={<>
           <DialogClose asChild>
-            <Button ref={cancel} variant="secondary" disabled={busy}>{cancelLabel}</Button>
+            <Button ref={cancel} variant="secondary" size={size} disabled={busy}>{cancelLabel}</Button>
           </DialogClose>
-          <Button loading={busy} variant={tone === "danger" ? "danger" : "primary"} onClick={confirm}>{confirmLabel}</Button>
+          <Button loading={busy} variant={tone === "danger" ? "danger" : "primary"} size={size} onClick={confirm}>{confirmLabel}</Button>
         </>}
       />
     </Dialog>
