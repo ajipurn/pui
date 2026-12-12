@@ -76,11 +76,11 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
 
   await open("file-dropzone");
   const picker = preview.locator('input[type="file"]');
-  const file = (name) => ({ name, mimeType: "text/plain", buffer: Buffer.from("preview") });
-  await picker.setInputFiles([file("keep.txt"), file("skip.xyz")]);
+  const file = (name, mimeType) => ({ name, mimeType, buffer: Buffer.from("preview") });
+  await picker.setInputFiles([file("keep.pdf", "application/pdf"), file("skip.xyz", "text/plain")]);
   assert.match(await preview.getByRole("alert").innerText(), /skip.xyz/);
-  await find("button", "Remove keep.txt").click();
-  assert.equal(await preview.locator('[data-slot="files"]').count(), 0);
+  await find("button", "Remove keep.pdf").click();
+  assert.equal(await preview.getByText("keep.pdf", { exact: true }).count(), 0);
 
   await open("tooltip");
   const star = find("button", "Favorite");

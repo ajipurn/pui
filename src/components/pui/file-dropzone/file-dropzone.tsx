@@ -3,8 +3,11 @@
 import { motion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import { useReducedMotion } from "../lib/use-reduced-motion";
-import { forwardRef, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Check, FileText, RotateCcw, Upload, X } from "lucide-react";
+import { forwardRef, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  ArrowUp, CircleAlert, CircleCheck, File as FileIcon, FileArchive, FileImage, FilePlay, FileText, RotateCw, X,
+  type LucideIcon,
+} from "lucide-react";
 import { Button, IconButton, type ButtonProps } from "../button/button";
 import { Progress } from "../progress/progress";
 import "../lib/pui-foundation.css";
@@ -64,6 +67,20 @@ export type FileButtonProps = Omit<ButtonProps, "type"> & {
   onFiles: (files: File[]) => void;
 };
 
+type FileInputProps = Pick<FileButtonProps, "accept" | "multiple" | "onFiles"> & {
+  picker: RefObject<HTMLInputElement | null>;
+  disabled?: boolean;
+};
+function FileInput({ picker, onFiles, ...input }: FileInputProps) {
+  return (
+    <input {...input} hidden type="file" ref={picker} onChange={(event) => {
+      const selected = Array.from(event.currentTarget.files ?? []);
+      event.currentTarget.value = "";
+      if (selected.length) onFiles(selected);
+    }} />
+  );
+}
+
 export const FileButton = forwardRef<HTMLButtonElement, FileButtonProps>(function FileButton(
   { accept, multiple, onFiles, onClick, ...button }, ref,
 ) {
@@ -74,12 +91,8 @@ export const FileButton = forwardRef<HTMLButtonElement, FileButtonProps>(functio
         onClick?.(event);
         if (!event.defaultPrevented) picker.current?.click();
       }} />
-      <input hidden type="file" ref={picker} accept={accept} multiple={multiple}
-        disabled={button.disabled || button.loading} onChange={(event) => {
-          const selected = Array.from(event.currentTarget.files ?? []);
-          event.currentTarget.value = "";
-          if (selected.length) onFiles(selected);
-        }} />
+      <FileInput picker={picker} accept={accept} multiple={multiple} onFiles={onFiles}
+        disabled={button.disabled || button.loading} />
     </>
   );
 });
@@ -102,8 +115,17 @@ function matches(file: File, accept?: string) {
   });
 }
 
+const typeIcons: [RegExp, LucideIcon][] = [
+  [/\.(png|jpe?g|gif|webp|svg|avif|heic)$/i, FileImage],
+  [/\.(mov|mp4|m4v|webm|mkv|avi)$/i, FilePlay],
+  [/\.(zip|rar|7z|gz|tgz|tar)$/i, FileArchive],
+  [/\.(pdf|txt|md|rtf|docx?|csv)$/i, FileText],
+];
+
+/** A photo shows itself; every other file, and a photo that cannot load, shows the glyph for its type. */
 function Thumbnail({ item }: { item: FileDropzoneItem }) {
   const [url, setUrl] = useState<string>();
+  const [broken, setBroken] = useState(false);
   useEffect(() => {
     if (item.preview || !item.file?.type.startsWith("image/") || !URL.createObjectURL) return;
     const local = URL.createObjectURL(item.file);
@@ -111,7 +133,27 @@ function Thumbnail({ item }: { item: FileDropzoneItem }) {
     return () => URL.revokeObjectURL(local);
   }, [item.file, item.preview]);
   const src = item.preview || url;
-  return src ? <img className={s.preview} alt="" src={src} /> : <FileText size="1.2em" aria-hidden />;
+  if (src && !broken) return <span className={s.thumb}><img alt="" src={src} onError={() => setBroken(true)} /></span>;
+  const Icon = typeIcons.find(([pattern]) => pattern.test(item.name))?.[1] ?? FileIcon;
+  return <span className={s.fileIcon}><Icon size={20} strokeWidth={1.75} aria-hidden /></span>;
+}
+
+function State({ item }: { item: FileDropzoneItem }) {
+  if (item.status === "uploading") {
+    return <span className={s.state}>Uploading {Math.round(item.progress ?? 0)}%</span>;
+  }
+  if (item.status === "uploaded") {
+    return <span className={s.state} data-state="uploaded"><CircleCheck size={14} strokeWidth={2.25} aria-hidden />Uploaded</span>;
+  }
+  if (item.status === "failed") {
+    return (
+      <span className={s.state} data-state="failed">
+        <CircleAlert size={14} strokeWidth={2.25} aria-hidden />
+        <span className={s.reason}><span className={s.srOnly}>Failed: </span>{item.error || "Upload failed"}</span>
+      </span>
+    );
+  }
+  return null;
 }
 
 export function FileDropzone({
@@ -124,6 +166,8 @@ export function FileDropzone({
   const [rows, setRows] = useState(defaultItems);
   const jobs = useRef(new Map<string, AbortController>());
   const zone = useRef<HTMLDivElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -150,7 +194,9 @@ export function FileDropzone({
       await onUpload(item, { signal: job.signal, onProgress: (progress) => patch({ progress }) });
       patch({ status: "uploaded", progress: 100 });
     } catch (failure) {
-      patch({ status: "failed", error: failure instanceof Error ? failure.message : "Upload failed" });
+      const reason = failure instanceof Error ? failure.message : "Upload failed";
+      patch({ status: "failed", error: reason });
+      if (!job.signal.aborted) setNotice(item.name + " failed: " + reason);
     } finally {
       jobs.current.delete(item.id);
     }
@@ -197,45 +243,58 @@ export function FileDropzone({
   });
 
   const reduced = useReducedMotion();
+  const inside = listPlacement === "inside";
   const list = rows.length > 0 && !onFiles && (
     <ul className={s.files} data-slot="files">
       {rows.map((row, index) => (
         <motion.li layout={reduced ? false : "position"} layoutDependency={index}
           transition={motionTokens.spring.morph} key={row.id} className={s.file} data-state={row.status}>
           <Thumbnail item={row} />
-          <div className={s.info}>
-            <span>{row.name}</span>
-            {row.error ? <span className={s.error} role="alert">{row.error}</span> :
-              <span className={s.detail}>{formatFileSize(row.size)}{row.status === "uploaded" && " · Uploaded"}</span>}
-            {row.status === "uploading" && <Progress aria-label={"Uploading " + row.name} value={row.progress ?? null} />}
-          </div>
-          {row.status === "uploaded" && <Check aria-hidden size="1.1em" />}
-          {row.status === "failed" && row.retryable !== false && onUpload && (
-            <IconButton variant="ghost" size="sm" aria-label={"Retry " + row.name} onClick={() => upload(row)}>
-              <RotateCcw size="1em" aria-hidden />
+          <span className={s.copy}>
+            <span className={s.name}>{row.name}</span>
+            <span className={s.meta}>
+              <span>{formatFileSize(row.size)}</span>
+              {row.status && <><span className={s.dot} aria-hidden>·</span><State key={row.status} item={row} /></>}
+            </span>
+            {row.status === "uploading" && (
+              <Progress className={s.bar} aria-label={"Uploading " + row.name} value={row.progress ?? null} />
+            )}
+          </span>
+          <span className={s.actions}>
+            {row.status === "failed" && row.retryable !== false && onUpload && (
+              <Button variant="secondary" size="sm" className={s.retry} aria-label={"Retry " + row.name}
+                onClick={() => upload(row)}>
+                <RotateCw size={14} strokeWidth={2} aria-hidden /><span className={s.retryLabel}>Retry</span>
+              </Button>
+            )}
+            <IconButton variant="ghost" size="sm" className={s.remove} aria-label={"Remove " + row.name} onClick={() => {
+              jobs.current.get(row.id)?.abort();
+              change(rows.filter((other) => other.id !== row.id));
+              setError("");
+              setNotice("Removed " + row.name);
+            }}>
+              <X size={16} strokeWidth={1.75} aria-hidden />
             </IconButton>
-          )}
-          <IconButton variant="ghost" size="sm" aria-label={"Remove " + row.name} onClick={() => {
-            jobs.current.get(row.id)?.abort();
-            change(rows.filter((other) => other.id !== row.id));
-            setError("");
-            setNotice("Removed " + row.name);
-          }}>
-            <X size="1.1em" aria-hidden />
-          </IconButton>
+          </span>
         </motion.li>
       ))}
     </ul>
   );
   const help = note ?? (accept && "Accepted: " + accept);
+  const compact = rows.length >= compactAt && !onFiles;
   return (
     <div ref={zone} role="group" aria-label={label} data-slot="dropzone" data-region={region || undefined}
-      className={[s.zone, className].filter(Boolean).join(" ")} data-dragging={dragging || undefined}
+      className={[s.root, className].filter(Boolean).join(" ")} data-dragging={dragging || undefined}
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
         event.dataTransfer.dropEffect = "copy";
         setDragging(true);
+        const box = surface.current?.getBoundingClientRect();
+        if (box) {
+          surface.current?.style.setProperty("--_px", event.clientX - box.left + "px");
+          surface.current?.style.setProperty("--_py", event.clientY - box.top + "px");
+        }
       }}
       onDragLeave={(event) => {
         if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDragging(false);
@@ -247,20 +306,33 @@ export function FileDropzone({
         add(Array.from(event.dataTransfer.files));
       }}>
       {region ? children : (
-        <div className={s.target}>
-          <FileButton variant="ghost" accept={accept} multiple={multiple} onFiles={add}
-            className={s.pick} data-compact={rows.length >= compactAt && !dragging || undefined}>
-            <Upload size="1.3em" aria-hidden />
-            <span>{dragging ? dropLabel ?? (multiple ? "Drop to add files" : "Drop to add the file") : label}</span>
-            <span className={s.detail}>{description}</span>
-            {help && <span className={s.detail}>{help}</span>}
-          </FileButton>
-          {listPlacement === "inside" && list}
+        <div ref={surface} className={s.zone} data-compact={compact || undefined} data-inside={inside || undefined}>
+          <span className={s.wash} aria-hidden />
+          <svg className={s.edge} aria-hidden><rect width="100%" height="100%" /></svg>
+          <span className={s.glow} aria-hidden />
+          <button type="button" className={s.trigger} onClick={() => picker.current?.click()}>
+            <span className={s.fold} data-open={!compact || dragging || undefined}>
+              <span>
+                <span className={s.sheets} aria-hidden>
+                  <span className={s.sheet} data-sheet="back" />
+                  <span className={s.sheet} data-sheet="side" />
+                  <span className={s.sheet} data-sheet="front"><ArrowUp size={14} strokeWidth={2} /></span>
+                </span>
+              </span>
+            </span>
+            <strong className={s.label}>
+              {dragging ? dropLabel ?? (multiple ? "Drop to add files" : "Drop to add the file") : label}
+            </strong>
+            <span className={s.hint}>{description}</span>
+            {help && <span className={s.fold} data-open={!compact || undefined}><small className={s.note}>{help}</small></span>}
+          </button>
+          <FileInput picker={picker} accept={accept} multiple={multiple} onFiles={add} />
+          {inside && list}
         </div>
       )}
-      {error && <div className={s.error} role="alert">{error}</div>}
-      {listPlacement === "below" && list}
-      <span className={s.status} role="status">{notice}</span>
+      {error && <div className={s.error} role="alert"><CircleAlert size={14} strokeWidth={2} aria-hidden />{error}</div>}
+      {!inside && list}
+      <span className={s.srOnly} role="status">{notice}</span>
     </div>
   );
 }
