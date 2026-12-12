@@ -225,16 +225,21 @@
   white-space: nowrap;
 }
 
+/* Without effort the three facts share one row at every width. */
+.facts[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 @container (max-width: 400px) {
-  .facts {
+  .facts[data-count="4"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .fact:nth-child(n + 3) {
+  .facts[data-count="4"] .fact:nth-child(n + 3) {
     border-top: 1px solid var(--pui-border-subtle);
   }
 
-  .fact:nth-child(odd) {
+  .facts[data-count="4"] .fact:nth-child(odd) {
     border-left: 0;
   }
 }

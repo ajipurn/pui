@@ -1,6 +1,6 @@
 # model-picker
 
-A pill that opens a menu of AI models. Featured models come first, an Effort submenu sets how long the selected model thinks, and More models lists the rest by provider. Under the pill, a summary shows the selected model's description, context window, prices and effort. The menu is pui's DropdownMenu, so it looks, highlights and moves like pui's other menus, and the submenus open beside it on every screen width. Arrow keys move between rows, Right arrow or Enter opens a submenu and Left arrow closes it, a typed letter jumps to the next row whose name starts with it, and Escape closes the menu and puts focus back on the pill. The app passes its models and providers and can hold the selected model, the effort and the open state.
+A pill that opens a menu of AI models. Featured models come first, an Effort submenu sets how long the selected model thinks, and More models lists the rest by provider. Under the pill, a summary shows the selected model's description, context window, prices and effort. The menu is pui's DropdownMenu, so it looks, highlights and moves like pui's other menus, and the submenus open beside it on every screen width. Arrow keys move between rows, Right arrow or Enter opens a submenu and Left arrow closes it, a typed letter jumps to the next row whose name starts with it, and Escape closes the menu and puts focus back on the pill. The app passes its models and providers and can hold the selected model, the effort and the open state. With `searchable`, a field at the top of the menu finds any model by name, id or provider, and with `allowCustom` it also offers a typed id the list doesn't have.
 
 ## Props
 
@@ -20,6 +20,8 @@ A pill that opens a menu of AI models. Featured models come first, an Effort sub
 | `onOpenChange` | `(open: boolean) => void` | – | |
 | `showSummary` | `boolean` | `true` | The description, facts and note under the pill. |
 | `note` | `ReactNode` | `"Prices per million tokens"` | The line under the facts. Pass `null` to hide it. |
+| `searchable` | `boolean` | `false` | A search field at the top of the menu. While it has text, the menu lists every model whose name, id or provider name contains it. Enter picks the first match. |
+| `allowCustom` | `boolean` | `false` | With `searchable`, a `Use "…"` row picks a typed id the list doesn't have. `onValueChange` receives that id and a model named after it, with no provider, prices or context. The picker keeps it listed and checked after the featured models, and a controlled `value` can hold it. |
 | `className` | `string` | – | Added to the root. |
 
 ## Types
@@ -46,18 +48,18 @@ interface PickerModel {
   id: string; // what onValueChange reports
   name: string;
   provider: string; // a provider id
-  blurb: string; // the short line under the name in the menu
-  description: string; // the sentence in the summary
-  context: number; // context window, in tokens
-  price: { input: number; output: number }; // USD per million tokens
+  blurb?: string; // the short line under the name in the menu
+  description?: string; // the sentence in the summary
+  context?: number; // context window, in tokens; without it the summary says "Unknown"
+  price?: { input?: number; output?: number }; // USD per million tokens; a missing price shows as "Unpriced", never $0.00
   tag?: string; // a badge beside the name under More models, such as "Fast"
-  effort?: { levels: Effort[]; default: Effort }; // without it the model has no Effort row and the summary says "Fixed"
+  effort?: { levels: Effort[]; default: Effort }; // without it the model has no Effort row and the summary says "Fixed"; when no model has effort, the summary has no Effort fact
   mark?: PickerMark; // the model's own mark, else the provider's
   color?: string; // the tint of the model's own mark
 }
 ```
 
-A mark draws in `currentColor`, so `color` tints it. Marks that carry their own colours ignore it.
+A mark draws in `currentColor`, so `color` tints it. Marks that carry their own colours ignore it. A model with no mark of its own and no provider mark, such as a typed id, shows a plain box.
 
 ## Usage
 

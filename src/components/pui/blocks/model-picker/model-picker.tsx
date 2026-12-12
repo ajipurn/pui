@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";
 import { Spring, Ticker } from "../../lib/spring";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
-import { CheckIcon, ChevronDown, GaugeIcon, LayersIcon } from "./icons";
+import { BoxIcon, CheckIcon, ChevronDown, GaugeIcon, LayersIcon, PlusIcon } from "./icons";
 import { SNAPPY } from "./motion";
 import { EFFORTS, EFFORT_INFO, type Effort, type PickerModel, type PickerProvider } from "./model";
 import { Swap } from "./swap";
@@ -35,6 +35,10 @@ export interface ModelPickerProps {
   showSummary?: boolean;
   /** The line under the summary's facts. */
   note?: ReactNode;
+  /** A search field at the top of the menu that finds any model by name, id or provider. */
+  searchable?: boolean;
+  /** With `searchable`, a typed id the list doesn't have can be picked as a model of its own. */
+  allowCustom?: boolean;
   className?: string;
 }
 
@@ -42,7 +46,9 @@ const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).j
 const effortWord = (e: Effort) => EFFORT_INFO[e].label.toLowerCase();
 const trim = (n: number) => String(Math.round(n * 10) / 10);
 const formatTokens = (n: number) => (n >= 1_000_000 ? `${trim(n / 1_000_000)}M tokens` : `${trim(n / 1000)}K tokens`);
-const formatPrice = (n: number) => `$${n.toFixed(2)}`;
+const formatPrice = (n?: number) => (n === undefined ? "Unpriced" : `$${n.toFixed(2)}`);
+/** A model id the list doesn't have, picked from the search field. */
+const customModel = (id: string): PickerModel => ({ id, name: id, provider: "", blurb: "Custom model" });
 
 /** A level the model does not accept moves to the nearest one it does (the lighter one on a tie). */
 function snapEffort(effort: Effort, levels: Effort[]): Effort {
@@ -66,6 +72,8 @@ export function ModelPicker({
   onOpenChange,
   showSummary = true,
   note = "Prices per million tokens",
+  searchable = false,
+  allowCustom = false,
   className,
 }: ModelPickerProps) {
   const reduced = useReducedMotion();
@@ -84,7 +92,10 @@ export function ModelPicker({
   }, [providers, models, featured]);
 
   const [valueState, setValueState] = useState(() => defaultValue ?? featured[0]?.id ?? models[0].id);
-  const model = byId.get(valueProp ?? valueState) ?? models[0];
+  const selected = valueProp ?? valueState;
+  const model = byId.get(selected) ?? (allowCustom && selected ? customModel(selected) : models[0]);
+  const custom = !byId.has(model.id);
+  const [query, setQuery] = useState("");
   const [effortState, setEffortState] = useState<Effort>(() => defaultEffort ?? model.effort?.default ?? "medium");
   const effortValue = effortProp ?? effortState;
   const effort = model.effort ? snapEffort(effortValue, model.effort.levels) : undefined;
@@ -107,7 +118,7 @@ export function ModelPicker({
 
   // The menu calls these once it has closed and the pill has focus again, and only for a new choice.
   const pickModel = (id: string) => {
-    const next = byId.get(id);
+    const next = byId.get(id) ?? (allowCustom && id ? customModel(id) : undefined);
     if (!next || next.id === model.id) return;
     if (valueProp === undefined) setValueState(next.id);
     onValueChange?.(next.id, next);
@@ -162,21 +173,23 @@ export function ModelPicker({
     };
   }, []);
 
-  // A model without its own mark wears its provider's, in the provider's colour.
+  // A model without its own mark wears its provider's, in the provider's colour; one without either, a plain box.
   const markOf = (m: PickerModel, className: string) => {
     const p = providerOf.get(m.provider);
     const Mark = m.mark ?? p?.mark;
     const color = m.color ?? (m.mark ? undefined : p?.color);
-    return Mark ? <Mark className={className} style={color ? { color } : undefined} /> : null;
+    return Mark ? <Mark className={className} style={color ? { color } : undefined} /> : <BoxIcon className={className} />;
   };
 
-  const moreValue = featured.some((m) => m.id === model.id) ? undefined : model.name;
+  const moreValue = custom || featured.some((m) => m.id === model.id) ? undefined : model.name;
+  // A custom model stays listed, checked, after the featured ones.
   const items: DropdownEntry[] = [
     {
       type: "radio",
       value: model.id,
       onValueChange: pickModel,
-      options: featured.map((m) => ({ value: m.id, label: m.name, description: m.blurb, icon: markOf(m, styles.menuMark) })),
+      options: [...featured, ...(custom ? [model] : [])]
+        .map((m) => ({ value: m.id, label: m.name, description: m.blurb, icon: markOf(m, styles.menuMark) })),
     },
   ];
   if (model.effort && effort) {
@@ -219,6 +232,28 @@ export function ModelPicker({
   // A line between the featured models and the rows after them.
   if (featured.length && items[1]) items[1].separatorBefore = true;
 
+  // While the field has text, the menu lists every match instead, then the typed id when the list doesn't have it.
+  const typed = query.trim();
+  const needle = typed.toLowerCase();
+  const matches = needle ? models.filter((m) =>
+    [m.name, m.id, providerOf.get(m.provider)?.name ?? ""].some((text) => text.toLowerCase().includes(needle))) : [];
+  const results: DropdownEntry[] = [];
+  if (matches.length) {
+    results.push({
+      type: "radio",
+      value: model.id,
+      onValueChange: pickModel,
+      options: matches.map((m) => ({
+        value: m.id, label: m.name, description: providerOf.get(m.provider)?.name, icon: markOf(m, styles.compactMark), accessory: m.tag,
+      })),
+    });
+  }
+  if (allowCustom && typed && !byId.has(typed)) {
+    results.push({ label: `Use "${typed}"`, description: "A model id the list doesn't have", icon: <PlusIcon className={styles.menuIcon} />,
+      onSelect: () => pickModel(typed), separatorBefore: true });
+  }
+  if (!results.length) results.push({ type: "label", label: "No models match" });
+
   const label = `Model: ${model.name}${effort ? `, ${effortWord(effort)} effort` : ""}. Change model`;
   const key = `${model.id}|${effort ?? ""}`;
   const pillText = (
@@ -229,22 +264,28 @@ export function ModelPicker({
     </>
   );
   const facts: [string, string][] = [
-    ["Context", formatTokens(model.context)],
-    ["Input", formatPrice(model.price.input)],
-    ["Output", formatPrice(model.price.output)],
-    ["Effort", effort ? EFFORT_INFO[effort].label : "Fixed"],
+    ["Context", model.context === undefined ? "Unknown" : formatTokens(model.context)],
+    ["Input", formatPrice(model.price?.input)],
+    ["Output", formatPrice(model.price?.output)],
   ];
+  // Effort only means something next to models that have it.
+  if (models.some((m) => m.effort)) facts.push(["Effort", effort ? EFFORT_INFO[effort].label : "Fixed"]);
 
   return (
     <div className={cx(styles.root, className)}>
       <div className={styles.stage}>
         <DropdownMenu
-          items={items}
+          items={needle ? results : items}
+          search={searchable ? { label: "Search models", placeholder: allowCustom ? "Search or type a model id" : "Search models",
+            value: query, onValueChange: setQuery } : undefined}
           side="bottom"
           align="center"
           open={open}
           defaultOpen={defaultOpen}
-          onOpenChange={onOpenChange}
+          onOpenChange={(next) => {
+            if (!next) setQuery("");
+            onOpenChange?.(next);
+          }}
           trigger={
             <button type="button" className={styles.trigger} aria-label={label}>
               <span className={styles.triggerMark} aria-hidden="true">
@@ -272,7 +313,7 @@ export function ModelPicker({
                 {model.description}
               </Swap>
             </div>
-            <dl className={styles.facts}>
+            <dl className={styles.facts} data-count={facts.length}>
               {facts.map(([name, value]) => (
                 <div key={name} className={styles.fact}>
                   <dt>{name}</dt>

@@ -38,13 +38,13 @@ export interface PickerModel {
   /** A provider id from `providers`. */
   provider: string;
   /** The short menu line under the name. */
-  blurb: string;
-  /** The longer sentence in the review. */
-  description: string;
-  /** Context window, in tokens. */
-  context: number;
-  /** USD per 1M tokens. */
-  price: { input: number; output: number };
+  blurb?: string;
+  /** The longer sentence in the summary. */
+  description?: string;
+  /** Context window, in tokens. Without it the summary says "Unknown". */
+  context?: number;
+  /** USD per 1M tokens. A missing price shows as "Unpriced", never as $0.00. */
+  price?: { input?: number; output?: number };
   /** A short badge beside the name under More models, such as "Fast". */
   tag?: string;
   /** The effort levels the model accepts and the one it starts on. Without it the model has no Effort row. */

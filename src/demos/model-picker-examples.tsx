@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { ModelPicker, type Effort, type MarkProps, type PickerModel, type PickerProvider } from "@/components/pui/blocks/model-picker/model-picker";
 
 const root: CSSProperties = { display: "grid", gap: 8, width: "min(520px, 100%)" };
+const stack: CSSProperties = { display: "grid", gap: 48, width: "min(520px, 100%)" };
 const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 13, textAlign: "center" };
 
 /** A lettered disc, for in-house models that have no logo. */
@@ -55,8 +56,44 @@ const models: PickerModel[] = [
   },
 ];
 
+const catalogProviders: PickerProvider[] = [
+  { id: "inhouse", name: "Northwind Labs", mark: letter("N"), color: "#2E9C84" },
+  { id: "selfhosted", name: "Self-hosted", mark: letter("S"), color: "#C2410C" },
+];
+
+/** A provider catalog as an app reads it: no effort anywhere, and self-hosted models without a price or a known context. */
+const catalog: PickerModel[] = [
+  { id: "nw-draft-2", name: "Northwind Draft 2", provider: "inhouse", blurb: "Support replies", context: 128_000, price: { input: 0.25, output: 1 } },
+  { id: "nw-draft-2-mini", name: "Northwind Draft 2 Mini", provider: "inhouse", blurb: "Short answers", context: 64_000, price: { input: 0.08, output: 0.3 } },
+  { id: "nw-research-1", name: "Northwind Research 1", provider: "inhouse", context: 1_000_000, price: { input: 3, output: 15 } },
+  { id: "nw-embed-3", name: "Northwind Embed 3", provider: "inhouse", context: 8_000, price: { input: 0.02 } },
+  { id: "llama-local-8b", name: "Llama 8B (local)", provider: "selfhosted", description: "Runs on the team's own GPU box. No price per token." },
+  { id: "qwen-local-32b", name: "Qwen 32B (local)", provider: "selfhosted", context: 32_000 },
+  { id: "mistral-local-7b", name: "Mistral 7B (local)", provider: "selfhosted" },
+];
+
+function CatalogPicker() {
+  const [value, setValue] = useState("nw-draft-2");
+  return (
+    <div style={root}>
+      <ModelPicker
+        models={catalog}
+        providers={catalogProviders}
+        featured={["nw-draft-2", "nw-research-1", "llama-local-8b"]}
+        value={value}
+        onValueChange={setValue}
+        searchable
+        allowCustom
+      />
+      <p style={caption} data-testid="mp-catalog-state">
+        The app holds {value}
+      </p>
+    </div>
+  );
+}
+
 /** An in-house lineup with no effort on most models, a very long model name, and the model and effort held by the app. */
-export function Examples() {
+function InHousePicker() {
   const [value, setValue] = useState("nw-research-extended-context-preview-2026-11");
   const [effort, setEffort] = useState<Effort>("high");
   const picked = models.find((m) => m.id === value);
@@ -75,6 +112,16 @@ export function Examples() {
       <p style={caption} data-testid="mp-app-state">
         The app holds {picked?.id}, effort {picked?.effort ? effort : "fixed"}
       </p>
+    </div>
+  );
+}
+
+/** An in-house lineup held by the app, then a searchable catalog that takes typed model ids. */
+export function Examples() {
+  return (
+    <div style={stack}>
+      <InHousePicker />
+      <CatalogPicker />
     </div>
   );
 }

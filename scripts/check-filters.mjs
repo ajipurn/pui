@@ -267,6 +267,38 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   await page.setViewportSize({ width: 1366, height: 940 });
   console.log("ok    pagination steps, range, page field, gaps, rows per page, marker and phone layout");
 
+  // A searchable catalog: the field takes focus and typing, Enter picks a match or a typed id, Escape clears first.
+  await open("model-picker");
+  const catalog = page.locator("#examples");
+  const pill = () => catalog.getByRole("button", { name: /^Model: .*Change model$/ }).last();
+  const menu = page.locator('[data-slot="menu"]');
+  // The facts swap their values, so wait until the outgoing ones have left.
+  const facts = (expected) => page.waitForFunction((expected) => [...document.querySelector('[data-testid="mp-catalog-state"]')
+    .parentElement.querySelectorAll("dd")].map((dd) => dd.innerText).join("|") === expected.join("|"), expected);
+  const openSearch = async () => {
+    await pill().click();
+    await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search models");
+  };
+  await facts(["128K tokens", "$0.25", "$1.00"]);
+  await openSearch();
+  await page.keyboard.type("local");
+  assert.equal(await menu.locator('[data-slot="menu-item"]').count(), 4);
+  await checkAccessibility('[data-slot="menu"]');
+  await page.keyboard.press("Enter");
+  await page.getByText("The app holds llama-local-8b", { exact: true }).waitFor();
+  await facts(["Unknown", "Unpriced", "Unpriced"]);
+  await openSearch();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.type("qw");
+  assert.equal(await menu.getByRole("textbox", { name: "Search models" }).inputValue(), "qw");
+  await page.keyboard.press("Escape");
+  assert.equal(await menu.getByRole("textbox", { name: "Search models" }).inputValue(), "");
+  await page.keyboard.type("acme/coder-v2");
+  await page.keyboard.press("Enter");
+  await page.getByText("The app holds acme/coder-v2", { exact: true }).waitFor();
+  assert.equal(await pill().getAttribute("aria-label"), "Model: acme/coder-v2. Change model");
+  console.log("ok    model picker search, typed ids, unpriced and unknown facts");
+
   await open("sortable-data-table");
   const table = find("table", "Storage by folder");
   await table.getByRole("button", { name: "Files" }).click();
