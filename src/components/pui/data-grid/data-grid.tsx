@@ -1,3 +1,8 @@
+import { command, focusGroup } from "../lib/keyboard";
+import { useOptionWindow } from "../lib/use-option-window";
+import { useDrag } from "../lib/use-drag";
+import { createEditHistory } from "../lib/edit-history";
+import { inputHints, isComposing } from "@ui-sdk/core";
 import {
   memo,
   useCallback,
@@ -211,7 +216,6 @@ const letters = (c: number) => {
   return s;
 };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "export";
-const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 const AGG_WORD: Record<DataGridAggregate, string> = { sum: "Sum", average: "Avg", min: "Min", max: "Max", count: "Count", none: "" };
 
 function aggregateOf(col: DataGridColumn): DataGridAggregate {
@@ -490,6 +494,45 @@ const GridRow = memo(function GridRow(p: RowProps) {
     </div>
   );
 });
+
+function EditorOptions({ id, label, options, active, onHighlight, onSelect }: {
+  id: string;
+  label: string;
+  options: string[];
+  active: number;
+  onHighlight: (index: number) => void;
+  onSelect: (value: string) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const { listStyle, mapOptions } = useOptionWindow(scroller, options.length, active);
+  return (
+    <div ref={scroller} id={id} role="listbox" aria-label={label} className={styles.options}>
+      <div style={listStyle}>
+        {mapOptions(options, (option, index, style) => (
+          <div
+            key={option}
+            id={`${id}-${index}`}
+            role="option"
+            aria-selected={index === active}
+            aria-posinset={index + 1}
+            aria-setsize={options.length}
+            className={styles.option}
+            style={style}
+            data-active={index === active || undefined}
+            onPointerDown={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onSelect(option);
+            }}
+            onPointerMove={() => index !== active && onHighlight(index)}
+          >
+            {option}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /* ---------- Grid ---------- */
 
@@ -847,25 +890,25 @@ export function DataGrid(props: DataGridProps) {
   };
 
   /* Row writes, undo and redo */
-  // Undo history lives in a ref so a write and its history entry happen together, outside any state updater.
-  const history = useRef<{ past: Step[]; future: Step[] }>({ past: [], future: [] });
+  const [history] = useState(() => createEditHistory<Step | null>(null, { limit: UNDO_LIMIT }));
   const [, setHistoryTick] = useState(0);
   const commitRows = useCallback(
     (next: DataGridRow[], cells: { id: string; key: string }[], labelText: string, flash: boolean) => {
       const before = rowsRef.current;
       rowsRef.current = next;
       setRowsState(next);
-      history.current = { past: [...history.current.past, { before, after: next, cells, label: labelText }].slice(-UNDO_LIMIT), future: [] };
+      history.record({ before, after: next, cells, label: labelText });
       setHistoryTick((t) => t + 1);
       if (flash) flashQueue.current.push(...cells);
     },
-    [setRowsState],
+    [history, setRowsState],
   );
 
   const doUndo = useCallback(
     (redo: boolean) => {
-      const h = history.current;
-      const step = (redo ? h.future : h.past).at(-1);
+      const previous = history.current;
+      const destination = redo ? history.redo() : history.undo();
+      const step = destination === undefined ? null : redo ? destination : previous;
       if (!step) {
         announce(redo ? "Nothing to redo" : "Nothing to undo", true);
         return;
@@ -873,12 +916,11 @@ export function DataGrid(props: DataGridProps) {
       const next = redo ? step.after : step.before;
       rowsRef.current = next;
       setRowsState(next);
-      history.current = redo ? { past: [...h.past, step], future: h.future.slice(0, -1) } : { past: h.past.slice(0, -1), future: [...h.future, step] };
       setHistoryTick((t) => t + 1);
       flashQueue.current.push(...step.cells);
       announce(redo ? "Redone" : "Undone", true);
     },
-    [setRowsState, announce],
+    [history, setRowsState, announce],
   );
 
   /** Writes values into cells by view position, skipping read-only columns and unchanged values. */
@@ -982,8 +1024,11 @@ export function DataGrid(props: DataGridProps) {
       announce(`${col.col.label} set to ${format(result.value, col.col) || "empty"}`);
     }
     setEdit(null);
-    if (move) select(at(clamp(e.r + move.r, 0, nRows - 1), clamp(e.c + move.c, 0, nCols - 1)));
-    requestAnimationFrame(focusGrid);
+    // A blur can mean the user has already moved into a different control.
+    if (move) {
+      select(at(clamp(e.r + move.r, 0, nRows - 1), clamp(e.c + move.c, 0, nCols - 1)));
+      requestAnimationFrame(focusGrid);
+    }
     return true;
   };
 
@@ -1242,8 +1287,9 @@ export function DataGrid(props: DataGridProps) {
   /* Keyboard */
   const pageRows = Math.max(1, Math.floor((vp.height - headH - footH) / rowH) - 1);
   const onGridKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (isComposing(e)) return;
     if (e.target !== e.currentTarget || empty) return;
-    const mod = isMac() ? e.metaKey : e.ctrlKey;
+    const mod = e.metaKey || e.ctrlKey;
     const k = e.key;
     const { anchor, focus, active: act } = safeSel;
     const lastR = nRows - 1;
@@ -1315,11 +1361,10 @@ export function DataGrid(props: DataGridProps) {
       return;
     }
     if (mod) {
-      const lower = k.toLowerCase();
-      if (lower === "a") return e.preventDefault(), select({ anchor: { r: 0, c: 0 }, focus: { r: lastR, c: lastC }, active: { r: 0, c: 0 } }, false);
-      if (lower === "d" && !readOnly) return e.preventDefault(), fillDown();
-      if (lower === "z" && !readOnly) return e.preventDefault(), doUndo(e.shiftKey);
-      if (lower === "y" && !readOnly) return e.preventDefault(), doUndo(true);
+      if (command(e, "a")) return e.preventDefault(), select({ anchor: { r: 0, c: 0 }, focus: { r: lastR, c: lastC }, active: { r: 0, c: 0 } }, false);
+      if (command(e, "d") && !readOnly) return e.preventDefault(), fillDown();
+      if (command(e, e.shiftKey ? "shift+z" : "z") && !readOnly) return e.preventDefault(), doUndo(e.shiftKey);
+      if (command(e, "y") && !readOnly) return e.preventDefault(), doUndo(true);
       return;
     }
     if (k.length === 1 && !e.altKey && !e.ctrlKey && !e.metaKey && !readOnly) {
@@ -1329,6 +1374,7 @@ export function DataGrid(props: DataGridProps) {
   };
 
   const onEditorKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (isComposing(e)) return;
     const ed = stateRef.current.edit;
     if (!ed) return;
     const col = cols[ed.c];
@@ -1514,24 +1560,21 @@ export function DataGrid(props: DataGridProps) {
   };
 
   /* Column resize by pointer */
+  const dragColumn = useDrag();
   const startResize = (e: ReactPointerEvent<HTMLDivElement>, c: Col) => {
+    if (e.button !== 0 || !e.isPrimary) return;
     e.preventDefault();
     e.stopPropagation();
     const el = e.currentTarget;
-    el.setPointerCapture(e.pointerId);
+    const start = e.clientX;
     el.setAttribute("data-active", "");
-    const x0 = e.clientX;
-    const w0 = c.w;
-    const move = (ev: PointerEvent) => resizeColumn(c, w0 + ev.clientX - x0);
-    const up = () => {
-      el.removeAttribute("data-active");
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", up);
-      el.removeEventListener("pointercancel", up);
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
+    dragColumn(e, {
+      onMove: ({ x }) => resizeColumn(c, c.w + x - start),
+      onEnd: (_, canceled) => {
+        el.removeAttribute("data-active");
+        if (canceled) setWidths(widths);
+      },
+    });
   };
 
   /* Menus */
@@ -1668,7 +1711,7 @@ export function DataGrid(props: DataGridProps) {
           aria-invalid={edit.invalid || undefined}
           spellCheck={false}
           autoComplete="off"
-          inputMode={editingCol.num ? "decimal" : undefined}
+          {...(editingCol.num && inputHints("decimal", { enter: "done" }))}
           placeholder={isDate ? "YYYY-MM-DD" : undefined}
           role={isSelect || isDate ? "combobox" : undefined}
           aria-haspopup={isDate ? "dialog" : undefined}
@@ -1681,30 +1724,18 @@ export function DataGrid(props: DataGridProps) {
           onBlur={(e) => {
             const to = e.relatedTarget as HTMLElement | null;
             if (to?.closest(`.${styles.popover}`) || to === gridRef.current || stateRef.current.edit?.calendar) return;
-            if (stateRef.current.edit && !commitEdit(null)) cancelEdit();
+            if (stateRef.current.edit && !commitEdit(null)) setEdit(null);
           }}
         />
         {isSelect && edit.list && (
-          <div id={listId} role="listbox" aria-label={`${editingCol.col.label} options`} className={styles.options}>
-            {opts.map((o, i) => (
-              <div
-                key={o}
-                id={`${listId}-${i}`}
-                role="option"
-                aria-selected={i === edit.highlight}
-                className={styles.option}
-                data-active={i === edit.highlight || undefined}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  commitEdit({ r: 0, c: 0 }, o);
-                }}
-                onPointerMove={() => i !== edit.highlight && setEdit({ ...edit, highlight: i })}
-              >
-                {o}
-              </div>
-            ))}
-          </div>
+          <EditorOptions
+            id={listId}
+            label={`${editingCol.col.label} options`}
+            options={opts}
+            active={edit.highlight}
+            onHighlight={highlight => setEdit({ ...edit, highlight })}
+            onSelect={option => commitEdit({ r: 0, c: 0 }, option)}
+          />
         )}
       </>
     );
@@ -1762,8 +1793,8 @@ export function DataGrid(props: DataGridProps) {
   };
 
   const bulk = checkedIds.length > 0;
-  const canUndo = history.current.past.length > 0 && !readOnly;
-  const canRedo = history.current.future.length > 0 && !readOnly;
+  const canUndo = history.canUndo() && !readOnly;
+  const canRedo = history.canRedo() && !readOnly;
   const anyFilter = Object.keys(filters).length > 0;
 
   const rootStyle = { "--row-h": `${rowH}px`, "--gutter-w": `${gutterW}px` } as CSSProperties;
@@ -1822,11 +1853,13 @@ export function DataGrid(props: DataGridProps) {
                   <Icon name="search" />
                   <input
                     placeholder="Search"
+                    {...inputHints("search")}
                     aria-label={`Search ${label}`}
                     spellCheck={false}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     onKeyDown={(e) => {
+                      if (isComposing(e)) return;
                       if (e.key === "Enter" || e.key === "ArrowDown") {
                         e.preventDefault();
                         focusGrid();
@@ -2249,6 +2282,7 @@ function HeaderCell({
         aria-disabled={!sortable || undefined}
         onClick={(e) => sortable && onSort(e.shiftKey)}
         onKeyDown={(e) => {
+          if (isComposing(e)) return;
           if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
             e.preventDefault();
             onResize(c.w + (e.key === "ArrowRight" ? 16 : -16));
@@ -2334,12 +2368,7 @@ function FilterCell({
               role="group"
               aria-label={`${c.col.label} values`}
               onKeyDown={(e) => {
-                const items = [...e.currentTarget.querySelectorAll<HTMLElement>("[role=checkbox]")];
-                const i = items.indexOf(document.activeElement as HTMLElement);
-                if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                  e.preventDefault();
-                  items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
-                }
+                focusGroup(e, [...e.currentTarget.querySelectorAll<HTMLElement>("[role=checkbox]")]);
               }}
             >
               {options.map((o) => (
@@ -2381,6 +2410,7 @@ function FilterCell({
         value={text}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposing(e)) return;
           if (e.key === "Enter" || e.key === "ArrowDown") {
             e.preventDefault();
             onDone();

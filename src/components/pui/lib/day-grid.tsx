@@ -1,5 +1,6 @@
 "use client";
 
+import { isRTL } from "@ui-sdk/core";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button, IconButton } from "../button/button";
@@ -85,7 +86,7 @@ export function DayGrid({
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, day: Date) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const direction = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
+    const direction = isRTL(event.currentTarget) ? -1 : 1;
     const offset = (day.getDay() - weekStartsOn + 7) % 7;
     const step: Record<string, number> = {
       ArrowLeft: -direction, ArrowRight: direction, ArrowUp: -7, ArrowDown: 7, Home: -offset, End: 6 - offset,

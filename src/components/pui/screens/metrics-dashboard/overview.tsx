@@ -1,3 +1,4 @@
+import { groupIndex } from "../../lib/keyboard";
 import { useRef, type KeyboardEvent } from "react";
 import { Button } from "../../button/button";
 import { AnimatedCounter } from "../../lib/animated-counter";
@@ -59,7 +60,7 @@ export function Overview(props: Props) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const n = METRICS.length;
-    const next = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    const next = groupIndex(e, i, n);
     if (next < 0) return;
     e.preventDefault();
     props.onMetric(METRICS[next].key);

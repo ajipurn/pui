@@ -1,7 +1,9 @@
+import { useOptionWindow } from "../../lib/use-option-window";
+import { inputHints, isComposing } from "@ui-sdk/core";
 import { usePuiPortalProps } from "../../theme/theme";
 import { Dialog } from "@base-ui/react/dialog";
 import { CornerDownLeft, FolderPlus, Search } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useMemo, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import p from "./popup.module.css";
 import theme from "./theme.module.css";
 
@@ -27,6 +29,58 @@ interface CommandMenuProps {
 
 type Row = Omit<CommandEntry, "group"> & { group: CommandEntry["group"] | "Create" };
 
+// Headers occupy a row in the scroll window, but never count as commands.
+function CommandList({ id, rows, selected, setActive, run }: {
+  id: string;
+  rows: readonly Row[];
+  selected: number;
+  setActive: (index: number) => void;
+  run: (row: Row) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const { slots, positions } = useMemo(() => {
+    const slots: (number | string)[] = [];
+    const positions = rows.map((row, index) => {
+      if (row.group !== rows[index - 1]?.group) slots.push(row.group);
+      return slots.push(index) - 1;
+    });
+    return { slots, positions };
+  }, [rows]);
+  const { listStyle, mapOptions } = useOptionWindow(scroller, slots.length, positions[selected] ?? -1);
+
+  return (
+    <div ref={scroller} id={`${id}-list`} role="listbox" aria-label="Commands" className={p.list}>
+      <div style={listStyle}>
+        {mapOptions(slots, (slot, index, style) => {
+          if (typeof slot === "string") {
+            return <p key={`group-${index}`} className={p.group} style={style} aria-hidden>{slot}</p>;
+          }
+          const row = rows[slot];
+          return (
+            <div
+              key={row.key}
+              style={style}
+              id={`${id}-${slot}`}
+              role="option"
+              aria-selected={slot === selected}
+              aria-posinset={slot + 1}
+              aria-setsize={rows.length}
+              className={p.option}
+              onMouseMove={() => setActive(slot)}
+              onClick={() => run(row)}
+            >
+              {row.icon}
+              <span className={p.text}>{row.label}</span>
+              {row.kbd && <kbd>{row.kbd}</kbd>}
+              {slot === selected && <CornerDownLeft className={p.enter} />}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** A search box over every page, project and action. Typing filters by substring and always offers to create a project. */
 export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: CommandMenuProps) {
   const portal = usePuiPortalProps();
@@ -36,17 +90,15 @@ export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: C
   const id = useId();
 
   const typed = query.trim();
-  const rows: Row[] = typed
-    ? [
-        ...entries.filter((entry) => entry.label.toLowerCase().includes(typed.toLowerCase())),
-        { key: "create", group: "Create", label: `Create project “${typed}”`, icon: <FolderPlus />, run: () => onCreate(typed) },
-      ]
-    : [...entries];
+  const rows = useMemo<readonly Row[]>(() => {
+    if (!typed) return entries;
+    const needle = typed.toLowerCase();
+    return [
+      ...entries.filter(entry => entry.label.toLowerCase().includes(needle)),
+      { key: "create", group: "Create", label: `Create project “${typed}”`, icon: <FolderPlus />, run: () => onCreate(typed) },
+    ];
+  }, [entries, typed, onCreate]);
   const selected = Math.min(active, rows.length - 1);
-
-  useEffect(() => {
-    document.getElementById(`${id}-${selected}`)?.scrollIntoView({ block: "nearest" });
-  }, [id, selected]);
 
   const run = (row: Row) => {
     onOpenChange(false);
@@ -54,6 +106,7 @@ export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: C
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposing(event)) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
@@ -96,7 +149,7 @@ export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: C
               aria-activedescendant={rows.length ? `${id}-${selected}` : undefined}
               aria-label="Search commands"
               placeholder="Search or jump to…"
-              autoComplete="off"
+              {...inputHints("search")}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -106,26 +159,7 @@ export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: C
             />
             <kbd className={p.esc}>Esc</kbd>
           </div>
-          <ul id={`${id}-list`} role="listbox" aria-label="Commands" className={p.list}>
-            {rows.map((row, i) => (
-              <li key={row.key} role="presentation">
-                {row.group !== rows[i - 1]?.group && <p className={p.group}>{row.group}</p>}
-                <div
-                  id={`${id}-${i}`}
-                  role="option"
-                  aria-selected={i === selected}
-                  className={p.option}
-                  onMouseMove={() => setActive(i)}
-                  onClick={() => run(row)}
-                >
-                  {row.icon}
-                  <span className={p.text}>{row.label}</span>
-                  {row.kbd && <kbd>{row.kbd}</kbd>}
-                  {i === selected && <CornerDownLeft className={p.enter} />}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <CommandList id={id} rows={rows} selected={selected} setActive={setActive} run={run} />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

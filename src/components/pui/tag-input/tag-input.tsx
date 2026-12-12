@@ -2,6 +2,7 @@
 // pui: tokens carry the --pui- prefix, and the stylesheet gives the field and remove buttons Arc's page reset and keyboard focus outline.
 "use client";
 
+import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import {
@@ -311,6 +312,7 @@ export function TagInput({
     inputRef.current?.focus();
   }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (isComposing(event)) return;
     const { key, currentTarget: input } = event;
     const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
     const index = active === null ? tags.length : tags.indexOf(active);

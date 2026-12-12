@@ -1,3 +1,6 @@
+import { isComposing, isTypeaheadKey, labelOf } from "@ui-sdk/core";
+import { useTypeahead } from "../lib/use-typeahead";
+import { useDismissLayer } from "../lib/use-dismiss-layer";
 import {
   useEffect,
   useLayoutEffect,
@@ -162,14 +165,8 @@ export function Popover({
       const first = ref.current?.querySelector<HTMLElement>("[data-autofocus], [role^=menuitem], [role=checkbox], button, input");
       (first ?? ref.current)?.focus({ preventScroll: true });
     }
-    const down = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (ref.current?.contains(t) || anchor.contains(t)) return;
-      closeRef.current("outside");
-    };
-    document.addEventListener("pointerdown", down, true);
-    return () => document.removeEventListener("pointerdown", down, true);
   }, [anchor, focusFirst]);
+  useDismissLayer(true, ref, restore => closeRef.current(restore ? "escape" : "outside"), anchor);
 
   return createPortal(
     <div
@@ -182,6 +179,7 @@ export function Popover({
       data-state="open"
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, transformOrigin: pos?.origin, opacity: pos ? undefined : 0 }}
       onKeyDown={(e) => {
+        if (isComposing(e)) return;
         onKeyDown?.(e);
         if (e.defaultPrevented) return;
         if (e.key === "Escape") {
@@ -237,6 +235,7 @@ export function Menu({
   /** Opened with a pointer: focus waits on the menu until an arrow key picks the first item. */
   byPointer?: boolean;
 }) {
+  const search = useTypeahead(true);
   const move = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     const items = [...e.currentTarget.querySelectorAll<HTMLElement>("[role^=menuitem]:not([aria-disabled=true])")];
     const i = items.indexOf(document.activeElement as HTMLElement);
@@ -248,16 +247,9 @@ export function Menu({
     else if (e.key === "ArrowUp") go(i < 0 ? items.length - 1 : i - 1);
     else if (e.key === "Home") go(0);
     else if (e.key === "End") go(items.length - 1);
-    else if (e.key.length === 1 && /\S/.test(e.key)) {
-      const k = e.key.toLowerCase();
-      const start = i + 1;
-      for (let n = 0; n < items.length; n++) {
-        const it = items[(start + n) % items.length];
-        if (it.textContent?.trim().toLowerCase().startsWith(k)) {
-          it.focus();
-          break;
-        }
-      }
+    else if (e.key !== " " && isTypeaheadKey(e.nativeEvent)) {
+      const match = search(e.key, items.map(labelOf), i);
+      if (match >= 0) go(match);
     }
   };
   const hasChecks = entries.some((e) => e.kind === "checkbox");
@@ -294,7 +286,7 @@ export function Menu({
           entry.icon && <Icon name={entry.icon} />
         )}
         <span className={styles.menuText}>{entry.label}</span>
-        {entry.trailing && <Icon name={entry.trailing} size={14} style={{ color: "var(--dg-muted)" }} />}
+        {entry.trailing && <Icon name={entry.trailing} size={14} style={{ color: "var(--pui-text-muted)" }} />}
         {entry.kind === "radio" && entry.checked ? (
           <span className={styles.menuMeta} data-state="checked">
             <Icon name="check" size={16} />

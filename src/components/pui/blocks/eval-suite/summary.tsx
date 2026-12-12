@@ -1,3 +1,5 @@
+import { isComposing } from "@ui-sdk/core";
+import { rangeTarget } from "../../lib/keyboard";
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { TextShimmer } from "../../lib/text-shimmer";
 import { Count } from "./count";
@@ -143,16 +145,12 @@ export function Spark({ runs, version, current, baselineScore }: SparkProps) {
   const last = points[points.length - 1];
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
-    let next: number | null | undefined;
-    if (e.key in step) next = Math.min(slots - 1, Math.max(0, index + step[e.key]));
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = slots - 1;
-    else if (e.key === "Escape") next = null;
+    if (isComposing(e)) return;
+    const next = e.key === "Escape" ? null : rangeTarget(e, index, 0, slots - 1, 1, 5);
     if (next === undefined) return;
     e.preventDefault();
     setHover(null);
-    setPicked(next);
+    setPicked(next === null ? null : Math.min(slots - 1, Math.max(0, next)));
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {

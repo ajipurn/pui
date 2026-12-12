@@ -1,5 +1,6 @@
 "use client";
 
+import { inputHints, isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState,
   type ComponentPropsWithRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { DismissableLayer } from "@radix-ui/react-dismissable-layer";
@@ -132,7 +133,7 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
   }
   function keydown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
-    if (event.defaultPrevented || disabled || readOnly || event.nativeEvent.isComposing) return;
+    if (event.defaultPrevented || disabled || readOnly || isComposing(event)) return;
     if (open && event.key === "Escape") {
       event.stopPropagation();
       event.preventDefault();
@@ -173,7 +174,7 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
 
   return (
     <>
-      <Input {...props} ref={input} size={size} label={label} role="combobox" type="text" disabled={disabled}
+      <Input {...inputHints("search")} {...props} ref={input} size={size} label={label} role="combobox" type="text" disabled={disabled}
         className={[s.field, props.className].filter(Boolean).join(" ")}
         readOnly={readOnly} value={open ? search : current?.label ?? ""} placeholder={current?.label ?? placeholder}
         aria-autocomplete="list" aria-expanded={open} aria-controls={open ? uid : undefined}

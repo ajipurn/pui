@@ -2,6 +2,7 @@
 // pui: tokens carry the --pui- prefix; the stylesheet gives the star radios their surroundings' colour and type and a keyboard focus outline.
 "use client";
 
+import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { Star } from "lucide-react";
@@ -374,6 +375,7 @@ export function Rating({
     commit(next, event.timeStamp, { toggle: true });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, own: number) => {
+    if (isComposing(event)) return;
     const moves: Record<string, number> = {
       ArrowRight: currentValue + step,
       ArrowUp: currentValue + step,

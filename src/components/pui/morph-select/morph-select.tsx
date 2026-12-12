@@ -2,9 +2,11 @@
 // pui: the stylesheet restores button type and draws the keyboard focus outline that Arc's pages add globally.
 "use client";
 
+import { inputHints, isComposing, isTypeaheadKey } from "@ui-sdk/core";
+import { useTypeahead } from "../lib/use-typeahead";
+import { useDismissLayer } from "../lib/use-dismiss-layer";
 import {
   useCallback,
-  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -377,7 +379,8 @@ export function MorphSelect({
       triggerRef.current?.focus({ preventScroll: true });
   }, [open]);
 
-  const typeahead = useRef({ buffer: "", at: 0 });
+  const typeahead = useTypeahead(open, TYPEAHEAD_RESET);
+  const labels = useMemo(() => canSearch ? [] : full.enabled.map(option => option.label), [canSearch, full]);
   /** Space opens and picks on keydown; the click a button fires on the matching keyup must not undo it. */
   const suppressClick = useRef(false);
 
@@ -392,7 +395,6 @@ export function MorphSelect({
   };
 
   const close = useCallback((restoreFocus: boolean) => {
-    typeahead.current.buffer = "";
     if (restoreFocus) pendingFocus.current = "trigger";
     setExiting(true);
     setOpen(false);
@@ -430,22 +432,9 @@ export function MorphSelect({
   };
 
   const typeTo = (char: string) => {
-    const now = performance.now(),
-      state = typeahead.current;
-    state.buffer =
-      now - state.at > TYPEAHEAD_RESET ? char : state.buffer + char;
-    state.at = now;
-    const buffer = state.buffer.toLowerCase();
-    const repeated = buffer.split("").every((letter) => letter === buffer[0]);
-    const search = repeated ? buffer[0]! : buffer;
-    const pool = full.enabled;
     const from = open ? current : selected;
     const start = from === null ? -1 : full.byValue.get(from)?.at ?? -1;
-    const offset = start < 0 ? 0 : start + (repeated ? 1 : 0);
-    for (let i = 0; i < pool.length; i++) {
-      const option = pool[(offset + i) % pool.length];
-      if (option.label.toLowerCase().startsWith(search)) return option;
-    }
+    return full.enabled[typeahead(char, labels, start)];
   };
 
   const move = (to: string | null | undefined) => {
@@ -465,13 +454,11 @@ export function MorphSelect({
     event: ReactKeyboardEvent<HTMLElement>,
     fromInput: boolean,
   ) => {
+    if (isComposing(event)) return;
     const { key } = event;
     if (key === " " && !fromInput) suppressClick.current = true;
-    const printable =
-      key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey;
-    const typing =
-      performance.now() - typeahead.current.at < TYPEAHEAD_RESET &&
-      typeahead.current.buffer.length > 0;
+    const printable = isTypeaheadKey(event.nativeEvent);
+    const typing = typeahead.active();
 
     if (!open) {
       if (
@@ -560,15 +547,8 @@ export function MorphSelect({
     }
   };
 
-  // A press outside or focus leaving the control folds the list back into the trigger.
-  useEffect(() => {
-    if (!open) return;
-    const down = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) close(false);
-    };
-    document.addEventListener("pointerdown", down);
-    return () => document.removeEventListener("pointerdown", down);
-  }, [close, open]);
+  useDismissLayer(open, rootRef, close);
+
   const onBlur = (event: ReactFocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget as Node | null;
     if (open && next && !event.currentTarget.contains(next)) close(false);
@@ -760,7 +740,7 @@ export function MorphSelect({
                     searchPlaceholder ?? selectedOption?.label ?? "Search"
                   }
                   value={query}
-                  autoComplete="off"
+                  {...inputHints("search")}
                   spellCheck={false}
                   onChange={(event) => onQuery(event.target.value)}
                   onKeyDown={(event) => onKey(event, true)}

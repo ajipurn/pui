@@ -1,10 +1,11 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 "use client";
 
+import { useReducedMotion } from "../lib/use-reduced-motion";
+import { bindHold, isComposing, type HoldDetails } from "@ui-sdk/core";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type {
   ButtonHTMLAttributes,
-  KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactNode,
 } from "react";
@@ -13,7 +14,6 @@ import {
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useTransform,
 } from "motion/react";
 import type {
@@ -235,7 +235,7 @@ export function HoldToConfirm({
   disabled,
   ...props
 }: HoldToConfirmProps) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotion();
   const hintId = useId();
   const [ownDone, setOwnDone] = useState(false);
   const [completions, setCompletions] = useState(0);
@@ -290,14 +290,14 @@ export function HoldToConfirm({
     pressTo(false);
   }
 
-  function complete() {
-    if (!source.current) return;
+  const complete = useEffectEvent(() => {
+    if (!source.current || done || disabled) return;
     stopHolding();
     if (pointerType.current === "touch") navigator.vibrate?.(12);
     setOwnDone(true);
     setCompletions((count) => count + 1);
     onConfirm();
-  }
+  });
 
   /** Starts or resumes the fill from wherever it is, so a quick re-press after letting go carries on instead of starting over. */
   function begin(from: "pointer" | "key") {
@@ -341,12 +341,34 @@ export function HoldToConfirm({
     [],
   );
 
-  function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
-    if (!event.isPrimary || event.button !== 0) return;
-    pointerType.current = event.pointerType;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    begin("pointer");
-  }
+  // The SDK owns press lifetimes and cancellation. The animated fill owns completion
+  // because a re-press can resume partway through the spring rewind.
+  const startHold = useEffectEvent(({ event, input }: HoldDetails) => {
+    if (source.current || disabled || done) return false;
+    if ("pointerId" in event) button.current?.setPointerCapture(event.pointerId);
+    else if (isComposing(event)) return false;
+    pointerType.current = input;
+    begin(input === "keyboard" ? "key" : "pointer");
+  });
+  const endHold = useEffectEvent(release);
+  useEffect(() => {
+    const node = button.current;
+    if (!node || done || disabled) {
+      endHold();
+      return;
+    }
+    const unbind = bindHold(node, {
+      delay: duration,
+      tolerance: Infinity, // Cancel against the button bounds below, not the initial point.
+      onPress: startHold,
+      onEnd: endHold,
+    });
+    return () => {
+      unbind();
+      if (source.current) endHold();
+    };
+  }, [disabled, done, duration]);
+
   function onPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
     if (source.current !== "pointer") return;
     // Sliding well off the button cancels, the way a native press does.
@@ -359,16 +381,6 @@ export function HoldToConfirm({
       event.clientY > box.bottom + slack
     )
       release();
-  }
-  function onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
-    if (event.key !== " " && event.key !== "Enter") return;
-    event.preventDefault();
-    if (!event.repeat) begin("key");
-  }
-  function onKeyUp(event: ReactKeyboardEvent<HTMLButtonElement>) {
-    if (event.key !== " " && event.key !== "Enter") return;
-    event.preventDefault();
-    if (source.current === "key") release();
   }
 
   return (
@@ -385,14 +397,8 @@ export function HoldToConfirm({
         aria-label={text}
         aria-describedby={done ? undefined : hintId}
         style={{ scale }}
-        onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={release}
-        onPointerCancel={release}
         onLostPointerCapture={release}
-        onKeyDown={onKeyDown}
-        onKeyUp={onKeyUp}
-        onBlur={release}
         onContextMenu={(event) => event.preventDefault()}
       >
         <Face

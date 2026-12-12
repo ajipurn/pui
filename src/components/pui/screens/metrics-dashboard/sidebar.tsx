@@ -1,3 +1,5 @@
+import { command } from "../../lib/keyboard";
+import { inputHints } from "@ui-sdk/core";
 import { useEffect, useId, useRef, useState } from "react";
 import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";
 import { StatCard } from "../../stat-card/stat-card";
@@ -60,7 +62,7 @@ export function Sidebar({ sites, site, onSite, section, onSection, goalCount, vi
   // ⌘K / Ctrl+K focuses the sidebar search, as the screen shell does.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (command(e, "k")) {
         e.preventDefault();
         if (collapsed) onCollapse(false);
         requestAnimationFrame(() => searchRef.current?.focus());
@@ -84,7 +86,7 @@ export function Sidebar({ sites, site, onSite, section, onSection, goalCount, vi
     },
   ];
   const accountItems: DropdownEntry[] = [
-    { type: "label", label: user.name, description: user.email, icon: <Avatar user={user} inMenu /> },
+    { type: "label", label: user.name, description: user.email, icon: <Avatar user={user} /> },
     ...accountOptions.map(
       (o, i): DropdownEntry => ({
         type: "checkbox",
@@ -136,7 +138,7 @@ export function Sidebar({ sites, site, onSite, section, onSection, goalCount, vi
             placeholder="Search"
             aria-label="Search"
             aria-keyshortcuts="Meta+K Control+K"
-            autoComplete="off"
+            {...inputHints("search")}
             spellCheck={false}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -160,7 +162,6 @@ export function Sidebar({ sites, site, onSite, section, onSection, goalCount, vi
                 aria-label={collapsed ? n.label : undefined}
                 onClick={() => onSection(n.section)}
               >
-                {section === n.section && <span className={styles.itemActive} aria-hidden="true" />}
                 <span className={styles.itemMarker}>
                   <Icon name={n.icon} size={16} className={styles.itemIcon} />
                 </span>
@@ -242,14 +243,14 @@ export function Sidebar({ sites, site, onSite, section, onSection, goalCount, vi
 /** A site's mark in the workspace menu: 22px beside a detail line, icon-sized on a one-line row. */
 function SiteMark({ site }: { site: Site }) {
   return (
-    <span className={`${styles.mark} ${styles.inMenu}`} data-compact={site.detail ? undefined : ""}>
+    <span className={styles.mark} data-compact={site.detail ? undefined : ""}>
       {site.logo ?? <WedgeMark />}
     </span>
   );
 }
 
 /** The person's picture, or their initials on a tint. */
-function Avatar({ user, inMenu }: { user: MetricsUser; inMenu?: boolean }) {
+function Avatar({ user }: { user: MetricsUser }) {
   const initials = user.name
     .split(/\s+/)
     .filter(Boolean)
@@ -257,7 +258,7 @@ function Avatar({ user, inMenu }: { user: MetricsUser; inMenu?: boolean }) {
     .map((w) => w[0].toUpperCase())
     .join("");
   return (
-    <span className={inMenu ? `${styles.avatar} ${styles.inMenu}` : styles.avatar} aria-hidden="true">
+    <span className={styles.avatar} aria-hidden="true">
       {user.avatar ? <img src={user.avatar} alt="" /> : <span className={styles.initials}>{initials}</span>}
     </span>
   );

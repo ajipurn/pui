@@ -1,5 +1,6 @@
 "use client";
 
+import { inputHints } from "@ui-sdk/core";
 import { forwardRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input, type InputProps } from "../input/input";
@@ -26,7 +27,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
   const text = { ...defaultPasswordFieldMessages, ...messages };
   const Icon = shown ? EyeOff : Eye;
   return (
-    <Input autoComplete="current-password" {...props} ref={ref}
+    <Input {...inputHints("current-password")} {...props} ref={ref}
       type={shown ? "text" : "password"}
       htmlSize={typeof size === "number" ? size : htmlSize}
       size={typeof size === "number" ? undefined : size}

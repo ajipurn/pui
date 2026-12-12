@@ -1,5 +1,6 @@
 "use client";
 
+import { inputHints, isComposing } from "@ui-sdk/core";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { Input, type InputProps } from "../input/input";
@@ -51,7 +52,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   }
 
   return (
-    <Input {...props} type="search" ref={input} value={value} defaultValue={defaultValue}
+    <Input {...inputHints("search")} {...props} type="search" ref={input} value={value} defaultValue={defaultValue}
       className={[s.search, className].filter(Boolean).join(" ")}
       onChange={(event) => {
         const next = event.currentTarget.value;
@@ -61,16 +62,16 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.key === "Escape" && clearable && !event.defaultPrevented && !event.nativeEvent.isComposing) {
+        if (event.key === "Escape" && clearable && !event.defaultPrevented && !isComposing(event)) {
           event.preventDefault();
           event.stopPropagation();
           clear();
         }
       }}
-      startAdornment={<Search size="1.15em" aria-hidden onMouseDown={(e) => { e.preventDefault(); input.current?.focus(); }} />}
+      startAdornment={<Search aria-hidden />}
       endAdornment={clearable ?
         <IconButton size="xs" variant="ghost" aria-label={clearLabel} onClick={clear} className={s.clear}>
-          <X size="1.1em" aria-hidden />
+          <X aria-hidden />
         </IconButton> : undefined}
     />
   );

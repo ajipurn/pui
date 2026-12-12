@@ -1,34 +1,12 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { inputHints, isComposing } from "@ui-sdk/core";
+import { useDismissLayer } from "../../lib/use-dismiss-layer";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "../../button/button";
 import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
 import { Icon } from "./icons";
 import { DIMS, FILTER_DIMS, filterKey, RANGES, rangeKey, rangeLabel, rangeShort, type Dim, type Filter, type FilterOption, type Range, type RangeKey } from "./model";
 import { RowMarker } from "./parts";
 import styles from "./metrics-dashboard.module.css";
-
-/** Closes a popup on Escape or a press outside it, returning focus to its trigger on Escape. */
-function useDismiss(open: boolean, close: (restore: boolean) => void, refs: RefObject<HTMLElement | null>[]) {
-  const latest = useRef(close);
-  latest.current = close;
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (refs.some((r) => r.current?.contains(e.target as Node))) return;
-      latest.current(false);
-    };
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      latest.current(true);
-    };
-    document.addEventListener("pointerdown", onDown, true);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown, true);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, refs]);
-}
 
 /** The date range: pui's dropdown menu with the presets as a radio group. Narrow screens show the short label. */
 export function DateMenu({ range, onChange }: { range: Range; onChange: (key: RangeKey) => void }) {
@@ -71,11 +49,10 @@ export function FilterPopover({ options, filters, onAdd }: { options: (dim: Dim)
   const popRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
-  const refs = useRef([triggerRef, popRef]).current;
-  useDismiss(open, (restore) => {
+  useDismissLayer(open, popRef, (restore) => {
     setOpen(false);
     if (restore) triggerRef.current?.focus();
-  }, refs);
+  }, triggerRef);
 
   const q = query.trim().toLowerCase();
   const groups = FILTER_DIMS.map((dim) => {
@@ -99,6 +76,7 @@ export function FilterPopover({ options, filters, onAdd }: { options: (dim: Dim)
     triggerRef.current?.focus();
   };
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposing(e)) return;
     const n = flat.length;
     if (!n) return;
     const next = e.key === "ArrowDown" ? Math.min(n - 1, at + 1) : e.key === "ArrowUp" ? Math.max(0, at - 1) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
@@ -144,7 +122,7 @@ export function FilterPopover({ options, filters, onAdd }: { options: (dim: Dim)
                 aria-activedescendant={flat.length ? `${listId}-${at}` : undefined}
                 aria-autocomplete="list"
                 spellCheck={false}
-                autoComplete="off"
+                {...inputHints("search")}
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);

@@ -1,4 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { isComposing, isTypeaheadKey } from "@ui-sdk/core";
+import { useTypeahead } from "../lib/use-typeahead";
+import { useDismissLayer } from "../lib/use-dismiss-layer";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { GooeyEngine, type Direction } from "./engine";
 import { EXPO_OUT } from "./motion";
@@ -149,14 +152,9 @@ export function GooeyMenu({
     }
   }, [isOpen, reduced]);
 
-  // Clicking outside closes.
-  useEffect(() => {
-    if (!isOpen) return;
-    const onDown = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
+  useDismissLayer(isOpen, root, restore => {
+    setOpen(false);
+    if (restore) trigger.current?.focus();
   });
 
   const swell = (i: number) => {
@@ -164,10 +162,12 @@ export function GooeyMenu({
     engine.current!.setSwell(i, p.press === i ? "dip" : p.hover === i || p.focus === i ? "swell" : "rest");
   };
 
+  const typeahead = useTypeahead(isOpen);
   const focusItem = (i: number) => itemEls.current[(i + items.length) % items.length]?.focus();
   const current = () => itemEls.current.findIndex((el) => el === document.activeElement);
 
   const onMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (isComposing(e)) return;
     const step = STEP[direction][e.key];
     if (step) {
       e.preventDefault();
@@ -181,6 +181,12 @@ export function GooeyMenu({
       trigger.current?.focus();
     } else if (e.key === "Tab") {
       setOpen(false);
+    } else if (e.key !== " " && isTypeaheadKey(e.nativeEvent)) {
+      const next = typeahead(e.key, items.map(item => item.label), current());
+      if (next >= 0) {
+        e.preventDefault();
+        focusItem(next);
+      }
     }
   };
 

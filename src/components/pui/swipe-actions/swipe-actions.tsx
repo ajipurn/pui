@@ -1,6 +1,7 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 "use client";
 
+import { bindLayer } from "@ui-sdk/core";
 import {
   createContext,
   useContext,
@@ -114,22 +115,8 @@ export function SwipeActions({
   const [openId, setOpenId] = useState<string | null>(null);
   const [rows] = useState(() => new Map<string, HTMLElement>());
   useEffect(() => {
-    if (!openId) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const row = rows.get(openId);
-      if (row && event.target instanceof Node && row.contains(event.target))
-        return;
-      setOpenId(null);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenId(null);
-    };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    const row = openId && rows.get(openId);
+    if (row) return bindLayer(row, { onDismiss: () => setOpenId(null) });
   }, [openId, rows]);
   const group = useMemo(() => ({ openId, setOpenId, rows }), [openId, rows]);
   return (

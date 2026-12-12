@@ -1,6 +1,9 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 "use client";
 
+import { useDismissLayer } from "../lib/use-dismiss-layer";
+import { createEditHistory } from "../lib/edit-history";
+import { inputHints, isComposing } from "@ui-sdk/core";
 import {
   forwardRef,
   useCallback,
@@ -1259,6 +1262,7 @@ export const RichTextEditor = forwardRef<
   const reduced = !!useReducedMotion();
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const dragging = useRef(false);
@@ -1266,10 +1270,9 @@ export const RichTextEditor = forwardRef<
   /** Slash menu: keyboard moves land the highlight instantly; only pointer moves glide. */
   const slashKeyboard = useRef(false);
   const lastEmitted = useRef<string | null>(null);
-  const history = useRef<{ stack: Snapshot[]; index: number }>({
-    stack: [],
-    index: -1,
-  });
+  const [history] = useState(() => createEditHistory<Snapshot>(
+    { html: "", selection: null, kind: "command", at: 0 }, { limit: 299, groupDelay: 1000 },
+  ));
   const callbacks = useRef({ onChange, onHistoryChange });
   useEffect(() => {
     callbacks.current = { onChange, onHistoryChange };
@@ -1325,12 +1328,11 @@ export const RichTextEditor = forwardRef<
   }, []);
 
   const reportHistory = useCallback(() => {
-    const { stack, index } = history.current;
     callbacks.current.onHistoryChange?.({
-      canUndo: index > 0,
-      canRedo: index < stack.length - 1,
+      canUndo: history.canUndo(),
+      canRedo: history.canRedo(),
     });
-  }, []);
+  }, [history]);
 
   const record = useCallback(
     (kind: Snapshot["kind"], boundary = false) => {
@@ -1342,29 +1344,18 @@ export const RichTextEditor = forwardRef<
         kind,
         at: Date.now(),
       };
-      const state = history.current;
-      const top = state.stack[state.index];
-      if (top && top.html === snap.html) {
+      const top = history.current;
+      if (top.html === snap.html) {
         top.selection = snap.selection;
         return;
       }
-      if (
-        kind === "type" &&
-        top?.kind === "type" &&
-        state.index > 0 &&
-        snap.at - top.at < 1000 &&
-        !boundary
-      ) {
-        state.stack[state.index] = { ...snap, at: top.at };
-      } else {
-        state.stack = state.stack.slice(0, state.index + 1);
-        state.stack.push(snap);
-        if (state.stack.length > 300) state.stack.shift();
-        state.index = state.stack.length - 1;
-      }
+      // A run of typing lasts at most one second, even if the user never pauses.
+      if (boundary || snap.at - top.at >= 1000) history.seal();
+      else if (kind === "type" && top.kind === "type") snap.at = top.at;
+      history.record(snap, kind === "type" ? "type" : undefined);
       reportHistory();
     },
-    [reportHistory],
+    [history, reportHistory],
   );
 
   const restore = useCallback(
@@ -1382,21 +1373,19 @@ export const RichTextEditor = forwardRef<
   );
 
   const undo = useCallback(() => {
-    const state = history.current;
-    if (state.index <= 0) return;
-    state.index -= 1;
+    const snap = history.undo();
+    if (!snap) return;
     setSlash(null);
-    restore(state.stack[state.index]!);
+    restore(snap);
     setAnnounce("Undone");
-  }, [restore]);
+  }, [history, restore]);
   const redo = useCallback(() => {
-    const state = history.current;
-    if (state.index >= state.stack.length - 1) return;
-    state.index += 1;
+    const snap = history.redo();
+    if (!snap) return;
     setSlash(null);
-    restore(state.stack[state.index]!);
+    restore(snap);
     setAnnounce("Redone");
-  }, [restore]);
+  }, [history, restore]);
 
   /* Selection driven chrome: block hint, active formats, the slash query, and the toolbar. */
   const sync = useCallback(() => {
@@ -1541,19 +1530,14 @@ export const RichTextEditor = forwardRef<
           ? markdownToHtml(start.defaultMarkdown)
           : "<p><br></p>"),
     );
-    history.current = {
-      stack: [
-        { html: editor.innerHTML, selection: null, kind: "command", at: 0 },
-      ],
-      index: 0,
-    };
+    history.reset({ html: editor.innerHTML, selection: null, kind: "command", at: 0 });
     emit();
     reportHistory();
     if (start.autoFocus) {
       editor.focus();
       writeOffsets(editor, null);
     }
-  }, [emit, load, reportHistory]);
+  }, [emit, history, load, reportHistory]);
 
   useEffect(() => {
     if (value === undefined || value === lastEmitted.current) return;
@@ -2137,7 +2121,7 @@ export const RichTextEditor = forwardRef<
     if (busy.current) return;
     const editor = editorRef.current!;
     const native = event.nativeEvent as InputEvent;
-    if (native.isComposing) return;
+    if (isComposing(native)) return;
     busy.current = true;
     let converted = false;
     try {
@@ -2168,6 +2152,7 @@ export const RichTextEditor = forwardRef<
       ?.focus();
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (isComposing(event)) return;
     if (readOnly) return;
     const mod = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
@@ -2371,23 +2356,13 @@ export const RichTextEditor = forwardRef<
     };
   }, [sync]);
 
-  useEffect(() => {
-    if (face !== "link") return;
-    const down = (event: PointerEvent) => {
-      if (
-        !rootRef.current
-          ?.querySelector(`[data-toolbar="${uid}"]`)
-          ?.contains(event.target as Node)
-      ) {
-        savedRange.current = null;
-        setFace("format");
-        faceRef.current = "format";
-        setBar(null);
-      }
-    };
-    document.addEventListener("pointerdown", down);
-    return () => document.removeEventListener("pointerdown", down);
-  }, [face, uid]);
+  useDismissLayer(face === "link" && !!bar && !readOnly, toolbarRef, (restoreFocus) => {
+    if (restoreFocus) return closeLink();
+    savedRange.current = null;
+    setFace("format");
+    faceRef.current = "format";
+    setBar(null);
+  });
 
   useImperativeHandle(
     ref,
@@ -2626,6 +2601,7 @@ export const RichTextEditor = forwardRef<
         {toolbarOpen && (
           <motion.div
             key="toolbar"
+            ref={toolbarRef}
             data-toolbar={uid}
             role="toolbar"
             aria-label="Formatting"
@@ -2770,6 +2746,7 @@ export const RichTextEditor = forwardRef<
                       value={linkDraft}
                       onChange={(event) => setLinkDraft(event.target.value)}
                       onKeyDown={(event) => {
+                        if (isComposing(event)) return;
                         if (event.key === "Escape") {
                           event.preventDefault();
                           event.stopPropagation();
@@ -2778,7 +2755,7 @@ export const RichTextEditor = forwardRef<
                       }}
                       placeholder="Paste or type a link"
                       aria-label="Link address"
-                      inputMode="url"
+                      {...inputHints("url", { enter: "done" })}
                       autoComplete="off"
                       spellCheck={false}
                     />

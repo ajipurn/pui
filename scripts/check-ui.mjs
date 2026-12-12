@@ -6,6 +6,7 @@ import { checkControls } from "./check-controls.mjs";
 import { checkMotion } from "./check-motion.mjs";
 import { checkBlocks } from "./check-blocks.mjs";
 import { checkVirtualization } from "./check-virtualization.mjs";
+import { checkSDK } from "./check-sdk.mjs";
 import { checkFilters } from "./check-filters.mjs";
 
 // Run against the working tree. Each run gets a private port and an empty browser profile.
@@ -254,6 +255,7 @@ try {
   }
   assert.equal(await css(studio, "--pui-motion-distance"), "0");
   await role("button", "Light").click();
+  await checkSDK(page);
   await page.evaluate(() => import("/scripts/ui-fixture.tsx").then(() => undefined));
   const remote = role("grid", "Remote accounts");
   await remote.locator('[data-id="0"]').waitFor();

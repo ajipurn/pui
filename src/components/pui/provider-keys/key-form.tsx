@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "../button/button";
 import { Input } from "../input/input";
@@ -95,6 +96,7 @@ export function KeyForm({ provider, mode, stored, onTest, onSave, onCancel, onSa
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (isComposing(e)) return;
     if (e.key !== "Escape") return;
     e.preventDefault();
     e.stopPropagation();

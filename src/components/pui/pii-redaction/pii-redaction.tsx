@@ -1,3 +1,4 @@
+import { command } from "../lib/keyboard";
 import "../lib/pui-foundation.css";
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Button } from "../button/button";
@@ -355,7 +356,7 @@ export function PiiRedaction({
   }, [phase, onPhaseChange]);
 
   const onFieldKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+    if (command(e, "enter")) {
       e.preventDefault();
       if (!message.trim()) return;
       actionRef.current?.focus();

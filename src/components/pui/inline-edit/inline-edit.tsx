@@ -1,6 +1,7 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 "use client";
 
+import { isComposing } from "@ui-sdk/core";
 import {
   useEffect,
   useEffectEvent,
@@ -26,6 +27,7 @@ import {
 } from "motion/react";
 import type { TargetAndTransition, Variants } from "motion/react";
 import { Check, CircleAlert, Pencil, X } from "lucide-react";
+import { buttonClass } from "../button/button";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./inline-edit.module.css";
@@ -496,6 +498,7 @@ export function InlineEdit({
   function onKeyDown(
     event: ReactKeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) {
+    if (isComposing(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -504,7 +507,6 @@ export function InlineEdit({
     }
     if (
       event.key === "Enter" &&
-      !event.nativeEvent.isComposing &&
       !(multiline && event.shiftKey)
     ) {
       event.preventDefault();
@@ -674,21 +676,21 @@ export function InlineEdit({
                     <span className={styles.actions}>
                       <button
                         type="button"
-                        className={styles.save}
+                        className={buttonClass({ size: "sm", icon: true, className: styles.action })}
                         aria-label={`Save ${noun}`}
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={() => submit("button")}
                       >
-                        <Check size={15} strokeWidth={2} aria-hidden="true" />
+                        <Check size={16} strokeWidth={2} aria-hidden="true" />
                       </button>
                       <button
                         type="button"
-                        className={styles.cancel}
+                        className={buttonClass({ variant: "secondary", size: "sm", icon: true, className: styles.action })}
                         aria-label="Cancel editing"
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={cancel}
                       >
-                        <X size={15} strokeWidth={2} aria-hidden="true" />
+                        <X size={16} strokeWidth={2} aria-hidden="true" />
                       </button>
                     </span>
                   ) : slot === "saving" ? (

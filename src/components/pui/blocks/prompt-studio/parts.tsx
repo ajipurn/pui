@@ -1,3 +1,5 @@
+import { isComposing } from "@ui-sdk/core";
+import { useDismissLayer } from "../../lib/use-dismiss-layer";
 import {
   useEffect,
   useLayoutEffect,
@@ -91,15 +93,6 @@ export function AutoHeight({ children, className, hold = false, reduced }: { chi
   );
 }
 
-/** Arrow keys move a selection along a row, wrapping; Home and End jump to the ends. */
-export function stepKey(key: string, index: number, count: number): number | null {
-  if (key === "ArrowRight" || key === "ArrowDown") return (index + 1) % count;
-  if (key === "ArrowLeft" || key === "ArrowUp") return (index - 1 + count) % count;
-  if (key === "Home") return 0;
-  if (key === "End") return count - 1;
-  return null;
-}
-
 /**
  * A non-modal popover anchored under a chip, in a portal layer that carries the block's tokens.
  * Escape closes it and returns focus to the chip; a press or focus outside closes it in place.
@@ -165,16 +158,10 @@ export function Popover({
     if (open) initialFocus()?.focus({ preventScroll: true });
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (content.current?.contains(t) || anchor.current?.contains(t)) return;
-      close.current();
-    };
-    document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
-  }, [open, anchor]);
+  useDismissLayer(open, content, restore => {
+    close.current();
+    if (restore) anchor.current?.focus();
+  }, anchor);
 
   if (!present) return null;
   return createPortal(
@@ -189,6 +176,7 @@ export function Popover({
           data-state={open ? "open" : "closed"}
           style={{ transformOrigin: align === "start" ? "0 0" : "100% 0" }}
           onKeyDown={(e) => {
+            if (isComposing(e)) return;
             if (e.key !== "Escape") return;
             e.preventDefault();
             e.stopPropagation();

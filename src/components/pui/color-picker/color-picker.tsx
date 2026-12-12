@@ -2,9 +2,12 @@
 // pui: swatch slots opt out of motion 15's Reorder.Item tab stop; tokens carry the --pui- prefix, and the stylesheet gives the controls their surroundings' type and their own keyboard focus outlines.
 "use client";
 
+import { useDrag } from "../lib/use-drag";
+import { isRTL, isComposing } from "@ui-sdk/core";
+import { focusGroup } from "../lib/keyboard";
+import { useDismissLayer } from "../lib/use-dismiss-layer";
 import {
   useEffect,
-  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -327,34 +330,21 @@ function usePad(
   onMove: (x: number, y: number) => void,
   onActive: (active: boolean) => void,
 ) {
-  const pointer = useRef<number | null>(null);
-  const read = (event: ReactPointerEvent<HTMLElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    onMove(
-      clamp((event.clientX - box.left) / box.width),
-      clamp((event.clientY - box.top) / box.height),
-    );
-  };
+  const startDrag = useDrag();
   return {
     onPointerDown(event: ReactPointerEvent<HTMLElement>) {
-      if (event.button !== 0 || pointer.current !== null) return;
-      pointer.current = event.pointerId;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      if (event.button !== 0 || !event.isPrimary) return;
+      const pad = event.currentTarget;
+      const read = (x: number, y: number) => {
+        const box = pad.getBoundingClientRect();
+        onMove(clamp((x - box.left) / box.width), clamp((y - box.top) / box.height));
+      };
       onActive(true);
-      read(event);
-    },
-    onPointerMove(event: ReactPointerEvent<HTMLElement>) {
-      if (event.pointerId === pointer.current) read(event);
-    },
-    onPointerUp(event: ReactPointerEvent<HTMLElement>) {
-      if (event.pointerId !== pointer.current) return;
-      pointer.current = null;
-      onActive(false);
-    },
-    onPointerCancel(event: ReactPointerEvent<HTMLElement>) {
-      if (event.pointerId !== pointer.current) return;
-      pointer.current = null;
-      onActive(false);
+      read(event.clientX, event.clientY);
+      startDrag(event, {
+        onMove: ({ x, y }) => read(x, y),
+        onEnd: () => onActive(false),
+      });
     },
   };
 }
@@ -419,6 +409,7 @@ function Slider({
         style={{ left, "--thumb-fill": fill } as unknown as CSSProperties}
         data-active={active || undefined}
         onKeyDown={(event) => {
+          if (isComposing(event)) return;
           if (event.key === "Home" || event.key === "End") {
             event.preventDefault();
             onChange(event.key === "Home" ? 0 : max);
@@ -608,24 +599,8 @@ export function ColorPicker({
     if (returnFocus) triggerRef.current?.focus({ preventScroll: true });
   }
 
-  const dismiss = useEffectEvent((event: Event) => {
-    if (event instanceof KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      hide(!!rootRef.current?.contains(document.activeElement));
-      return;
-    }
-    if (!rootRef.current?.contains(event.target as Node)) hide(false);
-  });
-  useEffect(() => {
-    if (!open) return;
-    const listener = (event: Event) => dismiss(event);
-    document.addEventListener("pointerdown", listener, true);
-    document.addEventListener("keydown", listener);
-    return () => {
-      document.removeEventListener("pointerdown", listener, true);
-      document.removeEventListener("keydown", listener);
-    };
-  }, [open]);
+  useDismissLayer(open, rootRef, restore =>
+    hide(restore && !!rootRef.current?.contains(document.activeElement)));
 
   // The saturation and brightness area.
   const areaX = useFollow(hsva.s, reduced, active === "area"),
@@ -712,8 +687,8 @@ export function ColorPicker({
     index: number,
   ) {
     const item = swatches[index]!;
-    const move =
-      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const dir = isRTL(event.currentTarget) ? -1 : 1;
+    const move = event.key === "ArrowRight" ? dir : event.key === "ArrowLeft" ? -dir : 0;
     if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault();
       const next = swatches.filter((entry) => entry.id !== item.id);
@@ -725,6 +700,10 @@ export function ColorPicker({
           ? swatchRefs.current.get(neighbor.id)?.focus({ preventScroll: true })
           : inputRef.current?.focus({ preventScroll: true }),
       );
+      return;
+    }
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      focusGroup(event, swatches.flatMap(entry => swatchRefs.current.get(entry.id) ?? []));
       return;
     }
     if (!move && event.key !== "Home" && event.key !== "End") return;
@@ -855,6 +834,7 @@ export function ColorPicker({
                   aria-valuetext={`Saturation ${Math.round(hsva.s * 100)}%, brightness ${Math.round(hsva.v * 100)}%`}
                   style={{ left: areaLeft, top: areaTop }}
                   onKeyDown={(event) => {
+                    if (isComposing(event)) return;
                     const step = stepFor(event, "both");
                     if (!step) return;
                     event.preventDefault();
@@ -923,6 +903,7 @@ export function ColorPicker({
                       setInvalid(false);
                     }}
                     onKeyDown={(event) => {
+                      if (isComposing(event)) return;
                       if (event.key === "Enter") {
                         event.preventDefault();
                         if (submitDraft()) event.currentTarget.select();

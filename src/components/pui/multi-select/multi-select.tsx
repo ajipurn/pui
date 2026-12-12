@@ -2,6 +2,8 @@
 // pui: tokens carry the --pui- prefix, and the stylesheet gives the buttons their surroundings' type and a keyboard focus outline.
 "use client";
 
+import { isComposing } from "@ui-sdk/core";
+import { useDismissLayer } from "../lib/use-dismiss-layer";
 import { AnimatePresence, motion } from "motion/react";
 import type { Variants } from "motion/react";
 import { ChevronDown, X } from "lucide-react";
@@ -11,6 +13,7 @@ import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { nextOption, useOptionWindow } from "../lib/use-option-window";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import "../lib/pui-foundation.css";
+import control from "../lib/control.module.css";
 import styles from "./multi-select.module.css";
 
 export interface MultiSelectOption {
@@ -199,15 +202,10 @@ export function MultiSelect({
     setCountDirection(remaining > previousRemaining ? 1 : -1);
   }
 
+  useDismissLayer(open, rootRef, () => setOpen(false));
   useEffect(() => {
-    if (!open) return;
-    if (disabled) { setOpen(false); return; }
-    const close = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [open, disabled]);
+    if (disabled) setOpen(false);
+  }, [disabled]);
 
   const update = (next: string[]) => {
     if (value === undefined) setInternal(next);
@@ -237,6 +235,7 @@ export function MultiSelect({
   }, []);
   const { mapOptions, listStyle, pageSize } = useOptionWindow(viewport, open ? options.length : 0, activeIndex);
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (isComposing(event)) return;
     if (disabled) return;
     if (event.key === "Enter" && open && activeIndex >= 0) {
       event.preventDefault();
@@ -265,15 +264,16 @@ export function MultiSelect({
   return (
     <div
       ref={rootRef}
-      className={[styles.field, className].filter(Boolean).join(" ")}
+      className={[control.field, styles.field, className].filter(Boolean).join(" ")}
     >
-      <span id={labelId} className={styles.label}>
+      <span id={labelId} className={control.label}>
         {label}
       </span>
       <div className={styles.control}>
         <button
           type="button"
-          className={`${styles.trigger} ${selected.length ? styles.hasClear : ""}`}
+          className={[control.control, control.focus, control.input, control.md, styles.trigger,
+            selected.length > 0 && styles.hasClear].filter(Boolean).join(" ")}
           disabled={disabled}
           aria-labelledby={`${labelId} ${valueId}`}
           role="combobox"
@@ -474,7 +474,7 @@ export function MultiSelect({
           )}
         </AnimatePresence>
       </div>
-      {description && <span className={styles.description}>{description}</span>}
+      {description && <span className={control.message}>{description}</span>}
     </div>
   );
 }

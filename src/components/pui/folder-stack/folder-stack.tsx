@@ -1,3 +1,5 @@
+import { isComposing } from "@ui-sdk/core";
+import { groupIndex } from "../lib/keyboard";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { FolderEngine, type CardTarget } from "./engine";
@@ -190,6 +192,7 @@ export function FolderStack({
   };
 
   const onRootKeyDown = (e: KeyboardEvent) => {
+    if (isComposing(e)) return;
     if (e.key !== "Escape") return;
     if (preview !== null) {
       e.preventDefault();
@@ -203,10 +206,10 @@ export function FolderStack({
   };
 
   const onCardKeyDown = (e: KeyboardEvent, i: number) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const next = groupIndex(e, i, visible.length);
+    if (next < 0) return;
     e.preventDefault();
-    const n = visible.length;
-    engine.current!.cards[(i + (e.key === "ArrowLeft" ? n - 1 : 1)) % n]?.focus();
+    engine.current!.cards[next]?.focus();
   };
 
   const count = `${items.length} ${items.length === 1 ? "file" : "files"}`;

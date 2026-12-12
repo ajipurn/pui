@@ -1,17 +1,18 @@
+import { groupIndex } from "../../lib/keyboard";
 import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 import { Button } from "../../button/button";
 import { ArrowUpFromLine, CompareArrows, FileOpen, Trash } from "./icons";
 import type { PromptVersion } from "./model";
 import { SMOOTH, useSprings } from "./motion";
 import { relativeDate } from "./prompt-math";
-import { Swap, stepKey } from "./parts";
+import { Swap } from "./parts";
 import styles from "./prompt-studio.module.css";
 
 /** Up and down move between radio rows and select them; focus follows. */
 function rowKeys<T>(e: KeyboardEvent<HTMLElement>, items: T[], index: number, select: (item: T) => void) {
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") return;
-  const next = stepKey(e.key, index, items.length);
-  if (next === null) return;
+  const next = groupIndex(e, index, items.length, true);
+  if (next < 0) return;
   e.preventDefault();
   select(items[next]);
   const rows = e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="radio"]');

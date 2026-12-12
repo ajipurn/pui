@@ -1,3 +1,5 @@
+import { useDrag } from "../../lib/use-drag";
+import { inputHints, isComposing } from "@ui-sdk/core";
 import {
   useCallback,
   useId,
@@ -250,10 +252,11 @@ export function WorkspaceSidebar({
               hideLabel
               size="sm"
               placeholder="Search"
-              autoComplete="off"
+              {...inputHints("search")}
               value={query}
               onValueChange={search}
               onKeyDown={(e) => {
+                if (isComposing(e)) return;
                 if (e.key === "Escape" && query) {
                   e.preventDefault();
                   search("");
@@ -511,15 +514,23 @@ function Favorites({ items, current, hint, query, rail, reorderable, reduced, on
     }
   });
 
+  const dragFavorite = useDrag();
   const down = (e: ReactPointerEvent<HTMLLIElement>, id: string, index: number) => {
-    if (!reorderable || e.button !== 0) return;
+    if (!reorderable || e.button !== 0 || !e.isPrimary) return;
     drag.current = { id, origin: e.clientY, pointer: 0, startY: e.currentTarget.offsetTop, index, moved: false, el: e.currentTarget };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    dragFavorite(e, {
+      threshold: 4,
+      onMove: ({ y }) => move(y),
+      onEnd: (_, canceled) => {
+        if (canceled && drag.current && drag.current.index !== index) onMove(drag.current.index, index);
+        up();
+      },
+    });
   };
-  const move = (e: ReactPointerEvent<HTMLLIElement>) => {
+  const move = (y: number) => {
     const d = drag.current;
     if (!d) return;
-    const dy = e.clientY - d.origin;
+    const dy = y - d.origin;
     if (!d.moved && Math.abs(dy) < 4) return;
     if (!d.moved) {
       d.moved = true;
@@ -541,8 +552,6 @@ function Favorites({ items, current, hint, query, rail, reorderable, reduced, on
     const from = d.el.style.transform || "none";
     d.el.style.transform = "";
     if (!reduced) d.el.animate([{ transform: from }, { transform: "none" }], { duration: 280, easing: EASE });
-    // The release is not a click.
-    window.addEventListener("click", (ev) => ev.stopPropagation(), { capture: true, once: true });
   };
 
   const keys = (e: ReactKeyboardEvent<HTMLButtonElement>, index: number, id: string) => {
@@ -563,9 +572,6 @@ function Favorites({ items, current, hint, query, rail, reorderable, reduced, on
           className={s.item}
           data-dragging={dragging === f.id || undefined}
           onPointerDown={(e) => down(e, f.id, i)}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
         >
           <Row
             name={f.name}
@@ -655,6 +661,7 @@ function Composer({ id, tone, taken, rail, reduced, onCreate }: ComposerProps) {
                 setError("");
               }}
               onKeyDown={(e) => {
+                if (isComposing(e)) return;
                 if (e.key === "Escape") {
                   e.preventDefault();
                   close(true);

@@ -1,3 +1,4 @@
+import { isComposing, isRTL, isTypeaheadKey } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { ReelEngine } from "./engine";
@@ -138,7 +139,7 @@ export function DateReel({
   const detailRef = useRef<HTMLSpanElement>(null);
   const reelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sizerRef = useRef<HTMLSpanElement>(null);
-  const typed = useRef({ text: "", at: 0 });
+  const typed = useRef({ reel: -1, text: "", at: 0 });
   const tapRef = useRef<{ reel: number; x: number; y: number; t: number; moved: boolean } | null>(null);
 
   // Everything the engine's callbacks read, kept current without re-creating the engine.
@@ -243,7 +244,9 @@ export function DateReel({
   }, [reels]);
 
   const onReelKeyDown = (e: KeyboardEvent, i: number) => {
+    if (isComposing(e)) return;
     const reel = reels[i];
+    const step = isRTL(e.currentTarget) ? -1 : 1;
     const keys: Record<string, () => void> = {
       ArrowUp: () => engine.step(i, -1),
       ArrowDown: () => engine.step(i, 1),
@@ -251,8 +254,8 @@ export function DateReel({
       PageDown: () => engine.step(i, reel.page),
       Home: () => engine.jump(i, 0),
       End: () => engine.jump(i, reel.count - 1),
-      ArrowLeft: () => reelRefs.current[i - 1]?.focus(),
-      ArrowRight: () => reelRefs.current[i + 1]?.focus(),
+      ArrowLeft: () => reelRefs.current[i - step]?.focus(),
+      ArrowRight: () => reelRefs.current[i + step]?.focus(),
     };
     const act = keys[e.key];
     if (act) {
@@ -260,11 +263,13 @@ export function DateReel({
       act();
       return;
     }
-    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || e.key === " ") return;
+    if (!isTypeaheadKey(e.nativeEvent) || e.key === " ") return;
     // Typing jumps to the next entry that starts with what was typed; a pause starts a new word.
     const now = performance.now();
     const t = typed.current;
-    t.text = now - t.at > 600 ? e.key.toLowerCase() : t.text + e.key.toLowerCase();
+    // Each entry can have multiple aliases. Generate only the ones visited by this search.
+    t.text = (t.reel === i && now - t.at <= 600 ? t.text : "") + e.key.toLowerCase();
+    t.reel = i;
     t.at = now;
     const from = engine.index(i);
     const first = t.text.length === 1 ? 1 : 0;

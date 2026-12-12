@@ -1,4 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { inputHints, isComposing } from "@ui-sdk/core";
+import { useDismissLayer } from "../lib/use-dismiss-layer";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../button/button";
 import type { StepKind, WorkflowApp, WorkflowCatalogItem } from "./model";
@@ -61,17 +63,10 @@ export function AddMenu({ label, items, disabled, onAdd }: { label: string; item
     return () => cancelAnimationFrame(raf);
   });
 
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (!menu.current?.contains(t) && !button.current?.contains(t)) close(false);
-    };
-    document.addEventListener("pointerdown", down);
-    return () => document.removeEventListener("pointerdown", down);
-  }, [open]);
+  useDismissLayer(open, menu, close, button);
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (isComposing(e)) return;
     if (e.key === "Escape") {
       e.preventDefault();
       close();
@@ -110,6 +105,7 @@ export function AddMenu({ label, items, disabled, onAdd }: { label: string; item
             <div className={styles.search}>
               <Search />
               <input
+                {...inputHints("search")}
                 ref={input}
                 className={styles.searchInput}
                 placeholder="Search apps and actions"

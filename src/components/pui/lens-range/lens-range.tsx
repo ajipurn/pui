@@ -1,3 +1,5 @@
+import { rangeTarget } from "../lib/keyboard";
+import { useDrag } from "../lib/use-drag";
 import {
   useLayoutEffect,
   useId,
@@ -419,15 +421,16 @@ export function LensRange({
     place(d.i, r.v, r.x);
   };
 
+  const startDrag = useDrag();
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (disabled || e.button !== 0 || width <= 0) return;
+    if (disabled || e.button !== 0 || !e.isPrimary || width <= 0) return;
     const left = e.currentTarget.getBoundingClientRect().left + INSET;
     const x = e.clientX - left;
     const knob = (e.target as HTMLElement).closest<HTMLElement>("[data-index]");
     const r = rangeRef.current;
     const i: Thumb = knob ? (Number(knob.dataset.index) as Thumb) : nearest(x, r);
     e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    startDrag(e, { onMove: ({ x }) => moveTo(x), onEnd: endDrag });
     // preventDefault keeps the browser in keyboard modality, so mark pointer focus ourselves:
     // it opens no ring until the next key press.
     const target = knobRefs.current[i];
@@ -465,34 +468,10 @@ export function LensRange({
     }
     const r = rangeRef.current;
     const [lo, hi] = bounds(i, r);
-    const by = e.shiftKey ? big : step;
-    let next: number;
-    switch (e.key) {
-      case "ArrowRight":
-      case "ArrowUp":
-        next = snap(r[i] + by);
-        break;
-      case "ArrowLeft":
-      case "ArrowDown":
-        next = snap(r[i] - by);
-        break;
-      case "PageUp":
-        next = snap(r[i] + big);
-        break;
-      case "PageDown":
-        next = snap(r[i] - big);
-        break;
-      case "Home":
-        next = lo;
-        break;
-      case "End":
-        next = hi;
-        break;
-      default:
-        return;
-    }
+    const wanted = rangeTarget(e, r[i], lo, hi, step, big);
+    if (wanted === undefined) return;
     e.preventDefault();
-    next = clamp(next, lo, hi);
+    const next = clamp(wanted === lo || wanted === hi ? wanted : snap(wanted), lo, hi);
     if (next === r[i]) return;
     place(i, next);
     commit();
@@ -613,10 +592,6 @@ export function LensRange({
         ref={scaleRef}
         className={styles.scale}
         onPointerDown={onPointerDown}
-        onPointerMove={(e) => moveTo(e.clientX)}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onLostPointerCapture={endDrag}
       >
         <div className={styles.ticks} aria-hidden="true">
           {Array.from({ length: tickCount }, (_, i) => (

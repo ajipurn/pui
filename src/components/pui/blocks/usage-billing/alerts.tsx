@@ -1,3 +1,4 @@
+import { inputHints, isComposing } from "@ui-sdk/core";
 import { useLayoutEffect, useRef, useState } from "react";
 import { CheckIcon } from "../../lib/icons";
 import { formatMoney } from "../../lib/money";
@@ -159,7 +160,7 @@ export function AlertsEditor({ alerts, onChange, model, period, budget, currency
                       if (el && !gone) inputs.current.set(alert.id, el);
                       else inputs.current.delete(alert.id);
                     }}
-                    inputMode="numeric"
+                    {...inputHints("numeric", { enter: "done" })}
                     value={drafts[alert.id] ?? String(alert.amount)}
                     disabled={gone}
                     onChange={(e) => {
@@ -169,6 +170,7 @@ export function AlertsEditor({ alerts, onChange, model, period, budget, currency
                       if (amount !== null && amount !== alert.amount) update(alert.id, { amount });
                     }}
                     onKeyDown={(e) => {
+                      if (isComposing(e)) return;
                       if (e.key === "Enter") e.currentTarget.blur();
                     }}
                     onBlur={() => !gone && commit(alert.id)}

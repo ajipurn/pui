@@ -1,3 +1,4 @@
+import { groupIndex } from "../../lib/keyboard";
 import "../../lib/pui-foundation.css";
 import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatedCounter } from "../../lib/animated-counter";
@@ -243,17 +244,7 @@ export function MetricExplorer({
   useLayoutEffect(() => () => morphing.current?.ticker.stop(), []);
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const n = metrics.length;
-    const next =
-      e.key === "ArrowRight"
-        ? (active + 1) % n
-        : e.key === "ArrowLeft"
-          ? (active - 1 + n) % n
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? n - 1
-              : -1;
+    const next = groupIndex(e, active, metrics.length);
     if (next < 0) return;
     e.preventDefault();
     selectMetric(next);

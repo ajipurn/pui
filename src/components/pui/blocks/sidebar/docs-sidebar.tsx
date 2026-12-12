@@ -1,3 +1,4 @@
+import { inputHints, isComposing } from "@ui-sdk/core";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Badge } from "../../badge/badge";
 import { Button } from "../../button/button";
@@ -10,7 +11,8 @@ import { Tooltip } from "../../tooltip/tooltip";
 import { Avatar } from "./avatar";
 import { Icon, PanelIcon } from "./icons";
 import type { SidebarPerson } from "./model";
-import { useFoldShortcut, useHeightToggle } from "./shared";
+import { Fold } from "./fold";
+import { useFoldShortcut } from "./shared";
 import { Swap, TextSwap } from "./swap";
 import { OMEGA } from "./motion";
 import s from "./docs-sidebar.module.css";
@@ -294,21 +296,23 @@ export function DocsSidebar({
     <section ref={root} data-fold-shortcut="" className={className ? `${s.docs} ${className}` : s.docs} aria-label={label}>
       <div className={s.frame}>
         <div ref={sidebar} className={s.sidebar} data-rail={collapsed || undefined}>
-          <div className={s.brand} data-rail-hidden="" inert={collapsed || undefined}>
-            <span className={s.wordmark}>
-              {brand.name}
-              {brand.suffix && (
-                <>
-                  {" "}
-                  <span>{brand.suffix}</span>
-                </>
+          <div className={s.brandFold}>
+            <div className={s.brand} data-rail-hidden="" inert={collapsed || undefined}>
+              <span className={s.wordmark}>
+                {brand.name}
+                {brand.suffix && (
+                  <>
+                    {" "}
+                    <span>{brand.suffix}</span>
+                  </>
+                )}
+              </span>
+              {versions && version && (
+                <div className={s.brandActions}>
+                  <VersionMenu versions={versions} version={version} reduced={reduced} onSelect={pickVersion} />
+                </div>
               )}
-            </span>
-            {versions && version && (
-              <div className={s.brandActions}>
-                <VersionMenu versions={versions} version={version} reduced={reduced} onSelect={pickVersion} />
-              </div>
-            )}
+            </div>
           </div>
           <div className={s.navPanel}>
             <div className={s.navInner}>
@@ -321,10 +325,11 @@ export function DocsSidebar({
                     size="sm"
                     placeholder="Search docs"
                     aria-controls={`${ids}-tree`}
-                    autoComplete="off"
+                    {...inputHints("search")}
                     value={query}
                     onValueChange={filter}
                     onKeyDown={(e) => {
+                      if (isComposing(e)) return;
                       if (e.key === "Enter") {
                         e.preventDefault();
                         if (matches[0]) go(matches[0].page);
@@ -696,11 +701,9 @@ interface GroupProps {
 }
 
 function Group({ id, group, title, icon, expanded, lit, rail, reduced, onToggle, children }: GroupProps) {
-  const body = useRef<HTMLDivElement>(null);
   // A folded group drops its pages from the DOM once it has closed.
   const [mounted, setMounted] = useState(expanded);
   if (expanded && !mounted) setMounted(true);
-  useHeightToggle(body, expanded, reduced, 420, (open) => !open && setMounted(false));
   return (
     <div className={s.groupInner} data-group-wrap="">
       <Tooltip content={title} disabled={!rail} side="right">
@@ -711,6 +714,7 @@ function Group({ id, group, title, icon, expanded, lit, rail, reduced, onToggle,
           data-group={group}
           aria-expanded={expanded}
           aria-controls={expanded ? id : undefined}
+          data-current={lit || undefined}
           onClick={onToggle}
         >
           {lit && <span className={s.groupHighlight} />}
@@ -727,13 +731,15 @@ function Group({ id, group, title, icon, expanded, lit, rail, reduced, onToggle,
           <Icon name="chevron-right" size={14} className={s.chevron} />
         </button>
       </Tooltip>
-      <div ref={body}>
-        {mounted && (
-          <ul className={s.pages} id={id}>
-            {children}
-          </ul>
-        )}
-      </div>
+      <Fold open={expanded} reduced={reduced} onClosed={() => setMounted(false)}>
+        <div>
+          {mounted && (
+            <ul className={s.pages} id={id}>
+              {children}
+            </ul>
+          )}
+        </div>
+      </Fold>
     </div>
   );
 }

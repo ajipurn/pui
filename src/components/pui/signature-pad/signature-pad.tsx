@@ -2,6 +2,8 @@
 // pui: tokens carry the --pui- prefix, the stylesheet gives the pad and buttons a keyboard focus outline, and the replay nib skips findLast (ES2022 lib).
 "use client";
 
+import { command, groupIndex } from "../lib/keyboard";
+import { createUndoStack, isComposing } from "@ui-sdk/core";
 import {
   useCallback,
   useEffect,
@@ -376,13 +378,6 @@ export interface SignaturePadProps {
   className?: string;
 }
 
-/** `fresh` is the stroke just drawn: it is already on screen from the live path, so it appears without a fade. */
-interface History {
-  past: InkStroke[][];
-  present: InkStroke[];
-  future: InkStroke[][];
-  fresh: string | null;
-}
 type Saved = null | "png" | "svg" | "failed";
 
 const { spring, duration, ease, blur } = motionTokens;
@@ -408,12 +403,10 @@ export function SignaturePad({
 }: SignaturePadProps) {
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const reduced = useReducedFlag();
-  const [history, setHistory] = useState<History>({
-    past: [],
-    present: [],
-    future: [],
-    fresh: null,
-  });
+  const [history] = useState(() => createUndoStack<InkStroke[]>([], { limit: 60 }));
+  const [strokes, setStrokes] = useState<InkStroke[]>([]);
+  // A freshly drawn path is already visible, so it does not need a fade.
+  const [fresh, setFresh] = useState<string | null>(null);
   const [color, setColor] = useState<InkColor>(defaultColor);
   const [width, setWidth] = useState<InkWidth>(defaultWidth);
   const [drawing, setDrawing] = useState(false);
@@ -443,7 +436,6 @@ export function SignaturePad({
     onChangeRef.current = onChange;
   });
 
-  const strokes = history.present;
   const empty = strokes.length === 0;
   const replaying = replay !== null;
 
@@ -460,14 +452,11 @@ export function SignaturePad({
 
   const commit = useCallback(
     (next: InkStroke[], fresh: string | null = null) => {
-      setHistory((current) => ({
-        past: [...current.past, current.present].slice(-60),
-        present: next,
-        future: [],
-        fresh,
-      }));
+      history.record(next);
+      setStrokes(next);
+      setFresh(fresh);
     },
-    [],
+    [history],
   );
 
   const stopReplay = useCallback(() => {
@@ -559,37 +548,15 @@ export function SignaturePad({
     );
   }
 
-  function undo() {
-    if (!history.past.length || live.current) return;
+  function travel(redo: boolean) {
+    if (live.current) return;
     settleWipe();
+    const next = redo ? history.redo() : history.undo();
+    if (!next) return;
     stopReplay();
-    setHistory((current) =>
-      current.past.length
-        ? {
-            past: current.past.slice(0, -1),
-            present: current.past[current.past.length - 1]!,
-            future: [current.present, ...current.future],
-            fresh: null,
-          }
-        : current,
-    );
-    setStatus("Undone");
-  }
-  function redo() {
-    if (!history.future.length || live.current) return;
-    settleWipe();
-    stopReplay();
-    setHistory((current) =>
-      current.future.length
-        ? {
-            past: [...current.past, current.present],
-            present: current.future[0]!,
-            future: current.future.slice(1),
-            fresh: null,
-          }
-        : current,
-    );
-    setStatus("Redone");
+    setStrokes(next);
+    setFresh(null);
+    setStatus(redo ? "Redone" : "Undone");
   }
 
   function clear() {
@@ -688,17 +655,13 @@ export function SignaturePad({
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const mod = event.metaKey || event.ctrlKey;
-    const key = event.key.toLowerCase();
-    if (mod && key === "z") {
+    if (isComposing(event)) return;
+    const redo = command(event, "shift+z") || command(event, "y");
+    if (redo || command(event, "z")) {
       event.preventDefault();
-      if (event.shiftKey) redo();
-      else undo();
-    } else if (mod && key === "y") {
-      event.preventDefault();
-      redo();
+      travel(redo);
     } else if (
-      !mod &&
+      !event.ctrlKey && !event.metaKey &&
       (event.key === "Delete" || event.key === "Backspace") &&
       event.currentTarget === event.target
     ) {
@@ -808,7 +771,7 @@ export function SignaturePad({
                   className={styles.stroke}
                   data-color={stroke.color}
                   d={d ?? strokePath(stroke)}
-                  initial={history.fresh === stroke.id ? false : { opacity: 0 }}
+                  initial={fresh === stroke.id ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{
                     opacity: 0,
@@ -894,15 +857,15 @@ export function SignaturePad({
         <div className={styles.group}>
           <IconButton
             label="Undo"
-            onClick={undo}
-            disabled={!history.past.length || wiping}
+            onClick={() => travel(false)}
+            disabled={!history.canUndo() || wiping}
           >
             <Undo2 size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
           <IconButton
             label="Redo"
-            onClick={redo}
-            disabled={!history.future.length || wiping}
+            onClick={() => travel(true)}
+            disabled={!history.canRedo() || wiping}
           >
             <Redo2 size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
@@ -1054,16 +1017,9 @@ function Choice<T extends string>({
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const step =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? -1
-          : 0;
-    if (!step) return;
+    const index = groupIndex(event, options.indexOf(value), options.length, true);
+    if (index < 0) return;
     event.preventDefault();
-    const index =
-      (options.indexOf(value) + step + options.length) % options.length;
     onChange(options[index]!);
     refs.current[index]?.focus();
   }

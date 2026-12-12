@@ -2,6 +2,7 @@
 // pui: tokens carry the --pui- prefix, and the stylesheet gives the input and reveal button their surroundings' type and the reveal button a keyboard focus outline.
 "use client";
 
+import { inputHints } from "@ui-sdk/core";
 import {
   forwardRef,
   useEffect,
@@ -23,6 +24,7 @@ import type {
   Transition,
   Variants,
 } from "motion/react";
+import { buttonClass } from "../button/button";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./password-strength.module.css";
@@ -674,7 +676,7 @@ export const PasswordStrength = forwardRef<
       </label>
       <motion.div className={styles.shell} style={{ x: shake }}>
         <input
-          autoComplete="new-password"
+          {...inputHints("new-password")}
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
@@ -698,7 +700,7 @@ export const PasswordStrength = forwardRef<
         />
         <button
           type="button"
-          className={styles.reveal}
+          className={buttonClass({ variant: "ghost", size: "xs", icon: true, className: styles.reveal })}
           onClick={toggleReveal}
           aria-label={messages.showPassword}
           aria-pressed={revealed}

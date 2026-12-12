@@ -2,6 +2,7 @@
 // pui: tokens carry the --pui- prefix and dark rules also match .dark and a dark system setting; the stylesheet gives the stepper buttons their surroundings' type and a keyboard focus outline.
 "use client";
 
+import { inputHints, isComposing } from "@ui-sdk/core";
 import {
   AnimatePresence,
   animate,
@@ -937,6 +938,7 @@ export function NumberField({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (isComposing(event)) return;
     const large = largeStep ?? step * 10;
     const move = (
       {
@@ -1158,14 +1160,9 @@ export function NumberField({
                 className={styles.input}
                 type="text"
                 role="spinbutton"
-                inputMode={
-                  min < 0
-                    ? "text"
-                    : decimals || maxFraction
-                      ? "decimal"
-                      : "numeric"
-                }
-                autoComplete="off"
+                {...(min < 0
+                  ? { inputMode: "text" as const, autoComplete: "off" }
+                  : inputHints(decimals || maxFraction ? "decimal" : "numeric", { enter: "done" }))}
                 spellCheck={false}
                 value={editing ? draft : format.format(current)}
                 disabled={disabled}

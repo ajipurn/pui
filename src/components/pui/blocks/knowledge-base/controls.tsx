@@ -1,3 +1,5 @@
+import { rangeTarget } from "../../lib/keyboard";
+import { useDrag } from "../../lib/use-drag";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import styles from "./parts.module.css";
 
@@ -66,20 +68,10 @@ export function Slider({ label, value, min, max, step, bigStep, unit = "", onVal
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const big = e.shiftKey ? bigStep : step;
-    const next: Record<string, number> = {
-      ArrowRight: value + big,
-      ArrowUp: value + big,
-      ArrowLeft: value - big,
-      ArrowDown: value - big,
-      PageUp: value + bigStep,
-      PageDown: value - bigStep,
-      Home: min,
-      End: max,
-    };
-    if (!(e.key in next)) return;
+    const next = rangeTarget(e, value, min, max, step, bigStep);
+    if (next === undefined) return;
     e.preventDefault();
-    commit(next[e.key]);
+    commit(next);
     flash();
   };
 
@@ -90,19 +82,21 @@ export function Slider({ label, value, min, max, step, bigStep, unit = "", onVal
     commit(min + f * (max - min));
   };
 
+  const startDrag = useDrag();
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return;
     e.preventDefault();
     dragging.current = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    startDrag(e, {
+      onMove: ({ x }) => fromPointer(x),
+      onEnd: () => {
+        dragging.current = false;
+        flash();
+      },
+    });
     thumb.current?.focus({ preventScroll: true });
     setBubble(true);
     fromPointer(e.clientX);
-  };
-
-  const onPointerUp = () => {
-    dragging.current = false;
-    flash();
   };
 
   return (
@@ -119,9 +113,6 @@ export function Slider({ label, value, min, max, step, bigStep, unit = "", onVal
         ref={control}
         className={styles.control}
         onPointerDown={onPointerDown}
-        onPointerMove={(e) => dragging.current && fromPointer(e.clientX)}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
       >
         <div className={styles.track}>
           <div className={styles.fill} style={{ clipPath: `inset(0px ${(100 - pct).toFixed(3)}% 0px 0% round 999px)` }} />

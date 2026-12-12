@@ -1,6 +1,7 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: tokens carry the --pui- prefix, and the stylesheet draws the keyboard focus outline Arc's pages add globally.
 "use client";
+import { focusGroup } from "../lib/keyboard";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, Ref, RefObject } from "react";
 import {
@@ -502,20 +503,7 @@ export function ChipGroup({
         ":is(button[data-chip], button[data-more]):not([aria-hidden='true'])",
       ),
     );
-    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (index < 0) return;
-    const last = buttons.length - 1;
-    const moves: Record<string, number> = {
-      ArrowRight: index === last ? 0 : index + 1,
-      ArrowDown: index === last ? 0 : index + 1,
-      ArrowLeft: index === 0 ? last : index - 1,
-      ArrowUp: index === 0 ? last : index - 1,
-      Home: 0,
-      End: last,
-    };
-    if (!(event.key in moves)) return;
-    event.preventDefault();
-    buttons[moves[event.key]!]!.focus();
+    focusGroup(event, buttons);
   }
 
   return (

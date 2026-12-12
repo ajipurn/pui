@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core";
 import "../../lib/pui-foundation.css";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../../button/button";
@@ -194,6 +195,7 @@ export function MetricsDashboard({
   useEffect(() => {
     if (!detail || detail.closing) return;
     const onKey = (e: KeyboardEvent) => {
+      if (isComposing(e)) return;
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (document.querySelector('[role="menu"]') || rootRef.current?.querySelector('[role="dialog"]')) return;
       closeDetail();

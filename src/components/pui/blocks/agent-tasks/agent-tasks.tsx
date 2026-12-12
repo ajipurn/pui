@@ -1,3 +1,5 @@
+import { command } from "../../lib/keyboard";
+import { isComposing } from "@ui-sdk/core";
 import "../../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "../../button/button";
@@ -262,7 +264,8 @@ export function AgentTasks({
   };
 
   const onFieldKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+    if (isComposing(e)) return;
+    if (command(e, "enter")) {
       e.preventDefault();
       void start();
     }

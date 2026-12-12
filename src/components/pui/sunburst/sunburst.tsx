@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core";
 import {
   useId,
   useLayoutEffect,
@@ -439,7 +440,7 @@ function paintVars(p: Part) {
   const hue = hueOf(p);
   return {
     "--hue": hue,
-    "--fill": `color-mix(in oklab, ${hue} ${mix}%, var(--sb-surface))`,
+    "--fill": `color-mix(in oklab, ${hue} ${mix}%, var(--pui-surface))`,
   } as CSSProperties;
 }
 
@@ -654,6 +655,7 @@ export function Sunburst({
   };
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (isComposing(e)) return;
     if (e.target !== e.currentTarget || empty) return;
     const cur = lit && highlight?.via === "keyboard" ? lit : null;
     switch (e.key) {

@@ -1,3 +1,4 @@
+import { ariaKeyshortcuts, formatShortcut, inputHints, isComposing } from "@ui-sdk/core";
 import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import {
   Box, Boxes, BrainCircuit, CalendarDays, ChartNoAxesColumn, ChartPie, ChevronDown, ChevronsDownUp, ChevronsUpDown,
@@ -102,12 +103,15 @@ export const Sidebar = memo(function Sidebar({ current, open, searchRef, onNavig
           <Search size={15} aria-hidden="true" />
           <input
             ref={searchRef}
+            {...inputHints("search")}
             type="search"
+            aria-keyshortcuts={ariaKeyshortcuts("meta+k ctrl+k")}
             placeholder="Search docs…"
             aria-label="Search components"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
+              if (isComposing(event)) return;
               if (event.key === "Enter" && matches[0]) {
                 location.hash = matches[0].key;
                 navigate();
@@ -119,7 +123,7 @@ export const Sidebar = memo(function Sidebar({ current, open, searchRef, onNavig
               }
             }}
           />
-          {query ? <button className="icon-btn" type="button" aria-label="Clear search" onClick={() => { setQuery(""); searchRef.current?.focus(); }}><X size={14} /></button> : <kbd>⌘ K</kbd>}
+          {query ? <button className="icon-btn" type="button" aria-label="Clear search" onClick={() => { setQuery(""); searchRef.current?.focus(); }}><X size={14} /></button> : <kbd>{formatShortcut("mod+k")}</kbd>}
         </div>
       </div>
       <OverlayScrollbarsComponent element="nav" aria-label="Components" className="sidebar-scroll" options={SCROLLBARS}>

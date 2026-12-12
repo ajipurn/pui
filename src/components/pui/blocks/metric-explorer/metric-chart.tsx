@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Spring, Ticker } from "../../lib/spring";
 import { Swap as Crossfade } from "../../lib/swap";
@@ -395,6 +396,7 @@ export function MetricChart({ timeline, metric, range, scrub, onScrub, reduced, 
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (isComposing(e)) return;
     let next: number | null = null;
     if (e.key === "ArrowRight") next = step(1);
     else if (e.key === "ArrowLeft") next = step(-1);

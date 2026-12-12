@@ -1,4 +1,6 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { command } from "./components/pui/lib/keyboard";
+import { isComposing } from "@ui-sdk/core";
+import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Menu, Monitor, Moon, Sun, X, type LucideIcon } from "lucide-react";
 import { useOverlayScrollbars } from "overlayscrollbars-react";
 import duck from "../.github/assets/logo.svg";
@@ -84,7 +86,8 @@ export function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (event.defaultPrevented || isComposing(event)) return;
+      if (command(event, "k")) {
         event.preventDefault();
         openSearch();
       } else if (event.key === "Escape") {
@@ -99,10 +102,10 @@ export function App() {
     <div className="shell">
       <header className="topbar">
         <button type="button" className="icon-btn menu-btn" aria-label="Navigation" aria-expanded={navOpen} onClick={() => setNavOpen((open) => !open)}>
-          {navOpen ? <X size={19} /> : <Menu size={19} />}
+          {navOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
         <a className="brand" href={`#${ENTRIES[0].key}`}>
-          <img className="duck" width="35" height="29" src={duck} alt="" />
+          <img className="duck" width="30" height="25" src={duck} alt="" />
           pui <span>v{version}</span>
         </a>
         <nav className="topnav" aria-label="Sections">
@@ -117,14 +120,14 @@ export function App() {
         </nav>
         <div className="topbar-end">
           <a className="icon-btn github" href="https://github.com/ajipurn/pui" aria-label="GitHub repository" title="GitHub repository">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
               <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z" />
             </svg>
           </a>
-          <div className="theme-switch" role="group" aria-label="Theme">
+          <div className="seg" role="group" aria-label="Theme" style={{ "--i": THEMES.findIndex((t) => t.value === theme) } as CSSProperties}>
             {THEMES.map(({ value, label, Icon }) => (
-              <button key={value} type="button" className="icon-btn" aria-label={label} title={label} aria-pressed={theme === value} onClick={() => setTheme(value)}>
-                <Icon size={16} />
+              <button key={value} type="button" aria-label={label} title={label} aria-pressed={theme === value} onClick={() => setTheme(value)}>
+                <Icon size={15} />
               </button>
             ))}
           </div>

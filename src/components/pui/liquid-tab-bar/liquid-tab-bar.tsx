@@ -1,3 +1,4 @@
+import { groupIndex } from "../lib/keyboard";
 import "../lib/pui-foundation.css";
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
@@ -127,9 +128,7 @@ export function LiquidTabBar({ tabs, value, onValueChange, labels = "active", la
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const n = tabs.length;
-    const next =
-      e.key === "ArrowRight" ? (selected + 1) % n : e.key === "ArrowLeft" ? (selected - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    const next = groupIndex(e, selected, tabs.length);
     if (next < 0) return;
     e.preventDefault();
     select(next, true);

@@ -2,6 +2,7 @@
 // pui: imports the Arc foundation tokens; the stylesheet's tokens carry the --pui- prefix and give the buttons their surroundings' type.
 "use client";
 
+import { inputHints, isComposing } from "@ui-sdk/core";
 import {
   useCallback,
   useId,
@@ -535,6 +536,7 @@ export function ExpandingSearch({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (isComposing(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       collapse(true);
@@ -605,7 +607,7 @@ export function ExpandingSearch({
           aria-activedescendant={
             panelOpen && activeItem ? optionId(activeItem) : undefined
           }
-          autoComplete="off"
+          {...inputHints("search")}
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="search"

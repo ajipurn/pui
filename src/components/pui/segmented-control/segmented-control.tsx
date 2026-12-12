@@ -1,5 +1,6 @@
 "use client";
 
+import { groupIndex } from "../lib/keyboard";
 import { type ReactNode, type KeyboardEvent } from "react";
 import { useScrollStrip } from "../lib/scroll-strip";
 import type { ControlSize } from "../lib/field";
@@ -31,17 +32,10 @@ export function SegmentedControl<V extends string = string>({
   const enabled = options.filter((option) => !option.disabled);
   const tabStop = enabled.find((option) => option.value === value) ?? enabled[0];
   function navigate(event: KeyboardEvent<HTMLButtonElement>, key: V) {
-    if (!enabled.length || event.altKey || event.ctrlKey || event.metaKey) return;
-    const index = enabled.findIndex((option) => option.value === key);
-    const forward = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
-    const destinations: Record<string, number> = {
-      Home: 0, End: enabled.length - 1,
-      ArrowRight: index + forward, ArrowLeft: index - forward,
-      ArrowDown: index + 1, ArrowUp: index - 1,
-    };
-    if (!Object.hasOwn(destinations, event.key)) return;
+    const index = enabled.findIndex(option => option.value === key);
+    const target = groupIndex(event, index, enabled.length, true);
+    if (target < 0) return;
     event.preventDefault();
-    const target = (destinations[event.key] + enabled.length) % enabled.length;
     const next = enabled[target];
     strip.current?.querySelectorAll<HTMLButtonElement>("button:enabled")[target]?.focus({ preventScroll: true });
     if (next.value !== value) onValueChange(next.value);

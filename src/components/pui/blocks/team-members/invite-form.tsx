@@ -1,3 +1,4 @@
+import { inputHints, isComposing } from "@ui-sdk/core";
 import { useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import { Button } from "../../button/button";
 import { Select } from "../../select/select";
@@ -116,6 +117,7 @@ export function InviteForm({ id, members, invites, seats, seatsLeft, roles, defa
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposing(e)) return;
     if (sending) {
       if (e.key === "Enter") e.preventDefault();
       return;
@@ -209,7 +211,7 @@ export function InviteForm({ id, members, invites, seats, seatsLeft, roles, defa
               data-draft=""
               className={styles.draft}
               type="text"
-              inputMode="email"
+              {...inputHints("email", { enter: "done" })}
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}

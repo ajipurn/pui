@@ -1,3 +1,6 @@
+import { useDrag } from "../../lib/use-drag";
+import { command } from "../../lib/keyboard";
+import { isComposing } from "@ui-sdk/core";
 import {
   useCallback,
   useEffect,
@@ -19,7 +22,8 @@ import { Tooltip } from "../../tooltip/tooltip";
 import { Avatar } from "./avatar";
 import { Icon, PanelIcon, type IconName } from "./icons";
 import type { SidebarPerson, SidebarTone, SidebarUser } from "./model";
-import { useFoldShortcut, useHeightToggle } from "./shared";
+import { Fold } from "./fold";
+import { useFoldShortcut } from "./shared";
 import { Swap, TextSwap } from "./swap";
 import { OMEGA } from "./motion";
 import s from "./inbox-sidebar.module.css";
@@ -294,46 +298,26 @@ export function InboxSidebar({
     return kind === "unread" ? ms.filter((m) => m.unread).length : ms.length;
   };
 
-  // A drag runs on window listeners: the ghost follows the pointer and the folder under it lights up.
+  const dragMessage = useDrag();
   const startDrag = (e: ReactPointerEvent, m: InboxMessage) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    const x0 = e.clientX;
-    const y0 = e.clientY;
-    let started = false;
+    if (e.pointerType !== "mouse" || e.button !== 0 || !e.isPrimary) return;
     let over: InboxViewId | null = null;
-    const target = (x: number, y: number) =>
-      (document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop]")
-        ?.dataset.drop as InboxViewId | undefined) ?? null;
-    const move = (ev: PointerEvent) => {
-      if (!started && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
-      started = true;
-      over = target(ev.clientX, ev.clientY);
-      setDrag({ id: m.id, x: ev.clientX, y: ev.clientY, over });
-    };
-    const end = (drop: boolean) => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("keydown", key, true);
-      if (!started) return;
-      setDrag(null);
-      // The click that ends a drag must not reach the row. When the browser sends none (the row left the
-      // list under the pointer), the guard goes with this task, so the next real click is not swallowed.
-      const swallow = (ev: MouseEvent) => ev.stopPropagation();
-      window.addEventListener("click", swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener("click", swallow, { capture: true }));
-      if (drop && over) dropOn(m, over);
-      else if (!drop) announce("Drag cancelled");
-    };
-    const up = () => end(true);
-    const key = (ev: KeyboardEvent) => {
-      if (ev.key !== "Escape" || !started) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      end(false);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("keydown", key, true);
+    let started = false;
+    dragMessage(e, {
+      threshold: 6,
+      onMove: ({ x, y }) => {
+        started = true;
+        over = (document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop]")
+          ?.dataset.drop as InboxViewId | undefined) ?? null;
+        setDrag({ id: m.id, x, y, over });
+      },
+      onEnd: (_, canceled) => {
+        if (!started) return;
+        setDrag(null);
+        if (canceled) announce("Drag cancelled");
+        else if (over) dropOn(m, over);
+      },
+    });
   };
 
   const navItem = (
@@ -633,17 +617,9 @@ function Section({
   onToggle,
   children,
 }: SectionProps) {
-  const body = useRef<HTMLDivElement>(null);
   // A closed section drops its rows from the DOM once it has folded shut.
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
-  useHeightToggle(
-    body,
-    open,
-    reduced,
-    420,
-    (isOpen) => !isOpen && setMounted(false),
-  );
   return (
     <div className={s.section}>
       <span className={s.sectionRule} aria-hidden="true" />
@@ -660,9 +636,9 @@ function Section({
           <Icon name="chevron-right" size={14} className={s.chevron} />
         </button>
       </Tooltip>
-      <div ref={body} className={s.sectionBody} id={id}>
-        {mounted && children}
-      </div>
+      <Fold id={id} open={open} reduced={reduced} onClosed={() => setMounted(false)}>
+        <div>{mounted && children}</div>
+      </Fold>
     </div>
   );
 }
@@ -999,12 +975,13 @@ function Composer({
       role="dialog"
       aria-labelledby={`${id}-title`}
       onKeyDown={(e) => {
+        if (isComposing(e)) return;
         if (e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();
           finish("draft");
         }
-        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        if (command(e, "enter")) {
           e.preventDefault();
           finish("sent");
         }

@@ -1,3 +1,5 @@
+import { isComposing } from "@ui-sdk/core";
+import { groupIndex } from "../../lib/keyboard";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button } from "../../button/button";
 import { Input } from "../../input/input";
@@ -51,10 +53,10 @@ export function ChangeReview({ change, waiting, onApprove, onReject }: { change:
     tabs.current[next]?.focus();
   };
   const onTabKey = (e: KeyboardEvent) => {
-    const keys: Record<string, number> = { ArrowRight: tab + 1, ArrowLeft: tab - 1, Home: 0, End: change.files.length - 1 };
-    if (!(e.key in keys)) return;
+    const next = groupIndex(e, tab, change.files.length);
+    if (next < 0) return;
     e.preventDefault();
-    select(keys[e.key]);
+    select(next);
   };
 
   return (
@@ -181,6 +183,7 @@ function Decide({ onApprove, onReject }: { onApprove: () => void; onReject: (rea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 onKeyDown={(e) => {
+                  if (isComposing(e)) return;
                   if (e.key === "Escape") {
                     e.preventDefault();
                     cancel();

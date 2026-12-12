@@ -1,5 +1,7 @@
 "use client";
 
+import { useTypeahead } from "../lib/use-typeahead";
+import { isComposing, isRTL, isTypeaheadKey, labelOf } from "@ui-sdk/core";
 import { motion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import { useReducedMotion } from "../lib/use-reduced-motion";
@@ -296,7 +298,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const tableRef = useRef<HTMLTableElement>(null);
   // The row a shift-click or Shift+arrow range runs from. A click moves it; a keyboard range keeps it.
   const anchor = useRef<string | null>(null);
-  const typed = useRef({ text: "", at: 0 });
+  const typeahead = useTypeahead(true, 700);
   const [ownSort, setOwnSort] = useState<SortState | null>(defaultSort);
   const [focused, setFocused] = useState<string | null>(null);
 
@@ -421,32 +423,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
     else toggle(id, event.shiftKey);
   }
 
-  /** Moves to the next row whose label starts with what was typed in the last moment. */
-  function seek(key: string, from: number) {
-    const now = performance.now();
-    const state = typed.current;
-    state.text = now - state.at > 700 ? key : state.text + key;
-    state.at = now;
-    const text = state.text.toLowerCase();
-    const label = (index: number) =>
-      (rowLabel
-        ? rowLabel(shown[index]!)
-        : (rowElement(ids[index]!)?.textContent ?? "")
-      )
-        .trim()
-        .toLowerCase();
-    // A new search starts after the focused row; a longer one may stay on it.
-    const first = state.text.length === 1 ? from + 1 : from;
-    for (let step = 0; step < ids.length; step++) {
-      const index = (first + step) % ids.length;
-      if (label(index).startsWith(text)) {
-        rowElement(ids[index]!)?.focus();
-        return;
-      }
-    }
-  }
-
   function onKeyDown(event: KeyboardEvent<HTMLTableElement>) {
+    if (isComposing(event)) return;
     const target = event.target as HTMLElement;
     if (target.closest(EDITABLE)) return;
     const command = event.metaKey || event.ctrlKey;
@@ -472,10 +450,11 @@ export function DataTable<T>(props: DataTableProps<T>) {
         if (tabStop !== undefined) rowElement(tabStop)?.focus();
         return;
       }
+      const step = isRTL(event.currentTarget) ? -1 : 1;
       const next = (
         {
-          ArrowRight: at + 1,
-          ArrowLeft: at - 1,
+          ArrowRight: at + step,
+          ArrowLeft: at - step,
           Home: 0,
           End: controls.length - 1,
         } as Record<string, number>
@@ -509,8 +488,11 @@ export function DataTable<T>(props: DataTableProps<T>) {
     } else if (event.key === " " && onRow && pickable.has(id)) {
       event.preventDefault();
       toggle(id, event.shiftKey);
-    } else if (event.key.length === 1 && event.key !== " ") {
-      seek(event.key, at);
+    } else if (isTypeaheadKey(event.nativeEvent) && event.key !== " ") {
+      const rows = event.currentTarget.querySelectorAll<HTMLElement>("tbody tr[data-key]");
+      const labels = rowLabel ? shown.map(row => rowLabel(row)) : Array.from(rows, labelOf);
+      const hit = typeahead(event.key, labels, at);
+      if (hit >= 0) rowElement(ids[hit]!)?.focus();
     }
   }
 

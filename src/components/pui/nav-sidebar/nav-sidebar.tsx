@@ -3,6 +3,8 @@
 // --pui-* tokens, views switch on pui's SegmentedControl, unread counts are pui's Badge, icons are lucide-react, ⌘K is opt-in.
 "use client";
 
+import { command } from "../lib/keyboard";
+import { ariaKeyshortcuts, formatShortcut, inputHints, isComposing } from "@ui-sdk/core";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronDown, PanelLeftClose, Search, X } from "lucide-react";
@@ -124,7 +126,7 @@ function useFold(defaultOpen: boolean, holdsCurrent: boolean) {
 }
 
 const noSubscribe = () => () => {};
-const hotkeyLabel = () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K");
+const hotkeyLabel = () => formatShortcut("mod+k");
 
 export function NavSidebar(props: NavSidebarProps) {
   const { label = "Main", current, search, header, secondary, footer, onHide, hideButtonRef, onClose, className } = props;
@@ -153,7 +155,7 @@ export function NavSidebar(props: NavSidebarProps) {
     if (!hotkey) return;
     const onKey = (e: KeyboardEvent) => {
       const field = input.current;
-      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "k" || !field?.offsetParent) return;
+      if (!command(e, "k") || !field?.offsetParent) return;
       field.focus();
       if (document.activeElement !== field) return;
       e.preventDefault();
@@ -193,9 +195,11 @@ export function NavSidebar(props: NavSidebarProps) {
           <input
             ref={input}
             type="search"
+            aria-keyshortcuts={hotkey ? ariaKeyshortcuts("meta+k ctrl+k") : undefined}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposing(e)) return;
               if (e.key !== "Escape") return;
               // Escape clears the field first, then leaves it; it never reaches a sheet around the sidebar while there is a query.
               if (query) {
@@ -205,7 +209,7 @@ export function NavSidebar(props: NavSidebarProps) {
             }}
             placeholder={search.placeholder ?? "Search"}
             aria-label="Search the sidebar"
-            autoComplete="off"
+            {...inputHints("search")}
             spellCheck={false}
             className={s.searchInput}
           />

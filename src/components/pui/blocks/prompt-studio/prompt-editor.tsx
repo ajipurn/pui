@@ -1,3 +1,5 @@
+import { createEditHistory } from "../../lib/edit-history";
+import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { normalize, parse } from "./prompt-math";
@@ -169,7 +171,9 @@ export function PromptEditor({
   const listId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const model = useRef(value);
-  const history = useRef({ past: [] as Snapshot[], future: [] as Snapshot[], typedAt: 0 });
+  const [history] = useState(() => createEditHistory<Snapshot>(
+    { value, caret: 0 }, { limit: 200, groupDelay: TYPING_PAUSE },
+  ));
   const dismissed = useRef<number | null>(null);
   const [suggest, setSuggest] = useState<Suggest | null>(null);
   const props = useRef({ onChange, variables, toneOf, missing, activeVariable });
@@ -221,14 +225,10 @@ export function PromptEditor({
 
   /** Puts a new string in place: history, normalisation, DOM, caret, callback. */
   const commit = (next: string, caret: number, typing: boolean, before: number) => {
-    const h = history.current;
-    const now = performance.now();
-    if (!typing || now - h.typedAt > TYPING_PAUSE) h.past.push({ value: model.current, caret: before });
-    if (h.past.length > 200) h.past.shift();
-    h.future = [];
-    h.typedAt = typing ? now : 0;
-    const normalized = normalize(next);
-    show(normalized, normalize(next.slice(0, caret)).length);
+    history.current.caret = before;
+    const snap = { value: normalize(next), caret: normalize(next.slice(0, caret)).length };
+    history.record(snap, typing ? "type" : undefined);
+    show(snap.value, snap.caret);
   };
 
   const show = (next: string, caret: number) => {
@@ -240,15 +240,13 @@ export function PromptEditor({
     refreshSuggest();
   };
 
-  const travel = (from: Snapshot[], to: Snapshot[]) => {
-    const snap = from.pop();
-    if (!snap) return;
-    to.push({ value: model.current, caret: selection()[0] });
-    history.current.typedAt = 0;
-    show(snap.value, snap.caret);
+  const travel = (direction: "undo" | "redo") => {
+    history.current.caret = selection()[0];
+    const snap = history[direction]();
+    if (snap) show(snap.value, snap.caret);
   };
-  const undo = () => travel(history.current.past, history.current.future);
-  const redo = () => travel(history.current.future, history.current.past);
+  const undo = () => travel("undo");
+  const redo = () => travel("redo");
 
   const insert = (text: string, typing = false) => {
     const [start, end] = selection();
@@ -283,11 +281,12 @@ export function PromptEditor({
   useLayoutEffect(() => {
     if (value === model.current && ref.current?.dataset.empty !== undefined) return;
     const caret = Math.min(selection()[0], value.length);
+    history.reset({ value, caret });
     model.current = value;
     if (ref.current) build(ref.current, value);
     decorate();
     placeCaret(caret);
-  }, [value]);
+  }, [history, value]);
 
   useLayoutEffect(decorate, [missing, activeVariable, toneOf]);
 
@@ -379,7 +378,7 @@ export function PromptEditor({
     };
     // Composition (IME) edits the DOM itself; read it back once it settles.
     const onInput = (e: Event) => {
-      if ((e as InputEvent).isComposing) return;
+      if (isComposing(e as InputEvent)) return;
       const text = serialize(root);
       if (text === model.current) return;
       const caret = selection()[0];
@@ -422,7 +421,7 @@ export function PromptEditor({
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || isComposing(e)) return;
     const mod = e.metaKey || e.ctrlKey;
     if (readOnly) {
       if (mod && e.key === "Enter") {

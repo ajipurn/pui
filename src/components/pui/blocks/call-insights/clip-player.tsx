@@ -1,4 +1,6 @@
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { rangeTarget } from "../../lib/keyboard";
+import { useDrag } from "../../lib/use-drag";
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import styles from "./call-insights.module.css";
 import { CircleAlertIcon, PauseIcon, PlayIcon, RotateCcwIcon, Spinner } from "./icons";
 import type { CallMoment } from "./types";
@@ -192,30 +194,18 @@ const PLAY_LABEL: Record<PlayerStatus, (at: string) => string> = {
 export function ClipPlayer({ player, moment }: { player: ClipPlayerHandle; moment: CallMoment }) {
   const { status, second, waveRef, toggle, seek, position } = player;
   const peaks = moment.peaks ?? FLAT_PEAKS;
-  const dragging = useRef(false);
-
-  const seekTo = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    seek(((e.clientX - r.left) / r.width) * moment.clip);
-  };
+  const startDrag = useDrag();
 
   // Keys stop just short of the end so a paused clip stays paused; playing on from there ends it.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const last = moment.clip - KEY_END_GAP;
-    const to: Record<string, number> = {
-      ArrowRight: position() + 1,
-      ArrowUp: position() + 1,
-      ArrowLeft: position() - 1,
-      ArrowDown: position() - 1,
-      Home: 0,
-      End: last,
-    };
-    if (!(e.key in to)) return;
+    const target = rangeTarget(e, position(), 0, last, 1, 5);
+    if (target === undefined) return;
     e.preventDefault();
-    seek(Math.min(last, to[e.key]));
+    seek(Math.min(last, Math.max(0, target)));
   };
 
-  const bars = peaks.map((h, i) => <span key={i} style={{ height: `${h}%` }} />);
+  const bars = peaks.map((h, i) => <span key={i} style={{ "--h": h / 100 } as CSSProperties} />);
   const face = (s: PlayerStatus[]) => (s.includes(status) ? true : undefined);
 
   return (
@@ -247,14 +237,12 @@ export function ClipPlayer({ player, moment }: { player: ClipPlayerHandle; momen
           aria-valuetext={`${clipTime(second)} of ${clipTime(moment.clip)}`}
           onKeyDown={onKeyDown}
           onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            dragging.current = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            seekTo(e);
+            if (e.button !== 0 || !e.isPrimary) return;
+            const { left, width } = e.currentTarget.getBoundingClientRect();
+            const seekTo = (x: number) => seek(((x - left) / width) * moment.clip);
+            seekTo(e.clientX);
+            startDrag(e, { onMove: ({ x }) => seekTo(x), onEnd: () => {} });
           }}
-          onPointerMove={(e) => dragging.current && seekTo(e)}
-          onPointerUp={() => (dragging.current = false)}
-          onPointerCancel={() => (dragging.current = false)}
         >
           <span className={styles.bars} aria-hidden="true">
             {bars}

@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Button, IconButton } from "../../button/button";
 import { prefersReducedMotion } from "../../lib/use-reduced-motion";
@@ -305,6 +306,7 @@ function Cell({ label, line, value, issue, glowing, editing, onStart, onCommit, 
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposing(e)) return;
     if (e.key === "Enter") {
       e.preventDefault();
       finish(true);
@@ -315,16 +317,14 @@ function Cell({ label, line, value, issue, glowing, editing, onStart, onCommit, 
   };
 
   return (
-    <td className={styles.cell} data-issue={issue ? "" : undefined} data-fixed={(glowing && !issue) || undefined}>
-      {editing ? (
-        <input ref={input} className={styles.cellInput} aria-label={`${label}, row ${line}`} defaultValue={value} onKeyDown={onKey} onBlur={() => finish(true)} />
-      ) : (
-        <button ref={button} type="button" className={styles.cellButton} aria-label={`Edit ${label}, row ${line}${issue ? `, ${issue.message}` : ""}`} onClick={onStart}>
-          {issue ? <AlertIcon className={styles.cellIcon} /> : glowing ? <CheckIcon className={styles.cellOk} /> : null}
-          <span className={styles.cellValue}>{value.trim() ? value : <span className={styles.empty}>Empty</span>}</span>
-          {issue && <span className={styles.cellMessage}>{issue.message}</span>}
-        </button>
-      )}
+    <td className={styles.cell} data-issue={issue ? "" : undefined} data-fixed={(glowing && !issue) || undefined} data-editing={editing || undefined}>
+      {/* The button stays while editing, hidden, so the column keeps its width under the floating input. */}
+      <button ref={button} type="button" className={styles.cellButton} aria-label={`Edit ${label}, row ${line}${issue ? `, ${issue.message}` : ""}`} onClick={onStart}>
+        {issue ? <AlertIcon className={styles.cellIcon} /> : glowing ? <CheckIcon className={styles.cellOk} /> : null}
+        <span className={styles.cellValue}>{value.trim() ? value : <span className={styles.empty}>Empty</span>}</span>
+        {issue && <span className={styles.cellMessage}>{issue.message}</span>}
+      </button>
+      {editing && <input ref={input} className={styles.cellInput} aria-label={`${label}, row ${line}`} defaultValue={value} onKeyDown={onKey} onBlur={() => finish(true)} />}
     </td>
   );
 }

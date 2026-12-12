@@ -1,6 +1,9 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 "use client";
 
+import { isComposing, isRTL, isTypeaheadKey } from "@ui-sdk/core";
+import { useTypeahead } from "../lib/use-typeahead";
+import { useDismissLayer } from "../lib/use-dismiss-layer";
 import {
   useEffect,
   useId,
@@ -423,7 +426,7 @@ export function UserMenu({
   const surfaceRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const reason = useRef<OpenReason>(null);
-  const typed = useRef({ text: "", timer: 0 });
+  const typed = useTypeahead(open);
   const mounted = useRef(true);
   const pending = useRef(false);
   const sheet = hydrated && compact;
@@ -431,10 +434,8 @@ export function UserMenu({
 
   useEffect(() => {
     mounted.current = true;
-    const current = typed.current;
     return () => {
       mounted.current = false;
-      window.clearTimeout(current.timer);
     };
   }, []);
 
@@ -526,25 +527,7 @@ export function UserMenu({
     };
   }, [open, sheet, inline, align]);
 
-  // Outside presses close the panel. The sheet has its own scrim.
-  useEffect(() => {
-    if (!open || sheet) return;
-    const onPointerDown = (event: globalThis.PointerEvent) => {
-      const target = event.target as Node;
-      if (
-        surfaceRef.current?.contains(target) ||
-        triggerRef.current?.contains(target)
-      )
-        return;
-      reason.current = null;
-      setHighlight(null);
-      setInnerOpen(false);
-      onOpenChange?.(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    return () =>
-      document.removeEventListener("pointerdown", onPointerDown, true);
-  }, [open, sheet, onOpenChange]);
+  useDismissLayer(open && !sheet, surfaceRef, close, triggerRef);
 
   // The page behind the sheet stays put.
   useEffect(() => {
@@ -625,6 +608,7 @@ export function UserMenu({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (isComposing(event)) return;
     pointerMove.current = false;
     const stops = getStops(listRef.current);
     const active =
@@ -665,7 +649,7 @@ export function UserMenu({
         );
         const next =
           segments[
-            (at + (event.key === "ArrowRight" ? 1 : -1) + segments.length) %
+            (at + ((event.key === "ArrowRight") !== isRTL(current) ? 1 : -1) + segments.length) %
               segments.length
           ];
         next?.focus({ preventScroll: true });
@@ -673,31 +657,9 @@ export function UserMenu({
         return;
       }
     }
-    if (
-      event.key.length !== 1 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey ||
-      event.key === " "
-    )
-      return;
-    // Typeahead: letters jump to the next row whose label starts with what was typed.
-    const memory = typed.current;
-    window.clearTimeout(memory.timer);
-    memory.text += event.key.toLowerCase();
-    memory.timer = window.setTimeout(() => {
-      memory.text = "";
-    }, 500);
-    const ordered = [...stops.slice(index + 1), ...stops.slice(0, index + 1)];
-    const search =
-      memory.text.length > 1 &&
-      current?.dataset.label?.toLowerCase().startsWith(memory.text)
-        ? [current]
-        : ordered;
-    const match = search.find((stop) =>
-      stop.dataset.label?.toLowerCase().startsWith(memory.text),
-    );
-    if (match) step(match);
+    if (event.key === " " || !isTypeaheadKey(event.nativeEvent)) return;
+    const match = typed(event.key, stops.map(stop => stop.dataset.label ?? ""), index);
+    if (match >= 0) step(stops[match]);
   }
 
   function onTriggerClick(event: MouseEvent<HTMLButtonElement>) {

@@ -2,6 +2,7 @@
 // pui: Arc tokens carry the --pui- prefix, and the stylesheet draws the keyboard focus outline that Arc's pages add globally.
 "use client";
 
+import { rangeTarget } from "../lib/keyboard";
 import {
   useEffect,
   useId,
@@ -373,24 +374,8 @@ export function RulerSlider({
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (disabled) return;
     const now = latest.current;
-    const moves: Record<string, number> = {
-      ArrowRight: step,
-      ArrowUp: step,
-      ArrowLeft: -step,
-      ArrowDown: -step,
-      PageUp: large,
-      PageDown: -large,
-    };
-    let wanted: number;
-    if (event.key === "Home") wanted = min;
-    else if (event.key === "End") wanted = max;
-    else if (event.key in moves)
-      wanted =
-        now +
-        (event.shiftKey && event.key.startsWith("Arrow")
-          ? Math.sign(moves[event.key]!) * large
-          : moves[event.key]!);
-    else return;
+    const wanted = rangeTarget(event, now, min, max, step, large);
+    if (wanted === undefined) return;
     event.preventDefault();
     const next = snap(wanted);
     if (next === now) return;

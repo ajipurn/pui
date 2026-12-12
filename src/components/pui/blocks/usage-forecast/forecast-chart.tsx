@@ -1,5 +1,7 @@
+import { isComposing } from "@ui-sdk/core";
+import { rangeTarget } from "../../lib/keyboard";
+import { useDrag } from "../../lib/use-drag";
 import {
-  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -23,10 +25,10 @@ const PANEL_GAP = 14;
 const MORPH_MS = 560;
 /** A date every week from the first day. */
 const AXIS_STEP = 7;
-/** The date chip keeps its centre this far inside the plot. */
-const CHIP_INSET = 22;
-/** Axis dates fade out over this band of distance from the chip's centre as it slides over them. */
-const CHIP_CLEAR = [28, 40];
+/** The date chip keeps its centre this far inside the plot: half the chip's width, so it never leaves the chart. */
+const CHIP_INSET = 28;
+/** Axis dates fade out over this band of distance from the chip's centre: half the chip, half a date and a 4px gap clear it. */
+const CHIP_CLEAR = [48, 60];
 /** About half an axis date's width: where a right-pinned date's centre sits. */
 const LABEL_HALF = 18;
 
@@ -283,7 +285,7 @@ export function ForecastChart({
   const [inspect, setInspect] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const engine = useMemo(() => new ChartEngine(), []);
-  const drag = useRef<{ pointer: number; y: number; from: number } | null>(null);
+  const startDrag = useDrag();
 
   useLayoutEffect(() => {
     const el = chartRef.current!;
@@ -348,25 +350,18 @@ export function ForecastChart({
   };
   // Anywhere over the chart scrubs: the plot, the budget line, the axes.
   const onHover = (e: ReactPointerEvent) => {
-    if (drag.current) return;
+    if (dragging) return;
     if (e.pointerType === "mouse" || e.buttons) setInspect(dayAt(e.clientX));
   };
   const onLeave = (e: ReactPointerEvent) => {
-    if (e.pointerType === "mouse" && !drag.current) setInspect(null);
+    if (e.pointerType === "mouse" && !dragging) setInspect(null);
   };
   const onHitKey = (e: ReactKeyboardEvent) => {
-    const keys: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 7, PageDown: -7 };
-    let next: number | null = null;
-    if (e.key in keys) next = Math.min(days, Math.max(1, day + keys[e.key]));
-    else if (e.key === "Home") next = 1;
-    else if (e.key === "End") next = days;
-    else if (e.key === "Escape" && inspect !== null) {
-      e.preventDefault();
-      setInspect(null);
-      return;
-    } else return;
+    if (isComposing(e)) return;
+    const next = e.key === "Escape" && inspect !== null ? null : rangeTarget(e, day, 1, days, 1, 7);
+    if (next === undefined) return;
     e.preventDefault();
-    setInspect(next);
+    setInspect(next === null ? null : Math.min(days, Math.max(1, next)));
   };
 
   // Budget: a vertical slider on the line itself.
@@ -377,58 +372,42 @@ export function ForecastChart({
   };
   const perPx = (max - min) / (f.bottom - TOP);
   const onZoneKey = (e: ReactKeyboardEvent) => {
-    const steps: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 };
-    let next: number;
-    if (e.key in steps) next = snap(budget + steps[e.key] * b.step);
-    else if (e.key === "Home") next = b.min;
-    else if (e.key === "End") next = b.max;
-    else return;
+    const target = rangeTarget(e, budget, b.min, b.max, b.step, 5 * b.step);
+    if (target === undefined) return;
     e.preventDefault();
+    const next = target === b.max ? b.max : snap(target);
     if (next !== budget) onBudget(next);
   };
   const onZoneDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return;
     e.preventDefault();
     e.currentTarget.focus();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { pointer: e.pointerId, y: e.clientY, from: budget };
+    const origin = e.clientY;
+    let last = budget;
     engine.dragY = y(budget);
     setDragging(true);
     setInspect(null);
+    startDrag(e, {
+      onMove: ({ y: pointerY }) => {
+        const raw = budget + (origin - pointerY) * perPx;
+        // Past either end the line gives a little, then stops.
+        const edge = Math.min(b.max, Math.max(b.min, raw));
+        const over = Math.abs(raw - edge) / perPx;
+        const give = Math.sign(raw - edge) * 14 * (1 - Math.exp(-over / 48)) * perPx;
+        engine.dragY = y(edge + give);
+        engine.kick();
+        const next = snap(raw);
+        if (next !== last) onBudget(next);
+        last = next;
+      },
+      onEnd: (_, canceled) => {
+        if (canceled && last !== budget) onBudget(budget);
+        engine.dragY = null;
+        engine.kick();
+        setDragging(false);
+      },
+    });
   };
-  const onZoneMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d) return;
-    if (e.pointerId !== d.pointer) return;
-    const raw = d.from + (d.y - e.clientY) * perPx;
-    // Past either end the line gives a little, then stops.
-    const edge = Math.min(b.max, Math.max(b.min, raw));
-    const over = Math.abs(raw - edge) / perPx;
-    const give = Math.sign(raw - edge) * 14 * (1 - Math.exp(-over / 48)) * perPx;
-    engine.dragY = y(edge + give);
-    engine.kick();
-    const next = snap(raw);
-    if (next !== budget) onBudget(next);
-  };
-  const onZoneUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current || e.pointerId !== drag.current.pointer) return;
-    drag.current = null;
-    engine.dragY = null;
-    engine.kick();
-    setDragging(false);
-  };
-
-  useEffect(() => {
-    if (!dragging) return;
-    const end = () => {
-      drag.current = null;
-      engine.dragY = null;
-      engine.kick();
-      setDragging(false);
-    };
-    window.addEventListener("blur", end);
-    return () => window.removeEventListener("blur", end);
-  }, [dragging, engine]);
 
   const yTicks: number[] = [];
   for (let v = min; v <= max + 1e-9; v += metric.axis.step) yTicks.push(Number(v.toFixed(4)));
@@ -590,9 +569,6 @@ export function ForecastChart({
         data-dragging={dragging || undefined}
         onKeyDown={onZoneKey}
         onPointerDown={onZoneDown}
-        onPointerMove={onZoneMove}
-        onPointerUp={onZoneUp}
-        onPointerCancel={onZoneUp}
       >
         <span className={styles.handle}>
           <svg className={styles.grip} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

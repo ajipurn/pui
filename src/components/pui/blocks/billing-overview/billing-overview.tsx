@@ -1,3 +1,4 @@
+import { groupIndex } from "../../lib/keyboard";
 import "../../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement, type RefObject } from "react";
 import { Badge, type BadgeTone } from "../../badge/badge";
@@ -282,17 +283,7 @@ export function BillingOverview({
   const onRadioKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     const enabled = plans.filter((p) => !p.unavailable);
     const at = enabled.findIndex((p) => p.id === pick);
-    const n = enabled.length;
-    const next =
-      e.key === "ArrowDown" || e.key === "ArrowRight"
-        ? (at + 1) % n
-        : e.key === "ArrowUp" || e.key === "ArrowLeft"
-          ? (at - 1 + n) % n
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? n - 1
-              : -1;
+    const next = groupIndex(e, at, enabled.length, true);
     if (next < 0) return;
     e.preventDefault();
     const target = enabled[next].id;

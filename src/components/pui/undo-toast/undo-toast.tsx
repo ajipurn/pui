@@ -1,3 +1,4 @@
+import { command } from "../lib/keyboard";
 import {
   memo,
   useCallback,
@@ -455,7 +456,7 @@ export function UndoToast<T>({
   useEffect(() => {
     if (!undoShortcut) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "z" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      if (e.defaultPrevented || !command(e, "z")) return;
       if (isTextField(e.target) || stateRef.current.toast.phase !== "pending") return;
       e.preventDefault();
       undo();

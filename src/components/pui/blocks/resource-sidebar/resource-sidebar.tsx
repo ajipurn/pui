@@ -1,9 +1,12 @@
 // From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: Tailwind classes, including the ones cn() computes, are plain CSS in resource-sidebar.module.css, with Panelo's theme tokens scoped to the sidebar as --rs-*;
+// pui: Tailwind classes, including the ones cn() computes, are plain CSS in resource-sidebar.module.css, drawn on the --pui-* tokens;
 // every list comes from props (the sample lists live in src/demos/data/resource-sidebar.ts); tooltips and the More flyout are pui's Tooltip and
 // DropdownMenu; sizes follow pui's control scale; row ids are unique per sidebar.
 "use client";
 
+import { useDismissLayer } from "../../lib/use-dismiss-layer";
+import { isComposing, isRTL, matchesShortcut } from "@ui-sdk/core";
+import { useDrag } from "../../lib/use-drag";
 import { useEffect, useId, useRef, useState, type ComponentType, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode, type SVGProps } from "react";
 import { MoreHorizontal, PanelLeft, PanelLeftOpen, Plus } from "@keyline-icons/react";
 
@@ -209,52 +212,37 @@ export function ResourceSidebar({
     wasNarrow.current = narrow;
   });
 
-  // "[" toggles; in overlay mode Escape and a click outside close.
+  useDismissLayer(overlay && open, root, hide, undefined, '[role="menu"]');
   useEffect(() => {
-    if (!hasRail) return;
+    if (!hasRail || !shortcuts) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName));
-      // A menu or tooltip open in the sidebar takes Escape first (Radix marks it handled).
-      if (overlay && open && e.key === "Escape") return e.defaultPrevented ? undefined : hide(true);
-      if (!shortcuts || typing || e.metaKey || e.ctrlKey || e.altKey || e.key !== "[") return;
+      if (e.defaultPrevented || isComposing(e) || !matchesShortcut(e, "[")) return;
+      if (e.target instanceof HTMLElement && (e.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName))) return;
       e.preventDefault();
       if (open) hide();
       else show();
     };
-    const onPointer = (e: globalThis.PointerEvent) => {
-      if (overlay && open && root.current && !root.current.contains(e.target as Node) && !(e.target as Element).closest?.('[role="menu"]')) hide();
-    };
     window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onPointer);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onPointer);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Edge drag: pointer capture keeps the drag going outside the handle; RTL flips the direction.
+  const dragEdge = useDrag();
   const startResize = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return;
     e.preventDefault();
-    const handle = e.currentTarget;
-    handle.setPointerCapture(e.pointerId);
     const startX = e.clientX;
-    const startW = w;
-    const dir = getComputedStyle(handle).direction === "rtl" ? -1 : 1;
+    const dir = isRTL(e.currentTarget) ? -1 : 1;
     setDragging(true);
-    const move = (ev: globalThis.PointerEvent) => setWidth(clamp(startW + (ev.clientX - startX) * dir, minWidth, maxWidth));
-    const end = () => {
-      setDragging(false);
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", end);
-      handle.removeEventListener("pointercancel", end);
-    };
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
+    dragEdge(e, {
+      onMove: ({ x }) => setWidth(clamp(w + (x - startX) * dir, minWidth, maxWidth)),
+      onEnd: (_, canceled) => {
+        if (canceled) setWidth(w);
+        setDragging(false);
+      },
+    });
   };
   const resizeKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const dir = getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1;
+    const dir = isRTL(e.currentTarget) ? -1 : 1;
     const step = e.shiftKey ? 48 : 16;
     const next = { ArrowRight: w + step * dir, ArrowLeft: w - step * dir, Home: minWidth, End: maxWidth }[e.key];
     if (next === undefined) return;
@@ -289,7 +277,7 @@ export function ResourceSidebar({
         ) : null}
       </div>
 
-      <ScrollArea fade="var(--rs-background)" className={s.scroll}>
+      <ScrollArea fade="var(--pui-surface)" className={s.scroll}>
         <div className={s.scrollBody}>
           <nav aria-label={title}>
             <ul className={s.list}>
@@ -470,7 +458,7 @@ export function ResourceSidebar({
 
 /* ---------------------------------- Parts ---------------------------------- */
 
-/** The 18px slot every row's icon or emoji sits in, so labels line up whatever the glyph. */
+/** The 16px slot every row's icon or emoji sits in, so labels line up whatever the glyph. */
 function Glyph({ children }: { children: ReactNode }) {
   return <span className={s.glyph}>{children}</span>;
 }

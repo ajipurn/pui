@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { formatMoney } from "../../lib/money";
 import { Spring, Ticker } from "../../lib/spring";
@@ -160,6 +161,7 @@ export function SpendChart({ period, daily, model, budget, alerts, currency, red
   };
   const onPointerMove = (e: PointerEvent) => setCursor(dayAt(e.clientX));
   const onKeyDown = (e: KeyboardEvent) => {
+    if (isComposing(e)) return;
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
       const from = cursor ?? today;

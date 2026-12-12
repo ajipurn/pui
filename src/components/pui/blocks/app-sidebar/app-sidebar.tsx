@@ -1,7 +1,8 @@
+import { command } from "../../lib/keyboard";
+import { isComposing } from "@ui-sdk/core";
 import { ScrollArea } from "@base-ui/react/scroll-area";
 import {
   ChevronDown,
-  ChevronUp,
   CircleArrowUp,
   CircleUserRound,
   Command,
@@ -13,7 +14,7 @@ import {
   SlidersHorizontal,
   Sun,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { CommandMenu, type CommandEntry } from "./command-menu";
 import { Dropdown, Hint, type DropdownEntry } from "./hint";
 import { Tour } from "./tour";
@@ -107,12 +108,12 @@ export interface AppSidebarProps {
 }
 
 const TONES: Record<AppSidebarTone, string> = {
-  blue: "var(--tone-blue)",
-  purple: "var(--tone-purple)",
-  green: "var(--tone-green)",
-  cyan: "var(--tone-cyan)",
-  orange: "var(--tone-orange)",
-  pink: "var(--tone-pink)",
+  blue: "var(--pui-tone-sky)",
+  purple: "var(--pui-tone-orchid)",
+  green: "var(--pui-tone-green)",
+  cyan: "var(--pui-tone-teal)",
+  orange: "var(--pui-tone-amber)",
+  pink: "var(--pui-tone-rose)",
 };
 
 const isTyping = (target: EventTarget | null) =>
@@ -120,7 +121,7 @@ const isTyping = (target: EventTarget | null) =>
 
 function Swatch({ project }: { project: Pick<AppSidebarProject, "icon" | "tone"> }) {
   return (
-    <span className={s.swatch} style={{ background: TONES[project.tone] }} aria-hidden="true">
+    <span className={s.swatch} style={{ "--tone": TONES[project.tone] } as CSSProperties} aria-hidden="true">
       <project.icon />
     </span>
   );
@@ -229,8 +230,9 @@ export function AppSidebar({
   useEffect(() => {
     if (!shortcuts) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isComposing(event)) return;
       if (event.defaultPrevented || event.altKey) return;
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (command(event, "k")) {
         event.preventDefault();
         openCommand();
         return;
@@ -296,7 +298,7 @@ export function AppSidebar({
     const toggle = () => setOpenPages(flip(openPages, entry.id));
     return (
       <li key={entry.id}>
-        <div className={`${s.row} ${page === entry.id ? s.current : ""}`}>
+        <div className={s.row}>
           <button
             type="button"
             className={s.rowButton}
@@ -336,8 +338,8 @@ export function AppSidebar({
     const open = openProjects.has(project.id);
     return (
       <li key={project.id}>
-        <div className={`${s.row} ${page === project.id ? s.current : ""}`}>
-          <button type="button" className={`${s.rowButton} ${s.project}`} aria-current={current(project.id)} onClick={() => goTo(project.id)}>
+        <div className={s.row}>
+          <button type="button" className={s.rowButton} aria-current={current(project.id)} onClick={() => goTo(project.id)}>
             <Swatch project={project} />
             <span className={s.label}>{project.label}</span>
           </button>
@@ -349,7 +351,7 @@ export function AppSidebar({
               aria-label={`${open ? "Fold" : "Unfold"} ${project.label}`}
               onClick={() => setOpenProjects(flip(openProjects, project.id))}
             >
-              {open ? <ChevronUp /> : <ChevronDown />}
+              <ChevronDown className={s.chevron} />
             </button>
           )}
         </div>
@@ -396,7 +398,6 @@ export function AppSidebar({
   const fullLists = (
     <>
       <ul className={s.topList}>{pages.map(pageRow)}</ul>
-      <div className={s.divider} aria-hidden="true" />
       {section(
         "workspace",
         "Workspace",
@@ -407,7 +408,6 @@ export function AppSidebar({
         openCommand,
         workspacePages.map(pageRow),
       )}
-      <div className={s.divider} aria-hidden="true" />
       {section(
         "projects",
         "Projects",
@@ -429,6 +429,7 @@ export function AppSidebar({
                 aria-label="New project name"
                 placeholder="Project name, then Enter"
                 onKeyDown={(event) => {
+                  if (isComposing(event)) return;
                   if (event.key === "Escape") setAdding(false);
                   if (event.key !== "Enter") return;
                   const name = event.currentTarget.value.trim();

@@ -1,3 +1,4 @@
+import { inputHints, isComposing } from "@ui-sdk/core";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "../../button/button";
 import { Spring, Ticker } from "../../lib/spring";
@@ -523,11 +524,12 @@ export function RetrievalView({ retrieval, settings, onRerankChange, suggestions
           size="sm"
           placeholder={placeholder}
           enterKeyHint="search"
-          autoComplete="off"
+          {...inputHints("search")}
           spellCheck={false}
           value={query}
           onValueChange={(next) => (next ? setQuery(next) : reset())}
           onKeyDown={(e) => {
+            if (isComposing(e)) return;
             if (e.key === "Escape" && (query || status.kind !== "idle")) {
               e.preventDefault();
               reset();

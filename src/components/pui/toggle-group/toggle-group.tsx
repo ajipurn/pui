@@ -2,6 +2,7 @@
 // pui: tokens carry the --pui- prefix and dark selectors also match .dark and a dark system setting; the stylesheet restores button tracking and draws the keyboard focus outline.
 "use client";
 
+import { focusGroup } from "../lib/keyboard";
 import {
   createContext,
   useContext,
@@ -134,27 +135,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
     null;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const list = items(root.current);
-    const index = list.findIndex((item) => item === document.activeElement);
-    if (index < 0) return;
-    const last = list.length - 1;
-    const target =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? index === last
-          ? 0
-          : index + 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? index === 0
-            ? last
-            : index - 1
-          : event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? last
-              : -1;
-    if (target < 0) return;
-    event.preventDefault();
-    list[target]!.focus();
+    focusGroup(event, items(root.current));
   };
 
   const classes = [styles.group, styles[size], className]

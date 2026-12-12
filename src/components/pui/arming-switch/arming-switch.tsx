@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { ArmingEngine, COVER_OPEN, LEVER_ARMED, LEVER_SAFE } from "./arming-engine";
@@ -381,18 +382,21 @@ export function ArmingSwitch({
   /* ---------- Keyboard ---------- */
 
   const onCoverKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (isComposing(e)) return;
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
       setCover(e.key === "ArrowUp");
     }
   };
   const onLeverKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (isComposing(e)) return;
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
       setArm(e.key === "ArrowUp");
     }
   };
   const onLampKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (isComposing(e)) return;
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
     if (!e.repeat) startHold();
@@ -401,6 +405,7 @@ export function ArmingSwitch({
     if (e.key === "Enter" || e.key === " ") endHold();
   };
   const onRootKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (isComposing(e)) return;
     if (e.key === "Escape") makeSafe();
   };
 

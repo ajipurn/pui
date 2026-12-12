@@ -1,3 +1,5 @@
+import { command } from "../../lib/keyboard";
+import { isComposing } from "@ui-sdk/core";
 import "../../lib/pui-foundation.css";
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, IconButton } from "../../button/button";
@@ -361,7 +363,8 @@ export function PromptStudio({
   const focusField = (n: string) => document.getElementById(`${id}-field-${n}`)?.focus();
 
   const onCardKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+    if (isComposing(e)) return;
+    if (command(e, "enter")) {
       e.preventDefault();
       runPrompt();
     } else if (e.key === "Escape" && compare) {
