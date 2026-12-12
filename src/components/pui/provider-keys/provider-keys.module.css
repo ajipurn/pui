@@ -397,8 +397,8 @@
   display: grid;
 }
 
-/* The reveal countdown: a hairline ring that empties linearly. */
-.countdown {
+/* The reveal countdown: a hairline ring that empties linearly. It covers the whole button, so the row's 16px icon size must not apply. */
+.iconRow .countdown {
   position: absolute;
   inset: 0;
   width: 100%;
