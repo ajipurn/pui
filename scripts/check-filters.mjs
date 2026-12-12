@@ -145,6 +145,15 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
     await page.locator(popup).waitFor({ state: "detached" });
   }
   await short.evaluate((style) => style.remove());
+  // The page scrolls on <html>. An open modal list must not turn <body> into a scroller that unsticks the top bar.
+  await open("select");
+  await page.evaluate(() => scrollTo(0, 600));
+  const scrolled = await page.evaluate(() => scrollY);
+  await page.locator("#examples").getByRole("combobox").first().click();
+  await page.getByRole("listbox").waitFor();
+  assert.deepEqual(await page.evaluate(() => [document.querySelector(".topbar").getBoundingClientRect().top, scrollY]), [0, scrolled]);
+  await page.keyboard.press("Escape");
+  await page.getByRole("listbox").waitFor({ state: "detached" });
   console.log("ok    overlay scrollbars and list insets in Combobox, Select and DropdownMenu");
 
   await open("pagination");

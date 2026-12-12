@@ -155,6 +155,11 @@ body {
   --os-handle-bg-active: color-mix(in oklab, var(--g-fg) 50%, transparent);
 }
 
+/* OverlayScrollbars scrolls the page on <html>. Radix modals lock <body> with overflow: hidden, which would make
+   the body a scroller of its own and unstick the top bar and sidebar. Lock the real scroller instead. */
+html:has(> body[data-scroll-locked]) { overflow: hidden !important; }
+html body[data-scroll-locked] { overflow: visible !important; }
+
 /* The page scrollbar starts below the sticky top bar instead of running behind it. */
 body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
   top: var(--g-header);
