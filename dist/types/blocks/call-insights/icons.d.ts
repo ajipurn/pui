@@ -1,0 +1,16 @@
+import type { ReactNode, SVGProps } from "react";
+import type { DealRisk, MomentType } from "./types";
+type IconProps = SVGProps<SVGSVGElement>;
+export declare const DollarIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const SwordsIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const MessageWarningIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const TriangleAlertIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const CircleAlertIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const CircleCheckIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const PlayIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const PauseIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const RotateCcwIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const Spinner: (p: IconProps) => import("react").JSX.Element;
+export declare const MOMENT_ICON: Record<MomentType, (p: IconProps) => ReactNode>;
+export declare const RISK_ICON: Record<DealRisk, (p: IconProps) => ReactNode>;
+export {};
