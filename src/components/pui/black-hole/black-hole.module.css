@@ -15,7 +15,7 @@
   pointer-events: none;
   visibility: hidden;
   color: var(--accent, var(--pui-tone-violet));
-  outline-color: light-dark(#000, #fff);
+  outline-color: light-dark(#000, #fff); /* token-ok: a theme flag the renderer thresholds, not a drawn colour */
 }
 
 :global(:is(.dark, [data-theme="dark"])) .canvas {

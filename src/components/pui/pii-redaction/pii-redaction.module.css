@@ -1,37 +1,24 @@
 .root {
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. Override --series-1…4 to recolour types. */
-  --pr-fg: var(--pui-foreground);
-  --pr-surface: var(--pui-surface);
-  --pr-surface-muted: var(--pui-surface-muted);
-  --pr-border: var(--pui-border);
-  --pr-border-subtle: var(--pui-border-subtle);
-  --pr-secondary: var(--pui-text-secondary);
-  --pr-muted: var(--pui-text-muted);
-  --pr-accent: var(--pui-accent);
-  --pr-success: var(--pui-success);
-  --pr-danger: var(--pui-danger);
-  --pr-field-ring: light-dark(oklab(0.60225 0 0), oklab(0.5705 0 0));
   --pr-name: var(--series-1, var(--pui-series-1));
   --pr-email: var(--series-2, var(--pui-series-2));
   --pr-phone: var(--series-3, var(--pui-series-3));
   --pr-card: var(--series-4, var(--pui-series-4));
-  --pr-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --pr-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   display: grid;
   gap: 16px;
   width: 100%;
   max-width: 640px;
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--pr-border);
+  padding: var(--pui-space-5);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--pr-surface);
-  color: var(--pr-fg);
+  background: var(--pui-surface);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 22px;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
 }
 
@@ -74,14 +61,14 @@
 }
 
 .swapItem[data-phase="enter"] {
-  animation: swap-in 150ms var(--pr-ease) both;
+  animation: swap-in var(--pui-duration-fast) var(--pui-ease-enter) both;
 }
 
 .swapItem[data-phase="exit"] {
   position: absolute;
   inset: 0 auto 0 0;
   pointer-events: none;
-  animation: swap-out 100ms var(--pr-ease) forwards;
+  animation: swap-out var(--pui-duration-instant) var(--pui-ease-enter) forwards;
 }
 
 @keyframes swap-in {
@@ -101,7 +88,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  color: var(--pr-secondary);
+  color: var(--pui-text-secondary);
   white-space: nowrap;
 }
 
@@ -121,31 +108,31 @@
 }
 
 .toggleLabel {
-  color: var(--pr-secondary);
+  color: var(--pui-text-secondary);
   cursor: pointer;
-  transition: color 150ms var(--pr-ease);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .toggleLabel[data-disabled] {
-  color: var(--pr-muted);
+  color: var(--pui-text-muted);
   cursor: default;
 }
 
 /* Message and reply wells: layers stack in one grid cell, so swaps never change the height. */
 .well {
   min-width: 0;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--pui-panel-sheen) var(--pr-surface-muted);
+  padding: 12px 16px;
+  border-radius: var(--pui-radius-panel);
+  background: var(--pui-panel-sheen) var(--pui-surface-muted);
   box-shadow: inset 0 0 0 1px transparent;
   transition:
-    background-color 150ms var(--pr-ease),
-    box-shadow 150ms var(--pr-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    box-shadow var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .well:has(.field:focus) {
-  background: var(--pr-surface);
-  box-shadow: inset 0 0 0 1px var(--pr-field-ring);
+  background: var(--pui-surface);
+  box-shadow: inset 0 0 0 1px var(--pui-detail), 0 0 0 3px var(--pui-focus-ring);
 }
 
 .stack {
@@ -163,14 +150,14 @@
   white-space: pre-wrap;
   pointer-events: none;
   user-select: none;
-  transition: opacity 100ms ease-out;
+  transition: opacity var(--pui-duration-instant) var(--pui-ease-exit);
 }
 
 .layer[data-on] {
   opacity: 1;
   pointer-events: auto;
   user-select: text;
-  transition: opacity 150ms var(--pr-ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .layer[data-editing] {
@@ -185,7 +172,6 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 2px;
   outline: none;
   background: none;
   color: inherit;
@@ -198,19 +184,19 @@
 }
 
 .field::placeholder {
-  color: var(--pr-muted);
+  color: var(--pui-text-muted);
   opacity: 1;
 }
 
 .mark {
-  margin: 0 -3px;
-  padding: 1px 3px;
-  border-radius: 5px;
+  margin: 0 -4px;
+  padding: 1px 4px;
+  border-radius: var(--pui-radius-xs);
   background: transparent;
   color: inherit;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  transition: background-color 150ms var(--pr-ease);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .mark[data-hit] {
@@ -218,12 +204,12 @@
 }
 
 .token {
-  padding: 1px 5px;
-  border-radius: 6px;
+  padding: 1px 6px;
+  border-radius: var(--pui-radius-sm);
   background: color-mix(in oklab, var(--t) 14%, transparent);
-  color: color-mix(in oklab, var(--t) 58%, var(--pr-fg));
-  font-family: var(--pr-mono);
-  font-size: 12px;
+  color: color-mix(in oklab, var(--t) 58%, var(--pui-foreground));
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   letter-spacing: normal;
   white-space: nowrap;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 24%, transparent);
@@ -250,8 +236,8 @@
 
 .typeIcon {
   display: block;
-  color: var(--pr-muted);
-  transition: color 150ms var(--pr-ease);
+  color: var(--pui-text-muted);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .type[data-state="found"] .typeIcon {
@@ -261,21 +247,21 @@
 .typeLabel {
   min-width: 0;
   overflow: hidden;
-  color: var(--pr-secondary);
+  color: var(--pui-text-secondary);
   line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color 150ms var(--pr-ease);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .type[data-state="found"] .typeLabel {
-  color: var(--pr-fg);
+  color: var(--pui-foreground);
 }
 
 .typeDetail {
   grid-column: 2;
-  color: var(--pr-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -286,22 +272,22 @@
 }
 
 .typeToken {
-  color: color-mix(in oklab, var(--t) 58%, var(--pr-fg));
-  font-family: var(--pr-mono);
-  font-size: 12px;
+  color: color-mix(in oklab, var(--t) 58%, var(--pui-foreground));
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   letter-spacing: normal;
   white-space: nowrap;
 }
 
 .typeMore {
-  color: var(--pr-muted);
+  color: var(--pui-text-muted);
 }
 
 /* Flow strip: you, the guard and the model. */
 .flow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   min-height: 28px;
   padding: 0 2px;
@@ -313,13 +299,13 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  color: var(--pr-secondary);
+  color: var(--pui-text-secondary);
   white-space: nowrap;
-  transition: color 150ms var(--pr-ease);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .node[data-active] {
-  color: var(--pr-fg);
+  color: var(--pui-foreground);
 }
 
 .node:last-child {
@@ -333,21 +319,21 @@
   width: 20px;
   height: 20px;
   overflow: hidden;
-  border: 1px solid var(--pr-border);
-  border-radius: 9999px;
-  background: var(--pr-surface-muted);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-muted);
 }
 
 .avatar svg {
   display: block;
   width: 18px;
   height: 18px;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
 }
 
 .avatar[data-fallback] {
   place-items: center;
-  color: var(--pr-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .avatar[data-fallback] svg {
@@ -368,11 +354,11 @@
   display: block;
   flex: none;
   color: var(--pui-tone-teal);
-  transition: color 150ms var(--pr-ease);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .guardIcon[data-on] {
-  color: var(--pr-success);
+  color: var(--pui-success);
 }
 
 .nodeMark,
@@ -403,12 +389,12 @@
   right: 0;
   left: 0;
   height: 1px;
-  background: var(--pr-border);
-  transition: background-color 200ms var(--pr-ease);
+  background: var(--pui-border);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .leg[data-active] .legLine {
-  background: color-mix(in oklab, var(--pr-accent) 45%, var(--pr-border));
+  background: color-mix(in oklab, var(--pui-accent) 45%, var(--pui-border));
 }
 
 .legTrack {
@@ -423,32 +409,32 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--pr-accent);
+  background: var(--pui-accent);
 }
 
 /* Reply */
 .replyMeta {
   flex: none;
-  color: var(--pr-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 .replyRestored {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--pr-secondary);
+  color: var(--pui-text-secondary);
   white-space: nowrap;
 }
 
 .replyRestored svg {
   display: block;
-  color: var(--pr-success);
+  color: var(--pui-success);
 }
 
 .wellClip {
   min-width: 0;
-  border-radius: 14px;
+  border-radius: var(--pui-radius-panel);
 }
 
 .replyWell {
@@ -457,7 +443,7 @@
 
 .placeholder {
   align-self: start;
-  color: var(--pr-muted);
+  color: var(--pui-text-muted);
 }
 
 .placeholder .swap {
@@ -469,11 +455,11 @@
 }
 
 .thinking {
-  color: var(--pr-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .chunk {
-  animation: chunk-in 160ms ease-out both;
+  animation: chunk-in var(--pui-duration-fast) var(--pui-ease-enter) both;
 }
 
 @keyframes chunk-in {
@@ -491,14 +477,14 @@
   min-width: 0;
   min-height: 32px;
   padding: 16px 0 0;
-  border-top: 1px solid var(--pr-border-subtle);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .status {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
-  color: var(--pr-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .statusSwap {
@@ -514,7 +500,7 @@
   flex: none;
   width: 16px;
   height: 16px;
-  color: var(--pr-muted);
+  color: var(--pui-text-muted);
 }
 
 .statusIcon svg {
@@ -524,11 +510,11 @@
 }
 
 .status[data-tone="success"] .statusIcon {
-  color: var(--pr-success);
+  color: var(--pui-success);
 }
 
 .status[data-tone="danger"] .statusIcon {
-  color: var(--pr-danger);
+  color: var(--pui-danger);
 }
 
 .spinner {
@@ -554,7 +540,7 @@
 
 .resetSlot {
   display: flex;
-  animation: swap-in 100ms ease-out both;
+  animation: swap-in var(--pui-duration-instant) var(--pui-ease-enter) both;
 }
 
 .action {
@@ -573,7 +559,7 @@
 @container (max-width: 519.98px) {
   .types {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 10px;
+    row-gap: 12px;
   }
 }
 
@@ -607,10 +593,8 @@
   .swapItem[data-phase="exit"] {
     display: none;
   }
+}
 
-  .layer,
-  .layer[data-on],
-  .mark {
-    transition: none;
-  }
+:global([data-pui-motion="reduced"]) .spinner {
+  animation: none;
 }

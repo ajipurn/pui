@@ -55,7 +55,7 @@ export function SandTextDemo() {
   useThumb(words, thumb, WORDS.indexOf(word));
 
   return (
-    <div style={{ display: "grid", width: "min(521.625px, 100%)" }}>
+    <div style={{ display: "grid", width: "min(520px, 100%)" }}>
       <div className={styles.demo} data-demo="sand-text">
         <div className={styles.stage}>
           <SandText text={word} className={styles.text} />

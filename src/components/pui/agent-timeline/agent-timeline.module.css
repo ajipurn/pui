@@ -1,37 +1,24 @@
 .root {
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. Override --series-1…4 to recolour agents. */
-  --at-fg: var(--pui-foreground);
-  --at-surface: var(--pui-surface);
-  --at-surface-raised: var(--pui-surface-raised);
-  --at-border: var(--pui-border);
-  --at-border-subtle: var(--pui-border-subtle);
   --at-secondary: var(--pui-text-secondary);
-  --at-muted: var(--pui-text-muted);
-  --at-success: var(--pui-success);
-  --at-danger: var(--pui-danger);
-  --at-ring: var(--pui-focus-outline);
   --at-series-1: var(--series-1, var(--pui-series-1));
   --at-series-2: var(--series-2, var(--pui-series-2));
   --at-series-3: var(--series-3, var(--pui-series-3));
   --at-series-4: var(--series-4, var(--pui-series-4));
-  --at-shadow-floating: 0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34)), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
-  --at-shine: light-dark(oklab(1 0 0 / 0.62), oklab(0.96 0 0 / 0.22));
-  --at-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --at-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
-  --at-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --at-shine: light-dark(color-mix(in oklab, var(--pui-surface) 62%, transparent), color-mix(in oklab, var(--pui-foreground) 22%, transparent));
   --label-w: 176px;
   --edge: 20px;
 
   position: relative;
   min-width: 0;
-  border: 1px solid var(--at-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--at-surface);
-  color: var(--at-fg);
+  background: var(--pui-surface);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
 }
 
@@ -48,7 +35,7 @@
   gap: 16px;
   min-width: 0;
   min-height: 0;
-  padding: 18px 0;
+  padding: var(--edge) 0;
 }
 
 /* Header */
@@ -62,10 +49,9 @@
 .title {
   margin: 0;
   font-family: var(--pui-font-display);
-  font-size: 15px;
-  font-weight: 580;
+  font-size: var(--pui-text-md);
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.01em;
 }
 
 .status {
@@ -81,15 +67,15 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 100ms var(--at-ease),
-    visibility 0s linear 100ms;
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    visibility 0s linear var(--pui-duration-instant);
 }
 
 .layer[data-on] {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity 150ms var(--at-ease-enter),
+    opacity var(--pui-duration-fast) var(--pui-ease-spring),
     visibility 0s;
 }
 
@@ -102,22 +88,22 @@
 
 .wordItem {
   grid-area: 1 / 1;
-  color: var(--at-fg);
+  color: var(--pui-foreground);
   opacity: 0;
-  transition: opacity 100ms var(--at-ease);
+  transition: opacity var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .wordItem[data-on] {
   opacity: 1;
-  transition: opacity 150ms var(--at-ease-enter);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-spring);
 }
 
 .sep {
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .part {
-  color: var(--at-fg);
+  color: var(--pui-foreground);
   white-space: nowrap;
 }
 
@@ -151,7 +137,7 @@
   width: 16px;
   height: 16px;
   margin-right: 6px;
-  color: var(--at-success);
+  color: var(--pui-success);
   vertical-align: -3px;
 }
 
@@ -185,12 +171,12 @@
   z-index: 6;
   min-width: 0;
   padding: var(--pad) 12px var(--axis-h) var(--edge);
-  background: var(--at-surface);
-  transition: box-shadow 150ms var(--at-ease);
+  background: var(--pui-surface);
+  transition: box-shadow var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .scroller[data-scrolled] .labels {
-  box-shadow: 1px 0 0 var(--at-border);
+  box-shadow: 1px 0 0 var(--pui-border);
 }
 
 .label {
@@ -235,10 +221,10 @@
   grid-area: model;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
-  color: var(--at-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 .mark {
@@ -284,7 +270,7 @@
   bottom: 0;
   width: 1px;
   margin-left: -0.5px;
-  background: var(--at-border-subtle);
+  background: var(--pui-border-subtle);
 }
 
 .links,
@@ -306,7 +292,7 @@
 .link {
   position: absolute;
   border: 0 solid var(--c);
-  transition: opacity 150ms var(--at-ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .link[data-shape="out"] {
@@ -322,11 +308,11 @@
 }
 
 .link[data-draw][data-dir="down"] {
-  animation: draw-down 360ms var(--at-ease) backwards;
+  animation: draw-down var(--pui-duration-slow) var(--pui-ease-enter) backwards;
 }
 
 .link[data-draw][data-dir="up"] {
-  animation: draw-up 360ms var(--at-ease) backwards;
+  animation: draw-up var(--pui-duration-slow) var(--pui-ease-enter) backwards;
 }
 
 @keyframes draw-down {
@@ -354,12 +340,12 @@
   margin: -3.5px 0 0 -3.5px;
   border-radius: 50%;
   background: var(--c);
-  box-shadow: 0 0 0 1.5px var(--at-surface);
-  transition: opacity 150ms var(--at-ease);
+  box-shadow: 0 0 0 1.5px var(--pui-surface);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .port[data-draw] {
-  animation: port-in 150ms var(--at-ease-enter) var(--delay) backwards;
+  animation: port-in var(--pui-duration-fast) var(--pui-ease-spring) var(--delay) backwards;
 }
 
 @keyframes port-in {
@@ -385,8 +371,8 @@
 
 /* Spans read the clock from --now, so they grow every frame without React. */
 .span {
-  --tint: light-dark(color-mix(in oklab, var(--c) 24%, var(--at-surface)), color-mix(in oklab, var(--c) 34%, var(--at-surface)));
-  --tint-hover: light-dark(color-mix(in oklab, var(--c) 34%, var(--at-surface)), color-mix(in oklab, var(--c) 44%, var(--at-surface)));
+  --tint: light-dark(color-mix(in oklab, var(--c) 24%, var(--pui-surface)), color-mix(in oklab, var(--c) 34%, var(--pui-surface)));
+  --tint-hover: light-dark(color-mix(in oklab, var(--c) 34%, var(--pui-surface)), color-mix(in oklab, var(--c) 44%, var(--pui-surface)));
   --edge-color: var(--c);
 
   position: absolute;
@@ -402,33 +388,33 @@
   border: 0;
   border-radius: 5px;
   background: var(--tint);
-  color: var(--at-surface);
+  color: var(--pui-surface);
   font: inherit;
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
   transition:
-    opacity 150ms var(--at-ease),
-    background-color 150ms var(--at-ease),
-    box-shadow 150ms var(--at-ease),
-    border-radius 150ms var(--at-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    box-shadow var(--pui-duration-fast) var(--pui-ease-enter),
+    border-radius var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .span[data-kind="tool"] {
-  --edge-color: color-mix(in oklab, var(--c) 70%, var(--at-fg));
+  --edge-color: color-mix(in oklab, var(--c) 70%, var(--pui-foreground));
   background: var(--c);
 }
 
 .span[data-kind="waiting"] {
-  background-color: color-mix(in oklab, var(--c) 5%, var(--at-surface));
+  background-color: color-mix(in oklab, var(--c) 5%, var(--pui-surface));
   background-image: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--c) 30%, transparent) 0 1px, transparent 1px 5px);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 24%, transparent);
 }
 
 .span[data-failed] {
-  background: color-mix(in oklab, var(--at-danger) 14%, var(--at-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--at-danger) 55%, transparent);
-  color: var(--at-danger);
+  background: color-mix(in oklab, var(--pui-danger) 14%, var(--pui-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pui-danger) 55%, transparent);
+  color: var(--pui-danger);
 }
 
 .span[data-state="active"] {
@@ -447,7 +433,7 @@
   inset: 0;
   background: linear-gradient(90deg, transparent, var(--at-shine), transparent) no-repeat;
   background-size: 28px 100%;
-  animation: shine 1.5s var(--at-ease-in-out) infinite;
+  animation: shine 1.5s var(--pui-ease-in-out) infinite;
   content: "";
 }
 
@@ -467,7 +453,7 @@
   }
 
   .span[data-kind="tool"]:not([data-failed]):hover {
-    background: color-mix(in oklab, var(--c) 86%, var(--at-fg));
+    background: color-mix(in oklab, var(--c) 86%, var(--pui-foreground));
   }
 }
 
@@ -476,19 +462,15 @@
 }
 
 .span:focus-visible {
-  outline: 2px solid var(--at-ring);
-  outline-offset: 2px;
-}
-
-.span:focus:not(:focus-visible) {
-  outline: none;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .spanIcon {
   display: block;
   width: 11px;
   height: 11px;
-  animation: appear 150ms var(--at-ease-enter);
+  animation: appear var(--pui-duration-fast) var(--pui-ease-spring);
 }
 
 @keyframes appear {
@@ -509,7 +491,7 @@
   background: var(--pui-detail);
   opacity: 0.5;
   pointer-events: none;
-  transition: opacity 200ms var(--at-ease);
+  transition: opacity var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .playhead[data-settled] {
@@ -523,7 +505,7 @@
   bottom: 0;
   left: 0;
   z-index: 5;
-  border-top: 1px solid var(--at-border);
+  border-top: 1px solid var(--pui-border);
   cursor: ew-resize;
   user-select: none;
   touch-action: none;
@@ -532,8 +514,8 @@
 .tick {
   position: absolute;
   top: 9px;
-  color: var(--at-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
@@ -545,27 +527,25 @@
   position: absolute;
   top: -1px;
   left: calc(var(--now) / var(--axis) * 100%);
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
   border-radius: 50%;
   background: var(--pui-detail);
-  box-shadow: 0 0 0 2px var(--at-surface), 0 0 0 5px var(--pui-focus-ring);
-  transition: transform 150ms var(--at-ease);
+  box-shadow: 0 0 0 2px var(--pui-surface), 0 0 0 5px var(--pui-focus-ring);
+  transition: transform var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-.axis:hover .knob,
+@media (hover: hover) and (pointer: fine) {
+  .axis:hover .knob {
+    transform: scale(1.3);
+  }
+}
+
 .knob:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
   transform: scale(1.3);
-}
-
-.knob:focus-visible {
-  outline: 2px solid var(--at-ring);
-  outline-offset: 2px;
-}
-
-.knob:focus:not(:focus-visible) {
-  outline: none;
 }
 
 /* Footer */
@@ -595,7 +575,7 @@
   grid-area: 1 / 1;
   width: 16px;
   height: 16px;
-  transition: opacity 100ms var(--at-ease);
+  transition: opacity var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .glyphPlay {
@@ -609,7 +589,7 @@
 
 .glyph[data-playing] .glyphPause {
   opacity: 1;
-  transition-duration: 150ms;
+  transition-duration: var(--pui-duration-fast);
 }
 
 .legend {
@@ -620,7 +600,7 @@
   margin: 0;
   padding: 0;
   color: var(--at-secondary);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   list-style: none;
 }
 
@@ -639,7 +619,7 @@
 }
 
 .swatch[data-kind="thinking"] {
-  background: color-mix(in oklab, var(--at-secondary) 28%, var(--at-surface));
+  background: color-mix(in oklab, var(--at-secondary) 28%, var(--pui-surface));
 }
 
 .swatch[data-kind="tool"] {
@@ -659,11 +639,11 @@
 }
 
 .legendIcon {
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .legendFailed {
-  color: var(--at-danger);
+  color: var(--pui-danger);
 }
 
 /* Span card */
@@ -677,15 +657,15 @@
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 100ms var(--at-ease),
-    visibility 0s linear 100ms;
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    visibility 0s linear var(--pui-duration-instant);
 }
 
 .cardLayer[data-open] {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity 150ms var(--at-ease-enter),
+    opacity var(--pui-duration-fast) var(--pui-ease-spring),
     visibility 0s;
 }
 
@@ -693,17 +673,17 @@
   position: relative;
   box-sizing: content-box;
   overflow: hidden;
-  border: 1px solid var(--at-border);
-  border-radius: 14px;
-  background: var(--at-surface-raised);
-  box-shadow: var(--at-shadow-floating);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-menu);
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
 }
 
 .cardBody {
   display: grid;
-  gap: 3px;
-  padding: 12px 14px;
-  animation: card-in 150ms var(--at-ease-enter);
+  gap: 4px;
+  padding: var(--pui-space-3) var(--pui-space-4);
+  animation: card-in var(--pui-duration-fast) var(--pui-ease-spring);
 }
 
 @keyframes card-in {
@@ -720,7 +700,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
 }
 
 .cardAgent {
@@ -734,7 +714,7 @@
 
 .cardModel {
   overflow: hidden;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -746,17 +726,17 @@
   gap: 2px 6px;
   margin-top: 2px !important;
   color: var(--at-secondary);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
 }
 
 .cardTool {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .cardMeta .sep {
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .tabular {
@@ -770,11 +750,11 @@
   gap: 6px;
   margin-top: 2px !important;
   color: var(--at-secondary);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
 }
 
 .cardFailed {
-  color: var(--at-danger);
+  color: var(--pui-danger);
 }
 
 .cardNote svg,
@@ -783,7 +763,7 @@
   flex: none;
   width: 13px;
   height: 13px;
-  margin-top: 1.5px;
+  margin-top: 2px;
 }
 
 /* Narrow: the label column keeps the dot and name; the model moves into the span card. */
@@ -808,16 +788,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer,
-  .layer[data-on],
-  .wordItem,
-  .wordItem[data-on],
-  .glyph svg,
-  .cardLayer,
-  .cardLayer[data-open] {
-    transition: none;
-  }
-
   .link[data-draw],
   .port[data-draw],
   .spanIcon,
@@ -829,4 +799,8 @@
   .span[data-state="active"]::after {
     content: none;
   }
+}
+
+:global([data-pui-motion="reduced"]) .span[data-state="active"]::after {
+  content: none;
 }

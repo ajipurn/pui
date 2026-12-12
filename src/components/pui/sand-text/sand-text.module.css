@@ -36,6 +36,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   font: inherit;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--pui-tracking-display);
   white-space: nowrap;
 }

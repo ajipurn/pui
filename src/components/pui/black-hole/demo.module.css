@@ -1,19 +1,5 @@
 /* The docs preview inbox around the BlackHole: a panel with a head, the list, and an undo toast below. */
 .demo {
-  --fg: var(--pui-foreground);
-  --surface: var(--pui-surface);
-  --surface-muted: var(--pui-surface-muted);
-  --border: var(--pui-border);
-  --border-subtle: var(--pui-border-subtle);
-  --border-strong: var(--pui-border-strong);
-  --control-on: var(--pui-accent);
-  --control-glyph: var(--pui-accent-foreground);
-  --secondary: var(--pui-text-secondary);
-  --muted: var(--pui-text-muted);
-  --shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --ring: var(--pui-focus-outline);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   display: grid;
   justify-items: center;
   gap: 16px;
@@ -21,10 +7,10 @@
   width: min(480px, 100%);
   margin-inline: auto;
   padding: 24px 0;
-  color: var(--fg);
-  font-size: 0.9375rem;
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-md);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
 }
 
 :global(:is(.dark, [data-theme="dark"])) .demo {
@@ -39,9 +25,9 @@
   box-sizing: border-box;
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  background: var(--surface);
+  background: var(--pui-surface);
 }
 
 .head {
@@ -50,13 +36,13 @@
   justify-content: space-between;
   box-sizing: border-box;
   min-height: 60px; /* size-ok: panel header row, not a control */
-  padding: 8px 12px 8px 18px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px 12px 8px 16px;
+  border-bottom: 1px solid var(--pui-border-subtle);
 }
 
 .title {
-  color: var(--fg);
-  font-size: 0.9375rem;
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-md);
   font-weight: 500;
 }
 
@@ -64,7 +50,7 @@
   box-sizing: border-box;
   min-height: 312px; /* size-ok: list keeps its height while rows leave */
   margin: 0;
-  padding: 6px;
+  padding: 4px;
   list-style: none;
 }
 
@@ -81,7 +67,7 @@
   min-height: 60px; /* size-ok: two-line list row sized by its content */
   padding: 10px 12px;
   border: 0;
-  border-radius: max(2px, calc(var(--pui-radius-panel) - 6px));
+  border-radius: max(2px, calc(var(--pui-radius-panel) - 4px));
   background: none;
   color: inherit;
   font: inherit;
@@ -89,11 +75,11 @@
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms var(--ease);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .row[data-on] {
-  background: var(--surface-muted);
+  background: var(--pui-surface-muted);
 }
 
 .row:disabled {
@@ -102,8 +88,8 @@
 
 .row:focus-visible,
 .button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .check {
@@ -113,17 +99,17 @@
   box-sizing: border-box;
   width: 18px;
   height: 18px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--pui-border-strong);
   border-radius: 50%;
-  color: var(--control-glyph);
+  color: var(--pui-accent-foreground);
   transition:
-    background-color 150ms var(--ease),
-    border-color 150ms var(--ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    border-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .row[data-on] .check {
-  border-color: var(--control-on);
-  background: var(--control-on);
+  border-color: var(--pui-accent);
+  background: var(--pui-accent);
 }
 
 .avatar {
@@ -144,24 +130,24 @@
 .name,
 .subject {
   overflow: hidden;
-  font-size: 0.8125rem;
+  font-size: var(--pui-text-sm);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .name {
-  color: var(--fg);
+  color: var(--pui-foreground);
   font-weight: 500;
 }
 
 .subject {
-  color: var(--secondary);
+  color: var(--pui-text-secondary);
 }
 
 .time {
   flex: 0 0 auto;
-  color: var(--muted);
-  font-size: 0.75rem;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -175,13 +161,13 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding-left: 14px;
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  background: var(--surface);
-  color: var(--secondary);
-  font-size: 0.8125rem;
-  box-shadow: var(--shadow);
+  padding-left: 16px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface);
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
+  box-shadow: var(--pui-shadow-floating);
 }
 
 /* The Undo button sits flush in the pill, so it takes the pill's radius. */
@@ -202,7 +188,7 @@
   border: 1px solid transparent;
   border-radius: var(--pui-radius-sm);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: inherit;
@@ -212,41 +198,51 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color 150ms var(--ease),
-    background 150ms var(--ease),
-    border-color 150ms var(--ease),
-    opacity 150ms var(--ease),
-    box-shadow 150ms var(--ease);
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    box-shadow var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .secondary {
-  border-color: var(--border);
-  background: var(--surface);
-  color: var(--fg);
+  border-color: var(--pui-border);
+  background: var(--pui-surface);
+  color: var(--pui-foreground);
+  box-shadow: var(--pui-shadow-control);
 }
 
 .secondary:disabled {
-  border-color: var(--border);
-  background: var(--surface-muted);
-  color: var(--muted);
+  border-color: var(--pui-border);
+  background: var(--pui-surface-muted);
+  color: var(--pui-text-muted);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .ghost {
   border-color: transparent;
   background: none;
-  color: var(--secondary);
+  color: var(--pui-text-secondary);
 }
 
 .ghost:disabled {
-  color: var(--muted);
+  color: var(--pui-text-muted);
   cursor: not-allowed;
 }
 
-.ghost:active:not(:disabled),
+.ghost:active:not(:disabled) {
+  background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  color: var(--pui-foreground);
+}
+
 .secondary:active:not(:disabled) {
-  background: var(--surface-muted);
-  color: var(--fg);
+  background: var(--pui-surface-muted);
+  box-shadow: none;
+}
+
+.button:active:not(:disabled) {
+  scale: 0.98;
+  transition-duration: var(--pui-duration-press);
 }
 
 .label {
@@ -270,29 +266,22 @@
 
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
-    background: var(--surface-muted);
+    background: var(--pui-surface-muted);
   }
 
   .secondary:hover:not(:disabled) {
-    background: var(--surface-muted);
-    box-shadow: var(--shadow);
+    background: var(--pui-surface-muted);
   }
 
   .ghost:hover:not(:disabled) {
-    background: var(--surface-muted);
-    color: var(--fg);
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
   }
 }
 
 @media (max-width: 400px) {
   .time {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .button {
-    transition: none;
   }
 }
 

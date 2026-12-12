@@ -2,16 +2,6 @@
 .orb,
 .transcript,
 .controls {
-  --vo-fg: var(--pui-foreground);
-  --vo-bg: var(--pui-accent-foreground);
-  --vo-secondary: var(--pui-text-secondary);
-  --vo-muted: var(--pui-text-muted);
-  --vo-border: var(--pui-border);
-  --vo-raised: var(--pui-surface-raised);
-  --vo-hover: var(--pui-surface-muted);
-  --vo-danger: var(--pui-danger);
-  --vo-shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --vo-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --vo-leading: 1.4;
 }
 
@@ -32,7 +22,7 @@
   flex: 0 0 auto;
   color: var(--voice-orb-tint, var(--accent, var(--pui-detail)));
   caret-color: var(--voice-orb-tint-2, transparent);
-  outline-color: light-dark(#000, #fff);
+  outline-color: light-dark(#000, #fff); /* token-ok: a theme flag the renderer thresholds, not a drawn colour */
 }
 
 /* Transcript */
@@ -45,26 +35,26 @@
   max-width: 30rem;
   height: calc(2em * var(--vo-leading));
   overflow: hidden;
-  font-size: 0.9375rem;
+  font-size: var(--pui-text-md);
   line-height: var(--vo-leading);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   text-align: center;
   mask-image: linear-gradient(transparent, black 40%);
 }
 
 .line {
   margin: 0;
-  color: var(--vo-fg);
+  color: var(--pui-foreground);
   text-wrap: balance;
 }
 
 .line[data-speaker="user"] {
-  color: var(--vo-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .line[data-speaker="system"] {
-  color: var(--vo-muted);
-  font-size: 0.8125rem;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
 }
 
 .line[data-exiting] {
@@ -95,11 +85,11 @@
   box-sizing: content-box;
   height: calc(var(--pui-control-height-lg) - 2px);
   overflow: hidden;
-  border: 1px solid var(--vo-border);
-  border-radius: 9999px;
-  background: var(--vo-raised);
-  box-shadow: var(--vo-shadow);
-  letter-spacing: -0.01em;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-control);
+  letter-spacing: var(--pui-tracking-body);
 }
 
 .idle,
@@ -131,12 +121,12 @@
   align-items: center;
   gap: 8px;
   height: 100%;
-  padding: 0 22px 0 18px;
+  padding: 0 20px 0 16px;
   border: 0;
   background: none;
   color: var(--pui-detail);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--pui-text-sm);
   letter-spacing: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -152,30 +142,40 @@
   height: var(--pui-control-height-md);
   padding: 0;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: none;
-  color: var(--vo-fg);
+  color: var(--pui-foreground);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 150ms var(--vo-ease),
-    color 150ms var(--vo-ease),
-    transform 100ms var(--vo-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
 }
 
 .round[aria-pressed="true"] {
-  background: var(--vo-fg);
-  color: var(--vo-bg);
+  background: var(--pui-foreground);
+  color: var(--pui-accent-foreground);
 }
 
 .end {
-  background: color-mix(in oklab, var(--vo-danger) 12%, transparent);
-  color: var(--vo-danger);
+  background: color-mix(in oklab, var(--pui-danger) 12%, transparent);
+  color: var(--pui-danger);
 }
 
 .end:active,
 .round:active {
-  transform: scale(0.96);
+  scale: 0.97;
+}
+
+/* The controls clip, so the full-height Start rings inside and the 40px buttons ring flush in their 3px margin. */
+:is(.start, .end, .round):focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: 0;
+}
+
+.start:focus-visible {
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 .glyph {
@@ -186,8 +186,8 @@
 .clock {
   min-width: 4.5ch;
   padding: 0 8px;
-  color: var(--vo-secondary);
-  font-size: 0.8125rem;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -195,10 +195,10 @@
 @media (hover: hover) and (pointer: fine) {
   .round:not([aria-pressed="true"]):hover,
   .start:hover {
-    background: var(--vo-hover);
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
   }
 
   .end:hover {
-    background: color-mix(in oklab, var(--vo-danger) 18%, transparent);
+    background: color-mix(in oklab, var(--pui-danger) 18%, transparent);
   }
 }

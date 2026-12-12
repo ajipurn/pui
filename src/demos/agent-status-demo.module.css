@@ -1,17 +1,15 @@
 /* The docs preview around the pill: a stage it can open over, and the scenario controls below. */
 .demo {
-  --as-fg: var(--pui-foreground);
-
   display: grid;
   justify-items: center;
   gap: 20px;
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
-  color: var(--as-fg);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
 }
 

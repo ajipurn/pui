@@ -1,23 +1,13 @@
 .demo {
-  --demo-fg: var(--pui-foreground);
-  --demo-muted: var(--pui-text-muted);
-  --demo-edge: var(--pui-border);
-  --demo-surface: var(--pui-surface);
-  --demo-fill: var(--pui-surface-muted);
-  --demo-raised: var(--pui-surface-raised);
-  --demo-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --demo-ring: var(--pui-focus-outline);
-  --demo-accent: var(--pui-accent);
-
   display: grid;
   width: min(100%, 720px);
   gap: 16px;
   justify-items: center;
   margin-inline: auto;
-  color: var(--demo-fg);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 15px;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-md);
+  letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
 }
 
@@ -36,16 +26,16 @@
   place-items: center;
   padding: 24px 12px;
   overflow: hidden;
-  border: 1px solid var(--demo-edge);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  background: var(--demo-surface);
+  background: var(--pui-surface);
   container-type: inline-size;
 }
 
 .text {
   /* The letters sit about 0.1em above the middle of their box, which keeps room below for the pile; this puts them back in the middle of the stage. */
   margin-top: 0.2em;
-  color: var(--demo-accent);
+  color: var(--pui-accent);
   font-size: clamp(3.25rem, 18cqi, 8.5rem);
 }
 
@@ -53,53 +43,47 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  padding: 3px;
-  border-radius: 9999px;
-  background: var(--demo-fill);
+  padding: 4px;
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-muted);
 }
 
 .word {
   position: relative;
-  min-height: calc(var(--pui-control-height-md) - 6px);
-  padding: 0 14px;
+  min-height: var(--pui-control-height-sm);
+  padding: 0 16px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: none;
-  color: var(--demo-muted);
+  color: var(--pui-text-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   letter-spacing: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .word[aria-checked="true"] {
-  color: var(--demo-fg);
+  color: var(--pui-foreground);
 }
 
 .word:focus-visible {
-  outline: 2px solid var(--demo-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .thumb {
   position: absolute;
-  top: 3px;
-  bottom: 3px;
+  top: 4px;
+  bottom: 4px;
   left: 0;
   z-index: -1;
-  border-radius: 9999px;
-  background: var(--demo-raised);
-  box-shadow: 0 1px 2px var(--demo-shadow);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-control-thumb-shadow);
 }
 
 .label {
   position: relative;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .word {
-    transition: none;
-  }
 }

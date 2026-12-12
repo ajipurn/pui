@@ -1,5 +1,6 @@
+import { useDismissLayer } from "../lib/use-dismiss-layer";
 import "../lib/pui-foundation.css";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Button, IconButton } from "../button/button";
 import { Spring, Ticker } from "../lib/spring";
 import { useCrossfade } from "../lib/swap";
@@ -247,22 +248,10 @@ function StatusPill({
     if (gone) pill.current?.focus({ preventScroll: true });
   });
 
-  useEffect(() => {
-    if (!expanded) return;
-    const onDown = (e: PointerEvent) => {
-      if (!surface.current?.contains(e.target as Node)) setExpanded(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
+  useDismissLayer(expanded, surface, restore => {
+    setExpanded(false);
+    if (restore) pill.current?.focus();
   });
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && expanded) {
-      e.preventDefault();
-      setExpanded(false);
-      pill.current?.focus();
-    }
-  };
 
   const live = view.state === "working" || view.state === "paused" || view.state === "needs-input" || view.state === "failed";
   let primary: PanelAction | undefined;
@@ -310,7 +299,6 @@ function StatusPill({
       onFocusCapture={(e) => {
         focused.current = e.target;
       }}
-      onKeyDown={onKeyDown}
     >
       <div ref={surface} className={styles.surface} data-expanded={expanded} data-state={view.state} style={{ "--panel-w": `${PANEL_W - 2}px` } as CSSProperties}>
         <div className={styles.row}>

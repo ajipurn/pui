@@ -4,29 +4,25 @@
  */
 :where(.root) {
   --ghost-accent: color-mix(in oklab, var(--pui-tone-violet) 70%, var(--pui-detail));
-  --ghost-accent-fg: var(--pui-accent-foreground);
-  --ghost-fg: var(--pui-foreground);
-  --ghost-bg: var(--pui-accent-foreground);
-  --ghost-raised: var(--pui-surface-raised);
   --ghost-body: var(--ghost-accent);
-  --ghost-eye: var(--ghost-accent-fg);
+  --ghost-eye: var(--pui-accent-foreground);
   --ghost-mark: var(--ghost-accent);
   --ghost-shade: color-mix(in oklab, var(--ghost-body) 84%, black);
-  --ghost-ground: color-mix(in oklab, var(--ghost-fg) 10%, transparent);
-  --ghost-edge: color-mix(in oklab, var(--ghost-fg) 20%, transparent);
+  --ghost-ground: color-mix(in oklab, var(--pui-foreground) 10%, transparent);
+  --ghost-edge: color-mix(in oklab, var(--pui-foreground) 20%, transparent);
 }
 
 /* The classic pale sheet: a raised surface with a hairline; marks keep the accent. */
 :where(.root[data-tone="sheet"]) {
-  --ghost-body: var(--ghost-raised);
-  --ghost-eye: var(--ghost-fg);
+  --ghost-body: var(--pui-surface-raised);
+  --ghost-eye: var(--pui-foreground);
   --ghost-shade: color-mix(in oklab, var(--ghost-body) 93%, black);
 }
 
 :where(.root[data-tone="ink"]) {
-  --ghost-body: var(--ghost-fg);
-  --ghost-eye: var(--ghost-bg);
-  --ghost-mark: var(--ghost-fg);
+  --ghost-body: var(--pui-foreground);
+  --ghost-eye: var(--pui-accent-foreground);
+  --ghost-mark: var(--pui-foreground);
   --ghost-shade: color-mix(in oklab, var(--ghost-body) 82%, var(--ghost-eye));
 }
 
@@ -48,6 +44,7 @@
 .svg {
   display: block;
   overflow: visible;
+  color: var(--ghost-body);
 }
 
 .ground {
@@ -64,10 +61,6 @@
 
 .shade {
   fill: var(--ghost-shade);
-}
-
-.svg {
-  color: var(--ghost-body);
 }
 
 .outline {

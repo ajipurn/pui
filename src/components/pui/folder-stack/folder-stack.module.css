@@ -1,33 +1,24 @@
 .root {
   /* Colours follow the inherited color-scheme. Shadows whose geometry differs by theme carry both layers, one transparent. */
-  --fs-fg: var(--pui-foreground);
-  --fs-muted: var(--pui-text-muted);
-  --fs-surface: var(--pui-surface);
-  --fs-hover: var(--pui-surface-muted);
-  --fs-border: var(--pui-border);
-  --fs-ring: var(--pui-focus-outline);
-  --fs-back: var(--pui-detail);
-  --fs-back-edge: light-dark(oklch(0 0 0 / 0.07), oklch(1 0 0 / 0.07));
-  --fs-card: var(--pui-surface-muted);
+  --fs-back-edge: color-mix(in oklab, var(--pui-foreground) 7%, transparent);
+  --fs-sheen: light-dark(oklch(1 0 0 / 0.95), oklch(1 0 0 / 0.16)); /* token-ok: light on the folder's glass flap, white in both themes */
   --fs-card-shadow:
-    0 0 0 1px light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08)),
-    0 10px 30px light-dark(oklch(0 0 0 / 0.14), transparent),
-    0 12px 32px light-dark(transparent, oklch(0 0 0 / 0.45));
+    0 0 0 1px color-mix(in oklab, var(--pui-foreground) 7%, transparent),
+    0 10px 30px light-dark(color-mix(in oklab, var(--pui-shadow-ink) 14%, transparent), transparent),
+    0 12px 32px light-dark(transparent, color-mix(in oklab, var(--pui-shadow-ink) 45%, transparent));
   --fs-front: color-mix(in oklab, var(--pui-detail) 54%, transparent);
   --fs-front-shadow:
-    inset 0 1px 0 light-dark(oklch(1 0 0 / 0.95), oklch(1 0 0 / 0.16)),
-    inset 0 0 0 1px light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.1)),
-    0 10px 28px light-dark(oklch(0 0 0 / 0.08), transparent),
-    0 12px 30px light-dark(transparent, oklch(0 0 0 / 0.45)),
-    0 1px 3px light-dark(oklch(0 0 0 / 0.05), oklch(0 0 0 / 0.3));
-  --fs-sheen: light-dark(oklch(1 0 0 / 0.95), oklch(1 0 0 / 0.16));
-  --fs-scrim: light-dark(oklab(1 0 0 / 0.62), oklab(0.19 0 0 / 0.62));
-  --fs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    inset 0 1px 0 var(--fs-sheen),
+    inset 0 0 0 1px color-mix(in oklab, var(--pui-foreground) 9%, transparent),
+    0 10px 28px light-dark(color-mix(in oklab, var(--pui-shadow-ink) 8%, transparent), transparent),
+    0 12px 30px light-dark(transparent, color-mix(in oklab, var(--pui-shadow-ink) 45%, transparent)),
+    0 1px 3px light-dark(color-mix(in oklab, var(--pui-shadow-ink) 5%, transparent), color-mix(in oklab, var(--pui-shadow-ink) 30%, transparent));
+  --fs-scrim: color-mix(in oklab, var(--pui-background) 62%, transparent);
 
   position: relative;
   height: var(--folder-stack-height, 400px); /* size-ok: stage height the folder art is laid out in */
   overflow: hidden;
-  color: var(--fs-fg);
+  color: var(--pui-foreground);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -56,7 +47,7 @@
   width: 188px;
   height: 134px; /* size-ok: folder illustration */
   border-radius: 6px 18px 18px; /* size-ok: folder illustration */
-  background: var(--fs-back);
+  background: var(--pui-detail);
   box-shadow: inset 0 0 0 1px var(--fs-back-edge);
   transform-origin: 50% 100%;
 }
@@ -70,7 +61,7 @@
   width: 74px;
   height: 20px; /* size-ok: folder tab illustration */
   border-radius: 10px 12px 0 0; /* size-ok: folder tab illustration */
-  background: var(--fs-back);
+  background: var(--pui-detail);
   box-shadow:
     inset 1px 1px 0 var(--fs-back-edge),
     inset -1px 0 0 var(--fs-back-edge);
@@ -99,12 +90,12 @@
   overflow: hidden;
   border: 0;
   border-radius: 22px; /* size-ok: file card art */
-  background: var(--fs-card);
+  background: var(--pui-surface-muted);
   box-shadow: var(--fs-card-shadow);
   color: inherit;
   font: inherit;
   cursor: pointer;
-  will-change: transform;
+  will-change: transform; /* token-ok: the springs run from pointer enter to well after leave; a hover-scoped layer would re-raster the photo at both ends */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -127,7 +118,7 @@
   overflow: hidden;
   border-radius: 14px 14px 18px 18px;
   /* size-ok: folder flap illustration */
-  background: linear-gradient(150deg, #ffffff55, transparent 65%), var(--fs-front);
+  background: linear-gradient(150deg, #ffffff55, transparent 65%), var(--fs-front); /* token-ok: glass highlight on the folder illustration */
   box-shadow: var(--fs-front-shadow);
   -webkit-backdrop-filter: blur(14px) saturate(1.5);
   backdrop-filter: blur(14px) saturate(1.5);
@@ -170,9 +161,9 @@
   justify-items: center;
   gap: 2px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   pointer-events: none;
 }
 
@@ -181,8 +172,8 @@
 }
 
 .count {
-  color: var(--fs-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
@@ -215,10 +206,10 @@
   left: 16px;
   margin: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -233,15 +224,15 @@
   width: var(--pui-control-height-sm);
   height: var(--pui-control-height-sm);
   padding: 0;
-  border: 1px solid var(--fs-border);
-  border-radius: 9999px;
-  background: var(--fs-surface);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface);
   color: inherit;
   cursor: pointer;
   pointer-events: auto;
   transition:
-    background-color 150ms var(--fs-ease),
-    transform 100ms var(--fs-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -249,21 +240,17 @@
   pointer-events: none;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .close:hover {
-    background: var(--fs-hover);
+    background: var(--pui-surface-muted);
   }
 }
 
 .close:active {
-  transform: scale(0.94);
+  scale: 0.97;
 }
 
 :is(.trigger, .card, .close):focus-visible {
-  outline: 2px solid var(--fs-ring);
-  outline-offset: 2px;
-}
-
-:is(.trigger, .card, .close):focus:not(:focus-visible) {
-  outline: none;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }

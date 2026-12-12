@@ -1,24 +1,5 @@
 .root {
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
-  --as-fg: var(--pui-foreground);
-  --as-bg: var(--pui-accent-foreground);
-  --as-surface: var(--pui-surface);
-  --as-surface-muted: var(--pui-surface-muted);
-  --as-border: var(--pui-border);
-  --as-secondary: var(--pui-text-secondary);
-  --as-muted: var(--pui-text-muted);
-  --as-accent: var(--pui-detail);
-  --as-accent-fg: var(--pui-accent-foreground);
-  --as-success: var(--pui-success);
-  --as-danger: var(--pui-danger);
-  --as-ring: var(--pui-focus-outline);
-  --as-shadow-resting: 0 1px 2px
-    light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --as-shadow-floating:
-    0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.31)),
-    0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
-  --as-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --as-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   /* The morph spring (ω 26.5 rad/s) as an easing curve over 360ms. */
   --as-morph: linear(
     0,
@@ -54,10 +35,10 @@
   height: 40px;
   max-width: 100%;
   vertical-align: middle;
-  color: var(--as-fg);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
 }
 
@@ -70,7 +51,7 @@
 }
 
 .surface {
-  --shimmer-base: color-mix(in oklab, var(--as-fg) 50%, var(--as-surface));
+  --shimmer-base: color-mix(in oklab, var(--pui-foreground) 50%, var(--pui-surface));
   position: absolute;
   top: 0;
   z-index: 1;
@@ -78,13 +59,18 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--as-border);
-  border-radius: var(--pui-radius-surface);
-  background: var(--pui-panel-sheen) var(--as-surface);
+  border: 1px solid var(--pui-border);
+  border-radius: 20px; /* token-ok: half the 40px pill, a finite pill radius that can animate to the panel corner */
+  background: var(--pui-panel-sheen) var(--pui-surface);
   transition:
-    border-radius 360ms var(--as-ease),
-    box-shadow 200ms var(--as-ease);
+    border-radius var(--pui-duration-slow) var(--pui-ease-enter),
+    box-shadow var(--pui-duration-standard) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
   box-shadow: var(--pui-shadow-control);
+}
+
+.surface[data-expanded="false"]:has(.head:active) {
+  scale: 0.98;
 }
 
 .root[data-align="center"] .surface {
@@ -102,8 +88,8 @@
 
 .surface[data-expanded="true"] {
   z-index: 30;
-  border-radius: 22px;
-  box-shadow: var(--as-shadow-floating);
+  border-radius: calc(var(--pui-radius-lg) + var(--pui-space-3));
+  box-shadow: var(--pui-shadow-floating);
 }
 
 /* The pill row */
@@ -124,9 +110,10 @@
   flex: 1 1 auto;
   gap: 8px;
   box-sizing: border-box;
+  /* 7px puts the 24px orb concentric with the 19px end cap. */
   padding: 0 14px 0 7px;
   border: 0;
-  border-radius: 19px;
+  border-radius: var(--pui-radius-pill);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -134,7 +121,7 @@
   text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms var(--as-ease);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .head[data-actions] {
@@ -143,26 +130,14 @@
 
 @media (hover: hover) and (pointer: fine) {
   .surface[data-expanded="false"] .head:hover {
-    background: color-mix(
-      in oklab,
-      var(--as-surface-muted) 70%,
-      var(--as-surface)
-    );
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
   }
 }
 
-.surface[data-expanded="false"] .head:active {
-  background: var(--as-surface-muted);
-}
-
-/* Keyboard focus draws the shared ring, inset on the pill. */
+/* Keyboard focus draws the shared ring, inset because the surface clips. */
 .head:focus-visible {
-  outline: 2px solid var(--as-ring);
-  outline-offset: -2px;
-}
-
-.head:focus:not(:focus-visible) {
-  outline: none;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 /* The orb: mark, live ring, dot */
@@ -186,9 +161,9 @@
 }
 
 .track {
-  stroke: var(--as-border);
+  stroke: var(--pui-border);
   opacity: 0;
-  transition: opacity 200ms var(--as-ease);
+  transition: opacity var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .spinner {
@@ -199,17 +174,17 @@
 }
 
 .arc {
-  stroke: var(--as-fg);
+  stroke: var(--pui-foreground);
   stroke-linecap: round;
   opacity: 0;
   transition:
-    opacity 200ms var(--as-ease),
-    stroke 200ms var(--as-ease);
+    opacity var(--pui-duration-standard) var(--pui-ease-enter),
+    stroke var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 /* The closed ring draws itself around a check or cross, and undraws when the pill settles. Its colour holds until it has gone. */
 .closed {
-  stroke: var(--as-success);
+  stroke: var(--pui-success);
   stroke-linecap: round;
   stroke-dashoffset: 1;
   opacity: 0;
@@ -217,22 +192,22 @@
   transform-origin: 12px 12px;
   transform-box: view-box;
   transition:
-    stroke-dashoffset 260ms var(--as-ease),
-    opacity 100ms var(--as-ease) 160ms,
-    stroke 0s linear 260ms;
+    stroke-dashoffset var(--pui-duration-spring) var(--pui-ease-enter),
+    opacity var(--pui-duration-instant) var(--pui-ease-enter) var(--pui-duration-fast),
+    stroke 0s linear var(--pui-duration-spring);
 }
 
 .closed[data-on] {
   stroke-dashoffset: 0;
   opacity: 1;
   transition:
-    stroke-dashoffset 260ms var(--as-ease),
-    opacity 100ms var(--as-ease),
+    stroke-dashoffset var(--pui-duration-spring) var(--pui-ease-enter),
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
     stroke 0s;
 }
 
 .closed[data-tone="cross"] {
-  stroke: var(--as-danger);
+  stroke: var(--pui-danger);
 }
 
 .orb[data-state="working"] .spinner {
@@ -253,7 +228,7 @@
 }
 
 .orb[data-state="paused"] .arc {
-  stroke: var(--as-muted);
+  stroke: var(--pui-text-muted);
 }
 
 .glyph {
@@ -266,7 +241,7 @@
 .glyph > svg {
   width: 12px;
   height: 12px;
-  transition: opacity 200ms var(--as-ease);
+  transition: opacity var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .glyph:is([data-glyph="check"], [data-glyph="cross"]) > svg {
@@ -279,11 +254,11 @@
 }
 
 .glyph[data-glyph="check"] {
-  color: var(--as-success);
+  color: var(--pui-success);
 }
 
 .glyph[data-glyph="cross"] {
-  color: var(--as-danger);
+  color: var(--pui-danger);
 }
 
 .orb[data-state="paused"] .glyph[data-glyph="mark"] > svg {
@@ -292,24 +267,24 @@
 
 .glyph[data-phase="enter"] {
   animation:
-    glyph-scale 360ms var(--as-morph) both,
-    fade-in 250ms var(--as-ease) both;
+    glyph-scale var(--pui-duration-slow) var(--as-morph) both,
+    fade-in var(--pui-duration-spring) var(--pui-ease-enter) both;
 }
 
 .glyph[data-phase="exit"] {
-  animation: glyph-out 100ms var(--as-ease) both;
+  animation: glyph-out var(--pui-duration-instant) var(--pui-ease-enter) both;
 }
 
 /* The check and cross draw themselves as they arrive. */
 .glyph[data-phase="enter"] path[pathLength] {
-  animation: draw 200ms var(--as-ease) 125ms both;
+  animation: draw var(--pui-duration-standard) var(--pui-ease-enter) var(--pui-duration-instant) both;
 }
 
 .stopGlyph {
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  background: var(--as-secondary);
+  background: var(--pui-text-secondary);
 }
 
 .dot {
@@ -319,8 +294,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--as-accent);
-  box-shadow: 0 0 0 2px var(--as-surface);
+  background: var(--pui-detail);
+  box-shadow: 0 0 0 2px var(--pui-surface);
 }
 
 .dot::after {
@@ -328,18 +303,18 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--as-accent);
-  animation: ping 0.9s var(--as-ease) 0.1s 1 both;
+  background: var(--pui-detail);
+  animation: ping 0.9s var(--pui-ease-enter) var(--pui-duration-instant) 1 both;
 }
 
 .dot[data-phase="enter"] {
   animation:
-    dot-scale 400ms var(--as-morph) both,
-    fade-in 200ms var(--as-ease) both;
+    dot-scale var(--pui-duration-slow) var(--as-morph) both,
+    fade-in var(--pui-duration-standard) var(--pui-ease-enter) both;
 }
 
 .dot[data-phase="exit"] {
-  animation: glyph-out 120ms var(--as-ease) both;
+  animation: glyph-out var(--pui-duration-instant) var(--pui-ease-enter) both;
 }
 
 /* The activity label rolls: the new one rises in from below while the old one leaves upward. */
@@ -373,30 +348,30 @@
 }
 
 .labelUnit[data-phase="enter"] {
-  animation: roll-in 180ms var(--as-ease) both;
+  animation: roll-in var(--pui-duration-standard) var(--pui-ease-enter) both;
 }
 
 .labelUnit[data-phase="exit"] {
   position: absolute;
   top: 0;
   left: 0;
-  animation: roll-out 180ms var(--as-ease) both;
+  animation: roll-out var(--pui-duration-standard) var(--pui-ease-enter) both;
 }
 
 .labelIcon {
   flex: none;
-  color: var(--as-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .labelText {
-  color: var(--as-fg);
-  font-size: 13px;
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-sm);
   font-weight: 400;
   line-height: 20px;
 }
 
 .labelUnit[data-tone="quiet"] .labelText {
-  color: var(--as-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .labelUnit[data-tone="live"] .labelText,
@@ -406,7 +381,7 @@
     90deg,
     var(--shimmer-base) 0,
     var(--shimmer-base) 38%,
-    var(--as-fg) 50%,
+    var(--pui-foreground) 50%,
     var(--shimmer-base) 62%,
     var(--shimmer-base) 100%
   );
@@ -414,7 +389,7 @@
   background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: shimmer 2.4s var(--as-ease-in-out) infinite;
+  animation: shimmer 2.4s var(--pui-ease-in-out) infinite;
 }
 
 .count {
@@ -425,19 +400,19 @@
   flex: none;
   margin-left: auto;
   padding-left: 4px;
-  color: var(--as-muted);
-  font-size: 13px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
   line-height: 20px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .timer[data-phase="enter"] {
-  animation: fade-in 150ms var(--as-ease) both;
+  animation: fade-in var(--pui-duration-fast) var(--pui-ease-enter) both;
 }
 
 .timer[data-phase="exit"] {
-  animation: fade-out 100ms var(--as-ease) both;
+  animation: fade-out var(--pui-duration-instant) var(--pui-ease-enter) both;
 }
 
 /* Inline actions */
@@ -450,26 +425,27 @@
 }
 
 .actions[data-phase="enter"] {
-  animation: fade-in 200ms var(--as-ease) both;
+  animation: fade-in var(--pui-duration-standard) var(--pui-ease-enter) both;
 }
 
 .actions[data-phase="exit"] {
-  animation: fade-out 120ms var(--as-ease) both;
+  animation: fade-out var(--pui-duration-instant) var(--pui-ease-enter) both;
 }
 
-/* pui's Button in the pill and panel keeps the softer proportions this block was drawn with. */
-.surface .action, .surface .iconAction { --pui-button-radius: 10px; }
-.surface .action {
+/* pui's Button in the pill and panel keeps the softer proportions this block was drawn with. Scoped to the root,
+   not the surface, so the hidden measuring row sizes the pill with the same buttons it will show. */
+.root :is(.action, .iconAction) { --pui-button-radius: var(--pui-radius-lg); }
+.root .action {
   padding-inline: 12px;
   gap: 8px;
   font-weight: 500;
 }
-.surface .open { --pui-button-color: var(--as-secondary); }
+.surface .open { --pui-button-color: var(--pui-text-secondary); }
 
 .surface .accentButton {
-  border-color: var(--as-accent);
-  background: var(--as-accent);
-  color: var(--as-accent-fg);
+  border-color: var(--pui-detail);
+  background: var(--pui-detail);
+  color: var(--pui-accent-foreground);
 }
 
 /* The panel */
@@ -482,13 +458,13 @@
   width: var(--panel-w);
   padding: 6px 12px 12px;
   opacity: 0;
-  transition: opacity 80ms var(--as-ease);
+  transition: opacity var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 /* The content fades in a beat after the panel starts to open, and out faster as it closes. */
 .body[data-open="true"] {
   opacity: 1;
-  animation: fade-in 200ms var(--as-ease) 70ms both;
+  animation: fade-in var(--pui-duration-standard) var(--pui-ease-enter) var(--pui-duration-instant) both;
 }
 
 .root[data-align="center"] .body {
@@ -510,8 +486,8 @@
   justify-content: space-between;
   gap: 12px;
   padding-inline: 2px;
-  color: var(--as-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -532,32 +508,32 @@
   position: relative;
   flex: 1 1 0;
   overflow: hidden;
-  border-radius: 9999px;
-  background: var(--as-border);
-  transition: background-color 200ms var(--as-ease);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-border);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .segment:is([data-status="active"], [data-status="waiting"]) {
-  background: color-mix(in oklab, var(--as-accent) 24%, var(--as-border));
+  background: color-mix(in oklab, var(--pui-detail) 24%, var(--pui-border));
 }
 
 .segmentFill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(110deg, var(--as-accent), var(--pui-tone-teal));
+  background: linear-gradient(110deg, var(--pui-detail), var(--pui-tone-teal));
   transform-origin: left center;
   transition:
-    transform 360ms var(--as-ease),
-    background-color 200ms var(--as-ease);
+    transform var(--pui-duration-slow) var(--pui-ease-enter),
+    background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .segment[data-status="failed"] .segmentFill {
-  background: var(--as-danger);
+  background: var(--pui-danger);
 }
 
 .segment[data-status="skipped"] .segmentFill {
-  background: var(--as-muted);
+  background: var(--pui-text-muted);
 }
 
 .steps {
@@ -577,21 +553,21 @@
 }
 
 .step[data-new] {
-  animation: fade-in 240ms var(--as-ease) both;
+  animation: fade-in var(--pui-duration-spring) var(--pui-ease-enter) both;
 }
 
 .stepIcon {
   display: grid;
   height: 20px;
   place-items: center;
-  color: var(--as-muted);
+  color: var(--pui-text-muted);
 }
 
 .stepText {
   position: relative;
   min-width: 0;
-  color: var(--as-secondary);
-  font-size: 13px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
   line-height: 20px;
 }
 
@@ -602,8 +578,8 @@
 
 .stepTime {
   min-width: 3ch;
-  color: var(--as-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 20px;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -616,30 +592,30 @@
     [data-status="failed"]
   )
   .stepIcon {
-  color: var(--as-fg);
+  color: var(--pui-foreground);
 }
 
 .step[data-status="waiting"] .stepIcon {
-  color: var(--as-accent);
+  color: var(--pui-detail);
 }
 
 .step[data-status="failed"] .stepIcon {
-  color: var(--as-danger);
+  color: var(--pui-danger);
 }
 
 .step:is([data-status="waiting"], [data-status="failed"]) .stepText {
-  color: var(--as-fg);
+  color: var(--pui-foreground);
 }
 
 .step[data-status="skipped"] .stepText {
-  color: var(--as-muted);
+  color: var(--pui-text-muted);
 }
 
 .empty {
   margin: 0;
   padding: 4px 2px 0;
-  color: var(--as-secondary);
-  font-size: 13px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
 }
 
 .footer {
@@ -790,18 +766,6 @@
 
 /* Reduced motion keeps every state, text and focus, and drops the springs, roll, spin, ping and shimmer. */
 @media (prefers-reduced-motion: reduce) {
-  .surface,
-  .head,
-  .track,
-  .arc,
-  .closed,
-  .glyph > svg,
-  .segment,
-  .segmentFill,
-  .body {
-    transition: none;
-  }
-
   .spinner,
   .body[data-open="true"],
   .step[data-new],
@@ -817,6 +781,20 @@
   .shimmer {
     animation: none;
     background: none;
-    color: var(--as-fg);
+    color: var(--pui-foreground);
   }
+}
+
+:global([data-pui-motion="reduced"]) .spinner {
+  animation: none;
+}
+
+:global([data-pui-motion="reduced"]) .dot::after {
+  display: none;
+}
+
+:global([data-pui-motion="reduced"]) :is(.labelUnit[data-tone="live"] .labelText, .shimmer) {
+  animation: none;
+  background: none;
+  color: var(--pui-foreground);
 }

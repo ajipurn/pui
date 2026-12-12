@@ -1,28 +1,15 @@
 .root {
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
-  --gs-fg: var(--pui-foreground);
-  --gs-surface: var(--pui-surface);
-  --gs-surface-muted: var(--pui-surface-muted);
-  --gs-border: var(--pui-border);
-  --gs-border-subtle: var(--pui-border-subtle);
-  --gs-secondary: var(--pui-text-secondary);
-  --gs-muted: var(--pui-text-muted);
-  --gs-accent: var(--pui-detail);
-  --gs-success: var(--pui-success);
-  --gs-danger: var(--pui-danger);
-  --gs-ring: var(--pui-focus-outline);
-  --gs-shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --gs-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --gs-pad: 18px;
+  --gs-pad: var(--pui-space-5);
 
   position: relative;
   container-type: inline-size;
   width: 100%;
   min-width: 0;
-  color: var(--gs-fg);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
 }
 
@@ -58,9 +45,9 @@
     "stats stats"
     "error error"
     "panel panel";
-  border: 1px solid var(--gs-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  background: var(--pui-panel-sheen) var(--gs-surface);
+  background: var(--pui-panel-sheen) var(--pui-surface);
   box-shadow: var(--pui-shadow-control);
 }
 
@@ -77,7 +64,7 @@
 .mark {
   display: block;
   flex: 0 0 auto;
-  color: var(--gs-fg);
+  color: var(--pui-foreground);
 }
 
 .model {
@@ -95,8 +82,8 @@
   display: flex;
   flex: 0 0 auto;
   min-width: 0;
-  color: var(--gs-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 16px;
 }
 
@@ -108,14 +95,14 @@
 }
 
 .statusInner[data-phase="enter"] {
-  animation: gs-in 160ms var(--gs-ease) both;
+  animation: gs-in var(--pui-duration-fast) var(--pui-ease-enter) both;
 }
 
 .statusInner[data-phase="exit"] {
   position: absolute;
   top: 0;
   left: 0;
-  animation: gs-out 100ms var(--gs-ease) both;
+  animation: gs-out var(--pui-duration-instant) var(--pui-ease-enter) both;
   pointer-events: none;
 }
 
@@ -138,7 +125,7 @@
   height: 14px;
   flex: 0 0 auto;
   place-items: center;
-  color: var(--gs-muted);
+  color: var(--pui-text-muted);
 }
 
 .statusIcon svg {
@@ -146,11 +133,11 @@
 }
 
 .statusIcon[data-status="done"] {
-  color: var(--gs-success);
+  color: var(--pui-success);
 }
 
 .statusIcon[data-status="error"] {
-  color: var(--gs-danger);
+  color: var(--pui-danger);
 }
 
 .statusLabel {
@@ -169,7 +156,7 @@
 
 /* The done check draws itself once, on a critically damped spring (ω ≈ 49 rad/s) after a 50ms beat. */
 .check {
-  animation: gs-draw 250ms linear(0, 0.127, 0.349, 0.552, 0.705, 0.813, 0.884, 0.929, 0.957, 0.974, 0.985, 0.991, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1, 1, 1) 50ms both;
+  animation: gs-draw var(--pui-duration-spring) linear(0, 0.127, 0.349, 0.552, 0.705, 0.813, 0.884, 0.929, 0.957, 0.974, 0.985, 0.991, 0.995, 0.997, 0.998, 0.999, 0.999, 1, 1, 1, 1) var(--pui-duration-instant) both;
 }
 
 @keyframes gs-draw {
@@ -190,7 +177,7 @@
   border-radius: var(--pui-radius-sm);
   padding: 0 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   letter-spacing: inherit;
   line-height: 1.4;
@@ -200,41 +187,52 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color 150ms var(--gs-ease),
-    background 150ms var(--gs-ease),
-    border-color 150ms var(--gs-ease),
-    opacity 150ms var(--gs-ease),
-    box-shadow 150ms var(--gs-ease);
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    box-shadow var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .ghost {
-  color: var(--gs-secondary);
+  color: var(--pui-text-secondary);
   background: none;
   border-color: transparent;
 }
 
 .secondary {
-  color: var(--gs-fg);
-  background: var(--gs-surface);
-  border-color: var(--gs-border);
+  color: var(--pui-foreground);
+  background: var(--pui-surface);
+  border-color: var(--pui-border);
+  box-shadow: var(--pui-shadow-control);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .ghost:hover {
-    color: var(--gs-fg);
-    background: var(--gs-surface-muted);
+  .ghost:hover,
+  .copy:hover {
+    color: var(--pui-foreground);
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
   }
 
   .secondary:hover {
-    background: var(--gs-surface-muted);
-    box-shadow: var(--gs-shadow);
+    background: var(--pui-surface-muted);
   }
 }
 
 .ghost:active,
+.copy:active {
+  color: var(--pui-foreground);
+  background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+}
+
 .secondary:active {
-  color: var(--gs-fg);
-  background: var(--gs-surface-muted);
+  background: var(--pui-surface-muted);
+  box-shadow: none;
+}
+
+.button:active,
+.copy:active {
+  scale: 0.98;
+  transition-duration: var(--pui-duration-press);
 }
 
 @media (pointer: coarse) {
@@ -259,13 +257,8 @@
 
 .button:focus-visible,
 .copy:focus-visible {
-  outline: 2px solid var(--gs-ring);
-  outline-offset: 2px;
-}
-
-.button:focus:not(:focus-visible),
-.copy:focus:not(:focus-visible) {
-  outline: none;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .toggle {
@@ -277,7 +270,7 @@
 
 .chevron {
   flex: 0 0 auto;
-  transition: transform 200ms var(--gs-ease);
+  transition: transform var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .root[data-open] .chevron {
@@ -299,7 +292,7 @@
   flex-direction: column;
   gap: var(--pui-unit);
   padding-inline: 16px;
-  border-left: 1px solid var(--gs-border-subtle);
+  border-left: 1px solid var(--pui-border-subtle);
 }
 
 .cell:first-child {
@@ -313,8 +306,8 @@
 
 .label {
   overflow: hidden;
-  color: var(--gs-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -327,19 +320,19 @@
   align-items: center;
   gap: 4px;
   margin: 0;
-  color: var(--gs-fg);
-  font-size: 15px;
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-md);
   line-height: 24px;
   white-space: nowrap;
 }
 
 .root:is([data-status="error"], [data-status="idle"], [data-status="stopped"]) .value {
-  color: var(--gs-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .unit {
-  color: var(--gs-muted);
-  font-size: 13px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
 }
 
 .unitInline {
@@ -354,27 +347,27 @@
 }
 
 .sparkBase {
-  stroke: var(--gs-border-subtle);
+  stroke: var(--pui-border-subtle);
   stroke-width: 1;
 }
 
 .sparkLine {
-  stroke: var(--gs-accent);
+  stroke: var(--pui-detail);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .sparkDot {
-  fill: var(--gs-accent);
+  fill: var(--pui-detail);
 }
 
 .root:is([data-status="error"], [data-status="stopped"]) .sparkLine {
-  stroke: var(--gs-muted);
+  stroke: var(--pui-text-muted);
 }
 
 .root:is([data-status="error"], [data-status="stopped"]) .sparkDot {
-  fill: var(--gs-muted);
+  fill: var(--pui-text-muted);
 }
 
 /* Error row */
@@ -391,20 +384,20 @@
   gap: 10px;
   margin: 0 8px 8px;
   border-radius: var(--pui-radius-md); /* between the card's corner and the Retry button's, so the three step down */
-  padding: 6px 8px 6px 10px;
-  background: color-mix(in oklab, var(--gs-danger) 7%, var(--gs-surface));
+  padding: 8px 8px 8px 12px;
+  background: color-mix(in oklab, var(--pui-danger) 7%, var(--pui-surface));
 }
 
 .errorIcon {
   flex: 0 0 auto;
-  color: var(--gs-danger);
+  color: var(--pui-danger);
 }
 
 .errorText {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  color: var(--gs-fg);
+  color: var(--pui-foreground);
   line-height: 20px;
 }
 
@@ -424,8 +417,8 @@
 .panel {
   display: grid;
   gap: 16px;
-  border-top: 1px solid var(--gs-border-subtle);
-  padding: 16px var(--gs-pad) 10px;
+  border-top: 1px solid var(--pui-border-subtle);
+  padding: 16px var(--gs-pad) 12px;
 }
 
 .latency {
@@ -442,25 +435,25 @@
 .segGen {
   min-width: 4px;
   flex-basis: 0;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
 }
 
 .segTtft,
 .swatchTtft {
-  background: color-mix(in oklab, var(--gs-muted) 50%, transparent);
+  background: color-mix(in oklab, var(--pui-text-muted) 50%, transparent);
 }
 
 .segGen,
 .swatchGen {
-  background: var(--gs-accent);
+  background: var(--pui-detail);
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
-  margin: 10px 0 0;
-  font-size: 12px;
+  margin: 12px 0 0;
+  font-size: var(--pui-text-xs);
   line-height: 16px;
 }
 
@@ -474,12 +467,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--gs-muted);
+  color: var(--pui-text-muted);
 }
 
 .legendItem dd {
   margin: 0;
-  color: var(--gs-fg);
+  color: var(--pui-foreground);
 }
 
 .swatchTtft,
@@ -488,13 +481,13 @@
   width: 8px;
   height: 8px;
   flex: 0 0 auto;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
 }
 
 .table th,
@@ -514,27 +507,27 @@
 
 .table thead th {
   height: 28px; /* size-ok: table header row */
-  color: var(--gs-muted);
-  font-size: 12px;
-  box-shadow: inset 0 -1px 0 var(--gs-border-subtle);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  box-shadow: inset 0 -1px 0 var(--pui-border-subtle);
 }
 
 .table tbody th {
-  color: var(--gs-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .table td {
-  color: var(--gs-fg);
+  color: var(--pui-foreground);
 }
 
 .table .rateCol {
-  color: var(--gs-muted);
+  color: var(--pui-text-muted);
 }
 
 .table tfoot th,
 .table tfoot td {
-  color: var(--gs-fg);
-  box-shadow: inset 0 1px 0 var(--gs-border-subtle);
+  color: var(--pui-foreground);
+  box-shadow: inset 0 1px 0 var(--pui-border-subtle);
 }
 
 .foot {
@@ -548,8 +541,8 @@
 .note {
   min-width: 0;
   margin: 0;
-  color: var(--gs-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 16px;
   text-wrap: pretty;
 }
@@ -568,7 +561,7 @@
   border: 1px solid transparent;
   border-radius: var(--pui-radius-sm);
   background: transparent;
-  color: var(--gs-secondary);
+  color: var(--pui-text-secondary);
   font: inherit;
   font-weight: 500;
   letter-spacing: inherit;
@@ -578,26 +571,9 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 150ms var(--gs-ease),
-    border-color 150ms var(--gs-ease),
-    color 150ms var(--gs-ease);
-}
-
-.copy:hover {
-  color: var(--gs-fg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .copy:hover {
-    background: var(--gs-surface-muted);
-  }
-}
-
-@media (hover: none) {
-  .copy:active {
-    background: var(--gs-surface-muted);
-    color: var(--gs-fg);
-  }
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .glyph {
@@ -607,11 +583,11 @@
   height: 16px;
   place-items: center;
   color: inherit;
-  transition: color 150ms var(--gs-ease);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .glyph[data-state="copied"] {
-  color: var(--gs-success);
+  color: var(--pui-success);
 }
 
 .glyphLayer {
@@ -619,8 +595,8 @@
   grid-area: 1 / 1;
   place-items: center;
   transition:
-    opacity 150ms var(--gs-ease),
-    transform 200ms var(--gs-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .glyphLayer svg {
@@ -637,7 +613,7 @@
 .copyTick {
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 250ms var(--gs-ease);
+  transition: stroke-dashoffset var(--pui-duration-spring) var(--pui-ease-enter);
 }
 
 .glyph[data-state="copied"] .copyTick {
@@ -651,8 +627,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 12px;
-  color: var(--gs-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 16px;
 }
 
@@ -663,8 +639,8 @@
 }
 
 .inline .model {
-  color: var(--gs-fg);
-  font-size: 12px;
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-xs);
   line-height: 16px;
 }
 
@@ -689,8 +665,8 @@
 
 .inline .value {
   height: var(--pui-control-height-sm);
-  color: var(--gs-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 16px;
 }
 
@@ -698,8 +674,8 @@
 .inline .unitInline {
   display: inline;
   margin-left: 0;
-  color: var(--gs-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 .inline .spark {
@@ -728,17 +704,17 @@
 
 .inline .panel {
   margin-top: 6px;
-  border: 1px solid var(--gs-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  padding: 14px 16px 8px;
-  background: var(--gs-surface);
+  padding: 12px 16px 8px;
+  background: var(--pui-surface);
 }
 
 /* Two by two below 600px, so the speed cell keeps room for its sparkline */
 @container (max-width: 600px) {
   .card .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 14px;
+    row-gap: 16px;
   }
 
   .card .cell:nth-child(2n + 1) {
@@ -779,13 +755,8 @@
   .statusInner[data-phase] {
     animation: none;
   }
+}
 
-  .chevron,
-  .button,
-  .copy,
-  .glyph,
-  .glyphLayer,
-  .copyTick {
-    transition: none;
-  }
+:global([data-pui-motion="reduced"]) .spinner {
+  animation: none;
 }

@@ -16,7 +16,7 @@ export function AgentStatusDemo() {
   const [scenarioId, setScenarioId] = useState<AgentScenarioId>("coding");
   const { replay, ...run } = useAgentRunSimulation({ scenarioId });
   return (
-    <div className={styles.demo} style={{ width: "min(521.625px, 100%)" }}>
+    <div className={styles.demo} style={{ width: "min(520px, 100%)" }}>
       <div className={styles.stage}>
         <AgentStatus {...run} />
       </div>

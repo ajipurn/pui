@@ -3,31 +3,25 @@
  * or --mascot-ground; the defaults sit in :where() so a className always wins.
  */
 :where(.root) {
-  --mascot-accent: var(--pui-detail);
-  --mascot-accent-fg: var(--pui-accent-foreground);
-  --mascot-fg: var(--pui-foreground);
-  --mascot-bg: var(--pui-accent-foreground);
-  --mascot-muted: var(--pui-border-subtle);
-  --mascot-edge: var(--pui-border);
-  --mascot-body: var(--mascot-accent);
-  --mascot-eye: var(--mascot-accent-fg);
-  --mascot-dot: var(--mascot-accent);
+  --mascot-body: var(--pui-detail);
+  --mascot-eye: var(--pui-accent-foreground);
+  --mascot-dot: var(--pui-detail);
   --mascot-shade: color-mix(in oklab, var(--mascot-body) 85%, black);
-  --mascot-ground: color-mix(in oklab, var(--mascot-fg) 9%, transparent);
+  --mascot-ground: color-mix(in oklab, var(--pui-foreground) 9%, transparent);
 }
 
 /* The foreground ink with background eyes. */
 :where(.root[data-tone="ink"]) {
-  --mascot-body: var(--mascot-fg);
-  --mascot-eye: var(--mascot-bg);
-  --mascot-dot: var(--mascot-fg);
+  --mascot-body: var(--pui-foreground);
+  --mascot-eye: var(--pui-accent-foreground);
+  --mascot-dot: var(--pui-foreground);
 }
 
 /* A muted surface with a hairline and foreground eyes. */
 :where(.root[data-tone="soft"]) {
-  --mascot-body: var(--mascot-muted);
-  --mascot-eye: var(--mascot-fg);
-  --mascot-dot: var(--mascot-fg);
+  --mascot-body: var(--pui-border-subtle);
+  --mascot-eye: var(--pui-foreground);
+  --mascot-dot: var(--pui-foreground);
   --mascot-shade: color-mix(in oklab, var(--mascot-body) 94%, black);
 }
 
@@ -49,6 +43,7 @@
 .svg {
   display: block;
   overflow: visible;
+  color: var(--mascot-body);
 }
 
 .ground {
@@ -74,13 +69,9 @@
   fill: var(--mascot-shade);
 }
 
-.svg {
-  color: var(--mascot-body);
-}
-
 .outline {
   fill: none;
-  stroke: var(--mascot-edge);
+  stroke: var(--pui-border);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }

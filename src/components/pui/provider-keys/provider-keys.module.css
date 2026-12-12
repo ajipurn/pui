@@ -1,32 +1,19 @@
 .root {
   /* Colours follow the inherited color-scheme; .dark/.light ancestors pin it. */
-  --pk-surface: var(--pui-surface);
-  --pk-border: var(--pui-border);
-  --pk-border-subtle: var(--pui-border-subtle);
-  --pk-fg: var(--pui-foreground);
-  --pk-secondary: var(--pui-text-secondary);
-  --pk-muted: var(--pui-text-muted);
-  --pk-hover: var(--pui-surface-muted);
-  --pk-success: var(--pui-success);
-  --pk-danger: var(--pui-danger);
-  --pk-accent: var(--pui-accent);
-  --pk-ring: var(--pui-focus-outline);
-  --pk-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --pk-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  --pk-pad: 20px;
+  --pk-pad: var(--pui-space-5);
 
   container-type: inline-size;
   width: 100%;
   max-width: 680px;
   overflow: hidden;
-  border: 1px solid var(--pk-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--pk-surface);
-  color: var(--pk-fg);
+  background: var(--pui-surface);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
 }
 
 :global(:is(.dark, [data-theme="dark"])) .root {
@@ -50,28 +37,30 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px var(--pk-pad);
+  padding: var(--pk-pad);
   background-image: var(--pui-panel-sheen);
 }
 
+/* As tall as the button beside it, so a lone title centres on it and a description grows down from the top. */
 .heading {
+  display: grid;
+  align-content: center;
   min-width: 0;
-  padding-top: 1px;
+  min-height: var(--pui-control-height-sm);
 }
 
 .title {
   margin: 0;
   font-family: var(--pui-font-display);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--pui-text-base);
+  font-weight: 550;
   line-height: 1.1;
-  letter-spacing: -0.012em;
 }
 
 .description {
   margin: 2px 0 0;
-  color: var(--pk-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
   text-wrap: pretty;
 }
@@ -90,7 +79,7 @@
 .list {
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--pk-border-subtle);
+  border-top: 1px solid var(--pui-border-subtle);
   list-style: none;
 }
 
@@ -100,11 +89,11 @@
   grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
-  padding: 14px var(--pk-pad);
+  padding: var(--pui-space-4) var(--pk-pad);
 }
 
 .row + .row {
-  border-top: 1px solid var(--pk-border-subtle);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .mark {
@@ -113,8 +102,9 @@
   display: block;
   width: 20px;
   height: 20px;
-  box-shadow: 0 0 0 5px var(--pk-surface), 0 0 0 6px var(--pk-border);
-  border-radius: var(--pui-unit);
+  border-radius: var(--pui-radius-xs);
+  outline: 1px solid var(--pui-border);
+  outline-offset: 5px;
 }
 
 .mark svg {
@@ -142,7 +132,7 @@
   align-items: center;
   min-width: 0;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -162,8 +152,8 @@
   min-width: 0;
   min-height: 32px;
   margin-top: 6px;
-  color: var(--pk-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -183,10 +173,6 @@
 
 /* Wide: one line of columns, mark, name over key, status over last used, actions. */
 @container (min-width: 560px) {
-  .header {
-    padding: 18px var(--pk-pad) 16px;
-  }
-
   .row {
     grid-template-columns: 20px minmax(0, 1fr) 136px 136px;
   }
@@ -226,9 +212,9 @@
 .mono {
   display: block;
   overflow: hidden;
-  color: var(--pk-secondary);
-  font-family: var(--pk-mono);
-  font-size: 12.5px;
+  color: var(--pui-text-secondary);
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   letter-spacing: normal;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -236,7 +222,7 @@
 
 .prefix,
 .dots {
-  color: var(--pk-muted);
+  color: var(--pui-text-muted);
 }
 
 .dots {
@@ -244,7 +230,7 @@
 }
 
 .mono.revealed {
-  color: var(--pk-fg);
+  color: var(--pui-foreground);
 }
 
 .hint,
@@ -256,7 +242,7 @@
 }
 
 .hint {
-  color: var(--pk-muted);
+  color: var(--pui-text-muted);
 }
 
 /* Status */
@@ -269,8 +255,8 @@
   border: 0;
   border-radius: var(--pui-radius-pill);
   background: var(--pui-surface-muted);
-  color: var(--pk-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -283,8 +269,8 @@
 .statusButton {
   cursor: pointer;
   transition:
-    background-color 0.1s var(--pk-ease),
-    color 0.1s var(--pk-ease);
+    background-color var(--pui-duration-instant) var(--pui-ease-enter),
+    color var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .statusButton[data-testing] {
@@ -306,19 +292,19 @@
 }
 
 .statusInner .spinner {
-  color: var(--pk-muted);
+  color: var(--pui-text-muted);
 }
 
 .ok {
-  color: var(--pk-success);
+  color: var(--pui-success);
 }
 
 .bad {
-  color: var(--pk-danger);
+  color: var(--pui-danger);
 }
 
 .idle {
-  color: var(--pk-muted);
+  color: var(--pui-text-muted);
 }
 
 /* Crossfades in a shared grid cell */
@@ -337,11 +323,11 @@
 }
 
 .swapItem[data-phase="enter"] {
-  animation: pk-rise 160ms var(--pk-ease);
+  animation: pk-rise var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .swapItem[data-phase="exit"] {
-  animation: pk-fade-out 100ms ease forwards;
+  animation: pk-fade-out var(--pui-duration-instant) var(--pui-ease-exit) forwards;
   pointer-events: none;
 }
 
@@ -385,13 +371,13 @@
 
 /* The rotate button stays lit while its form is open. */
 .iconRow [aria-expanded="true"] {
-  background: var(--pui-surface-muted);
+  background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
   color: var(--pui-foreground);
 }
 
 .iconRow .copied,
 .iconRow .copied:hover {
-  color: var(--pk-success);
+  color: var(--pui-success);
 }
 
 /* The reveal countdown ring sits over the reveal button. */
@@ -408,12 +394,12 @@
   height: 100%;
   rotate: -90deg;
   pointer-events: none;
-  animation: pk-fade-in 0.1s var(--pk-ease);
+  animation: pk-fade-in var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .countdown circle {
   fill: none;
-  stroke: var(--pk-accent);
+  stroke: var(--pui-accent);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-dasharray: 100;
@@ -433,20 +419,20 @@
   margin-left: -2px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .statusButton:hover {
-    background: var(--pk-hover);
-    color: var(--pk-fg);
+    background: color-mix(in oklab, var(--pui-foreground) 5%, var(--pui-surface-muted));
+    color: var(--pui-foreground);
   }
 
   .iconRow .danger:hover {
-    color: var(--pk-danger);
+    color: var(--pui-danger);
   }
 }
 
 .statusButton:focus-visible {
-  outline: 2px solid var(--pk-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 /* Footer */
@@ -455,10 +441,10 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 12px var(--pk-pad) 14px;
-  border-top: 1px solid var(--pk-border-subtle);
-  color: var(--pk-muted);
-  font-size: 12px;
+  padding: var(--pui-space-4) var(--pk-pad);
+  border-top: 1px solid var(--pui-border-subtle);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -507,11 +493,11 @@
 }
 
 .collapse[data-state="open"] {
-  animation: pk-fade-in 120ms var(--pk-ease) 40ms backwards;
+  animation: pk-fade-in var(--pui-duration-instant) var(--pui-ease-enter) var(--pui-duration-instant) backwards;
 }
 
 .collapse[data-state="closed"] {
-  animation: pk-fade-out 80ms ease forwards;
+  animation: pk-fade-out var(--pui-duration-instant) var(--pui-ease-exit) forwards;
 }
 
 .form {
@@ -524,7 +510,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 14px 4px 4px;
+  padding: 12px 4px 4px;
 }
 
 @container (min-width: 560px) {
@@ -542,7 +528,7 @@
 
 /* Keys read in the mono face; the field dims while its key is tested and saved. */
 .inputCell input {
-  font-family: var(--pk-mono);
+  font-family: var(--pui-font-mono);
 }
 
 .inputCell input:read-only {
@@ -570,24 +556,23 @@
   stroke-width: 2.25;
 }
 
-
 .help {
   grid-area: help;
   display: flex;
   align-items: center;
   min-width: 0;
   margin: 0;
-  color: var(--pk-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
 .help[data-tone="bad"] {
-  color: var(--pk-danger);
+  color: var(--pui-danger);
 }
 
 .help[data-tone="ok"] {
-  color: var(--pk-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .helpInner {
@@ -605,7 +590,7 @@
 }
 
 .helpOk {
-  color: var(--pk-success);
+  color: var(--pui-success);
 }
 
 .helpText {
@@ -622,7 +607,7 @@
 
 .shimmer {
   display: inline-block;
-  background: linear-gradient(90deg, var(--pk-muted) 0 40%, color-mix(in oklab, var(--pk-fg) 70%, var(--pk-muted)) 50%, var(--pk-muted) 60% 100%) 100% 0 / 250% 100%;
+  background: linear-gradient(90deg, var(--pui-text-muted) 0 40%, color-mix(in oklab, var(--pui-foreground) 70%, var(--pui-text-muted)) 50%, var(--pui-text-muted) 60% 100%) 100% 0 / 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -644,11 +629,9 @@
 
 .skeleton {
   display: block;
-  border-radius: 6px;
-  background: var(--pk-hover);
+  border-radius: var(--pui-radius-sm);
+  background: var(--pui-surface-muted);
 }
-
-/* Tooltip: portalled to the body, so it carries its own tokens. */
 
 @media (prefers-reduced-motion: reduce) {
   .swapItem[data-phase="enter"] {
@@ -659,8 +642,12 @@
     display: none;
   }
 
-
-  .spinner {
-    animation-duration: 2.1s;
+  .spinner,
+  .shimmer {
+    animation: none;
   }
+}
+
+:global([data-pui-motion="reduced"]) :is(.spinner, .shimmer) {
+  animation: none;
 }

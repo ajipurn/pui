@@ -1,40 +1,15 @@
 .root {
   /* Colours follow the inherited color-scheme. Pass `accent` (or set --ot-accent) to recolour the story. */
   --ot-accent: var(--pui-detail);
-  --ot-accent-fg: var(--pui-accent-foreground);
-  --ot-fg: var(--pui-foreground);
-  --ot-bg: var(--pui-accent-foreground);
-  --ot-surface: var(--pui-surface);
-  --ot-raised: var(--pui-surface-raised);
-  --ot-sunken: var(--pui-surface-muted);
-  --ot-border: var(--pui-border);
-  --ot-border-subtle: var(--pui-border-subtle);
-  --ot-border-strong: var(--pui-border-strong);
-  --ot-muted: var(--pui-text-muted);
-  --ot-secondary: var(--pui-text-secondary);
-  --ot-danger: var(--pui-danger);
-  --ot-bar: color-mix(in oklab, var(--ot-accent) 36%, var(--ot-surface));
-  --ot-edge-seen: light-dark(oklch(0.82 0 0), color-mix(in oklab, oklch(0.64 0 0) 45%, oklch(0.4 0 0)));
-  --ot-font: var(--pui-font-body);
-  --ot-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ot-fast: 150ms;
-  --ot-standard: 200ms;
-  --ot-considered: 360ms;
-  --ot-spring: 440ms;
-  --ot-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ot-ease-spring: linear(
-    0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168,
-    0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857,
-    0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1
-  );
+  --ot-bar: color-mix(in oklab, var(--ot-accent) 36%, var(--pui-surface));
 
   display: grid;
   width: 100%;
   min-width: 0;
   margin: 0;
   container-type: inline-size;
-  color: var(--ot-fg);
-  font-family: var(--ot-font);
+  color: var(--pui-foreground);
+  font-family: var(--pui-font-body);
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
 }
@@ -51,9 +26,9 @@
   display: grid;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--ot-border);
-  border-radius: 22px;
-  background: var(--ot-surface);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-surface);
+  background: var(--pui-surface);
 }
 
 /* Header */
@@ -62,10 +37,10 @@
   min-width: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--pui-space-4);
   height: 48px;
   padding: 0 20px;
-  border-bottom: 1px solid var(--ot-border-subtle);
+  border-bottom: 1px solid var(--pui-border-subtle);
   background-image: var(--pui-panel-sheen);
 }
 
@@ -73,7 +48,7 @@
   display: inline-flex;
   min-width: 0;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--pui-space-2);
 }
 
 .live {
@@ -81,8 +56,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ot-border-strong);
-  transition: background-color var(--ot-standard) var(--ot-ease);
+  background: var(--pui-border-strong);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .live[data-on="1"] {
@@ -92,30 +67,30 @@
 .name,
 .meta {
   overflow: hidden;
-  font-size: 0.75rem;
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .name {
-  font-family: var(--ot-mono);
+  font-family: var(--pui-font-mono);
   font-weight: 500;
   letter-spacing: 0;
 }
 
 .meta {
-  color: var(--ot-muted);
-  letter-spacing: -0.01em;
+  color: var(--pui-text-muted);
+  letter-spacing: var(--pui-tracking-body);
 }
 
 .count {
   flex: 0 0 auto;
   min-width: 4.5em;
-  color: var(--ot-secondary);
-  font-size: 0.75rem;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -123,7 +98,7 @@
 @container (width < 640px) {
   .header {
     height: 44px;
-    padding: 0 14px;
+    padding: 0 16px;
   }
 }
 
@@ -152,7 +127,7 @@
 
 .stage > * {
   opacity: 0;
-  transition: opacity var(--ot-considered) var(--ot-ease);
+  transition: opacity var(--pui-duration-slow) var(--pui-ease-enter);
 }
 
 .root[data-ready] .stage > * {
@@ -172,7 +147,7 @@
 
 .divider,
 .grid {
-  stroke: var(--ot-border-subtle);
+  stroke: var(--pui-border-subtle);
   stroke-width: 1;
 }
 
@@ -182,17 +157,17 @@
 
 .tick,
 .dur {
-  fill: var(--ot-muted);
-  font-family: var(--ot-font);
-  font-size: 0.75rem;
-  letter-spacing: -0.01em;
+  fill: var(--pui-text-muted);
+  font-family: var(--pui-font-body);
+  font-size: var(--pui-text-xs);
+  letter-spacing: var(--pui-tracking-body);
   font-variant-numeric: tabular-nums;
 }
 
 .band {
-  fill: var(--ot-sunken);
+  fill: var(--pui-surface-muted);
   opacity: 0;
-  transition: opacity var(--ot-fast) var(--ot-ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .band[data-on] {
@@ -201,7 +176,7 @@
 
 .elbow {
   fill: none;
-  stroke: var(--ot-border-strong);
+  stroke: var(--pui-border-strong);
   stroke-width: 1;
   stroke-linecap: round;
 }
@@ -215,26 +190,26 @@
 }
 
 .barBad {
-  fill: var(--ot-danger);
+  fill: var(--pui-danger);
 }
 
 .slowChip rect {
-  fill: color-mix(in oklab, var(--ot-accent) 12%, var(--ot-raised));
-  stroke: color-mix(in oklab, var(--ot-accent) 45%, var(--ot-border));
+  fill: color-mix(in oklab, var(--ot-accent) 12%, var(--pui-surface-raised));
+  stroke: color-mix(in oklab, var(--ot-accent) 45%, var(--pui-border));
   stroke-width: 1;
 }
 
 .slowChip text,
 .errorChip text {
-  font-family: var(--ot-font);
-  font-size: 0.75rem;
+  font-family: var(--pui-font-body);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   font-variant-numeric: tabular-nums;
 }
 
 .slowChip text {
-  fill: color-mix(in oklab, var(--ot-accent) 82%, var(--ot-fg));
+  fill: color-mix(in oklab, var(--ot-accent) 82%, var(--pui-foreground));
 }
 
 .slowChip[data-inside] rect {
@@ -243,18 +218,18 @@
 }
 
 .slowChip[data-inside] text {
-  fill: var(--ot-accent-fg);
+  fill: var(--pui-accent-foreground);
 }
 
 .errorChip rect {
-  fill: color-mix(in oklab, var(--ot-danger) 10%, var(--ot-raised));
-  stroke: color-mix(in oklab, var(--ot-danger) 40%, var(--ot-border));
+  fill: color-mix(in oklab, var(--pui-danger) 10%, var(--pui-surface-raised));
+  stroke: color-mix(in oklab, var(--pui-danger) 40%, var(--pui-border));
   stroke-width: 1;
 }
 
 .errorChip text,
 .errorDot {
-  fill: var(--ot-danger);
+  fill: var(--pui-danger);
 }
 
 .head {
@@ -278,7 +253,7 @@
   display: flex;
   align-items: center;
   cursor: default;
-  will-change: transform, opacity;
+  will-change: transform, opacity; /* token-ok: the story's rAF loop writes both every frame */
 }
 
 .root[data-layout="narrow"] .row {
@@ -291,7 +266,7 @@
   display: inline-flex;
   min-width: 0;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .rowDot {
@@ -299,10 +274,10 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ot-border-strong);
+  background: var(--pui-border-strong);
   transition:
-    background-color var(--ot-standard) var(--ot-ease),
-    transform var(--ot-spring) var(--ot-ease-spring);
+    background-color var(--pui-duration-standard) var(--pui-ease-enter),
+    transform var(--pui-duration-slow) var(--pui-ease-smooth);
 }
 
 .row[data-live="1"] .rowDot {
@@ -312,37 +287,37 @@
 
 .rowName {
   overflow: hidden;
-  color: var(--ot-secondary);
-  font-family: var(--ot-mono);
-  font-size: 0.75rem;
+  color: var(--pui-text-secondary);
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   letter-spacing: 0;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color var(--ot-fast) var(--ot-ease);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .row[data-live="1"] .rowName,
 .row[data-on] .rowName {
-  color: var(--ot-fg);
+  color: var(--pui-foreground);
 }
 
 /* Service map */
 .edge {
   fill: none;
-  stroke: var(--ot-border);
+  stroke: var(--pui-border);
   stroke-width: 1.25;
   stroke-dasharray: 3 3;
-  transition: stroke var(--ot-standard) var(--ot-ease);
+  transition: stroke var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .edge[data-seen="1"] {
-  stroke: var(--ot-edge-seen);
+  stroke: var(--pui-border-strong);
   stroke-dasharray: none;
 }
 
 .edge[data-on] {
-  stroke: color-mix(in oklab, var(--ot-accent) 70%, var(--ot-border-strong));
+  stroke: color-mix(in oklab, var(--ot-accent) 70%, var(--pui-border-strong));
   stroke-dasharray: none;
 }
 
@@ -357,30 +332,26 @@
   fill: var(--ot-accent);
 }
 
-.node {
-  transition: filter var(--ot-fast) var(--ot-ease);
-}
-
 .disc {
-  fill: var(--ot-raised);
-  stroke: var(--ot-border-strong);
+  fill: var(--pui-surface-raised);
+  stroke: var(--pui-border-strong);
   stroke-width: 1.25;
-  transition: stroke var(--ot-fast) var(--ot-ease);
+  transition: stroke var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .node[data-on] .disc {
-  stroke: color-mix(in oklab, var(--ot-accent) 70%, var(--ot-border-strong));
+  stroke: color-mix(in oklab, var(--ot-accent) 70%, var(--pui-border-strong));
 }
 
 .discOn {
-  fill: color-mix(in oklab, var(--ot-accent) 12%, var(--ot-raised));
+  fill: color-mix(in oklab, var(--ot-accent) 12%, var(--pui-surface-raised));
   stroke: var(--ot-accent);
   stroke-width: 1.5;
 }
 
 .core,
 .markInk {
-  fill: var(--ot-secondary);
+  fill: var(--pui-text-secondary);
 }
 
 .markNode {
@@ -388,7 +359,7 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  color: var(--ot-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .markNode > svg {
@@ -398,23 +369,23 @@
 }
 
 .nodeLabel {
-  fill: var(--ot-secondary);
-  font-family: var(--ot-font);
-  font-size: 0.75rem;
-  letter-spacing: -0.01em;
-  transition: fill var(--ot-fast) var(--ot-ease);
+  fill: var(--pui-text-secondary);
+  font-family: var(--pui-font-body);
+  font-size: var(--pui-text-xs);
+  letter-spacing: var(--pui-tracking-body);
+  transition: fill var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .node[data-on] .nodeLabel {
-  fill: var(--ot-fg);
+  fill: var(--pui-foreground);
 }
 
 .nodeBad {
-  fill: var(--ot-danger);
+  fill: var(--pui-danger);
 }
 
 .nodeBadRing {
-  fill: var(--ot-surface);
+  fill: var(--pui-surface);
 }
 
 /* Hover targets and tags */
@@ -436,21 +407,21 @@
   left: 50%;
   z-index: 3;
   max-width: 16rem;
-  padding: 3px 0.5rem;
-  border-radius: 9999px;
-  color: var(--ot-bg);
-  background: var(--ot-fg);
-  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: var(--pui-radius-pill);
+  color: var(--pui-accent-foreground);
+  background: var(--pui-foreground);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
+  letter-spacing: var(--pui-tracking-body);
+  line-height: 16px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transform: translate(var(--tx)) scale(0.96);
   transition:
-    opacity var(--ot-fast) var(--ot-ease),
-    transform var(--ot-fast) var(--ot-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .hit[data-align="end"] .tag {
@@ -468,30 +439,16 @@
   opacity: 1;
   transform: translate(var(--tx), -4px);
   transition:
-    opacity var(--ot-standard) var(--ot-ease),
-    transform var(--ot-spring) var(--ot-ease-spring);
+    opacity var(--pui-duration-standard) var(--pui-ease-enter),
+    transform var(--pui-duration-slow) var(--pui-ease-smooth);
 }
 
 .figcaption {
-  margin-top: 1rem;
-  color: var(--ot-secondary);
-  font-size: 0.8125rem;
-  letter-spacing: -0.01em;
+  margin-top: var(--pui-space-4);
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
   text-align: center;
   text-wrap: balance;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .band,
-  .disc,
-  .edge,
-  .live,
-  .nodeLabel,
-  .rowDot,
-  .rowName,
-  .stage > *,
-  .tag {
-    transition-duration: 100ms;
-  }
 }
