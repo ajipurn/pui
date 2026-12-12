@@ -1,13 +1,7 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { RulerSlider } from "@/components/pui/ruler-slider/ruler-slider";
 import styles from "./ruler-slider-demo.module.css";
 
-// uiarc's page typography, which its preview inherits: 15px body text, tracking and leading.
-const type: CSSProperties = {
-  fontSize: "var(--pui-text-base)",
-  letterSpacing: "-0.15px",
-  lineHeight: 1.4,
-};
 /** Centimetres to whole inches, then feet and the inches left over: 172 cm reads "5 ft 8 in", as on uiarc at every value from 120 to 220. */
 const feetAndInches = (cm: number) => {
   const inches = Math.round(cm / 2.54);
@@ -18,7 +12,7 @@ const feetAndInches = (cm: number) => {
 export function RulerSliderDemo() {
   const [height, setHeight] = useState(172);
   return (
-    <div className={styles.demo} style={type}>
+    <div className={styles.demo}>
       <div className={styles.section}>
         <RulerSlider
           label="Height"

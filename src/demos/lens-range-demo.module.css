@@ -1,0 +1,8 @@
+.note {
+  margin: var(--pui-space-4) 0 0;
+  padding-top: var(--pui-space-3);
+  border-top: 1px solid var(--pui-border-subtle);
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-body);
+}

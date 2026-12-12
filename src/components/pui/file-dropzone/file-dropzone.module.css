@@ -3,65 +3,80 @@
   display: grid;
   gap: var(--pui-space-2);
   color: var(--pui-foreground);
-  font: 450 var(--pui-text-base)/1.45 var(--pui-font-body);
+  font: 400 var(--pui-text-base)/var(--pui-leading-body) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
 }
+/* What sits inside the target is inset 4px past a 1px border, so its corner is the panel's minus both. */
 .target {
+  --_inner: calc(var(--pui-radius-panel) - var(--pui-unit) - 1px);
   display: grid;
-  padding: var(--pui-space-1);
+  padding: var(--pui-unit);
+  border: 1px dashed var(--pui-line);
   border-radius: var(--pui-radius-panel);
-  border: 1.5px dashed var(--pui-line);
   background: var(--pui-panel-sheen) var(--pui-surface);
 }
 .zone[data-dragging] .target, .zone[data-region][data-dragging] {
-  outline: 2px solid var(--pui-accent);
+  outline: 2px solid var(--pui-detail);
   outline-offset: -2px;
-  background: var(--pui-accent-subtle);
+  background: var(--pui-wash);
 }
 .zone .pick {
   height: auto;
   min-width: 0;
   padding: var(--pui-space-6) var(--pui-space-3);
+  border-radius: var(--_inner);
   white-space: normal;
-  border-radius: min(var(--pui-radius-md), var(--pui-radius-panel));
 }
 .pick [data-slot="content"] { display: grid; justify-items: center; gap: var(--pui-space-1); overflow-wrap: anywhere; }
 .pick[data-compact] { padding-block: var(--pui-space-2); }
 .pick[data-compact] [data-slot="content"] { display: flex; gap: var(--pui-space-2); }
 .pick[data-compact] .detail { display: none; }
 .files { list-style: none; margin: 0; padding: 0; }
+/* Rows on their own take the menu corner; rows inside the target follow its inner corner. The thumbnail sits 8px in. */
 .file {
+  --_row: var(--pui-radius-menu);
   display: flex;
   align-items: center;
   gap: var(--pui-space-2);
   min-width: 0;
   padding: var(--pui-space-2);
-  border-radius: var(--pui-radius-panel);
   border: 1px solid var(--pui-border);
+  border-radius: var(--_row);
   background: var(--pui-surface);
 }
-.info { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.preview { width: var(--pui-control-height-sm); aspect-ratio: 1; object-fit: cover; border-radius: var(--pui-radius-sm); }
-.error, .detail { font: 400 var(--pui-text-xs)/1.5 var(--pui-font-body); color: var(--pui-text-secondary); }
+.target .file { --_row: var(--_inner); }
+.info { display: grid; flex: 1; gap: var(--pui-unit); min-width: 0; overflow-wrap: anywhere; }
+.preview { width: var(--pui-control-height-sm); aspect-ratio: 1; object-fit: cover; border-radius: max(2px, var(--_row) - var(--pui-space-2)); }
+.error, .detail { color: var(--pui-text-secondary); font: 400 var(--pui-text-xs)/var(--pui-leading-body) var(--pui-font-body); }
 .error { color: var(--pui-danger); overflow-wrap: anywhere; }
-.status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.target, .zone[data-region] { transition: background-color var(--pui-duration-standard); }
+.target, .zone[data-region] { transition: background-color var(--pui-duration-standard) var(--pui-ease-standard); }
 .pick svg { transition: translate var(--pui-duration-spring) var(--pui-ease-spring); }
 .zone[data-dragging] .pick svg { translate: 0 calc(-1 * var(--pui-unit) * var(--pui-motion-distance)); }
 .file, .error { animation: add var(--pui-duration-spring) var(--pui-ease-enter); }
 @keyframes add { from { opacity: 0; translate: 0 var(--pui-unit); } }
+/* The upload mark: a 20px glyph on a 44px tile, with two cards peeking out behind it. */
 .pick:not([data-compact]) [data-slot="content"] > svg {
+  box-sizing: content-box;
+  width: calc(5 * var(--pui-unit));
+  height: calc(5 * var(--pui-unit));
   margin-bottom: var(--pui-space-3);
   padding: var(--pui-space-3);
-  box-sizing: content-box;
-  border-radius: var(--pui-radius-menu);
   border: 1px solid var(--pui-line);
+  border-radius: var(--pui-radius-menu);
   background: var(--pui-surface);
-  box-shadow: var(--pui-shadow-control), -7px 1px 0 -2px var(--pui-line), 7px 1px 0 -2px var(--pui-line);
+  box-shadow: var(--pui-shadow-control), -7px 1px 0 -2px var(--pui-border-strong), 7px 1px 0 -2px var(--pui-border-strong);
   color: var(--pui-detail);
-  transition: rotate var(--pui-duration-spring) var(--pui-ease-spring), translate var(--pui-duration-standard);
+  transition: rotate var(--pui-duration-spring) var(--pui-ease-spring), translate var(--pui-duration-standard) var(--pui-ease-enter);
 }
-.zone:is(:hover, [data-dragging]) .pick:not([data-compact]) svg {
+.zone[data-dragging] .pick:not([data-compact]) svg {
   translate: 0 calc(-3px * var(--pui-motion-distance));
   rotate: calc(-6deg * var(--pui-motion-distance));
+}
+@media (hover: hover) and (pointer: fine) {
+  .zone:hover .pick:not([data-compact]) svg {
+    translate: 0 calc(-3px * var(--pui-motion-distance));
+    rotate: calc(-6deg * var(--pui-motion-distance));
+  }
 }

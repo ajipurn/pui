@@ -1,23 +1,24 @@
-/* The uiarc.dev Signature pad preview: a 560px column whose height springs between the pad and the signed sheet.
+/* A 560px column whose height springs between the pad and the signed sheet.
    It is a size container, so at 400px and below the signed preview shrinks. */
-.demo { display: grid; width: min(560px, 100%); min-width: 0; container-type: inline-size; }
-/* The clip hides the incoming view while the height catches up. pui: its margin lets the 2px keyboard focus outline (2px offset) of the pad and the edge buttons show, which uiarc's preview clips. */
+.demo { display: grid; width: min(560px, 100%); min-width: 0; container-type: inline-size; font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
+/* The clip hides the incoming view while the height catches up. Its margin lets the 2px focus outline (2px offset) of the pad and the edge buttons show. */
 .stage { min-width: 0; overflow: clip; overflow-clip-margin: 4px; }
 
-.body, .signed { display: grid; gap: 16px; }
-.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.body, .signed { display: grid; gap: var(--pui-space-4); }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pui-space-3) var(--pui-space-4); }
 
 .sheet {
-  position: relative; display: grid; justify-items: start; gap: 6px; padding: 28px 7% 22px;
+  position: relative; display: grid; justify-items: start; gap: var(--pui-space-2); padding: calc(7 * var(--pui-unit)) 7% var(--pui-space-6);
   border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); background: var(--pui-surface-muted);
 }
-/* The export uses print ink, so in dark mode it sits on a light card. */
-.preview { height: 96px; max-width: 70%; object-fit: contain; object-position: left bottom; }
+/* The export uses print ink, so it always sits on a paper card: white in light mode, the light foreground in dark mode. */
+.preview {
+  height: 96px; max-width: 70%; padding: var(--pui-space-2) var(--pui-space-3); object-fit: contain; object-position: left bottom;
+  border-radius: var(--pui-radius-md); background: light-dark(var(--pui-surface), var(--pui-foreground)); box-shadow: var(--pui-shadow-resting);
+}
 @container (max-width: 400px) { .preview { height: 72px; max-width: 100%; } }
-:global(:root:is(.dark, [data-theme="dark"])) .preview { padding: 6px 10px; border-radius: 12px; background: var(--pui-foreground); }
-@media (prefers-color-scheme: dark) { :global(:root:not(.light):not([data-theme="light"])) .preview { padding: 6px 10px; border-radius: 12px; background: var(--pui-foreground); } }
 .rule { width: 100%; border-top: 1px solid var(--pui-border-strong); }
-.caption { color: var(--pui-text-secondary); font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; line-height: var(--pui-leading-body); }
+.caption { color: var(--pui-text-secondary); font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; }
 
-.done { display: flex; align-items: center; gap: 8px; margin: 0; padding-left: 4px; color: var(--pui-foreground); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
+.done { display: flex; align-items: center; gap: var(--pui-space-2); margin: 0; padding-left: var(--pui-space-1); color: var(--pui-foreground); }
 .done svg { flex-shrink: 0; color: var(--pui-success); }

@@ -1,16 +1,14 @@
-.trigger { display: flex; align-items: center; gap: var(--pui-space-2); cursor: pointer; justify-content: space-between; }
+.trigger { display: flex; align-items: center; justify-content: space-between; gap: var(--pui-space-2); cursor: pointer; }
 .trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.trigger svg {
-  flex: none;
-  color: var(--pui-detail);
-}
+.trigger svg { flex: none; color: var(--pui-detail); }
 .trigger[data-empty] { color: var(--pui-text-muted); }
-.popup { width: calc(20rem * var(--pui-scale)); }
-.popup .calendar { width: 100%; border: none; background: transparent; }
+.popup { width: calc(80 * var(--pui-unit)); }
+/* Inside the popup the panel is the surface, so the calendar drops its own card. */
+.popup .calendar { width: 100%; border: none; background: transparent; box-shadow: none; }
+/* Small buttons (radius-sm) at an 8px inset sit concentric with the panel's corner. */
 .actions {
   display: flex;
   justify-content: space-between;
   padding: var(--pui-space-2);
-  border-top: 1px solid var(--pui-border);
-  background: var(--pui-surface-muted);
+  border-top: 1px solid var(--pui-border-subtle);
 }

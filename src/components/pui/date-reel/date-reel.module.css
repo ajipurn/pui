@@ -1,29 +1,15 @@
 .root {
-  /* Colours follow the inherited color-scheme. --dr-accent tints the focused reel's lens entry and the chosen pick. */
-  --dr-fg: var(--pui-foreground);
-  --dr-secondary: var(--pui-text-secondary);
-  --dr-surface: var(--pui-surface);
-  --dr-hover: var(--pui-surface-muted);
-  --dr-border: var(--pui-border);
-  --dr-rule: var(--pui-border-subtle);
+  /* Colours follow the inherited color-scheme. --dr-accent (the accent prop) tints the focused reel's lens entry, the chosen pick and the confirm button. */
   --dr-accent: var(--pui-accent);
-  --dr-on-accent: var(--pui-accent-foreground);
-  --dr-accent-hover: var(--pui-foreground);
-  --dr-ring: var(--pui-focus-outline);
-  --dr-lens: var(--pui-wash);
-  --dr-lens-shadow:
-    inset 0 0 0 1px var(--pui-line),
-    inset 0 1px 0 light-dark(oklab(1 0 0 / 0.7), oklab(0.96 0 0 / 0.06)),
-    0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --dr-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dr-spring: var(--pui-ease-smooth);
-  --dr-row: 42px;
+  --dr-row: 40px;
 
   position: relative;
-  border: 1px solid var(--dr-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  background: var(--dr-surface);
-  color: var(--dr-fg);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-resting);
+  color: var(--pui-foreground);
+  letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
 }
 
@@ -37,29 +23,26 @@
 
 .body {
   display: grid;
-  gap: 16px;
-  padding: 20px;
+  gap: var(--pui-space-4);
+  padding: var(--pui-space-5);
 }
 
 .header {
   display: grid;
-  gap: 4px;
-  padding: 0 4px;
+  gap: var(--pui-space-1);
 }
 
 .title {
   margin: 0;
-  color: var(--dr-secondary);
-  font-family: var(--pui-font-display);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
+  font-weight: 500;
+  line-height: var(--pui-leading-tight);
 }
 
 .summary {
   display: grid;
-  gap: 2px;
+  gap: var(--pui-unit);
   margin: 0;
 }
 
@@ -72,21 +55,22 @@
 }
 
 .headline {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.25;
+  font-size: var(--pui-text-xl);
+  font-weight: 550;
+  line-height: var(--pui-leading-tight);
+  letter-spacing: var(--pui-tracking-display);
 }
 
 .detail {
-  color: var(--dr-secondary);
-  font-size: 13px;
-  line-height: 1.4;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-body);
 }
 
 /* The drum: 5.6 rows tall, fading out at the top and bottom. */
 .stage {
   position: relative;
-  height: calc(var(--dr-row) * 5.6);
+  height: round(calc(var(--dr-row) * 5.6), 1px);
   -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
   mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
 }
@@ -99,8 +83,8 @@
   z-index: 1;
   height: var(--dr-row);
   border-radius: var(--pui-radius-md);
-  background: var(--dr-lens);
-  box-shadow: var(--dr-lens-shadow);
+  background: var(--pui-wash);
+  box-shadow: inset 0 0 0 1px var(--pui-line), var(--pui-shadow-resting);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -113,12 +97,12 @@
 }
 
 .reel {
-  --dr-pad: 12px;
+  --dr-pad: var(--pui-space-3);
 
   position: relative;
   padding: 0 var(--dr-pad);
-  font-size: 20px;
-  line-height: 1.4;
+  font-size: var(--pui-text-xl);
+  letter-spacing: var(--pui-tracking-display);
   font-variant-numeric: tabular-nums;
   cursor: grab;
   touch-action: pan-x;
@@ -131,16 +115,7 @@
   cursor: grabbing;
 }
 
-.reel:focus-visible {
-  outline: 2px solid var(--dr-ring);
-  outline-offset: 2px;
-}
-
-.reel:focus:not(:focus-visible) {
-  outline: none;
-}
-
-/* Every entry shape stacked in one cell: the reel is as wide as its widest entry. */
+/* Every entry shape stacked in one cell: the reel is as wide as its widest entry. The engine reads the row height from it. */
 .sizer {
   display: grid;
   height: var(--dr-row);
@@ -160,7 +135,7 @@
   right: var(--dr-pad);
   left: var(--dr-pad);
   pointer-events: none;
-  transition: opacity 360ms var(--dr-ease) calc(var(--dr-i) * 70ms);
+  transition: opacity var(--pui-duration-slow) var(--pui-ease-enter) calc(var(--dr-i) * 70ms * var(--pui-motion-distance));
 }
 
 .drum {
@@ -182,6 +157,7 @@
   opacity: 0;
 }
 
+/* The engine moves each entry with translate3d, which already gives it its own layer. */
 .item,
 .lensItem {
   position: absolute;
@@ -190,15 +166,14 @@
   left: 0;
   height: var(--dr-row);
   margin-top: calc(var(--dr-row) / -2);
+  color: var(--pui-detail);
   line-height: var(--dr-row);
   white-space: nowrap;
-  will-change: transform, opacity;
-  transition: color 150ms var(--dr-ease);
-  color: var(--pui-detail);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .item {
-  color: var(--dr-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .lensItem {
@@ -220,7 +195,7 @@
 }
 
 :is(.item, .lensItem)[data-dim] {
-  color: color-mix(in oklab, var(--dr-secondary) 45%, transparent);
+  color: color-mix(in oklab, var(--pui-text-secondary) 45%, transparent);
 }
 
 .footer {
@@ -228,15 +203,28 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--dr-rule);
+  gap: var(--pui-space-3);
+  padding-top: var(--pui-space-4);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--pui-space-2);
+}
+
+.preset,
+.confirm {
+  height: var(--pui-control-height-sm);
+  border-radius: var(--pui-radius-pill);
+  font: inherit;
+  font-size: var(--pui-text-sm);
+  letter-spacing: inherit;
+  line-height: var(--pui-leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .preset {
@@ -244,29 +232,25 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  height: var(--pui-control-height-sm);
-  padding: 0 12px;
-  border: 1px solid var(--dr-border);
-  border-radius: 9999px;
+  padding: 0 var(--pui-space-3);
+  border: 1px solid var(--pui-border);
   background: transparent;
-  color: var(--dr-secondary);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.4;
-  white-space: nowrap;
-  cursor: pointer;
+  color: var(--pui-text-secondary);
   transition:
-    background-color 150ms var(--dr-ease),
-    border-color 150ms var(--dr-ease),
-    color 150ms var(--dr-ease),
-    transform 440ms var(--dr-spring);
-  -webkit-tap-highlight-color: transparent;
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    border-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .preset:hover {
-    background: var(--dr-hover);
-    color: var(--dr-fg);
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
+  }
+
+  .confirm:not([aria-disabled="true"]):hover {
+    background: color-mix(in oklab, var(--dr-accent) 84%, var(--pui-foreground));
   }
 }
 
@@ -276,38 +260,21 @@
   color: var(--dr-accent);
 }
 
-.preset:active {
-  transform: scale(0.97);
-}
-
 .confirm {
   display: grid;
-  height: var(--pui-control-height-sm);
   margin-left: auto;
-  padding: 0 16px;
+  padding: 0 var(--pui-space-4);
   border: 0;
-  border-radius: 9999px;
   background: var(--dr-accent);
-  color: var(--dr-on-accent);
-  font: inherit;
-  font-size: 13px;
+  color: var(--pui-accent-foreground);
   font-weight: 500;
-  line-height: 1.4;
-  cursor: pointer;
   transition:
-    background-color 150ms var(--dr-ease),
-    transform 440ms var(--dr-spring);
-  -webkit-tap-highlight-color: transparent;
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-@media (hover: hover) {
-  .confirm:hover {
-    background: var(--dr-accent-hover);
-  }
-}
-
-.confirm:active:not([aria-disabled="true"]) {
-  transform: scale(0.97);
+:is(.preset, .confirm:not([aria-disabled="true"])):active {
+  scale: 0.97;
 }
 
 .confirm[aria-disabled="true"] {
@@ -324,18 +291,18 @@
   display: flex;
   grid-area: 1 / 1;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-2);
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(4px);
+  translate: 0 var(--pui-unit);
   transition:
-    opacity 150ms var(--dr-ease),
-    transform 440ms var(--dr-spring);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    translate var(--pui-duration-slow) var(--pui-ease-smooth);
 }
 
 .confirmStack > span[data-show] {
   opacity: 1;
-  transform: none;
+  translate: none;
 }
 
 .spin {
@@ -344,16 +311,26 @@
 
 @keyframes spin {
   to {
-    transform: rotate(360deg);
+    rotate: 360deg;
   }
 }
 
-:is(.preset, .confirm):focus-visible {
-  outline: 2px solid var(--dr-ring);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
 }
 
-:is(.preset, .confirm):focus:not(:focus-visible) {
+:global([data-pui-motion="reduced"]) .spin {
+  animation: none;
+}
+
+:is(.reel, .preset, .confirm):focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
+}
+
+:is(.reel, .preset, .confirm):focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -389,7 +366,7 @@
 /* Phones: smaller rows and type, same proportions. */
 @container (max-width: 416px) {
   .body {
-    padding: 16px;
+    padding: var(--pui-space-4);
   }
 
   .stage {
@@ -397,22 +374,8 @@
   }
 
   .reel {
-    --dr-pad: 8px;
+    --dr-pad: var(--pui-space-2);
 
-    font-size: 17px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .drum,
-  .window,
-  .confirmStack > span,
-  .preset,
-  .confirm {
-    transition: none;
-  }
-
-  .spin {
-    animation-duration: 1600ms;
+    font-size: var(--pui-text-lg);
   }
 }

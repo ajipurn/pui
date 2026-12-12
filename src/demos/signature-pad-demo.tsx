@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -14,13 +14,6 @@ import {
 } from "@/components/pui/signature-pad/signature-pad";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import styles from "./signature-pad-demo.module.css";
-
-// uiarc's page typography, which its preview inherits: 15px body text, tracking and leading.
-const type: CSSProperties = {
-  fontSize: "var(--pui-text-base)",
-  letterSpacing: "-0.15px",
-  lineHeight: 1.4,
-};
 
 // Measured on uiarc: each view leaves rising 6px into a 4px blur and the next rises from 10px below, 0.2s on the enter curve,
 // one after the other. Reduced motion keeps a 0.15s fade and the height jumps.
@@ -81,7 +74,7 @@ export function SignaturePadDemo() {
   };
 
   return (
-    <div className={styles.demo} style={type}>
+    <div className={styles.demo}>
       <motion.div
         className={styles.stage}
         initial={false}

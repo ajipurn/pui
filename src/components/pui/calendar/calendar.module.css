@@ -1,10 +1,10 @@
 .calendar {
   box-sizing: border-box;
-  width: min(100%, var(--pui-calendar-width, calc(20rem * var(--pui-scale))));
+  width: min(100%, var(--pui-calendar-width, calc(80 * var(--pui-unit))));
   padding: var(--pui-space-4);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
   background: var(--pui-surface);
-  border: 1px solid var(--pui-border);
   color: var(--pui-foreground);
-  box-shadow: var(--pui-shadow-raised);
+  box-shadow: var(--pui-shadow-resting);
 }

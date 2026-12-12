@@ -1,6 +1,6 @@
-/* The uiarc.dev Elastic slider preview's layout, from its computed styles: a 420px column, 32px between the sliders, 20px above the first. */
-.demo { display: grid; width: min(420px, 100%); gap: var(--pui-space-10); padding-top: var(--pui-space-6); }
+/* A 420px column, 40px between the sliders. */
+.demo { display: grid; width: min(420px, 100%); gap: var(--pui-space-10); }
 /* The speed slider and the line it drives sit 4px apart. */
 .section { display: grid; gap: var(--pui-space-1); }
-.result { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+.result { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
 .value { color: var(--pui-text-secondary); font-variant-numeric: tabular-nums; }

@@ -9,22 +9,23 @@
   color: var(--pui-detail);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transition: opacity var(--pui-duration-fast) var(--pui-ease-standard);
-  background: var(--pui-wash);
+  padding: 0 var(--pui-space-2);
   border-radius: var(--pui-radius-sm);
-  padding: 2px var(--pui-space-2);
+  background: var(--pui-wash);
+  line-height: var(--pui-space-6);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-standard);
 }
 /* While the tag rides the thumb it carries the value, so the readout steps back instead of competing with it. */
 .root[data-tag] .readout { opacity: 0; }
 .body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
-.start, .end { display: flex; color: var(--pui-text-muted); will-change: transform; }
+.start, .end { display: flex; color: var(--pui-text-muted); }
 .start { grid-area: 1 / 1; margin-right: var(--pui-space-3); }
 .end { grid-area: 1 / 3; margin-left: var(--pui-space-3); }
 /* The whole row takes the press; vertical pans still scroll the page on touch. */
 .control { position: relative; grid-area: 1 / 2; height: var(--pui-control-height-md); cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 .rail { position: absolute; top: 50%; right: calc(var(--elastic-thumb) / 2); left: calc(var(--elastic-thumb) / 2); height: var(--elastic-track); margin-top: calc(var(--elastic-track) / -2); }
 /* Only the band stretches. Ticks, thumb, and tag ride along without distorting. */
-.track { position: absolute; inset: 0; border-radius: var(--pui-radius-pill); background: var(--pui-control-track); will-change: transform; }
+.track { position: absolute; inset: 0; border-radius: var(--pui-radius-pill); background: var(--pui-control-track); }
 .fill {
   position: absolute;
   inset: 0;
@@ -52,14 +53,13 @@
   pointer-events: auto;
   cursor: grab;
   outline: none;
-  transition: box-shadow var(--pui-duration-fast) var(--pui-ease-standard);
 }
 /* A generous invisible hit area for fingertips. */
 .thumb::after { content: ""; position: absolute; inset: -12px; border-radius: inherit; }
 .root[data-dragging], .root[data-dragging] .control, .root[data-dragging] .thumb { cursor: grabbing; }
 /* The tag centers on the thumb until it would pass the component's edge, then holds there. It hangs from its bottom edge, so a swing pivots on the thumb. */
-.bubbleAnchor { --edge: calc(var(--elastic-thumb) / 2); --x: calc(var(--at, 0) * 1cqw); position: absolute; right: 0; bottom: calc(50% + var(--elastic-thumb) / 2 + 10px); display: flex; translate: clamp(calc(100% - var(--edge) - var(--x)), 50%, calc(100cqw + var(--edge) - var(--x))) 0; pointer-events: none; }
-@media (pointer: coarse) { .bubbleAnchor { bottom: calc(50% + var(--elastic-thumb) / 2 + 20px); } }
+.bubbleAnchor { --edge: calc(var(--elastic-thumb) / 2); --x: calc(var(--at, 0) * 1cqw); position: absolute; right: 0; bottom: calc(50% + var(--elastic-thumb) / 2 + var(--pui-space-2)); display: flex; translate: clamp(calc(100% - var(--edge) - var(--x)), 50%, calc(100cqw + var(--edge) - var(--x))) 0; pointer-events: none; }
+@media (pointer: coarse) { .bubbleAnchor { bottom: calc(50% + var(--elastic-thumb) / 2 + var(--pui-space-5)); } }
 .bubble { display: inline-flex; min-height: 1.75rem; align-items: center; padding: 0 var(--pui-space-3); border-radius: var(--pui-radius-pill); background: var(--pui-foreground); color: var(--pui-background); box-shadow: var(--pui-shadow-raised); font-size: var(--pui-text-sm); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; transform-origin: 50% 130%; } /* size-ok: the value tag riding the thumb, a label not a control */
 .marks { position: relative; grid-area: 2 / 2; height: 1.25rem; margin: 0 calc(var(--elastic-thumb) / 2); color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; } /* size-ok: one line of tick labels */
 .markLabel { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; cursor: pointer; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
@@ -69,6 +69,5 @@
 @media (hover: hover) and (pointer: fine) { .markLabel:hover { color: var(--pui-foreground); } }
 .root[data-disabled] { opacity: .5; }
 .root[data-disabled] .control, .root[data-disabled] .thumb, .root[data-disabled] .markLabel { cursor: not-allowed; }
-@media (prefers-reduced-motion: reduce) { .thumb, .tick, .markLabel { transition: none; } }
 /* pui: Arc's pages draw a global keyboard focus outline over the `outline: none` above, and pui's foundation leaves that outline out, so the thumb draws its own. */
-.thumb:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+.thumb:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }

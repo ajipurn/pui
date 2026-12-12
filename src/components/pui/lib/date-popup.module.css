@@ -14,7 +14,7 @@
   border-radius: var(--pui-radius-panel);
   box-shadow: var(--pui-shadow-floating);
   outline: none;
-  font: 450 var(--pui-text-sm)/1.4 var(--pui-font-body);
+  font: 400 var(--pui-text-sm)/calc(5 * var(--pui-unit)) var(--pui-font-body);
   /* Unfold from the trigger's footprint without stretching the calendar type.
      At rest the clip is a plain rectangle outside the shadow, and date-popup.tsx removes it once settled. */
   --_u: var(--_pui-date-unfold);

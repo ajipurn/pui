@@ -1,14 +1,8 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { Rabbit, Snail, Volume, Volume2 } from "lucide-react";
 import { ElasticSlider } from "@/components/pui/elastic-slider/elastic-slider";
 import styles from "./elastic-slider-demo.module.css";
 
-// uiarc's page typography, which its preview inherits: 15px body text, tracking and leading.
-const type: CSSProperties = {
-  fontSize: "var(--pui-text-base)",
-  letterSpacing: "-0.15px",
-  lineHeight: 1.4,
-};
 const icon = { size: 20, strokeWidth: 1.75 };
 // An episode that runs 42 minutes at 1×.
 const EPISODE_MINUTES = 42;
@@ -21,7 +15,7 @@ const speedMarks = [0.5, 1, 1.5, 2].map((value) => ({
 export function ElasticSliderDemo() {
   const [speed, setSpeed] = useState(1);
   return (
-    <div className={styles.demo} style={type}>
+    <div className={styles.demo}>
       <ElasticSlider
         label="Volume"
         defaultValue={64}

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { LensRange, type RangeValue } from "@/components/pui/lens-range/lens-range";
+import { SegmentedControl, type Segment } from "@/components/pui/segmented-control/segmented-control";
+import styles from "./lens-range-demo.module.css";
 
 const PRESETS = [
   { value: 62_000, label: "Entry" },
@@ -22,6 +24,11 @@ function cdf(x: number) {
 
 type Period = "yearly" | "monthly";
 
+const PERIODS: readonly Segment<Period>[] = [
+  { value: "yearly", label: "Yearly" },
+  { value: "monthly", label: "Monthly" },
+];
+
 const FORMAT: Record<Period, (v: number) => string> = {
   yearly: (v) => `€${Math.round(v / 1000)}k`,
   monthly: (v) => `€${(v / 12_000).toFixed(1)}k`,
@@ -40,13 +47,7 @@ export function LensRangeDemo() {
           <h3 className="title">Senior product designer</h3>
           <span className="meta">Berlin, full time</span>
         </div>
-        <div className="periods" role="group" aria-label="Show salary">
-          {(["yearly", "monthly"] as const).map((p) => (
-            <button key={p} type="button" className="period" aria-pressed={period === p} onClick={() => setPeriod(p)}>
-              {p === "yearly" ? "Yearly" : "Monthly"}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl label="Show salary" size="sm" options={PERIODS} value={period} onValueChange={setPeriod} />
       </div>
 
       <LensRange
@@ -61,7 +62,7 @@ export function LensRangeDemo() {
         thumbLabels={["Minimum salary", "Maximum salary"]}
       />
 
-      <p className="note" aria-live="polite">
+      <p className={styles.note} aria-live="polite">
         The top of this band beats <span className="figure">{beats}%</span> of offers for this role and covers{" "}
         <span className="figure">{covers}%</span> of the market.
       </p>
