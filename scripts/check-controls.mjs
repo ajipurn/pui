@@ -108,19 +108,22 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
 
   await page.setViewportSize({ width: 320, height: 720 });
   await open("dropdown-menu");
-  const manage = find("button", "Manage");
-  await manage.press("Enter");
-  await role("menuitem", "Move to").press("ArrowRight");
-  const shared = role("menuitemradio", "Shared");
-  await shared.waitFor();
+  await find("button", "Project actions").press("Enter");
+  await role("menuitem", "Download brief").press("Enter");
+  await preview.getByText("Brief queued", { exact: true }).waitFor();
+  // The submenu and the menu-to-dialog cases live in the Examples section under the preview.
+  await page.getByRole("button", { name: "View options", exact: true }).press("Enter");
+  await page.getByRole("menuitem", { name: /^Theme/ }).press("ArrowRight");
+  const dark = role("menuitemradio", "Dark");
+  await dark.waitFor();
   const submenu = await page.locator('[data-slot="submenu"]').boundingBox();
   assert.ok(submenu.x >= 0 && submenu.x + submenu.width <= 320, "submenu fits phone screen");
-  await shared.press("Enter");
-  await preview.getByText(/Orbit · Shared/).waitFor();
-  await manage.click();
-  await role("menuitem", "Rename").click();
-  await role("dialog", "Rename project").waitFor();
+  await dark.press("Enter");
+  await page.getByText("Last action: Theme: dark", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Connection actions", exact: true }).click();
+  await role("menuitem", "Edit connection").click();
+  await role("dialog", "Edit connection").waitFor();
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => document.activeElement.textContent === "Manage");
+  await page.waitForFunction(() => document.activeElement.getAttribute("aria-label") === "Connection actions");
   console.log("ok    drawer drag, mobile submenu selection, menu to dialog and focus return");
 }

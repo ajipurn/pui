@@ -1,0 +1,9 @@
+.demo { display: grid; justify-items: center; gap: var(--pui-space-4); width: min(620px, 100%); }
+/* Holds its line while empty, so a report never moves the trigger. */
+.status {
+  min-height: calc(4.5 * var(--pui-unit));
+  margin: 0;
+  color: var(--pui-text-muted);
+  font: 400 var(--pui-text-xs)/var(--pui-leading-body) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
+}

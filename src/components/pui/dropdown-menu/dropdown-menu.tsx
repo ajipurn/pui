@@ -1,10 +1,12 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
+import { motion } from "motion/react";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
-import { Fragment, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { Button } from "../button/button";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { motionTokens } from "../lib/motion-tokens";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
 import s from "./dropdown-menu.module.css";
@@ -75,9 +77,11 @@ function Caption({ row, children }: { row: Row | DropdownLabel; children?: React
 
 const check = <Check size="1.05em" aria-hidden className={s.checked} />;
 type Defer = (action: () => void) => void;
-const attributes = (row: Row) => ({ className: s.row, disabled: row.disabled, textValue: row.label, "data-slot": "menu-item" });
+const attributes = (row: Row, order: number) => ({
+  className: s.row, disabled: row.disabled, textValue: row.label, "data-slot": "menu-item", style: { "--i": order } as CSSProperties,
+});
 
-function Branch({ entry, defer }: { entry: DropdownSubmenu; defer: Defer }) {
+function Branch({ entry, order, defer }: { entry: DropdownSubmenu; order: number; defer: Defer }) {
   const anchor = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(4);
   const portal = usePuiPortalProps();
@@ -88,26 +92,26 @@ function Branch({ entry, defer }: { entry: DropdownSubmenu; defer: Defer }) {
       // On narrow screens let the submenu cover part of its parent.
       setOffset(Math.max(rect.left, window.innerWidth - rect.right) < 216 ? -rect.width + 12 : 4);
     }}>
-      <Menu.SubTrigger ref={anchor} {...attributes(entry)}>
+      <Menu.SubTrigger ref={anchor} {...attributes(entry, order)}>
         <Caption row={entry}><ChevronRight className={s.arrow} size="1.05em" aria-hidden /></Caption>
       </Menu.SubTrigger>
       <Menu.Portal>
         <Menu.SubContent {...portal} data-slot="submenu" className={s.popup} sideOffset={offset}
           alignOffset={-5} collisionPadding={8} loop>
-          <div ref={overlayScrollbars} className={s.viewport}><Entries items={entry.items} defer={defer} /></div>
+          <div ref={overlayScrollbars} className={s.viewport}><List items={entry.items} defer={defer} /></div>
         </Menu.SubContent>
       </Menu.Portal>
     </Menu.Sub>
   );
 }
 
-function Entry({ entry, defer }: { entry: DropdownEntry; defer: Defer }) {
+function Entry({ entry, order, defer }: { entry: DropdownEntry; order: number; defer: Defer }) {
   switch (entry.type) {
     case "label":
       return <Menu.Label className={s.label}><Caption row={entry} /></Menu.Label>;
     case "checkbox":
       return (
-        <Menu.CheckboxItem {...attributes(entry)} checked={entry.checked} onSelect={(event) => event.preventDefault()}
+        <Menu.CheckboxItem {...attributes(entry, order)} checked={entry.checked} onSelect={(event) => event.preventDefault()}
           onCheckedChange={entry.onCheckedChange}>
           <Caption row={entry}>{entry.checked && check}</Caption>
         </Menu.CheckboxItem>
@@ -117,18 +121,18 @@ function Entry({ entry, defer }: { entry: DropdownEntry; defer: Defer }) {
         <Menu.RadioGroup value={entry.value} aria-label={entry.label}
           onValueChange={(value) => defer(() => entry.onValueChange(value))}>
           {entry.label && <Menu.Label className={s.label}>{entry.label}</Menu.Label>}
-          {entry.options.map((choice) => (
-            <Menu.RadioItem key={choice.value} {...attributes(choice)} value={choice.value}>
+          {entry.options.map((choice, index) => (
+            <Menu.RadioItem key={choice.value} {...attributes(choice, order + index)} value={choice.value}>
               <Caption row={choice}>{choice.value === entry.value && check}</Caption>
             </Menu.RadioItem>
           ))}
         </Menu.RadioGroup>
       );
     case "submenu":
-      return <Branch entry={entry} defer={defer} />;
+      return <Branch entry={entry} order={order} defer={defer} />;
     default:
       return (
-        <Menu.Item {...attributes(entry)} data-danger={entry.destructive || undefined} aria-current={entry.current || undefined}
+        <Menu.Item {...attributes(entry, order)} data-danger={entry.destructive || undefined} aria-current={entry.current || undefined}
           onSelect={() => { if (entry.onSelect) defer(entry.onSelect); }}>
           <Caption row={entry}>{entry.current && check}</Caption>
         </Menu.Item>
@@ -136,13 +140,50 @@ function Entry({ entry, defer }: { entry: DropdownEntry; defer: Defer }) {
   }
 }
 
-function Entries({ items, defer }: { items: DropdownEntry[]; defer: Defer }) {
-  return items.map((entry, index) => (
-    <Fragment key={index}>
-      {index > 0 && entry.separatorBefore && <Menu.Separator className={s.line} />}
-      <Entry entry={entry} defer={defer} />
-    </Fragment>
-  ));
+type Glide = { top: number; height: number; danger: boolean; glide: boolean };
+
+/**
+ * The entries over one highlight that glides to whichever row Radix focuses. It glides when the pointer moves it and jumps
+ * for the keyboard, and a short grace keeps it gliding across separators instead of blinking out.
+ */
+function List({ items, defer }: { items: DropdownEntry[]; defer: Defer }) {
+  const reduced = useReducedMotion();
+  const [box, setBox] = useState<Glide | null>(null);
+  const pointer = useRef(false);
+  const grace = useRef(0);
+  useEffect(() => () => window.clearTimeout(grace.current), []);
+  // Submenus render through a portal, so their events reach this list through React but not through the DOM.
+  const row = (list: HTMLElement, node: EventTarget | null) =>
+    node instanceof HTMLElement && list.contains(node) ? node.closest<HTMLElement>('[data-slot="menu-item"]') : null;
+  return (
+    <div className={s.list} onPointerMoveCapture={() => { pointer.current = true; }}
+      onKeyDownCapture={() => { pointer.current = false; }}
+      onFocus={(event) => {
+        const item = row(event.currentTarget, event.target);
+        if (!item) return;
+        window.clearTimeout(grace.current);
+        const next = { top: item.offsetTop, height: item.offsetHeight, danger: item.hasAttribute("data-danger") };
+        setBox((current) => ({ ...next, glide: pointer.current && current !== null }));
+      }}
+      onBlur={(event) => {
+        if (!row(event.currentTarget, event.target) || row(event.currentTarget, event.relatedTarget)) return;
+        window.clearTimeout(grace.current);
+        grace.current = window.setTimeout(() => setBox(null), pointer.current ? 70 : 0);
+      }}>
+      <motion.span aria-hidden className={s.highlight} data-tone={box?.danger ? "danger" : undefined} initial={false}
+        animate={box ? { y: box.top, height: box.height, opacity: 1 } : { opacity: 0 }}
+        transition={{
+          default: box?.glide && !reduced ? motionTokens.spring.morph : { duration: 0 },
+          opacity: { duration: reduced ? 0 : motionTokens.duration.instant },
+        }} />
+      {items.map((entry, index) => (
+        <Fragment key={index}>
+          {index > 0 && entry.separatorBefore && <Menu.Separator className={s.line} />}
+          <Entry entry={entry} order={index} defer={defer} />
+        </Fragment>
+      ))}
+    </div>
+  );
 }
 
 export function DropdownMenu({
@@ -153,7 +194,13 @@ export function DropdownMenu({
   return (
     <Menu.Root {...root}>
       <Menu.Trigger asChild>
-        {trigger ?? <Button variant="secondary">{icon}{label}<ChevronDown size="1em" aria-hidden /></Button>}
+        {trigger ?? (
+          <button type="button" className={s.trigger}>
+            {icon != null && <span aria-hidden className={s.triggerIcon}>{icon}</span>}
+            <span className={s.triggerLabel}>{label}</span>
+            <ChevronDown size={15} strokeWidth={1.8} aria-hidden className={s.chevron} />
+          </button>
+        )}
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content {...portal} className={[s.popup, contentClassName].filter(Boolean).join(" ")}
@@ -165,7 +212,7 @@ export function DropdownMenu({
             if (action) queueMicrotask(action);
           }}>
           <div ref={overlayScrollbars} className={s.viewport}>
-            <Entries items={items} defer={(action) => { pending.current = action; }} />
+            <List items={items} defer={(action) => { pending.current = action; }} />
           </div>
         </Menu.Content>
       </Menu.Portal>
