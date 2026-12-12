@@ -268,20 +268,15 @@
   text-align: right;
 }
 
-/* The checkbox's hit area shrinks to an sm control so it fits the md row; its 18px box is unchanged. */
+/* The 18px checkbox sits centred in its cell. Its hit area grows to an sm control, which fits the md row. */
 .table .selectCell {
   width: 44px;
-  padding: 0 0 0 6px;
+  padding: 0;
+  text-align: center;
 }
 
-.selectCell > * {
-  display: flex;
-}
-
-.table .check {
-  width: var(--pui-control-height-sm);
-  height: var(--pui-control-height-sm);
-  border-radius: var(--pui-radius-sm);
+.table .check::after {
+  inset: calc((100% - var(--pui-control-height-sm)) / 2);
 }
 
 /* The whole header cell sorts. The arrow shows on hover and stays on the sorted column, turned for descending. */
