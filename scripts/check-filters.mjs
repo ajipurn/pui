@@ -314,6 +314,28 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   assert.ok(await field.isDisabled());
   console.log("ok    model picker search, typed ids, unpriced and unknown facts, form field");
 
+  // Daily totals add up per window and rates average by weight; colours follow which way is better; an empty previous
+  // window gives "New" or "—", never Infinity or NaN.
+  await open("metric-explorer");
+  const usage = page.locator("#examples section").filter({ hasText: "API usage" });
+  const metricCard = (label) => usage.getByRole("button", { name: new RegExp(`^${label} `) });
+  const tone = (label) => metricCard(label).locator("[data-tone]")
+    .evaluate((node) => [node.dataset.tone, node.dataset.direction, node.querySelector("[aria-hidden]:last-of-type")?.textContent]);
+  await usage.scrollIntoViewIfNeeded();
+  await usage.getByRole("button", { name: "Spend $65.10 up 13.0% over 7 days", exact: true }).waitFor();
+  assert.deepEqual((await tone("Spend")).slice(0, 2), ["bad", "up"]);
+  assert.deepEqual((await tone("Requests")).slice(0, 2), ["good", "up"]);
+  await metricCard("Spend").click();
+  await usage.getByRole("button", { name: "30D", exact: true }).click();
+  await usage.getByText("vs the previous 30 days", { exact: true }).first().waitFor();
+  await usage.getByRole("button", { name: "Close chart" }).click();
+  await usage.getByRole("button", { name: /^Spend \$[\d,.]+ up from \$0\.00 over 30 days$/ }).waitFor();
+  await usage.getByRole("button", { name: /^Error rate [\d.]+% no comparison over 30 days$/ }).waitFor();
+  assert.deepEqual((await tone("Spend")).slice(0, 2), ["flat", "up"]);
+  assert.ok(!/Infinity|NaN/.test(await usage.innerText()), "a zero base shows Infinity or NaN");
+  await checkAccessibility("#examples");
+  console.log("ok    metric explorer totals, weighted rates, lower-is-better colours, zero base");
+
   await open("sortable-data-table");
   const table = find("table", "Storage by folder");
   await table.getByRole("button", { name: "Files" }).click();

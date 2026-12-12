@@ -9,7 +9,9 @@ import { MetricChart } from "./metric-chart";
 import {
   agoLabel,
   compare,
+  currentValue,
   dayLabel,
+  spoken,
   sparkPoints,
   timelineOf,
   windowChange,
@@ -46,7 +48,18 @@ export interface MetricExplorerProps {
 const RADIUS = 16;
 
 const summary = (t: Timeline, metric: Metric, range: Range) =>
-  `${metric.label}, last ${range.span}: ${metric.format(metric.series[t.last])}, ${windowChange(t, metric, range).words} from ${agoLabel(range)}`;
+  `${metric.label}, last ${range.span}: ${spoken(metric, currentValue(t, metric, range))}, ${windowChange(t, metric, range).words} vs ${agoLabel(range, metric)}`;
+
+/** A window's figure: a dash on screen and "no data" to a screen reader when the window has none. */
+function Figure({ metric, value }: { metric: Metric; value: number | null }) {
+  if (value !== null) return <>{metric.format(value)}</>;
+  return (
+    <>
+      <span aria-hidden="true">—</span>
+      <span className={styles.srOnly}>no data</span>
+    </>
+  );
+}
 
 function ArrowUpRight() {
   return (
@@ -66,14 +79,22 @@ function CloseIcon() {
   );
 }
 
-/** Arrow and figure in the tone's colour; the arrow turns to point the way the number moved. */
+/**
+ * Arrow and figure in the tone's colour; the arrow turns to point the way the number moved. A screen reader hears the
+ * words instead of the signs: "up 1.2%" for "+1.2%", "down 1.1 points" for "−1.1 pts".
+ */
 function Change({ change, counter, reduced }: { change: Comparison; counter?: boolean; reduced: boolean }) {
   return (
-    <span className={styles.change} data-tone={change.tone}>
-      <span className={styles.arrow} aria-hidden="true">
-        <ArrowUpRight />
+    <span className={styles.change} data-tone={change.tone} data-direction={change.direction}>
+      {change.direction !== "none" && (
+        <span className={styles.arrow} aria-hidden="true">
+          <ArrowUpRight />
+        </span>
+      )}
+      <span className={styles.num} aria-hidden="true">
+        {counter ? <AnimatedCounter value={change.text} reduced={reduced} /> : change.text}
       </span>
-      <span className={styles.num}>{counter ? <AnimatedCounter value={change.text} reduced={reduced} /> : change.text}</span>
+      <span className={styles.srOnly}>{change.words}</span>
     </span>
   );
 }
@@ -284,7 +305,7 @@ export function MetricExplorer({
                   onClick={() => selectMetric(k)}
                 >
                   <span>{m.tab}</span>
-                  <span className={styles.tabValue}>{m.format(m.series[timeline.last])}</span>
+                  <span className={styles.tabValue}><Figure metric={m} value={currentValue(timeline, m, range)} /></span>
                 </button>
               ))}
             </div>
@@ -300,7 +321,9 @@ export function MetricExplorer({
                   </h3>
                   <p className={styles.panelValue}>
                     <Layers active={active}>
-                      {metrics.map((m, k) => m.format(m.series[k === active && scrub !== null ? scrub : timeline.last]))}
+                      {metrics.map((m, k) => (k === active && scrub !== null
+                        ? m.format(m.series[scrub])
+                        : <Figure key={m.id} metric={m} value={currentValue(timeline, m, range)} />))}
                     </Layers>
                   </p>
                   <p className={styles.panelChange}>
@@ -312,7 +335,7 @@ export function MetricExplorer({
                           <Fragment key={m.id}>
                             <Change change={change} counter={k === active && !scrubbed} reduced={reduced} />
                             <span className={styles.muted}>
-                              {scrubbed ? `${dayLabel(timeline, scrub)} vs ${dayLabel(timeline, scrub - range.days)}` : `vs ${agoLabel(range)}`}
+                              {scrubbed ? `${dayLabel(timeline, scrub)} vs ${dayLabel(timeline, scrub - range.days)}` : `vs ${agoLabel(range, m)}`}
                             </span>
                           </Fragment>
                         );
@@ -362,16 +385,19 @@ export function MetricExplorer({
                   ref={(el) => void (cards.current[k] = el)}
                   type="button"
                   className={styles.card}
-                  aria-label={`${m.label}: ${m.format(m.series[timeline.last])}, ${change.words} over ${range.span}. Open chart`}
+                  aria-describedby={`${id}-opens`}
                   onClick={() => openChart(k)}
                 >
                   <span ref={(el) => void (cardSurfaces.current[k] = el)} className={styles.surface} aria-hidden="true" />
                   <span className={styles.cardBody}>
                     <span className={styles.cardLabel}>{m.label}</span>
-                    <span className={styles.cardValue}>{m.format(m.series[timeline.last])}</span>
+                    <span className={styles.cardValue}><Figure metric={m} value={currentValue(timeline, m, range)} /></span>
                     <span className={styles.cardChange}>
                       <Change change={change} reduced={reduced} />
-                      <span className={styles.muted}>{range.span}</span>
+                      <span className={styles.muted}>
+                        <span className={styles.srOnly}>over </span>
+                        {range.span}
+                      </span>
                     </span>
                     <Spark timeline={timeline} metric={m} range={range} />
                   </span>
@@ -382,6 +408,10 @@ export function MetricExplorer({
         </ul>
       )}
 
+      {/* A card's name is what it shows, "Spend $65.10 up 13.0% over 7 days"; this says what pressing it does. */}
+      <span id={`${id}-opens`} hidden>
+        Opens a chart of this metric
+      </span>
       <p className={styles.srOnly} aria-live="polite">
         {live}
       </p>

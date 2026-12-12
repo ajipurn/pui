@@ -8,7 +8,9 @@ import {
   agoLabel,
   dayLabel,
   niceDomain,
+  currentValue,
   scrubPoints,
+  spoken,
   windowChange,
   windowLabel,
   windowStart,
@@ -349,6 +351,11 @@ export function MetricChart({ timeline, metric, range, scrub, onScrub, reduced, 
   const points = scrubPoints(timeline, range);
   const tableId = `${id}-table`;
   const change = windowChange(timeline, metric, range);
+  const how = metric.aggregate ?? "last";
+  // A level reads as today's change; a total or mean names the window's figure first.
+  const windowSentence = how === "last"
+    ? `${change.words[0].toUpperCase()}${change.words.slice(1)} vs ${agoLabel(range, metric)}`
+    : `${how === "sum" ? "In total" : "On average"} ${spoken(metric, currentValue(timeline, metric, range))}, ${change.words} vs ${agoLabel(range, metric)}`;
   const s = metric.series;
   const now = scrub ?? last;
 
@@ -434,7 +441,7 @@ export function MetricChart({ timeline, metric, range, scrub, onScrub, reduced, 
           height={size.h}
           viewBox={`0 0 ${size.w} ${size.h}`}
           role="img"
-          aria-label={`Line chart of ${metric.label} over the last ${range.span}, from ${metric.format(s[points[0]])} on ${dayLabel(timeline, points[0], true)} to ${metric.format(s[last])} today, ${change.words} from ${agoLabel(range)}. A dashed line shows the previous ${range.span}.`}
+          aria-label={`Line chart of ${metric.label} over the last ${range.span}, from ${metric.format(s[points[0]])} on ${dayLabel(timeline, points[0], true)} to ${metric.format(s[last])} today. ${windowSentence}. A dashed line shows the previous ${range.span}.`}
           aria-describedby={tableId}
         >
           <defs>

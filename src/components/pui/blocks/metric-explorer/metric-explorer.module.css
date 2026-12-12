@@ -195,7 +195,7 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--me-line) 16%, transparent); /* token-ok: halo around the latest point */
 }
 
-/* Change: an arrow that turns with the tone, then the number. */
+/* Change: an arrow that turns with the direction, in the tone's colour, then the number. */
 
 .change {
   display: flex;
@@ -227,11 +227,12 @@
   display: block;
 }
 
-.change[data-tone="bad"] .arrow {
+/* The arrow follows the number, whatever its colour says about it. */
+.change[data-direction="down"] .arrow {
   transform: rotate(90deg);
 }
 
-.change[data-tone="flat"] .arrow {
+.change[data-direction="flat"] .arrow {
   transform: rotate(45deg);
 }
 

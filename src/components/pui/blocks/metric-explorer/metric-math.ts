@@ -45,35 +45,77 @@ export function windowLabel(t: Timeline, range: Range) {
   return `${dayLabel(t, start, years)} – ${dayLabel(t, t.last, years)}`;
 }
 
+/** The colour: whether the move is good or bad for this metric, or neither. */
 export type Tone = "good" | "bad" | "flat";
+/** The arrow: the way the number moved. "none" has no arrow, for a comparison that can't be made. */
+export type Direction = "up" | "down" | "flat" | "none";
 
 export interface Comparison {
-  /** "+1.2%", "−1.1 pts", "0.0 pts" */
+  /** "+1.2%", "−1.1 pts", "0.0 pts", "New" when the base is zero, "—" when either side has no figure */
   text: string;
-  /** "up 1.2%", "down 1.1 points" */
+  /** "up 1.2%", "down 1.1 points", "unchanged", "up from $0.00", "no comparison" */
   words: string;
   tone: Tone;
+  direction: Direction;
 }
 
-export function compare(metric: Metric, value: number, base: number): Comparison {
-  const delta = metric.change === "relative" ? (value / base - 1) * 100 : value - base;
+const toneOf = (metric: Metric, direction: Direction): Tone => {
+  const better = metric.better ?? "up";
+  if (direction !== "up" && direction !== "down") return "flat";
+  if (better === "neutral") return "flat";
+  return direction === better ? "good" : "bad";
+};
+
+/** Compares a figure with its base. A relative change from zero is "New", not an infinite percentage. */
+export function compare(metric: Metric, value: number | null, base: number | null): Comparison {
+  if (value === null || base === null) return { text: "—", words: "no comparison", tone: "flat", direction: "none" };
+  if (metric.change === "relative" && base === 0 && value !== 0) {
+    // Anything from nothing is news, not progress or a setback, so it takes no colour.
+    const direction = value > 0 ? "up" : "down";
+    return { text: "New", words: `${direction} from ${metric.format(0)}`, tone: "flat", direction };
+  }
+  const delta = metric.change === "relative" ? (base === 0 ? 0 : (value / base - 1) * 100) : value - base;
   const size = Math.abs(delta).toFixed(1);
-  const tone: Tone = size === "0.0" ? "flat" : delta > 0 ? "good" : "bad";
-  const sign = tone === "good" ? "+" : tone === "bad" ? "−" : "";
+  const direction: Direction = size === "0.0" ? "flat" : delta > 0 ? "up" : "down";
+  const sign = direction === "up" ? "+" : direction === "down" ? "−" : "";
   const unit = metric.change === "relative" ? "%" : " pts";
   const wordUnit = metric.change === "relative" ? "%" : " points";
   return {
     text: `${sign}${size}${unit}`,
-    words: tone === "flat" ? "unchanged" : `${tone === "good" ? "up" : "down"} ${size}${wordUnit}`,
-    tone,
+    words: direction === "flat" ? "unchanged" : `${direction} ${size}${wordUnit}`,
+    tone: toneOf(metric, direction),
+    direction,
   };
 }
 
-/** The window's comparison: today against the same day one window earlier. */
-export const windowChange = (t: Timeline, metric: Metric, range: Range) =>
-  compare(metric, metric.series[t.last], metric.series[t.last - range.days]);
+/** The figure of the window that ends on day `end`: its last day, or the sum or (weighted) mean of its days. */
+export function windowValue(metric: Metric, range: Range, end: number): number | null {
+  const how = metric.aggregate ?? "last";
+  if (how === "last") return metric.series[end];
+  let total = 0;
+  let weight = 0;
+  for (let i = end - range.days + 1; i <= end; i++) {
+    const w = how === "mean" ? metric.weights?.[i] ?? 1 : 1;
+    total += metric.series[i] * w;
+    weight += w;
+  }
+  if (how === "sum") return total;
+  return weight ? total / weight : null;
+}
 
-export const agoLabel = (range: Range) => `${range.span} ago`;
+/** A figure as a screen reader hears it: "no data" when the window has none. */
+export const spoken = (metric: Metric, value: number | null) => (value === null ? "no data" : metric.format(value));
+
+/** The current window's figure. */
+export const currentValue = (t: Timeline, metric: Metric, range: Range) => windowValue(metric, range, t.last);
+
+/** The window's comparison: today against the same day one window earlier, or the window against the one before it. */
+export const windowChange = (t: Timeline, metric: Metric, range: Range) =>
+  compare(metric, windowValue(metric, range, t.last), windowValue(metric, range, t.last - range.days));
+
+/** What the window is compared with: "30 days ago" for a day's level, "the previous 30 days" for a window's total or mean. */
+export const agoLabel = (range: Range, metric: Metric) =>
+  (metric.aggregate ?? "last") === "last" ? `${range.span} ago` : `the previous ${range.span}`;
 
 export interface Domain {
   lo: number;
