@@ -53,6 +53,31 @@
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
 }
 .viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.rows { display: flex; flex: 1 1 auto; min-height: 0; }
+/* The search field lines its icon up with the rows' icons and draws a hairline to the panel's edges. */
+.search {
+  flex: none;
+  display: flex;
+  gap: calc(2.5 * var(--pui-unit));
+  align-items: center;
+  min-height: calc(9 * var(--pui-unit));
+  margin: 0 calc(-1.25 * var(--pui-unit)) calc(1.25 * var(--pui-unit));
+  padding: 0 calc(4 * var(--pui-unit));
+  border-bottom: 1px solid var(--pui-border-subtle);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.field::placeholder { color: var(--pui-text-muted); }
 .list { position: relative; }
 .highlight {
   position: absolute;

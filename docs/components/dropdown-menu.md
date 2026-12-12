@@ -31,4 +31,8 @@ Use `defaultOpen` for local state or `open` and `onOpenChange` together. `modal`
 | `label` | A noninteractive heading with React content and optional icon and description. |
 | `submenu` | A nested array of `items`. Open it by pointer or with the arrow toward the submenu. |
 
+## Search
+
+Pass `search` (`label`, optional `placeholder`, `value` and `onValueChange`) to put a field above the rows. The app filters `items` by its value; the menu does not filter. The menu opens into the field on a pointer device and leaves it alone on a touch screen, where the keyboard would cover the rows. Typing on a row goes to the field instead of the rows' type-ahead, Arrow Down moves from the field to the first row and Arrow Up from the first row back, Enter picks the first row, and Escape clears the field before it closes the menu. With a field, the panel is a dialog that holds the field and a menu of the rows, because a menu may contain only rows.
+
 Every entry can have `separatorBefore`. Interactive rows support `icon`, `description`, `accessory` and `disabled`. Actions and radio changes run after the menu closes and restores focus. This lets a [Dialog](dialog.md) or [Drawer](drawer.md) opened by the action return focus to the original trigger. For controlled menus, apply the close request in `onOpenChange`.

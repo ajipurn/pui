@@ -2,8 +2,10 @@
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { motion } from "motion/react";
-import { Check, ChevronDown, ChevronRight } from "lucide-react";
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { Check, ChevronDown, ChevronRight, Search } from "lucide-react";
+import {
+  Fragment, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject,
+} from "react";
 import { motionTokens } from "../lib/motion-tokens";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useReducedMotion } from "../lib/use-reduced-motion";
@@ -49,8 +51,17 @@ export interface DropdownSubmenu extends Row, Divided {
   items: DropdownEntry[];
 }
 export type DropdownEntry = DropdownItem | DropdownCheckboxItem | DropdownRadioGroup | DropdownLabel | DropdownSubmenu;
+/** A field above the rows. The app filters `items` by its value. */
+export interface DropdownSearch {
+  /** The field's accessible name. */
+  label: string;
+  placeholder?: string;
+  value: string;
+  onValueChange: (value: string) => void;
+}
 export type DropdownMenuProps = {
   items: DropdownEntry[];
+  search?: DropdownSearch;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -146,7 +157,7 @@ type Glide = { top: number; height: number; danger: boolean; glide: boolean };
  * The entries over one highlight that glides to whichever row Radix focuses. It glides when the pointer moves it and jumps
  * for the keyboard, and a short grace keeps it gliding across separators instead of blinking out.
  */
-function List({ items, defer }: { items: DropdownEntry[]; defer: Defer }) {
+function List({ items, defer, role }: { items: DropdownEntry[]; defer: Defer; role?: "menu" }) {
   const reduced = useReducedMotion();
   const [box, setBox] = useState<Glide | null>(null);
   const pointer = useRef(false);
@@ -156,7 +167,7 @@ function List({ items, defer }: { items: DropdownEntry[]; defer: Defer }) {
   const row = (list: HTMLElement, node: EventTarget | null) =>
     node instanceof HTMLElement && list.contains(node) ? node.closest<HTMLElement>('[data-slot="menu-item"]') : null;
   return (
-    <div className={s.list} onPointerMoveCapture={() => { pointer.current = true; }}
+    <div className={s.list} role={role} aria-orientation={role && "vertical"} onPointerMoveCapture={() => { pointer.current = true; }}
       onKeyDownCapture={() => { pointer.current = false; }}
       onFocus={(event) => {
         const item = row(event.currentTarget, event.target);
@@ -186,11 +197,63 @@ function List({ items, defer }: { items: DropdownEntry[]; defer: Defer }) {
   );
 }
 
+const firstRow = (menu: Element) => menu.querySelector<HTMLElement>('[data-slot="menu-item"]:not([data-disabled])');
+
+/** Arrow Down moves from the field to the first row, Enter picks that row, and Escape clears the field before it closes the menu. */
+function SearchField({ search, field }: { search: DropdownSearch; field: RefObject<HTMLInputElement | null> }) {
+  // The menu opens into the field, a frame after Radix focuses the menu, except on touch screens, where the keyboard
+  // would cover the rows.
+  useEffect(() => {
+    if (!matchMedia("(pointer: fine)").matches) return;
+    const frame = requestAnimationFrame(() => field.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [field]);
+  function keys(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Tab" || (event.key === "Escape" && !search.value)) return;
+    event.stopPropagation();
+    const menu = event.currentTarget.closest('[data-slot="menu"]');
+    const first = menu && firstRow(menu);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      search.onValueChange("");
+    } else if (first && (event.key === "ArrowDown" || event.key === "Enter")) {
+      event.preventDefault();
+      if (event.key === "ArrowDown") first.focus();
+      else first.click();
+    }
+  }
+  return (
+    <div className={s.search}>
+      <span aria-hidden className={s.icon}><Search size="1.05em" /></span>
+      <input ref={field} type="text" aria-label={search.label} placeholder={search.placeholder} value={search.value}
+        autoComplete="off" spellCheck={false} className={s.field} data-slot="menu-search"
+        onChange={(event) => search.onValueChange(event.target.value)} onKeyDown={keys} />
+    </div>
+  );
+}
+
 export function DropdownMenu({
-  items, label, icon, trigger, contentClassName, side = "bottom", align = "end", ...root
+  items, search, label, icon, trigger, contentClassName, side = "bottom", align = "end", ...root
 }: DropdownMenuProps) {
   const portal = usePuiPortalProps();
   const pending = useRef<(() => void) | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const rows = (
+    <div ref={overlayScrollbars} className={s.viewport}>
+      <List items={items} defer={(action) => { pending.current = action; }} role={search ? "menu" : undefined} />
+    </div>
+  );
+  // Typing on a row goes to the field, which takes over from the rows' type-ahead. Arrow Up from the first row returns to it.
+  function typeInto(event: KeyboardEvent<HTMLDivElement>) {
+    const input = field.current;
+    const target = event.target as HTMLElement;
+    if (!input || target === input || !event.currentTarget.contains(target)) return;
+    const typing = event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (!typing && event.key !== "Backspace" && !(event.key === "ArrowUp" && target === firstRow(event.currentTarget))) return;
+    event.stopPropagation();
+    if (!typing) event.preventDefault();
+    input.focus();
+  }
   return (
     <Menu.Root {...root}>
       <Menu.Trigger asChild>
@@ -205,15 +268,22 @@ export function DropdownMenu({
       <Menu.Portal>
         <Menu.Content {...portal} className={[s.popup, contentClassName].filter(Boolean).join(" ")}
           data-slot="menu" side={side} align={align} sideOffset={6} collisionPadding={8} loop
+          onKeyDownCapture={search && typeInto}
+          // A menu may hold only rows, so with a field the panel is a dialog that holds the field and the menu of rows.
+          role={search ? "dialog" : undefined} aria-orientation={search ? undefined : "vertical"}
           onCloseAutoFocus={() => {
             // Radix restores focus synchronously after this callback. Dialogs can then capture it.
             const action = pending.current;
             pending.current = null;
             if (action) queueMicrotask(action);
           }}>
-          <div ref={overlayScrollbars} className={s.viewport}>
-            <List items={items} defer={(action) => { pending.current = action; }} />
-          </div>
+          {search ? (
+            <>
+              <SearchField search={search} field={field} />
+              {/* OverlayScrollbars lays its host out in a row, so the rows get a host of their own under the field. */}
+              <div className={s.rows}>{rows}</div>
+            </>
+          ) : rows}
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>
