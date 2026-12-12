@@ -9,6 +9,7 @@ export async function checkMotion({ page, go, reduced = false }) {
     ["calendar", '[aria-label="Next month"]', '[role="grid"]', "month"],
     ["pagination", '[aria-label="Page 5"]', '[aria-current="page"]', "position"],
     ["sortable-data-table", 'th:last-child button', 'tbody tr', "position"],
+    ["checkbox", '[data-slot="checkbox"][data-state="unchecked"]:enabled', '[data-slot="checkbox"]', "fill"],
   ];
   for (const [key, trigger, target, type] of samples) {
     await go(key);
@@ -22,6 +23,12 @@ export async function checkMotion({ page, go, reduced = false }) {
         const nodes = Array.from(root.querySelectorAll(target));
         frames.push(Math.max(...nodes.map((node) => {
           if (type === "month") return Math.abs(parseFloat(getComputedStyle(node.parentElement).translate) || 0);
+          if (type === "fill") {
+            // How far the growing fill still is from covering the box.
+            const fill = getComputedStyle(node, "::before");
+            if (fill.visibility === "hidden" || +fill.opacity === 0) return 0;
+            return (1 - (fill.scale === "none" ? 1 : parseFloat(fill.scale))) * node.offsetWidth;
+          }
           const style = getComputedStyle(node, type === "marker" ? "::after" : null);
           if (style.transform === "none") return 0;
           const matrix = new DOMMatrix(style.transform);
@@ -63,6 +70,26 @@ export async function checkMotion({ page, go, reduced = false }) {
       assert.ok(gap < .5, key + " marker jumped " + gap + "px when the glide started");
     }
   }
+
+  // The check draws itself in full motion and appears whole, with the fill, in reduced motion.
+  await go("checkbox");
+  const drawn = await stage.evaluate(async (root) => {
+    // The sample above left its box checked: clear it, let it settle, then check it again.
+    const box = root.querySelector('[data-slot="checkbox"][data-state="checked"]:enabled');
+    box.click();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    box.click();
+    const lengths = [];
+    for (let i = 0; i < 8; i++) {
+      // Read after every callback of the frame, which is what gets painted.
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+      const dash = box.querySelector("path").getAttribute("stroke-dasharray");
+      lengths.push(dash ? parseFloat(dash) : 1);
+    }
+    return lengths;
+  });
+  if (reduced) assert.ok(drawn.every((length) => length === 1), "checkbox mark drew in reduced mode: " + drawn);
+  else assert.ok(drawn.some((length) => length > 0 && length < 1), "checkbox mark did not draw: " + drawn);
 
   // Press feedback still works on page buttons that layout animation has moved.
   await go("pagination");
@@ -146,6 +173,6 @@ export async function checkMotion({ page, go, reduced = false }) {
     }
   }
   await page.setViewportSize(size);
-  console.log("ok    selection, calendar, pagination, sorting, press and date popup frames ("
+  console.log("ok    selection, calendar, pagination, sorting, checkbox, press and date popup frames ("
     + (reduced ? "reduced" : "full") + " motion)");
 }

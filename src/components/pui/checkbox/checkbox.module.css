@@ -23,7 +23,9 @@
   color: var(--pui-control-glyph);
   border: 1px solid var(--pui-text-muted);
   border-radius: min(var(--pui-radius-xs), 32%);
-  transition: background-color calc(var(--pui-duration-fast) * var(--pui-motion-distance)), border-color calc(var(--pui-duration-fast) * var(--pui-motion-distance));
+  --_fast: calc(var(--pui-duration-fast) * var(--pui-motion-distance));
+  transition: background-color 0s, border-color var(--_fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 .box[data-size="sm"] { --_pui-side: var(--pui-space-4); }
 .box[data-size="lg"] { --_pui-side: var(--pui-space-5); }
@@ -33,22 +35,29 @@
   background: var(--pui-control-on);
   border-color: var(--pui-control-on);
 }
-.box svg {
+/* The fill grows over a light box. The box takes the colour when the fill lands, so at rest it paints as a filled box. */
+.box[data-filling] { background-color: var(--pui-surface); }
+/* The fill grows from the centre on check and shrinks away on uncheck. */
+.box::before {
+  content: "";
   position: absolute;
-  width: 88%;
-  height: 88%;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pui-control-on);
   opacity: 0;
-  scale: .7;
-  transition: opacity var(--pui-duration-press), scale var(--pui-duration-standard) var(--pui-ease-spring);
+  scale: .6;
+  transition: opacity var(--_fast) var(--pui-ease-standard), scale var(--pui-duration-spring) var(--pui-ease-spring),
+    visibility 0s;
 }
-.box[data-state="checked"] svg:first-child, .box[data-state="indeterminate"] svg:last-child { opacity: 1; scale: 1; }
-.box[data-state="checked"] svg:first-child path {
-  animation: draw var(--pui-duration-spring) var(--pui-ease-enter);
+.box:where(:not([data-state="unchecked"]))::before {
+  opacity: 1;
+  scale: none;
+  transition-duration: var(--pui-duration-press), var(--pui-duration-spring), 0s;
 }
-@keyframes draw {
-  from { stroke-dasharray: 26; stroke-dashoffset: 26; }
-  to { stroke-dasharray: 26; stroke-dashoffset: 0; }
-}
+/* Once grown, the fill hides and leaves the box's own colour, so nothing is layered at rest. */
+.box:where(:not([data-state="unchecked"], [data-filling]))::before { visibility: hidden; }
+.box:active:enabled { scale: calc(1 - .06 * var(--pui-motion-distance)); }
+.box svg { position: absolute; width: 88%; height: 88%; }
 .copy { display: grid; }
 .copy label { cursor: pointer; }
 .hint { color: var(--pui-text-secondary); font-size: var(--pui-text-sm); font-weight: 400; }
@@ -59,4 +68,5 @@
 }
 @media (forced-colors: active) {
   .box[aria-checked]:not([aria-checked="false"]) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .box::before { content: none; }
 }
