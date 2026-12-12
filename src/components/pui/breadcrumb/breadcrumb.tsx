@@ -31,12 +31,12 @@ export function Breadcrumb({ items, ariaLabel = "Breadcrumb", className }: Bread
           return (
             <motion.li key={index} className={s.crumb} layout={reduced ? false : "position"}
               transition={motionTokens.spring.morph}>
-              {index > 0 && <ChevronRight aria-hidden size="1em" className={s.arrow} />}
+              {index > 0 && <ChevronRight aria-hidden size={16} strokeWidth={1.75} className={s.arrow} />}
               {href != null ? (
-                <PuiLink href={href} aria-current={current} onClick={onClick} className={s.link}>{label}</PuiLink>
+                <PuiLink href={href} aria-current={current} onClick={onClick} data-label={label} className={s.link}>{label}</PuiLink>
               ) : onClick ? (
-                <button type="button" aria-current={current} onClick={onClick} className={s.link}>{label}</button>
-              ) : <span aria-current={current}>{label}</span>}
+                <button type="button" aria-current={current} onClick={onClick} data-label={label} className={s.link}>{label}</button>
+              ) : <span aria-current={current} data-label={label} className={s.label}>{label}</span>}
             </motion.li>
           );
         })}

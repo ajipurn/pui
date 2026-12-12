@@ -1,17 +1,53 @@
 import { useState } from "react";
+import { ChevronRight, FileText, Folder } from "lucide-react";
 import { Breadcrumb } from "@/components/pui/breadcrumb/breadcrumb";
-import { Button } from "@/components/pui/button/button";
-import s from "./control-demo.module.css";
+import s from "./breadcrumb-demo.module.css";
 
-const folders = ["Workspace", "Orbit", "Design files"];
+type Page = { label: string; pages?: Page[] };
+
+const projects: Page = {
+  label: "Projects",
+  pages: [
+    {
+      label: "Orbit launch",
+      pages: [
+        { label: "Design review", pages: [{ label: "Motion pass" }, { label: "Final copy" }] },
+        { label: "Launch plan" },
+      ],
+    },
+    { label: "Billing", pages: [{ label: "Invoices", pages: [{ label: "November" }] }, { label: "Plans" }] },
+  ],
+};
+const start = [projects, projects.pages![0], projects.pages![0].pages![0]];
+
+/** A file browser: open a page from the list to go deeper, pick a crumb to come back up. */
 export function BreadcrumbDemo() {
-  const [depth, setDepth] = useState(folders.length);
+  const [trail, setTrail] = useState(start);
+  const here = trail[trail.length - 1];
+  const path = trail.map((page) => page.label).join("/");
   return (
-    <div className={`${s.stack} ${s.surface}`}>
-      <Breadcrumb ariaLabel="Project path" items={folders.slice(0, depth).map((label, index) => ({
-        label, onClick: index + 1 === depth ? undefined : () => setDepth(index + 1),
-      }))} />
-      {depth < folders.length && <Button variant="secondary" size="sm" onClick={() => setDepth(depth + 1)}>Open {folders[depth]}</Button>}
+    <div className={s.card}>
+      <div className={s.frame}>
+        <Breadcrumb ariaLabel="Project path" items={trail.map((page, index) => ({
+          label: page.label,
+          onClick: index === trail.length - 1 ? undefined : () => setTrail(trail.slice(0, index + 1)),
+        }))} />
+      </div>
+      <div className={s.pages}>
+        {here.pages?.length ? (
+          <ul key={path} className={s.rows} aria-label={"Pages in " + here.label}>
+            {here.pages.map((page) => (
+              <li key={page.label}>
+                <button type="button" className={s.row} onClick={() => setTrail([...trail, page])}>
+                  {page.pages ? <Folder size={16} strokeWidth={1.75} aria-hidden /> : <FileText size={16} strokeWidth={1.75} aria-hidden />}
+                  <span>{page.label}</span>
+                  <ChevronRight size={16} strokeWidth={1.75} aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <p key={path} className={s.empty}>No pages inside {here.label}</p>}
+      </div>
     </div>
   );
 }

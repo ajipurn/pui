@@ -48,9 +48,9 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
   assert.equal(await checklist.getAttribute("aria-valuenow"), "3");
 
   await open("breadcrumb");
-  await find("button", "Workspace").click();
-  await find("button", "Open Orbit").click();
-  assert.equal(await preview.locator('[aria-current="page"]').innerText(), "Orbit");
+  await find("button", "Projects").click();
+  await find("button", "Orbit launch").click();
+  assert.equal(await preview.locator('[aria-current="page"]').innerText(), "Orbit launch");
 
   await open("segmented-control");
   await find("button", "In review").press("End");

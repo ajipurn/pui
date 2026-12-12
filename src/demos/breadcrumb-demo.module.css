@@ -1,0 +1,44 @@
+.card {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--pui-space-3);
+  width: min(460px, 100%);
+  padding: var(--pui-space-4) var(--pui-space-4) var(--pui-space-3);
+  border: 1px solid var(--pui-border);
+  border-radius: calc(5 * var(--pui-unit) * var(--pui-rounding));
+  background: var(--pui-surface);
+  color: var(--pui-foreground);
+  font: 400 var(--pui-text-sm)/var(--pui-leading-body) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
+}
+/* The path bleeds 4px past the card's padding so its focus rings have room, and starts 6px in. */
+.frame { margin: calc(-1 * var(--pui-unit)); padding: var(--pui-unit) var(--pui-unit) var(--pui-unit) calc(2.5 * var(--pui-unit)); }
+/* Holds two rows, so an empty page keeps the card's height. */
+.pages { min-height: calc(18 * var(--pui-unit) + 1px); padding-top: var(--pui-space-2); border-top: 1px solid var(--pui-border-subtle); }
+.rows, .empty { animation: show var(--pui-duration-standard) var(--pui-ease-enter); }
+@keyframes show { from { opacity: 0; } }
+.rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--pui-space-3);
+  width: 100%;
+  height: var(--pui-space-8);
+  margin: 0;
+  padding: 0 var(--pui-space-2);
+  border: 0;
+  border-radius: var(--pui-radius-xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard);
+}
+.row svg { flex: none; color: var(--pui-text-muted); }
+.row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row:active { background: var(--pui-surface-muted); }
+@media (hover: hover) and (pointer: fine) { .row:hover { background: var(--pui-surface-muted); } }
+.row:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: calc(-1 * var(--pui-focus-outline-width)); }
+.empty { display: flex; align-items: center; min-height: var(--pui-space-8); margin: 0; padding-inline: var(--pui-space-2); color: var(--pui-text-muted); }
