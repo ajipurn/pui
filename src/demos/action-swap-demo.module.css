@@ -1,18 +1,26 @@
-.preview { display: grid; width: min(100%, 620px); gap: 16px; }
-.surface { display: grid; gap: 8px; justify-items: center; }
+.preview { display: grid; width: min(100%, 620px); gap: var(--pui-space-4); }
+.surface { display: grid; gap: var(--pui-space-2); justify-items: center; }
 .surface > * { max-width: 100%; }
-.list { display: grid; width: min(100%, 30rem); min-width: 0; box-sizing: border-box;
+.list {
+  display: grid;
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  min-width: 0;
   padding: 0 var(--pui-space-4) var(--pui-space-4);
-  border-radius: var(--pui-radius-surface);
   border: 1px solid var(--pui-border);
-  box-shadow: var(--pui-shadow-raised);
-  background: var(--pui-surface); }
-.row { display: flex; min-height: 4.25rem; align-items: center; justify-content: space-between; gap: var(--pui-space-4); border-bottom: 1px solid var(--pui-border); }
-.text { display: grid; flex: 1; min-width: 0; gap: 2px; font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
-.text strong { overflow: hidden; color: var(--pui-foreground); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.text span { overflow: hidden; color: var(--pui-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
-.status { min-height: 18px; color: var(--pui-text-muted); font-size: 12px; text-align: center; }
+  border-radius: var(--pui-radius-panel);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-resting);
+}
 .list > :last-child { margin-top: var(--pui-space-4); }
+.row {
+  display: flex;
+  min-height: calc(17 * var(--pui-unit));
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pui-space-4);
+  border-bottom: 1px solid var(--pui-border-subtle);
+}
 .avatar {
   display: grid;
   place-items: center;
@@ -26,6 +34,10 @@
 }
 .row:nth-child(2) .avatar { color: var(--pui-tone-violet); border-radius: var(--pui-radius-md); }
 .row:nth-child(3) .avatar { color: var(--pui-tone-teal); }
+.text { display: grid; flex: 1; min-width: 0; gap: calc(.5 * var(--pui-unit)); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
+.text strong { overflow: hidden; color: var(--pui-foreground); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.text span { overflow: hidden; color: var(--pui-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.status { min-height: 1lh; color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); text-align: center; }
 @container (max-width: 22rem) {
   .avatar { display: none; }
   .row { gap: var(--pui-space-2); }

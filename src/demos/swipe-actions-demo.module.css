@@ -1,36 +1,61 @@
-/* The layout of the Swipe actions preview on uiarc.dev: an inbox header with a rolling count, the list, and a footer that reports the last
-   action with Undo. Values were read from the preview's computed styles. */
-.demo { display: grid; width: min(100%, 440px); grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; }
-.title { margin: 0; color: var(--pui-foreground); font-size: var(--pui-text-lg); font-weight: 500; letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-display); }
+/* The Swipe actions preview: an inbox header with a rolling count, the list, and a footer that reports the last action with Undo. */
+.demo { display: grid; width: min(100%, 440px); grid-template-columns: minmax(0, 1fr); gap: var(--pui-space-3); }
+.header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pui-space-3); padding: 0 var(--pui-space-1); }
+.title { margin: 0; color: var(--pui-foreground); font-size: var(--pui-text-lg); font-weight: 600; letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-display); }
 .count { display: flex; align-items: baseline; gap: .3em; margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
 /* The count rolls: the leaving digit pops out of flow and the clip hides both while they pass. */
 .rolling { position: relative; display: grid; min-width: 1ch; overflow: hidden; color: var(--pui-text-secondary); font-variant-numeric: tabular-nums; text-align: right; }
 .rollingDigit { display: block; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Holds its height as rows leave, so the footer stays put; the empty state covers it once the list is gone. */
 .stage { position: relative; min-height: 330px; }
 
-.message { display: flex; align-items: center; gap: 12px; }
-.avatar { display: block; width: 40px; height: 40px; flex: none; border-radius: var(--pui-radius-pill); color: transparent; object-fit: cover; }
+.message { display: flex; align-items: center; gap: var(--pui-space-3); }
+.avatar { display: block; width: var(--pui-space-10); height: var(--pui-space-10); flex: none; border-radius: var(--pui-radius-pill); color: transparent; object-fit: cover; }
 .copy { display: grid; min-width: 0; flex: 1 1 auto; gap: 1px; }
-.topline { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.topline { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pui-space-2); }
 .sender { overflow: hidden; color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); text-overflow: ellipsis; white-space: nowrap; }
 .time { flex: none; color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-variant-numeric: tabular-nums; line-height: var(--pui-leading-body); }
 .subject, .preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--pui-leading-body); }
 .subject { color: var(--pui-foreground); font-size: var(--pui-text-sm); }
 .preview { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
 
-.footer { position: relative; display: flex; min-height: 32px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.footer { position: relative; display: flex; min-height: var(--pui-control-height-sm); align-items: center; justify-content: space-between; gap: var(--pui-space-3); padding: 0 var(--pui-space-1); }
 .rise { position: relative; display: block; min-width: 0; flex: 1 1 auto; overflow-x: clip; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
 .riseLine { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.button { display: flex; min-height: 32px; flex: none; align-items: center; gap: var(--pui-space-2); padding: 0 var(--pui-space-3); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard); }
+/* Undo and Restore wear the library's small secondary button. Press uses the scale property so it composes with the rise Motion writes. */
+.button {
+  display: flex;
+  min-height: var(--pui-control-height-sm);
+  flex: none;
+  align-items: center;
+  gap: var(--pui-space-2);
+  padding: 0 calc(2.5 * var(--pui-unit));
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-sm);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-control);
+  color: var(--pui-foreground);
+  font: inherit;
+  font-size: var(--pui-text-sm);
+  font-weight: 580;
+  line-height: var(--pui-leading-body);
+  letter-spacing: var(--pui-tracking-body);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, scale;
+  transition-duration: var(--pui-duration-fast);
+  transition-timing-function: var(--pui-ease-standard);
+}
 .button svg { flex: none; }
-@media (hover: hover) and (pointer: fine) { .button:hover { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); } }
-/* uiarc's pages give every keyboard-focused control this outline. */
-.button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+@media (hover: hover) and (pointer: fine) { .button:hover { background: var(--pui-surface-muted); } }
+.button:active { scale: .975; transition-duration: var(--pui-duration-press); }
+.button:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
+}
 
-.empty { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 20px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); background: var(--pui-surface); text-align: center; }
-.emptyTitle { margin: 0; color: var(--pui-foreground); font-size: var(--pui-text-base); font-weight: 500; line-height: var(--pui-leading-body); }
-.emptyText { margin: 0 0 8px; color: var(--pui-text-muted); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
-@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+.empty { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: var(--pui-space-2); padding: var(--pui-space-5); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); text-align: center; }
+.emptyTitle { margin: 0; color: var(--pui-foreground); font-size: var(--pui-text-base); font-weight: 600; line-height: var(--pui-leading-body); }
+.emptyText { margin: 0 0 var(--pui-space-2); color: var(--pui-text-muted); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }

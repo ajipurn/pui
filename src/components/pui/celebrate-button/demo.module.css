@@ -1,9 +1,9 @@
-/* The docs preview: a 500px stage at the preview width with the button centred and room for the confetti. */
+/* The docs preview: a tall stage at the preview width with the button centred and room for the confetti. */
 .demo {
   display: grid;
   place-items: center;
-  width: min(521.625px, 100%);
+  width: min(520px, 100%);
   min-height: 500px; /* size-ok: preview stage with room for the confetti */
-  padding: 32px 16px;
+  padding: var(--pui-space-8) var(--pui-space-4);
   overflow: hidden;
 }

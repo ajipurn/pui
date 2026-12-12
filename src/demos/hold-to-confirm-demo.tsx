@@ -10,11 +10,11 @@ import { HoldToConfirm } from "@/components/pui/hold-to-confirm/hold-to-confirm"
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import styles from "./hold-to-confirm-demo.module.css";
 
-// uiarc's page typography, which its preview inherits: 15px body text, tracking and leading.
+// The body type the preview inherits.
 const type: CSSProperties = {
   fontSize: "var(--pui-text-base)",
-  letterSpacing: "-0.15px",
-  lineHeight: 1.4,
+  letterSpacing: "var(--pui-tracking-body)",
+  lineHeight: "var(--pui-leading-body)",
 };
 
 // The line under the button swaps the way the button's own label does: it rises in from 0.3em with a soft blur and leaves upward.

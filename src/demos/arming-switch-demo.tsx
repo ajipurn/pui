@@ -12,7 +12,7 @@ const HINTS = {
 /** The docs preview at its own width. */
 export function ArmingSwitchDemo() {
   return (
-    <div style={{ display: "grid", width: "min(521.625px, 100%)" }}>
+    <div style={{ display: "grid", width: "min(520px, 100%)" }}>
       <ArmingSwitch hints={HINTS} onConfirm={simulateDeploy} />
     </div>
   );

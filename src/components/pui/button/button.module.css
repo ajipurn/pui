@@ -31,13 +31,14 @@
 }
 .danger {
   --_pui-fill: var(--pui-danger);
-  --_pui-ink: light-dark(white, #29111b);
+  --_pui-ink: var(--pui-accent-foreground);
   --_pui-hover: color-mix(in oklab, var(--_pui-fill) 86%, var(--pui-foreground));
 }
 .primary, .danger {
   --_pui-edge: color-mix(in oklab, var(--_pui-fill) 88%, black);
   background-image: var(--pui-glaze);
-  box-shadow: var(--pui-bevel), 0 2px 3px -1px color-mix(in oklab, var(--_pui-fill) 28%, transparent), 0 1px 2px #10172c1a;
+  box-shadow: var(--pui-bevel), 0 2px 3px -1px color-mix(in oklab, var(--_pui-fill) 28%, transparent),
+    0 1px 2px color-mix(in oklab, var(--pui-shadow-ink) 10%, transparent);
 }
 .secondary {
   --_pui-fill: var(--pui-surface);
@@ -50,7 +51,7 @@
 .ghost, .ghost-danger {
   --_pui-fill: transparent;
   --_pui-ink: var(--pui-foreground);
-  --_pui-hover: color-mix(in oklab, var(--_pui-ink) 8%, transparent);
+  --_pui-hover: color-mix(in oklab, var(--_pui-ink) 5%, transparent);
 }
 .ghost-danger { --_pui-ink: var(--pui-danger); }
 .icon { width: var(--_pui-height); padding: 0; }
@@ -66,6 +67,11 @@
   /* The scale property composes with transforms set by layout animation. */
   scale: calc(1 - .025 * var(--pui-motion-distance));
   background-color: var(--pui-button-hover, var(--_pui-hover));
+}
+/* A square icon button shrinks the same visible distance as a text button (about 2px), not 2.5% of 32px: a sub-pixel
+   shrink reads as the glyph sliding diagonally rather than as a press. */
+.icon:where(:active:not(:disabled, [aria-disabled="true"], [aria-haspopup], :focus-visible)) {
+  scale: calc(1 - .08 * var(--pui-motion-distance));
 }
 .loader {
   position: absolute;

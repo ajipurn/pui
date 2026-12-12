@@ -1,5 +1,4 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: tokens carry the --pui- prefix; the button takes its surroundings' tracking and draws its own keyboard focus outline (end of file). */
 /* The button hugs its label; the fill is a second, inverted copy of the face revealed by clip-path, so the text flips colour exactly at the edge. */
 /* The default tone follows the selected accent; danger stays available for a truly irreversible action. */
 .button {
@@ -14,25 +13,34 @@
   justify-content: center;
   padding: 0 var(--pui-space-5);
   border: 1px solid var(--hold-border);
-  border-radius: var(--pui-radius-control);
-  background: color-mix(in oklab, var(--hold-fill) 5%, var(--pui-surface));
+  border-radius: var(--pui-radius-md);
+  background: color-mix(in oklab, var(--hold-fill) 4%, var(--pui-surface));
   color: var(--hold-ink);
   font: inherit;
-  font-size: var(--pui-text-sm);
+  font-size: var(--pui-text-base);
   font-weight: 580;
   line-height: var(--pui-leading-body);
+  letter-spacing: var(--pui-tracking-body);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard), opacity var(--pui-duration-fast) var(--pui-ease-standard);
   box-shadow: var(--pui-shadow-control);
+  transition-property: background-color, border-color, opacity;
+  transition-duration: var(--pui-duration-fast);
+  transition-timing-function: var(--pui-ease-standard);
 }
 .button[data-tone="danger"] { --hold-ink: var(--pui-danger); --hold-fill: var(--pui-danger); --hold-on-fill: var(--pui-background); --hold-border: color-mix(in oklab, var(--pui-danger) 32%, var(--pui-border)); }
-.button[data-tone="neutral"] { --hold-ink: var(--pui-foreground); --hold-fill: var(--pui-foreground); --hold-on-fill: var(--pui-background); --hold-border: var(--pui-border-strong); }
-@media (hover: hover) and (pointer: fine) { .button:not(:disabled):not([aria-disabled="true"]):hover { background: color-mix(in oklab, var(--hold-fill) 6%, var(--pui-surface)); } }
+.button[data-tone="neutral"] { --hold-fill: var(--pui-foreground); --hold-on-fill: var(--pui-background); }
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:disabled, [aria-disabled="true"]):hover { background: color-mix(in oklab, var(--hold-fill) 8%, var(--pui-surface)); }
+}
+.button:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
+}
 .button[aria-disabled="true"] { cursor: default; }
 .button:disabled { cursor: not-allowed; opacity: .5; }
 .face { display: inline-flex; align-items: center; gap: var(--pui-space-2); white-space: nowrap; }
@@ -43,22 +51,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--pui-radius-control);
+  border-radius: inherit;
   background: var(--pui-glaze) var(--hold-fill);
   color: var(--hold-on-fill);
   pointer-events: none;
   box-shadow: var(--pui-bevel);
 }
-.iconSlot { display: grid; width: 18px; height: 18px; flex: none; place-items: center; }
+.iconSlot { display: grid; width: 16px; height: 16px; flex: none; place-items: center; }
 .iconPhase { display: grid; grid-area: 1 / 1; place-items: center; }
-.iconPhase svg { width: 18px; height: 18px; }
+.iconPhase svg { width: 16px; height: 16px; }
 /* Clips the outgoing label while the frame narrows, with room for the rise and the soft blur. */
 .labelFrame { position: relative; display: inline-flex; min-width: 0; clip-path: inset(-.6em -3px); }
 .label { display: block; white-space: nowrap; }
 .measure { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; pointer-events: none; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
-/* pui: browsers reset letter-spacing on buttons; Arc's pages restore it globally, so the button takes its surroundings' tracking itself. */
-.button { letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the button draws its own. */
-.button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

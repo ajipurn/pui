@@ -2,27 +2,66 @@
 /* The pill hugs its content: tone, icon, and letters morph together while width and padding follow on one spring.
    While an action runs without a pending label, --fold (0 to 1) eases the padding down until the pill is a circle around its spinner.
    The pill clips its own content, so letters that run ahead of the width are revealed by the growing shape rather than a hard inner edge. */
-.button { --swap-height: var(--pui-control-height-md); --swap-pad: var(--pui-space-5); position: relative; display: inline-flex; min-width: var(--swap-height); min-height: var(--swap-height); align-items: center; justify-content: center; padding: 0 calc(var(--swap-pad) + ((var(--swap-height) - 18px) / 2 - var(--swap-pad)) * var(--fold, 0)); border: 1px solid var(--pui-foreground); border-radius: var(--pui-radius-pill); background: var(--pui-foreground); color: var(--pui-background); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); overflow: clip; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-standard) var(--pui-ease-standard), border-color var(--pui-duration-standard) var(--pui-ease-standard), color var(--pui-duration-standard) var(--pui-ease-standard), opacity var(--pui-duration-fast) var(--pui-ease-standard); }
-.sm { --swap-height: var(--pui-control-height-sm); --swap-pad: var(--pui-space-4); }
-.md { --swap-height: var(--pui-control-height-md); --swap-pad: var(--pui-space-5); }
-.lg { --swap-height: var(--pui-control-height-lg); --swap-pad: var(--pui-space-6); }
-.button:disabled { cursor: default; opacity: .6; }
+.button {
+  --swap-height: var(--pui-control-height-md);
+  --swap-pad: var(--pui-space-5);
+  --swap-type: var(--pui-text-base);
+  position: relative;
+  display: inline-flex;
+  min-width: var(--swap-height);
+  min-height: var(--swap-height);
+  align-items: center;
+  justify-content: center;
+  /* Folded, the padding leaves exactly the 16px icon plus the 1px border on each side. */
+  padding: 0 calc(var(--swap-pad) + ((var(--swap-height) - 18px) / 2 - var(--swap-pad)) * var(--fold, 0));
+  border: 1px solid var(--pui-foreground);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-foreground);
+  color: var(--pui-background);
+  font: inherit;
+  font-size: var(--swap-type);
+  font-weight: 580;
+  line-height: var(--pui-leading-body);
+  letter-spacing: var(--pui-tracking-body);
+  overflow: clip;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, color, opacity;
+  transition-duration: var(--pui-duration-standard);
+  transition-timing-function: var(--pui-ease-standard);
+}
+.sm { --swap-height: var(--pui-control-height-sm); --swap-pad: var(--pui-space-4); --swap-type: var(--pui-text-sm); }
+.lg { --swap-height: var(--pui-control-height-lg); --swap-pad: var(--pui-space-6); --swap-type: var(--pui-text-lg); }
+.button:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
+}
+.button:disabled { cursor: default; opacity: .5; }
 .button[aria-busy="true"] { cursor: progress; }
-/* Filled tones carry the primary action; tinted tones confirm a result with most of the color on the icon. */
-.neutral { border-color: var(--pui-foreground); background: var(--pui-foreground); color: var(--pui-background); }
-.accent { border-color: var(--pui-accent); background: var(--pui-accent); color: var(--pui-accent-foreground); }
-.quiet { border-color: var(--pui-border); background: var(--pui-surface); color: var(--pui-foreground); }
-.success { border-color: color-mix(in oklab, var(--pui-success) 25%, var(--pui-border)); background: color-mix(in oklab, var(--pui-success) 10%, var(--pui-surface)); color: var(--pui-foreground); }
-.warning { border-color: color-mix(in oklab, var(--pui-warning) 30%, var(--pui-border)); background: color-mix(in oklab, var(--pui-warning) 12%, var(--pui-surface)); color: var(--pui-foreground); }
-.danger { border-color: color-mix(in oklab, var(--pui-danger) 25%, var(--pui-border)); background: color-mix(in oklab, var(--pui-danger) 10%, var(--pui-surface)); color: var(--pui-foreground); }
+
+/* Filled tones carry the primary action and catch light like a solid button; tinted tones confirm a result with most of the color on the icon. */
+.neutral, .accent { background-image: var(--pui-glaze); box-shadow: var(--pui-bevel), var(--pui-shadow-resting); }
+.neutral { border-color: var(--pui-foreground); background-color: var(--pui-foreground); color: var(--pui-background); }
+.accent { border-color: var(--pui-accent); background-color: var(--pui-accent); color: var(--pui-accent-foreground); }
+.quiet, .success, .warning, .danger { color: var(--pui-foreground); box-shadow: var(--pui-shadow-control); }
+.quiet { border-color: var(--pui-border); background: var(--pui-surface); }
+.success { border-color: color-mix(in oklab, var(--pui-success) 25%, var(--pui-border)); background: color-mix(in oklab, var(--pui-success) 10%, var(--pui-surface)); }
+.warning { border-color: color-mix(in oklab, var(--pui-warning) 30%, var(--pui-border)); background: color-mix(in oklab, var(--pui-warning) 12%, var(--pui-surface)); }
+.danger { border-color: color-mix(in oklab, var(--pui-danger) 25%, var(--pui-border)); background: color-mix(in oklab, var(--pui-danger) 10%, var(--pui-surface)); }
 @media (hover: hover) and (pointer: fine) {
-  .neutral:hover:not(:disabled, [aria-busy="true"]) { border-color: var(--pui-text-secondary); background: var(--pui-text-secondary); }
-  .accent:hover:not(:disabled, [aria-busy="true"]) { border-color: var(--pui-accent-strong); background: var(--pui-accent-strong); }
+  .neutral:hover:not(:disabled, [aria-busy="true"]) {
+    --_lift: color-mix(in oklab, var(--pui-foreground) 86%, var(--pui-background));
+    border-color: var(--_lift);
+    background-color: var(--_lift);
+  }
+  .accent:hover:not(:disabled, [aria-busy="true"]) { border-color: var(--pui-accent-strong); background-color: var(--pui-accent-strong); }
   .quiet:hover:not(:disabled, [aria-busy="true"]) { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); }
   .success:hover:not(:disabled) { border-color: color-mix(in oklab, var(--pui-success) 42%, var(--pui-border)); }
   .warning:hover:not(:disabled) { border-color: color-mix(in oklab, var(--pui-warning) 48%, var(--pui-border)); }
   .danger:hover:not(:disabled) { border-color: color-mix(in oklab, var(--pui-danger) 42%, var(--pui-border)); }
 }
+
 .icon { position: relative; display: grid; height: 16px; flex: none; place-items: center; }
 .iconPhase { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; }
 .iconPhase svg { flex: none; }
@@ -30,20 +69,20 @@
 .iconPhase[data-tone="warning"] { color: var(--pui-warning); }
 .iconPhase[data-tone="danger"] { color: var(--pui-danger); }
 /* A quiet ring: a faint full track with one bright arc turning around it. */
-.spinner { display: block; width: 14px; height: 14px; border: 1.5px solid color-mix(in oklab, currentColor 24%, transparent); border-top-color: currentColor; border-radius: 50%; animation: swap-spin .75s linear infinite; }
+.spinner {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid color-mix(in oklab, currentColor 24%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: swap-spin 750ms linear infinite;
+}
 @keyframes swap-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+:global([data-pui-motion="reduced"]) .spinner { animation: none; }
 .morph { display: inline-flex; min-width: 0; }
 .glyphs { position: relative; display: inline-flex; flex: none; white-space: pre; }
 .glyphs[data-gap] { padding-left: var(--pui-space-2); }
 .glyph { display: inline-block; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .button { transition: none; } .spinner { animation: none; } }
-/* pui: browsers reset letter-spacing on buttons; Arc's pages restore it globally, so the pill takes its surroundings' tracking itself. */
-.button { letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the pill draws its own. */
-.button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
-.button:is(.neutral, .accent, .success, .danger, .warning) {
-  background-image: var(--pui-glaze);
-  box-shadow: var(--pui-bevel), var(--pui-shadow-resting);
-}
-.button.quiet { box-shadow: var(--pui-shadow-control); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

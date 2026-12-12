@@ -1,76 +1,129 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: tokens carry the --pui- prefix; the rules at the end give the buttons and the menu the type Arc's pages give them, and the More button its keyboard focus outline. */
 /* The surface clips every row, so revealed actions never spill past its rounded corners. It hides once the last row has left. */
 .surface {
   overflow: hidden;
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
   background: var(--pui-surface);
-  transition: border-color var(--pui-duration-standard) var(--pui-ease-standard), background-color var(--pui-duration-standard) var(--pui-ease-standard);
-  box-shadow: var(--pui-shadow-raised);
+  box-shadow: var(--pui-shadow-resting);
+  transition-property: border-color, background-color, box-shadow;
+  transition-duration: var(--pui-duration-standard);
+  transition-timing-function: var(--pui-ease-standard);
 }
 /* When the last row is on its way out, the frame fades with it instead of leaving a hairline behind. */
-.surface:not(:has(> .list > .row:not([data-removing]))) { border-color: transparent; background-color: transparent; }
+.surface:not(:has(> .list > .row:not([data-removing]))) { border-color: transparent; background-color: transparent; box-shadow: none; }
 .surface:has(> .list:empty) { display: none; }
 /* Pulled down one pixel so the last separator tucks under the frame, instead of toggling with :last-child while rows leave. */
 .list { margin: 0 0 -1px; padding: 0; list-style: none; }
 .list:focus-visible { outline: none; }
 .row { position: relative; isolation: isolate; overflow: hidden; }
 /* The content follows the finger by transform only; vertical pans stay with the page. */
-.content { position: relative; z-index: 10; display: flex; min-height: 64px; align-items: center; gap: var(--pui-space-2); padding: var(--pui-space-3) var(--pui-space-2) var(--pui-space-3) var(--pui-space-4); background: var(--pui-surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* size-ok: a list row sized for its avatar and two lines of copy, not a control */
-.content::after { position: absolute; right: 0; bottom: 0; left: var(--swipe-actions-inset, var(--pui-space-4)); height: 1px; background: var(--pui-border); content: ""; pointer-events: none; }
+.content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  min-height: var(--pui-space-16); /* size-ok: a list row sized for its avatar and two lines of copy, not a control */
+  align-items: center;
+  gap: var(--pui-space-2);
+  padding: var(--pui-space-3) var(--pui-space-4);
+  background: var(--pui-surface);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.content::after { position: absolute; right: 0; bottom: 0; left: var(--swipe-actions-inset, var(--pui-space-4)); height: 1px; background: var(--pui-border-subtle); content: ""; pointer-events: none; }
 .content img { -webkit-user-drag: none; }
 .body { min-width: 0; flex: 1 1 auto; }
+/* The button anchors a menu, so a press answers with colour, never scale. */
 .more {
   display: grid;
   width: var(--pui-control-height-sm);
   height: var(--pui-control-height-sm);
   flex: none;
   place-items: center;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: var(--pui-surface-muted);
   color: var(--pui-text-secondary);
+  font: inherit;
+  letter-spacing: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard);
+  transition-property: color, background-color;
+  transition-duration: var(--pui-duration-fast);
+  transition-timing-function: var(--pui-ease-standard);
 }
-/* The button anchors a menu, so a press answers with colour, never scale. */
-.more:active, .more[data-state="open"] { background: var(--pui-surface-muted); color: var(--pui-foreground); }
-.more:focus-visible { outline: none; }
+.more:active, .more[data-state="open"] { background: color-mix(in oklab, var(--pui-foreground) 5%, var(--pui-surface-muted)); color: var(--pui-foreground); }
+.more:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
+}
 @media (hover: hover) and (pointer: fine) {
   .content { cursor: grab; }
-  .more:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); }
+  .more:hover { background: color-mix(in oklab, var(--pui-foreground) 5%, var(--pui-surface-muted)); color: var(--pui-foreground); }
 }
 .row[data-dragging] .content { cursor: grabbing; }
 .row[data-dragging] .more { background: transparent; color: var(--pui-text-muted); }
 
 /* Each action spans the full row from the edge it hides behind and slides in by transform. Outer actions stack above inner ones. */
-.layer { position: absolute; top: 0; bottom: 0; width: 100%; padding: 0; border: 0; background: color-mix(in oklab, var(--pui-foreground) 20%, var(--pui-surface)); color: var(--pui-foreground); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: color-mix(in oklab, var(--pui-foreground) 20%, var(--pui-surface));
+  color: var(--pui-foreground);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 .layer[data-side="trailing"] { left: 100%; }
 .layer[data-side="leading"] { right: 100%; }
 .layer[data-tone="accent"] { background: var(--pui-accent); color: var(--pui-accent-foreground); }
-.layer[data-tone="danger"] { background: var(--pui-danger); color: var(--pui-background); }
+.layer[data-tone="danger"] { background: var(--pui-danger); color: var(--pui-accent-foreground); }
 .layer:focus { outline: none; }
 .anchor { position: absolute; top: 0; bottom: 0; width: 0; }
 .layer[data-side="trailing"] .anchor { left: 0; }
 .layer[data-side="leading"] .anchor { right: 0; }
-.glyph { position: absolute; top: 0; bottom: 0; left: calc(var(--swipe-action-width) / -2); display: flex; width: var(--swipe-action-width); flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.glyph { position: absolute; top: 0; bottom: 0; left: calc(var(--swipe-action-width) / -2); display: flex; width: var(--swipe-action-width); flex-direction: column; align-items: center; justify-content: center; gap: var(--pui-space-1); }
 .icon { display: grid; place-items: center; }
 .icon svg { width: 20px; height: 20px; } /* size-ok: action icon */
 .label { font-size: var(--pui-text-xs); font-weight: 500; letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); white-space: nowrap; }
 
-/* The menu grows from its trigger, matching the library dropdown, and follows the same menu scale. */
-.menu { --menu-x: 0px; --menu-y: -5px; position: relative; z-index: 60; min-width: 11rem; padding: 4px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+/* The menu grows from its trigger, matching the library dropdown, and follows the same menu scale. It renders in a portal on <body>, so it sets its own type. */
+.menu {
+  --menu-x: 0px;
+  --menu-y: -5px;
+  position: relative;
+  z-index: 60;
+  min-width: 11rem;
+  padding: var(--pui-space-1);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-menu);
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
+  font-family: var(--pui-font-body);
+  font-size: var(--pui-text-base);
+  letter-spacing: var(--pui-tracking-body);
+  line-height: var(--pui-leading-body);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
 .menu[data-side="top"] { --menu-y: 5px; }
 .menu[data-state="open"] { animation: menu-fade-in var(--pui-duration-fast) var(--pui-ease-enter) both, menu-rise-in var(--pui-duration-spring) var(--pui-ease-spring) both; }
 .menu[data-state="closed"] { animation: menu-out var(--pui-duration-instant) var(--pui-ease-standard) both; }
-.menu[data-state="open"] .item { animation: menu-item-in var(--pui-duration-standard) var(--pui-ease-enter) both; animation-delay: calc(min(var(--i, 0), 4) * 35ms); }
-.item { position: relative; display: flex; min-height: var(--pui-control-height-sm); align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--pui-radius-sm); color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: pointer; outline: none; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard); }
+/* Items cascade a third of an instant apart, so four of them have all started inside the menu's own rise. */
+.menu[data-state="open"] .item { animation: menu-item-in var(--pui-duration-standard) var(--pui-ease-enter) both; animation-delay: calc(min(var(--i, 0), 4) * var(--pui-duration-instant) / 3); }
+/* A 12px menu at a 4px inset holds 8px items. */
+.item { position: relative; display: flex; min-height: var(--pui-control-height-sm); align-items: center; gap: calc(2.5 * var(--pui-unit)); padding: 0 calc(2.5 * var(--pui-unit)); border-radius: var(--pui-radius-md); color: var(--pui-foreground); font-size: var(--pui-text-sm); cursor: pointer; outline: none; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard); }
 .item[data-highlighted] { background: var(--pui-surface-muted); }
 .item[data-tone="danger"] { color: var(--pui-danger); }
 .item[data-tone="danger"][data-highlighted] { background: color-mix(in oklab, var(--pui-danger) 8%, var(--pui-surface-raised)); }
-.itemIcon { display: inline-flex; width: 17px; color: var(--pui-text-secondary); }
+.itemIcon { display: inline-flex; width: 16px; color: var(--pui-text-secondary); }
 .itemIcon svg { width: 16px; height: 16px; }
 .item[data-tone="danger"] .itemIcon { color: var(--pui-danger); }
 @keyframes menu-fade-in { from { opacity: 0; } }
@@ -78,19 +131,10 @@
 @keyframes menu-out { to { opacity: 0; transform: translate(calc(var(--menu-x) * .5), calc(var(--menu-y) * .5)) scale(.985); } }
 @keyframes menu-item-in { from { opacity: 0; transform: translate(calc(var(--menu-x) * .4), calc(var(--menu-y) * .4)); } }
 @keyframes menu-fade-out { to { opacity: 0; } }
+/* Reduced motion fades without travel. The durations are already zero, so the menu still opens and closes at once and hands focus on
+   before a removed row's fade ends. */
 @media (prefers-reduced-motion: reduce) {
-  .surface, .more, .item { transition: none; }
   .menu[data-state="open"] { animation: menu-fade-in var(--pui-duration-instant) linear both; }
   .menu[data-state="closed"] { animation: menu-fade-out var(--pui-duration-instant) linear both; }
   .menu[data-state="open"] .item { animation: none; }
 }
-/* pui: browsers give buttons their own font and padding and reset letter-spacing; Arc's pages reset all three globally, so the buttons do it themselves. */
-.more { padding: 0; font: inherit; letter-spacing: inherit; }
-.layer { letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline over the rule above that pui's foundation leaves out, so the More button draws its own. */
-.more:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
-/* pui: the menu renders in a portal on <body>, where Arc's pages set the body type; pui's page does not, so the menu sets Arc's body type itself. */
-.menu { font-family: var(--pui-font-body); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
-/* pui: with reduced motion Arc's pages cut CSS animations to almost nothing, so the menu opens and closes at once; pui's page does not. Without
-   this the menu outlives a removed row's 150ms fade, and closing it can no longer hand focus to the next row. */
-@media (prefers-reduced-motion: reduce) { .menu[data-state="open"], .menu[data-state="closed"] { animation-duration: .01ms; } }

@@ -1,13 +1,38 @@
-/* The layout of the Hold to confirm preview on uiarc.dev: the button, and below it a line that coaches the hold and then offers Restore.
-   Values were read from the preview's computed styles. */
-.stage { display: grid; min-height: 240px; justify-items: center; align-content: center; gap: 12px; padding: 20px 16px; }
+/* The Hold to confirm preview: the button, and below it a line that coaches the hold and then offers Restore. */
+.stage { display: grid; min-height: 240px; justify-items: center; align-content: center; gap: var(--pui-space-3); padding: var(--pui-space-5) var(--pui-space-4); }
 .hold { display: flex; max-width: 100%; }
 /* The live region keeps its height while the hint and Restore swap; the leaving one pops out of flow against it. */
-.below { position: relative; display: grid; min-height: 32px; place-items: center; }
+.below { position: relative; display: grid; min-height: var(--pui-control-height-sm); place-items: center; }
 .hint { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); text-align: center; white-space: nowrap; }
-.restore { display: flex; min-height: 32px; align-items: center; justify-content: center; gap: var(--pui-space-2); padding: 0 var(--pui-space-3); border: 0; border-radius: var(--pui-radius-control); background: transparent; color: var(--pui-text-secondary); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
+/* A ghost button: the same hover, press and focus as the library's. Press uses the scale property so it composes with the rise Motion writes. */
+.restore {
+  display: flex;
+  min-height: var(--pui-control-height-sm);
+  align-items: center;
+  justify-content: center;
+  gap: var(--pui-space-2);
+  padding: 0 var(--pui-space-3);
+  border: 0;
+  border-radius: var(--pui-radius-sm);
+  background: transparent;
+  color: var(--pui-text-secondary);
+  font: inherit;
+  font-size: var(--pui-text-sm);
+  font-weight: 580;
+  line-height: var(--pui-leading-body);
+  letter-spacing: var(--pui-tracking-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, color, scale;
+  transition-duration: var(--pui-duration-fast);
+  transition-timing-function: var(--pui-ease-standard);
+}
 .restore svg { flex: none; }
-@media (hover: hover) and (pointer: fine) { .restore:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } }
-/* uiarc's pages give every keyboard-focused control this outline. */
-.restore:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
-@media (prefers-reduced-motion: reduce) { .restore { transition: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .restore:hover { background: color-mix(in oklab, var(--pui-foreground) 5%, transparent); color: var(--pui-foreground); }
+}
+.restore:active { scale: .975; transition-duration: var(--pui-duration-press); }
+.restore:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
+}
