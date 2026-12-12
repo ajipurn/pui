@@ -55,12 +55,12 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
   assert.equal(await find("button", "Approved").getAttribute("aria-pressed"), "true");
 
   await open("accordion");
-  const first = find("button", "Who can see this project?");
+  const first = find("button", "What is included?");
   assert.equal(await first.getAttribute("aria-expanded"), "true");
   await first.press("ArrowDown");
   await page.keyboard.press("Enter");
   assert.equal(await first.getAttribute("aria-expanded"), "false");
-  assert.equal(await find("button", "Can I change access later?").getAttribute("aria-expanded"), "true");
+  assert.equal(await find("button", "Can I use this in a product?").getAttribute("aria-expanded"), "true");
 
   await open("tabs");
   const draft = find("textbox", "Draft notes");

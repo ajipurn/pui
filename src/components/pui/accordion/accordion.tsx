@@ -29,7 +29,7 @@ function Section({ title, children, value, disabled }: {
       <Expand.Header className={s.heading}>
         <Expand.Trigger className={s.toggle} data-slot="trigger">
           <span className={s.title}>{title}</span>
-          <ChevronDown className={s.chevron} aria-hidden size="1.15em" />
+          <ChevronDown className={s.chevron} aria-hidden size={17} strokeWidth={2} />
         </Expand.Trigger>
       </Expand.Header>
       <Expand.Content forceMount className={s.panel} data-slot="panel">
