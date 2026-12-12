@@ -100,14 +100,14 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
               <div className="doc-tools">
                 <span className="measure" ref={measureRef} title="Rendered size of the demo" />
                 <button type="button" className="icon-btn" aria-label="Replay" title="Replay" onClick={() => setRun((n) => n + 1)}>
-                  <RotateCcw size={15} />
+                  <RotateCcw size={16} />
                 </button>
                 <div className="seg" role="group" aria-label="Preview width" style={{ "--i": viewport === "full" ? 0 : 1 } as CSSProperties}>
                   <button type="button" aria-label="Full width" title="Full width" aria-pressed={viewport === "full"} onClick={() => setViewport("full")}>
-                    <Monitor size={15} />
+                    <Monitor size={16} />
                   </button>
                   <button type="button" aria-label="Phone width" title="Phone width" aria-pressed={viewport === "mobile"} onClick={() => setViewport("mobile")}>
-                    <Smartphone size={15} />
+                    <Smartphone size={16} />
                   </button>
                 </div>
               </div>

@@ -36,7 +36,7 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
       title={status || label || "Copy code"}
       onClick={() => copyText(text).then(() => setStatus("Copied"), () => setStatus("Copy failed"))}
     >
-      <Icon size={15} aria-hidden />
+      <Icon size={16} aria-hidden />
       {label && (status || label)}
     </button>
   );
@@ -57,7 +57,7 @@ export const CodeBlock = memo(function CodeBlock({ title, code, tall }: { title:
   return (
     <figure className="code" data-tall={tall || undefined}>
       <figcaption>
-        <span><FileCode2 size={15} aria-hidden /> {title}</span>
+        <span><FileCode2 size={16} aria-hidden /> {title}</span>
         <CopyButton key={code} text={code} />
       </figcaption>
       <OverlayScrollbarsComponent element="pre" options={SCROLLBARS} defer>

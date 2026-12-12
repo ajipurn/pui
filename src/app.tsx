@@ -102,7 +102,7 @@ export function App() {
     <div className="shell">
       <header className="topbar">
         <button type="button" className="icon-btn menu-btn" aria-label="Navigation" aria-expanded={navOpen} onClick={() => setNavOpen((open) => !open)}>
-          {navOpen ? <X size={18} /> : <Menu size={18} />}
+          {navOpen ? <X size={16} /> : <Menu size={16} />}
         </button>
         <a className="brand" href={`#${ENTRIES[0].key}`}>
           <img className="duck" width="30" height="25" src={duck} alt="" />
@@ -127,7 +127,7 @@ export function App() {
           <div className="seg" role="group" aria-label="Theme" style={{ "--i": THEMES.findIndex((t) => t.value === theme) } as CSSProperties}>
             {THEMES.map(({ value, label, Icon }) => (
               <button key={value} type="button" aria-label={label} title={label} aria-pressed={theme === value} onClick={() => setTheme(value)}>
-                <Icon size={15} />
+                <Icon size={16} />
               </button>
             ))}
           </div>

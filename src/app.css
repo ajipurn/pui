@@ -15,8 +15,9 @@
   --g-mark: color-mix(in oklab, var(--pui-foreground) 30%, transparent);
   --g-code: light-dark(oklch(98.6% .002 var(--pui-gray-hue)), oklch(18.4% .004 var(--pui-gray-hue)));
   --g-header: 56px;
-  --g-sidebar: clamp(248px, 18vw, 276px);
-  --g-gutter: clamp(24px, 3.4vw, 56px);
+  /* Rounded so every column, and every icon inside it, starts on a whole pixel. */
+  --g-sidebar: round(clamp(248px, 18vw, 276px), 1px);
+  --g-gutter: round(clamp(24px, 3.4vw, 56px), 1px);
   --g-mono: var(--pui-font-mono);
   --g-display: var(--pui-font-display);
   --g-ease: var(--pui-ease-enter);
@@ -135,7 +136,8 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     align-items: center;
     height: var(--g-header);
     padding-right: var(--g-gutter);
-    border-bottom: 1px solid var(--g-line);
+    /* Bars draw their rule inside, so their content height stays even and centred icons land on whole pixels. */
+    box-shadow: inset 0 -1px var(--g-line);
     background: var(--g-bg);
   }
   .brand, .topnav, .topnav a, .topbar-end, .seg, .sidebar-search,
@@ -233,7 +235,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     transition: color var(--g-fast), scale var(--g-tap);
   }
   .seg > button:hover, .seg > button:is([aria-pressed="true"], [aria-selected="true"]) { color: var(--g-fg); }
-  .seg > button:active { scale: .96; }
+  .seg > button:active { scale: .97; }
 
   .icon-btn {
     display: inline-grid;
@@ -251,8 +253,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
   }
   .icon-btn.github { color: var(--g-fg-2); }
   .icon-btn:hover, .nav-link:hover, .nav-group-head:hover { background: var(--g-hover); color: var(--g-fg); }
-  .icon-btn:active { scale: .92; }
-  .btn:active { scale: .96; }
+  .icon-btn:active, .btn:active { scale: .97; }
   .menu-btn, .scrim { display: none; }
 
   .shell-body { display: grid; grid-template-columns: var(--g-sidebar) minmax(0, 1fr); }
@@ -365,20 +366,21 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     grid-template-columns: minmax(0, 1fr) 168px;
     column-gap: var(--g-gutter);
     width: min(100%, 1320px);
-    margin-inline: auto;
+    /* Centred with a whole-pixel left margin; auto margins would split an odd remainder into half pixels. */
+    margin-left: max(0px, round(down, calc((100% - 1320px) / 2), 1px));
     padding: 32px var(--g-gutter) 0;
   }
   .doc-main { min-width: 0; }
-  .crumbs { gap: 6px; color: var(--g-fg-3); font-size: 13px; }
+  .crumbs { gap: 6px; color: var(--g-fg-3); font-size: 13px; line-height: 20px; }
   .crumbs a { color: inherit; text-decoration: none; transition: color var(--g-fast); }
   .crumbs a:hover, .crumbs [aria-current] { color: var(--g-fg); }
   .crumbs svg { color: var(--g-line-2); }
   .doc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 20px; }
   .doc-head > div { min-width: 0; }
-  .doc-title-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }
+  .doc-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
   .doc-title {
     margin: 0;
-    font: 600 clamp(30px, 2.5vw, 36px)/1.12 var(--g-display);
+    font: 600 round(clamp(30px, 2.5vw, 36px), 1px)/round(calc(clamp(30px, 2.5vw, 36px) * 1.12), 1px) var(--g-display);
     letter-spacing: -.034em;
   }
   .doc-lead {
@@ -444,11 +446,16 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     gap: 12px;
     height: 48px;
     padding: 0 10px;
-    border-bottom: 1px solid var(--g-line);
+    box-shadow: inset 0 -1px var(--g-line);
     border-radius: 16px 16px 0 0;
     background: var(--g-bg);
   }
   .specimen-bar [role="tablist"] { --w: 86px; }
+  /* Text widths are fractional, so centring would put the icons between pixels: start each label at a measured whole
+     pixel that centres it instead. */
+  .specimen-bar [role="tab"] { justify-content: flex-start; padding-left: 10px; }
+  .specimen-bar [role="tab"]:last-child { padding-left: 18px; }
+  .doc-head .btn { width: 120px; }
   .doc-tools { gap: 10px; }
   /* A fixed, contained box: a demo that animates its size rewrites this text every frame without relaying the bar. */
   .measure {
@@ -537,7 +544,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     justify-content: space-between;
     height: 40px;
     padding: 0 5px 0 14px;
-    border-bottom: 1px solid var(--g-line);
+    box-shadow: inset 0 -1px var(--g-line);
     background: var(--g-bg);
     color: var(--g-fg-2);
     font: 500 12px var(--g-mono);
@@ -701,6 +708,8 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     .specimen, #examples .stage { margin-inline: -20px; border-radius: 0; }
     .specimen-bar { border-radius: 0; }
     .specimen-bar [role="tablist"] { --w: 76px; }
+    .specimen-bar [role="tab"] { padding-left: 5px; }
+    .specimen-bar [role="tab"]:last-child { padding-left: 13px; }
     .measure { display: none; }
     .stage, .doc[data-kind] .stage { min-height: 360px; padding: 28px 8px; }
     #doc-panel > :is(.stage, .code) { border-radius: 0; }

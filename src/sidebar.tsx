@@ -100,7 +100,7 @@ export const Sidebar = memo(function Sidebar({ current, open, searchRef, onNavig
     <aside className="sidebar" data-open={open}>
       <div className="sidebar-tools">
         <div className="sidebar-search">
-          <Search size={15} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" />
           <input
             ref={searchRef}
             {...inputHints("search")}
@@ -138,7 +138,7 @@ export const Sidebar = memo(function Sidebar({ current, open, searchRef, onNavig
                 {group.kind === "component" && !q && (
                   <button type="button" className="icon-btn" aria-label={foldLabel} title={foldLabel}
                     onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(CATEGORY_IDS))}>
-                    {allCollapsed ? <ChevronsUpDown size={15} /> : <ChevronsDownUp size={15} />}
+                    {allCollapsed ? <ChevronsUpDown size={16} /> : <ChevronsDownUp size={16} />}
                   </button>
                 )}
               </h2>
