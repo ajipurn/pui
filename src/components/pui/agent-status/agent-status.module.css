@@ -456,6 +456,15 @@
   animation: fade-out 120ms var(--as-ease) both;
 }
 
+/* pui's Button in the pill and panel keeps the softer proportions this block was drawn with. */
+.surface .action, .surface .iconAction { --pui-button-radius: 10px; }
+.surface .action {
+  padding-inline: 12px;
+  gap: 8px;
+  font-weight: 500;
+}
+.surface .open { --pui-button-color: var(--as-secondary); }
+
 .surface .accentButton {
   border-color: var(--as-accent);
   background: var(--as-accent);

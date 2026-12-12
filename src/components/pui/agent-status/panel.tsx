@@ -112,7 +112,7 @@ export function Panel({ id, open, name, steps, activity, live, working, at, maxS
           (a, i) =>
             a && (
               <span key={i ? "secondary" : "primary"} className={styles.slot}>
-                <Button variant={a.variant} size="sm" className={a.variant === "primary" ? styles.accentButton : undefined} onClick={() => a.run()}>
+                <Button variant={a.variant} size="sm" className={a.variant === "primary" ? `${styles.action} ${styles.accentButton}` : styles.action} onClick={() => a.run()}>
                   {a.icon}
                   {a.label}
                 </Button>
@@ -121,11 +121,11 @@ export function Panel({ id, open, name, steps, activity, live, working, at, maxS
         )}
         {onOpenRun &&
           (compact ? (
-            <IconButton variant="ghost" size="sm" className={styles.open} aria-label={opened ? "Opened" : "Open run"} onClick={openRun}>
+            <IconButton variant="ghost" size="sm" className={`${styles.iconAction} ${styles.open}`} aria-label={opened ? "Opened" : "Open run"} onClick={openRun}>
               {opened ? <CheckIcon /> : <ArrowUpRightIcon />}
             </IconButton>
           ) : (
-            <Button variant="ghost" size="sm" className={styles.open} onClick={openRun}>
+            <Button variant="ghost" size="sm" className={`${styles.action} ${styles.open}`} onClick={openRun}>
               {opened ? (
                 <>
                   <CheckIcon />

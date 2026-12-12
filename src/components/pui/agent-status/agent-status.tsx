@@ -284,12 +284,12 @@ function StatusPill({
       const shared = {
         variant: a.accent ? ("primary" as const) : ("secondary" as const),
         size: "sm" as const,
-        className: a.accent ? styles.accentButton : undefined,
+        className: a.accent ? `${styles.action} ${styles.accentButton}` : styles.action,
         tabIndex: ghostCopy ? -1 : undefined,
         onClick: ghostCopy ? undefined : () => a.run(),
       };
       return compact ? (
-        <IconButton key={a.key} {...shared} aria-label={a.label}>
+        <IconButton key={a.key} {...shared} className={shared.className.replace(styles.action, styles.iconAction)} aria-label={a.label}>
           {a.icon}
         </IconButton>
       ) : (
