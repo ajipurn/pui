@@ -64,14 +64,9 @@
 .action:where(:active:not(:disabled, [aria-disabled="true"], [aria-haspopup], :focus-visible)) {
   transition-duration: var(--pui-duration-press);
   box-shadow: none;
-  /* The scale property composes with transforms set by layout animation. */
-  scale: calc(1 - .025 * var(--pui-motion-distance));
+  /* The same press as ActionSwap: .97 over the instant duration. The scale property composes with layout animation. */
+  scale: calc(1 - .03 * var(--pui-motion-distance));
   background-color: var(--pui-button-hover, var(--_pui-hover));
-}
-/* A square icon button shrinks the same visible distance as a text button (about 2px), not 2.5% of 32px: a sub-pixel
-   shrink reads as the glyph sliding diagonally rather than as a press. */
-.icon:where(:active:not(:disabled, [aria-disabled="true"], [aria-haspopup], :focus-visible)) {
-  scale: calc(1 - .08 * var(--pui-motion-distance));
 }
 .loader {
   position: absolute;
