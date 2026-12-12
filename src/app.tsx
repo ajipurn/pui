@@ -20,6 +20,8 @@ import {
   Sun,
   type LucideIcon,
 } from "lucide-react";
+import { PuiTheme, type PuiThemeOptions } from "./components/pui/theme/theme";
+import { studioDefaults } from "./studio-settings";
 import type { PartialOptions } from "overlayscrollbars";
 import { OverlayScrollbarsComponent, useOverlayScrollbars } from "overlayscrollbars-react";
 
@@ -41,7 +43,10 @@ function demo<M, K extends keyof M>(load: () => Promise<M>, name: K) {
   return lazy(async () => ({ default: (await load())[name] as unknown as ComponentType }));
 }
 
+const ThemeStudio = lazy(async () => ({ default: (await import("./theme-studio")).ThemeStudio }));
+
 const DEMOS = {
+  "theme": { kind: "foundation", label: "Theme studio", Demo: ThemeStudio },
   "button": { kind: "component", label: "Button", Demo: demo(() => import("./demos/button-demo"), "ButtonDemo") },
   "segmented-control": { kind: "component", label: "Segmented control", Demo: demo(() => import("./demos/segmented-control-demo"), "SegmentedControlDemo") },
   "lens-range": { kind: "component", label: "Lens range", Demo: demo(() => import("./demos/lens-range-demo"), "LensRangeDemo") },
@@ -143,6 +148,7 @@ const DEMOS = {
 type DemoKey = keyof typeof DEMOS;
 
 const GROUPS = [
+  { label: "Foundations", kind: "foundation" },
   { label: "Components", kind: "component" },
   { label: "Blocks", kind: "block" },
   { label: "Screens", kind: "screen" },
@@ -212,7 +218,10 @@ function byCategory(entries: Entry[]) {
 
 // Lazy loaders, so a page fetches only its own demo source and component module.
 const DEMO_SOURCES = import.meta.glob<string>("./demos/*-demo.tsx", { query: "?raw", import: "default" });
-const COMPONENT_MODULES = import.meta.glob<Record<string, unknown>>("./components/pui/{*,blocks/*,screens/*}/*.tsx");
+const COMPONENT_MODULES = import.meta.glob<Record<string, unknown>>([
+  "./components/pui/{*,blocks/*,screens/*}/*.tsx",
+  "!./components/pui/{theme,lib}/*.tsx",
+]);
 
 /** The component folder's entry file, `<folder>/<folder>.tsx`, whose folder name is the package path `pui/<folder>`. */
 function componentFile(key: DemoKey) {
@@ -258,7 +267,7 @@ function useTheme() {
 
 function readDemo(): DemoKey {
   const key = location.hash.slice(1);
-  return key in DEMOS ? (key as DemoKey) : "lens-range";
+  return Object.hasOwn(DEMOS, key) ? (key as DemoKey) : "theme";
 }
 
 function useDemo() {
@@ -274,6 +283,7 @@ function useDemo() {
 export function App() {
   const [theme, setTheme] = useTheme();
   const current = useDemo();
+  const [settings, setSettings] = useState(studioDefaults);
   const entry = ENTRIES.find((e) => e.key === current)!;
   const [navOpen, setNavOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -342,7 +352,13 @@ export function App() {
       <div className="shell-body">
         <div className="scrim" hidden={!navOpen} onClick={() => setNavOpen(false)} />
         <Sidebar current={entry.key} open={navOpen} searchRef={searchRef} onNavigate={() => setNavOpen(false)} />
-        <DocPage key={entry.key} entry={entry} />
+        {current === "theme" ? (
+          <Suspense fallback={null}>
+            <ThemeStudio appearance={theme} settings={settings} onChange={setSettings} />
+          </Suspense>
+        ) : (
+          <DocPage key={entry.key} entry={entry} Demo={DEMOS[current].Demo} settings={settings} />
+        )}
       </div>
     </div>
   );
@@ -489,10 +505,7 @@ function Sidebar({ current, open, searchRef, onNavigate }: SidebarProps) {
 
 type Section = { id: string; label: string };
 
-/**
- * Extra demos for what pui adds on top of a component, such as sizes or states uiarc's preview does not show.
- * A file `src/demos/<key>-examples.tsx` exporting `Examples` shows up below the preview on its own; the preview stays as on uiarc.dev.
- */
+/** Additional states and recipes for the current component. */
 const EXAMPLE_DEMOS: Record<string, ComponentType> = Object.fromEntries(
   Object.entries(import.meta.glob<{ Examples: ComponentType }>("./demos/*-examples.tsx")).map(([path, load]) => [
     path.slice("./demos/".length, -"-examples.tsx".length),
@@ -509,8 +522,7 @@ const TABS = [
   { id: "code", label: "Code", Icon: Code },
 ] as const;
 
-function DocPage({ entry }: { entry: Entry }) {
-  const { Demo } = DEMOS[entry.key];
+function DocPage({ entry, Demo, settings }: { entry: Entry; Demo: ComponentType; settings: PuiThemeOptions }) {
   const Examples = EXAMPLE_DEMOS[entry.key];
   const sections = useMemo(() => sectionsFor(Boolean(Examples)), [Examples]);
   const [tab, setTab] = useState<"preview" | "code">("preview");
@@ -597,13 +609,13 @@ function DocPage({ entry }: { entry: Entry }) {
           </div>
           <div id="doc-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
             {tab === "preview" ? (
-              <div className="stage" data-viewport={viewport}>
+              <PuiTheme className="stage" data-viewport={viewport} {...settings}>
                 <div className="stage-frame">
                   <Suspense fallback={null}>
                     <Demo key={run} />
                   </Suspense>
                 </div>
-              </div>
+              </PuiTheme>
             ) : (
               <CodeBlock title={`src/demos/${entry.key}-demo.tsx`} code={source} tall />
             )}
@@ -613,13 +625,13 @@ function DocPage({ entry }: { entry: Entry }) {
         {Examples && (
           <section id="examples" className="doc-section">
             <h2>Examples</h2>
-            <div className="stage">
+            <PuiTheme className="stage" {...settings}>
               <div className="stage-frame">
                 <Suspense fallback={null}>
                   <Examples />
                 </Suspense>
               </div>
-            </div>
+            </PuiTheme>
           </section>
         )}
 

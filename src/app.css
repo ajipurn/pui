@@ -7,9 +7,8 @@
   --g-line: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
   --g-line-2: light-dark(oklch(0.925 0 0), oklch(0.29 0 0));
   --g-hover: light-dark(oklch(0.15 0 0 / 0.045), oklch(0.96 0 0 / 0.06));
-  --g-active: light-dark(oklab(0.9 0 0 / 0.48), oklab(0.342 0 0 / 0.5));
-  /* The preview canvas of uiarc.dev, so a demo sits on the same ground as there. */
-  --g-stage: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --g-active: light-dark(#eeeeee, #2c2c2c);
+  --g-stage: light-dark(#f7f7f7, #171717);
   --g-stage-line: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
   --g-code: light-dark(oklch(0.985 0 0), oklch(0.215 0 0));
   --g-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
@@ -293,7 +292,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
 
   .icon-btn[aria-pressed="true"] {
     background: var(--g-active);
-    color: var(--g-fg);
+    color: var(--pui-accent, var(--g-fg));
   }
 
   .menu-btn {
@@ -471,7 +470,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
 
   .nav-link[aria-current="page"] {
     background: var(--g-active);
-    color: var(--g-fg);
+    color: var(--pui-accent, var(--g-fg));
     font-weight: 500;
   }
 

@@ -1,7 +1,7 @@
 <div align="center">
   <img src=".github/assets/logo.svg" width="88" alt="" />
   <h1>pui</h1>
-  <p>Animated React 19 components, blocks, and screens, each behind its own import path.</p>
+  <p>A themeable React 19 design system for application interfaces.</p>
   <p>
     <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -14,10 +14,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/gallery-dark.png" />
-  <img src=".github/assets/gallery-light.png" alt="The pui gallery showing the Metric explorer block, with the component list in the sidebar" />
+  <img src=".github/assets/gallery-light.png" alt="PUI Theme Studio with a live project form and adjustable design tokens" />
 </picture>
 
-pui is a private component library for my own apps. Every component, block, and screen has a live page in the gallery, ships as `pui/<name>`, and brings its own CSS. pui is never published: `"private": true` in `package.json` makes `npm publish` refuse it.
+PUI is an independent React design system in private development. Components ship through `pui/<name>` with their own CSS. Applications supply routing, data and actions. The gallery includes a live Theme Studio and examples for every component, block and screen.
+
+The theme API and rebuilt controls on this branch are unreleased. Use a [local build](#from-a-local-checkout) to try them. The installation instructions for v0.4.0 refer to the previous release.
 
 ## Contents
 
@@ -28,7 +30,7 @@ pui is a private component library for my own apps. Every component, block, and 
 - [Theming](#theming)
 - [Catalog](#catalog)
 - [Core controls](#core-controls)
-- [What pui adds to Arc](#what-pui-adds-to-arc)
+- [Component guides](#component-guides)
 - [Development](#development)
 - [Releasing](#releasing)
 - [Credits and license](#credits-and-license)
@@ -81,7 +83,7 @@ pui is a private component library for my own apps. Every component, block, and 
 
 ## Installation
 
-pui needs `react` and `react-dom` 19 in the app. Installing pui also installs its runtime dependencies: `motion`, `lucide-react`, and four Radix packages (see [Credits and license](#credits-and-license)).
+The application supplies React 19, React DOM 19 and Motion 14 or 15 as peer dependencies. The package declares its own primitive and icon dependencies.
 
 ### From a GitHub release
 
@@ -99,7 +101,7 @@ To update an app, install the new tag the same way.
 
 Build pui first, then pick one of these:
 
-- **Tarball.** Run `npm pack` in pui. It builds and writes `pui-0.1.0.tgz`. Run `bun add <path-to-tgz>` in the app. The app gets only `dist`.
+- **Tarball.** Run `npm pack` in pui. It builds and writes `pui-<version>.tgz`. Run `bun add <path-to-tgz>` in the app. The archive includes the compiled files and third-party notices.
 - **Folder.** Run `bun add <path-to-pui>` in the app. Bun copies the whole checkout into `node_modules` and installs pui's dev tools into the app as well.
 - **Link, for live edits.** Run `bun link` in pui, then `bun link pui` in the app. The link points at the pui checkout, which has its own copy of React. In a Vite app, add `resolve: { dedupe: ["react", "react-dom"] }` to `vite.config.ts` so the app bundles one React.
 
@@ -137,31 +139,34 @@ import { Link } from "your-router";
 
 ## Theming
 
-### Light and dark
+The default accent is **Graphite**. Primary actions use `#333333` in light mode and `#e5e5e5` in dark mode. Semantic colors still distinguish warnings, errors and success.
 
-With `pui/base.css`, components follow the system light or dark setting. To pin a theme, put the `dark` or `light` class, or `data-theme="dark"` or `data-theme="light"`, on `<html>`.
+Open `/#theme` in the gallery. Choose Project, Workspace or Usage to try the same theme in three layouts. Reset restores Graphite. Changes apply to previews as you navigate the catalog in the same session. Copy the generated JSX into a local build of your app.
 
-Some components follow only the inherited `color-scheme`. If you pin the theme on an element below `<html>`, also set `color-scheme` on that element. Without `pui/base.css`, set `color-scheme: light dark` on the page yourself.
+```tsx
+import { PuiTheme } from "pui/theme";
+import { Button } from "pui/button";
 
-### Design tokens
-
-The shared tokens live in [`src/components/pui/lib/pui-foundation.css`](src/components/pui/lib/pui-foundation.css). They sit in `:where(:root)` rules, which have zero specificity, so any `:root` rule in the app wins over them:
-
-```css
-:root {
-  --pui-accent: oklch(0.5 0.2 260);
-  --pui-radius-control: 10px;
-}
+<PuiTheme appearance="system" accent="graphite" scale={1} radius="medium">
+  <Button>Create project</Button>
+  <PuiTheme density="compact" accent="jade">
+    <Button variant="secondary">Save view</Button>
+  </PuiTheme>
+</PuiTheme>
 ```
 
-These colours do not use `light-dark()`. Their dark values apply with the `dark` class or `data-theme="dark"` on `<html>`, or with a dark system setting when `<html>` does not pin light. A plain `:root` override therefore sets the value for both themes.
+Use `PuiProvider` with `theme={{ ... }}` to combine theming with router and image adapters. An adapter-only provider still renders no wrapper. The [theme guide](docs/theme.md) covers tokens, portal inheritance, migration and current coverage.
 
 ## Catalog
 
-Every entry below has a page in the gallery and an import path named after its folder. Blocks are complete sections with sample data, and screens are full pages.
+Every entry below has a page in the gallery and an import path named after its folder. Blocks compose complete sections, and screens compose pages. Sample data belongs in the gallery.
 
 <!-- catalog:start -->
 <!-- Generated by `bun run readme:catalog` from src/app.tsx. Do not edit by hand. -->
+
+### Foundations (1)
+
+- [Theme studio](src/components/pui/theme)
 
 ### Components (75)
 
@@ -201,7 +206,7 @@ Every entry below has a page in the gallery and an import path named after its f
 
 ## Core controls
 
-`button` and `segmented-control` are the basic controls. Both come from Arc UI, so they match [uiarc.dev](https://uiarc.dev). Existing components still carry their own copies of these controls.
+PUI has 26 rebuilt entries. Theme Studio combines 23 of them in three previews. Project covers forms, validation and confirmation. Workspace adds file search, navigation, menus and a drawer. Usage combines filters, sortable daily traffic and pagination. The [theme guide](docs/theme.md#migration-inventory) lists each component and its public API.
 
 ```tsx
 import { Button, IconButton } from "pui/button";
@@ -210,15 +215,15 @@ import { SegmentedControl } from "pui/segmented-control";
 
 ### Button
 
-`Button` is Arc UI's [Button](https://uiarc.dev/components/button).
+Use `Button` for an action and `ButtonLink` for navigation.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger"` | `"primary"` | Visual weight. Use one primary action per surface. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | Height 24, 32, 40 or 48px, from `--pui-control-height-<size>`, with matching padding and corner radius (7, 10, 12 or 14px, from `--pui-radius-<size>`). |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "ghost-danger"` | `"primary"` | Visual weight. Use one primary action per surface. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | Height 24, 32, 40 or 48px, from `--pui-control-height-<size>`, with matching padding and corner radius (4, 6, 8 or 10px at the default radius, from `--pui-radius-<size>`). |
 | `loading` | `boolean` | `false` | Shows a spinner, sets `aria-busy`, and ignores clicks while the button keeps focus. |
 
-Other props go to the `<button>`, including `ref`, `disabled`, `type`, and `onClick`. When the children change, for example from Save to Saved, the old label fades out and the width springs to fit the new one.
+Other props go to the `<button>`, including `ref`, `disabled`, `type`, and `onClick`. Loading preserves the label width and focus.
 
 `IconButton` takes the same props and is square at every size. It needs an `aria-label`. To give a router link the button's look, use `ButtonLink` (it renders the link from `PuiProvider`) or `buttonClass({ variant, size })`; see [docs/components/button.md](docs/components/button.md).
 
@@ -231,15 +236,15 @@ Other props go to the `<button>`, including `ref`, `disabled`, `type`, and `onCl
 </IconButton>
 ```
 
-The button inherits the surrounding `letter-spacing` and draws a keyboard focus outline from `--pui-focus-outline`, `--pui-focus-outline-width`, and `--pui-focus-outline-offset`.
+The button uses `--pui-tracking-body` and draws a keyboard focus outline from `--pui-focus-outline`, `--pui-focus-outline-width`, and `--pui-focus-outline-offset`.
 
 ### Segmented control
 
-`SegmentedControl` is Arc UI's [Segmented control](https://uiarc.dev/components/segmented-control): a row of segments with one pill that slides to the selected one. It is controlled, and it is both the default and a named export.
+`SegmentedControl` displays a row of buttons with a highlighted selection. It is controlled, and it is both the default and a named export.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | `{ value: string; label: string; accessory?: ReactNode }[]` | required | Segments in order. An accessory, such as a badge, renders after the label. |
+| `options` | `{ value: string; label: string; accessory?: ReactNode; disabled?: boolean }[]` | required | Segments in order. An accessory, such as a badge, renders after the label. |
 | `value` | `string` | required | Selected value. |
 | `onValueChange` | `(value: string) => void` | required | Called with the chosen value, from a click or the arrow, Home, and End keys. |
 | `label` | `string` | – | `aria-label` of the group. |
@@ -263,20 +268,24 @@ const [view, setView] = useState("review");
 />;
 ```
 
-Only the selected segment is a tab stop, and the arrow keys wrap at the ends. When the segments do not fit, the row scrolls sideways and fades the edge that has more to see. Like `Button`, the segments inherit the surrounding `letter-spacing` and draw a keyboard focus outline from the `--pui-focus-outline*` tokens.
+Only the selected segment is a tab stop, and the arrow keys wrap at the ends. When the segments do not fit, the row scrolls sideways to reveal the focused selection. The segments inherit the surrounding `letter-spacing` and draw a keyboard focus outline from the `--pui-focus-outline*` tokens.
 
-## What pui adds to Arc
+## Component guides
 
-Each Arc component keeps Arc's look and default behaviour, so its gallery preview still matches uiarc.dev. Where an app needs more, pui adds props or exports, marked `pui:` in the source and shown in the Examples section of the component's gallery page. The full prop tables are in [docs/components](docs/components).
+PUI uses its own visual specifications and example workflows. Each guide describes the public contract that applications can rely on. See the [migration inventory](docs/theme.md#migration-inventory) for the scope of the redesign.
 
-| Component | pui additions |
+| Component | Features |
 | --- | --- |
 | [Button](docs/components/button.md) | `size="xs"`; `ButtonLink` and `buttonClass()` for router links |
-| [Segmented control](docs/components/segmented-control.md) | `size` |
+| [Segmented control](docs/components/segmented-control.md) | Typed choices, disabled options and arrow keys |
+| [Radio group](docs/components/radio-group.md) | Native fieldset, form submission and option descriptions |
+| [Badge](docs/components/badge.md), [Breadcrumb](docs/components/breadcrumb.md) | Status labels and router-aware paths |
 | [Checkbox](docs/components/checkbox.md) | `indeterminate`; `onCheckedChange(checked: boolean)`; ReactNode `label` and `description` |
-| [Input](docs/components/input.md), [Textarea](docs/components/textarea.md), [Select](docs/components/select.md), [Search field](docs/components/search-field.md), [Combobox](docs/components/combobox.md) | `hideLabel`, `description`, `error`, `size` (not on Textarea), native props passed through, ReactNode `label` |
+| [Input](docs/components/input.md), [Textarea](docs/components/textarea.md), [Select](docs/components/select.md), [Search field](docs/components/search-field.md), [Password field](docs/components/password-field.md) | Sizes, accessible labels, descriptions and errors |
 | [Select](docs/components/select.md) | a `description` line per option |
-| [Combobox](docs/components/combobox.md) | windowed lists for thousands of options; `renderOption` |
+| [Combobox](docs/components/combobox.md) | Keyword search, virtualized options, custom rows and form submission |
+| [Calendar](docs/components/calendar.md), [Date picker](docs/components/date-picker.md), [Date range picker](docs/components/date-range-picker.md) | Keyboard navigation, local dates, bounds, localized labels and presets |
+| [Pagination](docs/components/pagination.md) | Controlled navigation with a five-page window |
 | [Dropdown menu](docs/components/dropdown-menu.md) | a custom `trigger`; `side` and `align` |
 | [Dialog](docs/components/dialog.md) | `ConfirmDialog` (danger tone, pending state, promise-aware `onConfirm`); `footer` and `width` |
 | [Drawer](docs/components/drawer.md) | `width` and header `actions` |
@@ -285,7 +294,7 @@ Each Arc component keeps Arc's look and default behaviour, so its gallery previe
 | [File dropzone](docs/components/file-dropzone.md) | a simple `onFiles` mode that can wrap content; `FileButton` |
 | [Sortable data table](docs/components/sortable-data-table.md) | `DataTable`: a grid with row actions, server or browser sorting, skeleton rows, an empty slot, and range selection |
 | [Generation stats](docs/components/generation-stats.md) | `model.provider` is optional |
-| [Tooltip](docs/components/tooltip.md), [Tabs](docs/components/tabs.md) | Arc's API; see the docs for focus and motion details |
+| [Tooltip](docs/components/tooltip.md), [Tabs](docs/components/tabs.md) | keyboard focus and motion |
 
 `motion` is a peer dependency (`^14 || ^15`), so an app shares its own copy with pui.
 
@@ -306,6 +315,8 @@ bun run dev
 | `bun run build` | Builds the library into `dist/`. |
 | `bun run build:site` | Builds the gallery into `dist-site/`. |
 | `bun run typecheck` | Typechecks the source and the Vite configs. |
+| `bun run check:reusable` | Checks for demo imports, sample files and private copies of components. |
+| `bun run check:ui` | Checks the core controls and Theme Studio in Chromium. Install the browser once with `bunx playwright-core install chromium`. Add `--catalog` for all previews and `--screenshots` to refresh the README images. |
 | `bun run verify:package` | Packs pui, installs the tarball into a throwaway React app, and checks that every entry typechecks, builds, and brings its CSS into the app's bundle. |
 | `bun run readme:catalog` | Rewrites the [catalog](#catalog) in this README from the gallery's lists. Add `-- --check` to only report whether it is out of date. |
 | `bun run release` | Tags and pushes a release that apps install from GitHub. |
@@ -321,7 +332,7 @@ pui/
 ├── src/
 │   ├── components/pui/
 │   │   ├── <component>/      one folder per component, entry file <component>.tsx
-│   │   ├── blocks/<block>/   complete sections with sample data
+│   │   ├── blocks/<block>/   composed sections with application data
 │   │   ├── screens/<screen>/ full pages
 │   │   └── lib/              shared tokens, motion presets, and providers
 │   ├── demos/                one gallery demo per entry, <name>-demo.tsx
@@ -349,10 +360,10 @@ The script builds pui, commits `dist` on top of `HEAD` without moving `main`, ta
 
 ## Credits and license
 
-pui is private and carries no license of its own.
+PUI remains private and has no license of its own. See [third-party notices](THIRD_PARTY_NOTICES.md) for retained code and historical credits.
 
-- Files that start with a `From Arc UI` comment come from [Arc UI](https://uiarc.dev) under the MIT License. The comment's second line names what pui changed. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) lists every such path and ships with the package.
+- Files that start with a `From Arc UI` comment come from [Arc UI](https://uiarc.dev) under the MIT License. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) lists every such path and ships with the package.
 - Some components are built on [Radix](https://www.radix-ui.com): `@radix-ui/react-select` (`select`), `@radix-ui/react-dropdown-menu` (`dropdown-menu`, `swipe-actions`), `@radix-ui/react-checkbox` (`checkbox`), `@radix-ui/react-switch` (`switch`), `@radix-ui/react-dialog` (`dialog`, `drawer`), `@radix-ui/react-tooltip` (`tooltip`), `@radix-ui/react-tabs` (`tabs`), and `@radix-ui/react-accordion` (`accordion`).
-- Files that start with a `From Panelo UI` comment come from [Panelo UI](https://www.paneloui.com) under the MIT License (`resource-sidebar`, `nav-sidebar`, `crm-company`, and the theme tokens of `app-sidebar`). `app-sidebar` is a clean-room rebuild of a Panelo Pro design, made from the public previews. `table` takes its features and toolbar layout from a Panelo Pro design the same way, and draws them with pui's own components and tokens.
+- Files that start with a `From Panelo UI` comment come from [Panelo UI](https://www.paneloui.com) under the MIT License (`resource-sidebar`, `nav-sidebar`, `crm-company`, and associated demos). `app-sidebar` is a clean-room rebuild of a Panelo Pro design, made from the public previews. `table` takes its features and toolbar layout from a Panelo Pro design the same way, and draws them with pui's own components and tokens.
 - `table`, `app-sidebar`, `resource-sidebar`, `nav-sidebar`, and `crm-company` are built on [Base UI](https://base-ui.com) (`@base-ui/react`); `resource-sidebar` and `crm-company` draw [Keyline](https://keylineicons.com) icons (`@keyline-icons/react`).
 - Icons come from [Lucide](https://lucide.dev), and animation runs on [Motion](https://motion.dev).

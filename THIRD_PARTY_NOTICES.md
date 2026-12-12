@@ -7,62 +7,34 @@ pui includes code from the following projects.
 - Source: https://uiarc.dev (the free component library and its registry items, `https://uiarc.dev/r/<name>.json`)
 - License: MIT, as published at https://uiarc.dev/license
 
-Every file copied from Arc UI starts with the comment `From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.` The line after it names what pui changed, such as Arc's tokens renamed to `--pui-*` or a keyboard focus outline. pui also renames Arc's shared files: `arc-foundation.css` is `lib/pui-foundation.css` and `arc-provider.tsx` is `lib/pui-provider.tsx`. Those files are in these folders under `src/components/pui/`:
+The following folders under `src/components/pui/` contain files marked `From Arc UI`:
 
-- `accordion/`
 - `action-swap/`
-- `badge/`
-- `breadcrumb/`
-- `button/`
-- `calendar/`
-- `checkbox/`
 - `chip-group/`
 - `color-picker/`
-- `combobox/`
-- `date-picker/`
-- `date-range-picker/`
-- `dialog/`
-- `drawer/`
-- `dropdown-menu/`
 - `elastic-slider/`
 - `expanding-search/`
-- `file-dropzone/`
 - `hold-to-confirm/`
 - `inline-edit/`
-- `input/`
 - `morph-select/`
 - `multi-select/`
 - `number-field/`
-- `pagination/`
-- `password-field/`
 - `password-strength/`
-- `progress/`
-- `radio-group/`
 - `rating/`
 - `rich-text-editor/`
 - `ruler-slider/`
-- `search-field/`
-- `segmented-control/`
-- `select/`
 - `signature-pad/`
-- `sortable-data-table/`
 - `swipe-actions/`
-- `switch/`
-- `tabs/`
 - `tag-input/`
 - `text-morph/`
-- `textarea/`
 - `toggle-group/`
-- `tooltip/`
 - `user-menu/`
 
-and these shared files under `src/components/pui/`:
+Shared code under `src/components/pui/`:
 
-- `lib/motion-tokens.ts`
-- `lib/pui-foundation.css`
-- `lib/pui-provider.tsx`
-- `lib/use-today.ts`
-- `motion-tokens.ts`
+- `lib/presence.tsx`
+
+Earlier releases also used Arc UI implementations of the foundation, provider, motion, date helper, Accordion, Badge, Breadcrumb, Button, Calendar, Checkbox, Combobox, Date Picker, Date Range Picker, Dialog, Drawer, Dropdown Menu, File Dropzone, Input, Pagination, Password Field, Progress, Radio Group, Search Field, Segmented Control, Select, Sortable Data Table, Switch, Tabs, Textarea and Tooltip. These entries have since been rebuilt. This notice preserves attribution for the original work and retained compatibility interfaces.
 
 The built package carries the same code in `dist/`.
 
@@ -97,11 +69,13 @@ SOFTWARE.
 
 Every file copied from Panelo UI starts with the comment `From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.` The line after it names what pui changed, such as Tailwind classes rewritten as CSS modules or the theme tokens scoped to the component. Those files are in these folders:
 
-- `src/components/pui/blocks/app-sidebar/` (the theme tokens only; the rest of this block is pui's own code)
 - `src/components/pui/blocks/resource-sidebar/`
 - `src/components/pui/nav-sidebar/`
 - `src/components/pui/screens/crm-company/`
 - `src/demos/resource-sidebar-demo.tsx` and `src/demos/resource-sidebar-demo.module.css`
+- `src/demos/data/resource-sidebar.ts` and `src/demos/data/crm-company.tsx`
+
+Earlier releases also used Panelo UI theme tokens for App Sidebar. The current sidebar maps its visual roles to PUI tokens.
 
 The built package carries the code from the `src/components/pui/` folders in `dist/`; the demo files are not part of it.
 

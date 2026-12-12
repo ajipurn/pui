@@ -1,0 +1,107 @@
+# PUI themes
+
+The studio at `/#theme` previews the running checkout. A theme is optional. Each component imports its own styles, and you can load `pui/base.css` separately for the page reset.
+
+```tsx
+import { PuiTheme, type PuiThemeOptions } from "pui/theme";
+import { PuiProvider } from "pui/pui-provider";
+import { Button } from "pui/button";
+
+const workspace = {
+  appearance: "system",
+  scale: 1,
+  accent: "graphite",
+  radius: "medium",
+  density: "default",
+  motion: "system",
+} satisfies PuiThemeOptions;
+
+export function Workspace() {
+  return (
+    <PuiProvider theme={workspace}>
+      <Button>Create</Button>
+      <PuiTheme density="compact" tokens={{ "--pui-button-radius": "6px" }}>
+        <Button>Save view</Button>
+      </PuiTheme>
+    </PuiProvider>
+  );
+}
+```
+
+## Options
+
+| Option | Values | Effect |
+| --- | --- | --- |
+| `appearance` | `system`, `light`, `dark` | Sets the scope's CSS color scheme. Omit it to inherit the host's scheme. |
+| `accent` | `graphite`, `iris`, `blue`, `jade`, `amber`, `rose` | Sets action, selection and focus colors. Graphite is the default with or without a theme provider. It uses `#333333` in light mode and `#e5e5e5` in dark mode. |
+| `scale` | Number, default 1 | Clamps to 0.8–1.2. Multiplies tokenized type, spacing and dimensions. |
+| `density` | `compact`, `default`, `comfortable` | Changes control height by −4, 0 or +4 px before scaling, at a 16px root. |
+| `radius` | `none`, `small`, `medium`, `large`, `full` | Controls use 0, 4, 8, 12px or a pill at md. Large surfaces keep bounded corners. |
+| `motion` | `system`, `reduced` | Reduces movement within the scope. An OS preference for reduced motion takes priority. |
+| `tokens` | `PuiTokens` | Overrides named `--pui-*` variables in this scope, nested scopes and supported portals. |
+
+`PuiTheme` renders a div and accepts normal div props. `PuiProvider` renders this scope only when given a theme. Use the provider's `link` and `image` props for application adapters. The library has no dependency on application routes, data, fonts or storage.
+
+### Geometry
+
+At the default scale and a 16px root, the base spacing unit is 4px. Horizontal controls share a common size ramp.
+
+| Size | Compact | Default | Comfortable | Default radius |
+| --- | ---: | ---: | ---: | ---: |
+| xs | 24 | 24 | 28 | 4 |
+| sm | 28 | 32 | 36 | 6 |
+| md | 36 | 40 | 44 | 8 |
+| lg | 44 | 48 | 52 | 10 |
+
+Small controls have a 1.5rem floor. On narrow screens, Input keeps text at least 16px. Scale changes token values without modifying the document font size or applying a CSS transform. Check touch spacing when combining compact controls.
+
+### Application and component overrides
+
+All foundation selectors have zero specificity. Use a plain `:root` rule for application defaults. For scoped overrides, use the typed `tokens` prop. Pair custom accent backgrounds with a foreground that has sufficient contrast in both schemes.
+
+```tsx
+<PuiTheme tokens={{
+  "--pui-accent": "#075b54",
+  "--pui-accent-foreground": "white",
+  "--pui-button-hover": "#064841",
+  "--pui-field-border": "var(--pui-text-muted)",
+}}>
+  <Button>Save changes</Button>
+</PuiTheme>
+```
+
+Use `className`, `rootClassName`, `contentClassName` where available and documented `data-slot` selectors for finer styling. Keep generated CSS module class names private. See the [foundation](../src/components/pui/lib/pui-foundation.css) for all variables.
+
+### Portals
+
+`usePuiTheme()` returns the nearest explicit settings. `usePuiPortalProps()` returns scope attributes and token styles for an element mounted elsewhere in the DOM. Merge any additional inline styles with the returned `style`. Arbitrary CSS classes on ancestors and layout styles on the wrapper stay local.
+
+Select, Dialog, Drawer, DropdownMenu, Tooltip, Combobox, DatePicker, DateRangePicker and App Sidebar propagate PUI theme settings to their popup surfaces. Other entries may still use fixed dimensions, their own palettes or portal defaults. Components using the shared reduced-motion hook observe both the OS and the scope. Individual animations in older entries still need review.
+
+## Migration inventory
+
+There are 26 rebuilt entries across Theme Studio and the catalog. Their public import paths remain stable. Review custom CSS targeting descendants because the internal markup and visual states have changed.
+
+| Preview | Controls |
+| --- | --- |
+| Project | [Button](components/button.md), [Input](components/input.md), [Select](components/select.md), [Checkbox](components/checkbox.md), [Switch](components/switch.md), [Dialog](components/dialog.md) |
+| Workspace fields | [SearchField](components/search-field.md), [Textarea](components/textarea.md), [RadioGroup](components/radio-group.md), [FileDropzone](components/file-dropzone.md) |
+| Workspace navigation and feedback | [Accordion and Disclosure](components/accordion.md), [Badge](components/badge.md), [Breadcrumb](components/breadcrumb.md), [Drawer](components/drawer.md), [DropdownMenu](components/dropdown-menu.md), [Progress](components/progress.md), [Tabs](components/tabs.md), [Tooltip](components/tooltip.md) |
+| Preview switcher | [SegmentedControl](components/segmented-control.md) |
+| Catalog fields | [PasswordField](components/password-field.md), [Calendar](components/calendar.md), [DatePicker](components/date-picker.md) |
+| Usage filters | [Combobox](components/combobox.md), [DateRangePicker](components/date-range-picker.md) |
+| Usage table | [Pagination](components/pagination.md), [SortableDataTable and DataTable](components/sortable-data-table.md) |
+
+The workspace preview keeps filenames in React state and sends no files to a server. The Usage preview filters sample traffic by region and date, sorts the complete result, then paginates it.
+
+![Usage preview with Graphite](../.github/assets/usage-light.png)
+
+Reset restores the default theme settings while leaving the selected appearance in place.
+
+- The provider now exports `PuiLink`, `PuiImage`, `PuiAnchor`, `PuiImg`, `usePuiLink`, `usePuiImage`, `PuiLinkComponent` and `PuiImageComponent`. Legacy `Arc*` aliases remain available at `pui/pui-provider` for existing clients.
+- Graphite is the default. Select `accent="iris"` to opt in to the purple preset. Existing applications may keep their root token overrides. Check spacing, typography, focus and radii before upgrading.
+- The [third-party inventory](../THIRD_PARTY_NOTICES.md) still identifies 20 component directories and a shared presence helper with Arc UI source, plus Nav Sidebar, Resource Sidebar and CRM Company with Panelo UI source. App Sidebar uses PUI tokens now. Its composition and Table still reflect design references documented in the README. The inventory records marked source files. Review other gallery assets and design references separately before distribution.
+
+## Verification
+
+Run `bun run check:ui --catalog` to exercise the reference set and mount each preview in Chromium. Use `--screenshots` to refresh the light and dark README images after visual review. These are reference captures. The test asserts dimensions, interactions, focus, accessible states, theme inheritance and overflow. It runs axe-core on Theme Studio in both color schemes and checks the Workspace preview, the new component demos, the open Select list, Dialog and Drawer. Browser-specific visual comparisons, screen readers and full accessibility conformance require separate verification.
