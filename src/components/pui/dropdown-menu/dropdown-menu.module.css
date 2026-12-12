@@ -27,11 +27,11 @@
 .chevron { flex: none; color: var(--pui-text-muted); transition: rotate var(--pui-duration-spring) var(--pui-ease-spring), color var(--pui-duration-fast) var(--pui-ease-standard); }
 .trigger[data-state="open"] .chevron { rotate: 180deg; }
 
-/* A 20px panel with a 5px inset, so a row's corner is the panel's less the inset and the border. */
+/* The menu radius and a 4px inset, as on Select and Combobox, so every menu has one corner and one row corner. */
 .popup {
   composes: surface from "../lib/popup-motion.module.css";
-  --_corner: calc(5 * var(--pui-unit) * var(--pui-rounding));
-  --_row: calc(var(--_corner) - 1.25 * var(--pui-unit) - 1px);
+  --_corner: var(--pui-radius-menu);
+  --_row: var(--pui-radius-menu-item);
   --_start-scale: .97;
   box-sizing: border-box;
   z-index: var(--pui-menu-z-index, 60);
@@ -41,7 +41,7 @@
   flex-direction: column;
   max-height: var(--radix-dropdown-menu-content-available-height);
   /* OverlayScrollbars moves this padding onto the scrolling viewport. */
-  padding: calc(1.25 * var(--pui-unit));
+  padding: var(--pui-space-1);
   overflow: hidden;
   border: 1px solid var(--pui-border);
   border-radius: var(--_corner);
@@ -61,8 +61,8 @@
   gap: calc(2.5 * var(--pui-unit));
   align-items: center;
   min-height: calc(9 * var(--pui-unit));
-  margin: 0 calc(-1.25 * var(--pui-unit)) calc(1.25 * var(--pui-unit));
-  padding: 0 calc(4 * var(--pui-unit));
+  margin: 0 calc(-1 * var(--pui-space-1)) var(--pui-space-1);
+  padding: 0 calc(var(--pui-space-1) + 2.75 * var(--pui-unit));
   border-bottom: 1px solid var(--pui-border-subtle);
 }
 .field {

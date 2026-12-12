@@ -90,6 +90,25 @@ export async function checkBlocks({ page, go }) {
     assert.ok(gap < .5, name + " is not concentric with the agent status pill: " + gap);
   }
 
+  // DropdownMenu takes the menu radius and the menu-item radius, like Select and Combobox.
+  await go("dropdown-menu");
+  await preview.getByRole("button", { name: "Project actions", exact: true }).click();
+  const corners = await page.locator('[data-slot="menu"]').evaluate((menu) => {
+    const probe = menu.appendChild(document.createElement("div"));
+    const token = (name) => {
+      probe.style.borderTopLeftRadius = `var(${name})`;
+      return getComputedStyle(probe).borderTopLeftRadius;
+    };
+    const row = menu.querySelector('[data-slot="menu-item"]');
+    const result = [getComputedStyle(menu).borderTopLeftRadius, token("--pui-radius-menu"),
+      getComputedStyle(row).borderTopLeftRadius, token("--pui-radius-menu-item")];
+    probe.remove();
+    return result;
+  });
+  assert.equal(corners[0], corners[1], "menu corner " + corners);
+  assert.equal(corners[2], corners[3], "menu row corner " + corners);
+  await page.keyboard.press("Escape");
+
   // The colour chip sits as far from the pill's rounded end as from its top and bottom, at any scale.
   await go("color-picker");
   for (const scale of [".8", "1", "1.2"]) {
@@ -103,5 +122,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions and colour chip");
+  console.log("ok    table checkbox, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners and colour chip");
 }
