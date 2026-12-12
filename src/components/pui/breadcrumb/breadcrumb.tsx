@@ -4,7 +4,7 @@
 import type { MouseEvent } from "react";
 import { ChevronRight as NavArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArcLink } from "../lib/pui-provider";
+import { PuiLink } from "../lib/pui-provider";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./breadcrumb.module.css";
@@ -74,13 +74,13 @@ export function Breadcrumb({
                   <NavArrowRight width={14} height={14} aria-hidden="true" />
                 )}
                 {!current && item.href ? (
-                  <ArcLink
+                  <PuiLink
                     href={item.href}
                     data-label={item.label}
                     onClick={item.onClick}
                   >
                     {item.label}
-                  </ArcLink>
+                  </PuiLink>
                 ) : !current && item.onClick ? (
                   <button
                     type="button"

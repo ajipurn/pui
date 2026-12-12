@@ -14,9 +14,9 @@
   --md-hover: light-dark(oklab(0.15 0 0 / 0.045), oklab(0.96 0 0 / 0.05));
   --md-active: light-dark(oklab(0.15 0 0 / 0.07), oklab(0.96 0 0 / 0.08));
   --md-selected: light-dark(oklab(0.15 0 0 / 0.07), oklab(0.96 0 0 / 0.09));
-  --md-accent: light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250));
+  --md-accent: var(--pui-accent);
   --md-accent-soft: color-mix(in oklab, var(--md-accent) 12%, transparent);
-  --md-bar: light-dark(oklab(0.58 -0.051303 -0.140954 / 0.11), oklab(0.73 -0.051303 -0.140954 / 0.16));
+  --md-bar: color-mix(in oklab, var(--md-accent) 12%, transparent);
   --md-good: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
   --md-bad: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
   --md-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
@@ -37,15 +37,6 @@
   color: var(--md-fg);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Theme classes on an ancestor win over the page's color-scheme. */
-:global(:is(.dark, [data-theme="dark"])) .screen {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .screen {
-  color-scheme: light;
 }
 
 :where(.screen) *,

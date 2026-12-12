@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronDown, PanelLeftClose, Search, X } from "lucide-react";
 import { Badge } from "../badge/badge";
-import { ArcLink } from "../lib/pui-provider";
+import { PuiLink } from "../lib/pui-provider";
 import { SegmentedControl } from "../segmented-control/segmented-control";
 import "../lib/pui-foundation.css";
 import s from "./nav-sidebar.module.css";
@@ -353,7 +353,7 @@ function Links({ links, current }: { links: NavSidebarLink[]; current?: string }
 function Row({ link, icon = link.icon, where, current }: { link: NavSidebarLink; icon?: ReactNode; where?: string; current?: string }) {
   const count = typeof link.badge === "number";
   return (
-    <ArcLink href={link.href} aria-current={link.href === current ? "page" : undefined} className={s.row}>
+    <PuiLink href={link.href} aria-current={link.href === current ? "page" : undefined} className={s.row}>
       {icon ? (
         <span aria-hidden className={s.icon}>
           {icon}
@@ -377,6 +377,6 @@ function Row({ link, icon = link.icon, where, current }: { link: NavSidebarLink;
           ) : null}
         </>
       )}
-    </ArcLink>
+    </PuiLink>
   );
 }

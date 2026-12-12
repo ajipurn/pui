@@ -146,7 +146,7 @@ function Analytics({ sites, user }: { sites: Site[]; user: MetricsUser }) {
 - The screen no longer computes figures. The filter arithmetic, the breakdown rows, the goals, the sparklines, and the related lists now come from `data`.
 - `defaultSite` is any site id instead of `"web" | "docs" | "status"`, and defaults to the first site instead of `"web"`. `defaultRange` also accepts `{ from, to }`.
 - **Online now** no longer drifts by itself. It shows `realtime`, and it is hidden without it. The gallery drifts it from `src/demos/metrics-dashboard-simulation.ts`.
-- **Online now** is pui's `StatCard`. Its bars take `--pui-accent` (graphite) instead of the screen's blue, its top rule is `--pui-border`, and its axis is 12px instead of 11.5px.
+- **Online now** uses PUI's `StatCard`. Its bars and the dashboard charts share `--pui-accent` (Graphite by default). The top rule uses `--pui-border` and the axis labels are 12px.
 - The saved views, the account menu's checkboxes, and the Goals count come from `views`, `accountOptions`, and `data.goals`. The screen keeps none of them in its own state.
 - **Export** no longer downloads a file. It calls `onExport` with the CSV and a file name, and it is hidden without `onExport`. The CSV dates and the file name now use the range's real first day. Before, they were one day early in time zones east of UTC.
 - **Copy URL** appears for rows with a `url`, instead of for every page and entry page. The URL is no longer built as `https://` plus the site name plus the path.

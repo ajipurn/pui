@@ -1,3 +1,11 @@
-// The package entry `pui/pui-provider`. The provider lives in lib/ because components import it from there; re-exporting the same
-// module keeps one React context, so a router Link set here reaches every Arc component.
+"use client";
+
 export * from "../lib/pui-provider";
+export * from "../theme/theme";
+
+// Compatibility for consumers of the 0.4 entry. Use Pui* for new code.
+export {
+  PuiLink as ArcLink, PuiImage as ArcImage, PuiAnchor as ArcAnchor, PuiImg as ArcImg,
+  usePuiLink as useArcLink, usePuiImage as useArcImage,
+  type PuiLinkComponent as ArcLinkComponent, type PuiImageComponent as ArcImageComponent,
+} from "../lib/pui-provider";

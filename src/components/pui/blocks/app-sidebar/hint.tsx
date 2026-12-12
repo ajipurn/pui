@@ -1,3 +1,4 @@
+import { usePuiPortalProps } from "../../theme/theme";
 import { Menu } from "@base-ui/react/menu";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { useId, type ReactElement } from "react";
@@ -9,6 +10,7 @@ import theme from "./theme.module.css";
  * described by the label, through a hidden copy, since Base UI only mounts the popup while it is open.
  */
 export function Hint({ label, children }: { label: string; children: ReactElement }) {
+  const portal = usePuiPortalProps();
   const id = useId();
   return (
     <Tooltip.Root>
@@ -16,7 +18,7 @@ export function Hint({ label, children }: { label: string; children: ReactElemen
       <span id={id} hidden>
         {label}
       </span>
-      <Tooltip.Portal>
+      <Tooltip.Portal {...portal}>
         <Tooltip.Positioner side="right" sideOffset={4} className={p.positioner}>
           <Tooltip.Popup role="tooltip" className={`${theme.theme} ${p.tooltip}`}>
             {label}
@@ -42,11 +44,12 @@ interface DropdownProps {
 
 /** A small menu of plain items, opened from `trigger`. */
 export function Dropdown({ trigger, hint, entries, side, align, width }: DropdownProps) {
+  const portal = usePuiPortalProps();
   const opener = <Menu.Trigger render={trigger} />;
   return (
     <Menu.Root>
       {hint ? <Hint label={hint}>{opener}</Hint> : opener}
-      <Menu.Portal>
+      <Menu.Portal {...portal}>
         <Menu.Positioner side={side} align={align} sideOffset={4} className={p.positioner}>
           <Menu.Popup className={`${theme.theme} ${p.menu}`} style={{ width }}>
             {entries.map((entry, i) =>

@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { OPEN_Y, PadlockEngine } from "./padlock-engine";
+import "../lib/pui-foundation.css";
 import styles from "./padlock-toggle.module.css";
 
 export interface PadlockToggleProps {

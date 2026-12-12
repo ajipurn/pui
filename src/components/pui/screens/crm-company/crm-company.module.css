@@ -15,7 +15,7 @@
   --muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
   --muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
   --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 8%));
-  --ring: light-dark(oklch(0.545 0.196 268), oklch(0.7 0.16 268));
+  --ring: var(--pui-focus-outline);
   --scrollbar-thumb: light-dark(oklch(0.84 0 0), oklch(0.38 0 0));
 
   --success: light-dark(oklch(0.52 0.13 150), oklch(0.78 0.15 152));
@@ -55,9 +55,9 @@
   --ai-from: light-dark(oklch(0.646 0.136 3.5), oklch(0.74 0.13 3.5));
   --ai-to: light-dark(oklch(0.62 0.171 259.4), oklch(0.72 0.15 259.4));
 
-  /* The page's accent is the theme's blue. --cr-ink is it deepened (light) or lifted (dark) to read as text at 4.5:1. */
-  --cr-accent: var(--tone-blue-solid);
-  --cr-ink: color-mix(in oklab, var(--tone-blue-solid) 76%, var(--foreground));
+  --cr-accent: var(--pui-accent);
+  --cr-ink: var(--pui-accent-strong);
+
   /* Raised things take a shadow as their border: three transparent layers in light, one white ring in dark. */
   --cr-raise: 0 0 0 1px light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08)), 0 1px 2px -1px light-dark(oklch(0 0 0 / 0.06), transparent), 0 2px 4px 0 light-dark(oklch(0 0 0 / 0.04), transparent);
   --cr-raise-hover: 0 0 0 1px light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.13)), 0 1px 2px -1px light-dark(oklch(0 0 0 / 0.08), transparent), 0 2px 4px 0 light-dark(oklch(0 0 0 / 0.06), transparent);
@@ -72,9 +72,7 @@
   --cr-swap-ease: cubic-bezier(0.2, 0, 0, 1);
   --cr-fold-ease: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* The sidebar is pui/nav-sidebar, and the tabs pui's, which draw on pui's tokens; these give them the screen's own values: the
-     page ground, the raised white row with its shadow-as-border, the deep blue pill, the blue focus ring and Geist. Sizes stay
-     on pui's scale. */
+  /* Keep the screen surface and shadow overrides while inheriting the PUI accent. */
   --pui-surface-muted: var(--background);
   --pui-surface: var(--card);
   --pui-surface-raised: var(--popover);
@@ -83,14 +81,9 @@
   --pui-border: light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));
   --pui-shadow-resting: 0 1px 2px -1px light-dark(oklch(0 0 0 / 0.06), transparent), 0 2px 4px 0 light-dark(oklch(0 0 0 / 0.04), transparent);
   --pui-shadow-floating: var(--cr-shadow-lg);
-  --pui-accent: color-mix(in oklab, var(--cr-accent) 78%, black);
-  --pui-accent-foreground: #fff;
-  --pui-accent-strong: var(--cr-ink);
-  --pui-focus-outline: var(--ring);
   --pui-font-body: Geist, "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --pui-tracking-body: normal;
 
-  color-scheme: light dark;
   container: crm / inline-size;
   position: relative;
   display: flex;
@@ -106,13 +99,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:global(:is(.dark, [data-theme="dark"])) .screen {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .screen {
-  color-scheme: light;
-}
 
 .screen:dir(rtl) {
   --dir: -1;
@@ -1033,6 +1019,7 @@
 }
 
 .menuItem[data-checked] .switchKnob {
+  background-color: var(--pui-accent-foreground);
   translate: calc(var(--dir, 1) * 12px) 0;
 }
 
@@ -1138,7 +1125,7 @@
 .filterCheck {
   width: 0.75rem;
   height: 0.75rem;
-  color: #fff;
+  color: var(--pui-accent-foreground);
   opacity: 0;
   transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }

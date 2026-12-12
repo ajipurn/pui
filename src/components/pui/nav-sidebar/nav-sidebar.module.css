@@ -348,10 +348,10 @@
 
 /* pui's Badge as the accent pill; two classes, so these win over the Badge's own size rules. */
 .row .unread {
-  --badge-background: var(--pui-accent);
-  --badge-foreground: var(--pui-accent-foreground);
-  --badge-height: 18px;
-  --badge-pad: 6px;
+  --pui-badge-background: var(--pui-accent);
+  --pui-badge-color: var(--pui-accent-foreground);
+  min-height: 18px;
+  padding-inline: 6px;
   min-width: 18px;
   margin-inline-start: auto;
   font-family: inherit;

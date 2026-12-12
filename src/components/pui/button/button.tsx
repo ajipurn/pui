@@ -30,7 +30,7 @@ import {
 import type { TargetAndTransition, Transition, Variants } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
-import { ArcLink, type PuiLinkProps } from "../lib/pui-provider";
+import { PuiLink, type PuiLinkProps } from "../lib/pui-provider";
 import styles from "./button.module.css";
 
 /** pui: `ghost-danger` is a ghost button in the danger color, for a destructive action in a toolbar or menu row. */
@@ -380,7 +380,7 @@ export function ButtonLink({
     });
   };
   return (
-    <ArcLink
+    <PuiLink
       {...props}
       className={buttonClass({ variant, size, icon, className })}
       onPointerDown={press}

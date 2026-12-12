@@ -1,3 +1,4 @@
+import { usePuiPortalProps } from "../../theme/theme";
 import { Dialog } from "@base-ui/react/dialog";
 import { CornerDownLeft, FolderPlus, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
@@ -28,6 +29,7 @@ type Row = Omit<CommandEntry, "group"> & { group: CommandEntry["group"] | "Creat
 
 /** A search box over every page, project and action. Typing filters by substring and always offers to create a project. */
 export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: CommandMenuProps) {
+  const portal = usePuiPortalProps();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -72,7 +74,7 @@ export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: C
         setActive(0);
       }}
     >
-      <Dialog.Portal>
+      <Dialog.Portal {...portal}>
         <Dialog.Backdrop className={p.backdrop} />
         <Dialog.Popup
           className={`${theme.theme} ${p.dialog} ${p.command}`}

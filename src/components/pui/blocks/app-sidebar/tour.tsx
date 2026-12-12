@@ -1,3 +1,4 @@
+import { usePuiPortalProps } from "../../theme/theme";
 import { Dialog } from "@base-ui/react/dialog";
 import { Play } from "lucide-react";
 import { useState } from "react";
@@ -9,6 +10,7 @@ const STEPS = ["Unlimited projects and views", "Reports with live dashboards", "
 
 /** The footer's tour card: a drawing of the app that opens a short upgrade pitch. */
 export function Tour({ workspace }: { workspace: string }) {
+  const portal = usePuiPortalProps();
   // A plain button opens it, as in Panelo, so the card carries no aria-haspopup or aria-expanded.
   const [open, setOpen] = useState(false);
   return (
@@ -52,7 +54,7 @@ export function Tour({ workspace }: { workspace: string }) {
           </span>
         </span>
       </button>
-      <Dialog.Portal>
+      <Dialog.Portal {...portal}>
         <Dialog.Backdrop className={p.backdrop} />
         <Dialog.Popup className={`${theme.theme} ${p.dialog} ${p.tour}`}>
           <div className={p.tourHead}>

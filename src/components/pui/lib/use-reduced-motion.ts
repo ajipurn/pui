@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { usePuiTheme } from "../theme/theme";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -6,12 +7,14 @@ const QUERY = "(prefers-reduced-motion: reduce)";
 export const prefersReducedMotion = () => typeof matchMedia === "function" && matchMedia(QUERY).matches;
 
 const subscribe = (notify: () => void) => {
+  if (typeof matchMedia !== "function") return () => {};
   const query = matchMedia(QUERY);
   query.addEventListener("change", notify);
   return () => query.removeEventListener("change", notify);
 };
 
-/** The viewer's reduced-motion preference, kept current. False on the server and during hydration. */
+/** Respect both the nearest theme and the live system preference. */
 export function useReducedMotion() {
-  return useSyncExternalStore(subscribe, prefersReducedMotion, () => false);
+  const system = useSyncExternalStore(subscribe, prefersReducedMotion, () => false);
+  return usePuiTheme().motion === "reduced" || system;
 }
