@@ -17,6 +17,8 @@
   font: 450 var(--pui-text-sm)/1.5 var(--pui-font-body);
   box-shadow: var(--pui-shadow-floating);
 }
+/* While the list is open it shows the field's state, as an open Select does. The outline would crowd the list. */
+.field[aria-expanded="true"]:focus-visible { outline: none; }
 .option, .empty {
   box-sizing: border-box;
   min-height: var(--pui-control-height-sm);

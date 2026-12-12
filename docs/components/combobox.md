@@ -17,6 +17,6 @@ Supply options with unique string values. Use `value` and `onValueChange` or an 
 - Focus opens the list. Search matches the label and optional `keywords` without case sensitivity. Include the value in `keywords` to make an ID searchable.
 - Arrows skip disabled options and wrap. Page Up and Page Down jump through long lists. Enter chooses the active row. Escape and blur discard the query.
 - `renderOption(option, { active, selected })` can use additional fields from your option type. Keep custom rows at the same height. Above 60 matches, the list measures one row and mounts only the visible window and nearby options. Keep the options array stable for large lists.
-- `label`, `hideLabel`, `description`, `error`, `rootClassName` and `size` follow [Input](input.md). The ref and `className` target the input. `contentClassName` styles the popup, which carries the current theme into a portal. Use `clearLabel` and `emptyMessage` for localized copy.
+- `label`, `hideLabel`, `description`, `error`, `rootClassName` and `size` follow [Input](input.md). The ref and `className` target the input. `contentClassName` styles the popup, which carries the current theme into a portal. While the list is open, the field shows its accent border and focus ring without the outline, like an open Select. Use `clearLabel` and `emptyMessage` for localized copy.
 
 The gallery includes a 5,000-option example. `bun run check:ui` verifies search, disabled options, form submission, focus inside a dialog and the mounted window.

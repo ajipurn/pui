@@ -74,6 +74,8 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   const office = find("combobox", "Office");
   await office.click();
   await checkAccessibility('[data-slot="combobox-popup"]');
+  // The open list stands in for the outline, which returns once the list closes.
+  assert.equal(await office.evaluate((field) => getComputedStyle(field).outlineStyle), "none");
   await office.press("ArrowDown");
   await office.press("ArrowDown");
   await office.press("Enter");
@@ -85,6 +87,7 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   await page.getByText("No matches found", { exact: true }).waitFor();
   await office.press("Escape");
   assert.equal(await office.inputValue(), "Tokyo");
+  assert.equal(await office.evaluate((field) => getComputedStyle(field).outlineStyle), "solid");
   const model = role("combobox", "Model");
   await model.click();
   const options = role("listbox", "Model options").getByRole("option");

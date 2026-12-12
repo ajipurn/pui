@@ -187,6 +187,7 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
   return (
     <>
       <Input {...props} ref={input} size={size} label={label} role="combobox" type="text" disabled={disabled}
+        className={[s.field, props.className].filter(Boolean).join(" ")}
         readOnly={readOnly} value={open ? search : current?.label ?? ""} placeholder={current?.label ?? placeholder}
         aria-autocomplete="list" aria-expanded={open} aria-controls={open ? uid : undefined}
         aria-activedescendant={open && active >= start && active < end ? optionId(active) : undefined}
