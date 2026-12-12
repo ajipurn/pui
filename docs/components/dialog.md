@@ -1,6 +1,6 @@
 # Dialog (`pui/dialog`)
 
-Vendored from Arc UI's free `dialog` registry item. Arc's rendering and motion are unchanged. pui adds `aria-modal`, focus return for dialogs opened from state, `width` and `footer` on `DialogContent`, and `ConfirmDialog`.
+PUI composes Radix Dialog with a labelled header, scrollable body and action footer. The panel and overlay inherit the nearest PUI theme.
 
 ## Exports
 
@@ -19,11 +19,11 @@ Vendored from Arc UI's free `dialog` registry item. Arc's rendering and motion a
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `title` | `string` | required | Rendered as the dialog title; the panel is labelled by it. A new title crossfades in while open. |
+| `title` | `string` | required | Rendered as the dialog title; the panel is labelled by it. |
 | `description` | `string` | – | Rendered under the title; the panel is described by it. |
-| `children` | `ReactNode` | – | The body. pui: optional; with none, no body is rendered. |
-| `footer` | `ReactNode` | – | pui: actions under the body, right-aligned with an 8px gap. The header and footer stay put and the body scrolls between them. |
-| `width` | `number \| string` | `440px` | pui: any CSS length; a number is px. Capped at the viewport minus a 24px gutter. |
+| `children` | `ReactNode` | – | The body. optional; with none, no body is rendered. |
+| `footer` | `ReactNode` | – | actions under the body, right-aligned with a two-unit gap. The header and footer stay put and the body scrolls between them. |
+| `width` | `number \| string` | `440px` | any CSS length; a number is px. Capped at the viewport minus a 24px gutter. |
 | `...props` | Radix `Dialog.Content` props | – | `className`, `style`, `onEscapeKeyDown`, `onInteractOutside`, `onOpenAutoFocus`, `role`, and so on. |
 
 ## `ConfirmDialog` (pui)
@@ -73,12 +73,8 @@ import { ConfirmDialog, Dialog, DialogContent } from "pui/dialog";
 />
 ```
 
-## For the template
+## Focus and styling
 
-- `Dialog` is now a root plus `DialogContent`, not one component. Move `title`, `description`, `footer` and `width` from the react-aria `Dialog` onto `DialogContent`; `open` and `onOpenChange` stay on `Dialog`.
-- The default width is Arc's 440px, not the kit's 32rem. Pass `width="32rem"` where the old default mattered.
-- `ConfirmDialog`: `destructive` becomes `tone="danger"`. Replace `onConfirm={() => m.mutate(x, { onSuccess: () => setOpen(false) })}` plus `pending={m.isPending}` with `onConfirm={() => m.mutateAsync(x)}`; the dialog shows pending, closes on success and stays open on error. Keep showing the error where you show mutation errors now (a toast), because the dialog has no error slot. A void `onConfirm` closes the dialog immediately.
-- Footer buttons are pui `Button`s with `onClick` (not react-aria `onPress`). Close from a footer button with `onOpenChange(false)` or wrap it in `<DialogClose asChild>`.
-- Focus: Radix traps focus, closes on Escape and locks page scroll. On close, focus returns to the `DialogTrigger`, or, for a dialog opened from state (a menu item, a row), to the element that had focus before it opened.
-- Layers: overlay `z-index: 50`, panel `51`, both portalled to `<body>`. pui's portalled popovers (select 1000, dropdown-menu 60, combobox and multi-select 80, tooltip 90) sit above it. date-picker and color-picker render their popovers inline (absolute), so inside a dialog they live in its scrolling body.
-- The panel sets `--pui-font-body`, `--pui-text-base`, `--pui-tracking-body` and `--pui-leading-body` itself, because it renders outside the app's root.
+Use `DialogTrigger asChild` to compose a PUI Button. When opened from application state, a modal remembers the previously focused element. Override `onCloseAutoFocus` to choose a different destination.
+
+Pass `closeLabel` to localize the close button. `DialogContent` accepts a ref and exposes the slots `dialog-overlay`, `dialog-content`, `header`, `body` and `footer`. Override `--pui-dialog-width`, `--pui-dialog-scrim` or `--pui-dialog-z-index` in your [theme](../theme.md). The default layer is 52, leaving room for nested menus, tooltips and select lists.

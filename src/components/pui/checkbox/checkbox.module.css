@@ -1,21 +1,48 @@
-/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: tokens carry the --pui- prefix; the pui rules at the end give the box its surroundings' type and a keyboard focus outline. */
-.field { display: inline-flex; align-items: flex-start; gap: 0; min-width: 0; }
-.box { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: var(--pui-control-height-md); height: var(--pui-control-height-md); border: 0; border-radius: var(--pui-radius-control); padding: 0; background: transparent; color: var(--pui-control-glyph); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* The square is the only part that reacts to a press, so the hit area and label never move. */
-.visual { position: relative; display: block; width: 18px; height: 18px; border: 1px solid var(--pui-border-strong); border-radius: 5px; background: var(--pui-surface); transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); } /* size-ok: the 18px checkbox mark */
-.fill { position: absolute; inset: -1px; border-radius: inherit; background: var(--pui-control-on); }
-.mark { position: absolute; inset: -1px; width: 18px; height: 18px; overflow: visible; }
-.box[data-state="checked"] .visual, .box[data-state="indeterminate"] .visual { border-color: var(--pui-control-on); }
-@media (hover: hover) and (pointer: fine) { .box[data-state="unchecked"]:hover:not(:disabled) .visual { border-color: var(--pui-text-muted); } }
-.box:active:not(:disabled) .visual { transform: scale(.95); transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard); }
-.box:disabled { opacity: .5; cursor: not-allowed; }
-/* The label's first line centers on the square: (40px box - 19.6px line) / 2. */
-.copy { display: grid; gap: 2px; min-width: 0; margin-left: 1px; padding-top: calc((var(--pui-control-height-md) - var(--pui-text-sm) * 1.4) / 2); }
-.copy label { color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); cursor: pointer; }
-.copy span { color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
-@media (prefers-reduced-motion: reduce) { .visual, .box:active:not(:disabled) .visual { transition: none; transform: none; } }
-/* pui: browsers give buttons their own font and letter-spacing; Arc's pages reset them globally, so the box takes its surroundings' type itself. */
-.box { font: inherit; letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the box draws its own. */
-.box:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+.row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--pui-space-2);
+  font: 480 var(--pui-text-base)/1.5 var(--pui-font-body);
+  color: var(--pui-foreground);
+  text-align: start;
+}
+.box {
+  --_pui-side: calc(4.5 * var(--pui-unit));
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--_pui-side);
+  height: var(--_pui-side);
+  flex: none;
+  padding: 0;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+  background: var(--pui-surface);
+  color: var(--pui-control-glyph);
+  border: 1px solid var(--pui-text-muted);
+  border-radius: min(var(--pui-radius-xs), 32%);
+  transition: background-color calc(var(--pui-duration-fast) * var(--pui-motion-distance)), border-color calc(var(--pui-duration-fast) * var(--pui-motion-distance));
+}
+.box[data-size="sm"] { --_pui-side: var(--pui-space-4); }
+.box[data-size="lg"] { --_pui-side: var(--pui-space-5); }
+.row .box { margin-top: calc((var(--pui-text-base) * 1.5 - var(--_pui-side)) / 2); }
+.box::after { content: ""; position: absolute; inset: -4px; }
+.box:where(:not([data-state="unchecked"])) {
+  background: var(--pui-control-on);
+  border-color: var(--pui-control-on);
+}
+.box svg { position: absolute; width: 88%; height: 88%; opacity: 0; }
+.box[data-state="checked"] svg:first-child, .box[data-state="indeterminate"] svg:last-child { opacity: 1; }
+.copy { display: grid; }
+.copy label { cursor: pointer; }
+.hint { color: var(--pui-text-secondary); font-size: var(--pui-text-sm); font-weight: 400; }
+.box:disabled, .box:disabled + .copy { opacity: .5; cursor: not-allowed; }
+.box:disabled + .copy label { cursor: inherit; }
+@media (hover: hover) and (pointer: fine) {
+  .box:hover:enabled { border-color: var(--pui-accent); box-shadow: 0 0 0 3px var(--pui-accent-subtle); }
+}
+@media (forced-colors: active) {
+  .box[aria-checked]:not([aria-checked="false"]) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}

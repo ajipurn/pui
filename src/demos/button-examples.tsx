@@ -56,7 +56,7 @@ function RouterLink({ onClick, ...props }: PuiLinkProps) {
   );
 }
 
-/** What pui adds to Arc's Button: the xs size, ButtonLink for router links, and buttonClass for any other element. */
+/** PUI Button examples include the xs size, ButtonLink for router links, and buttonClass for any other element. */
 export function Examples() {
   const [route, setRoute] = useState("/projects");
   return (

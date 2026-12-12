@@ -1,134 +1,51 @@
-// From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: tokens carry the --pui- prefix, and the stylesheet gives the box its surroundings' type and its own keyboard focus outline.
-// pui adds the indeterminate prop, a boolean onCheckedChange, and rich label and description content.
 "use client";
 
-import { forwardRef, useId, useState } from "react";
-import type { ComponentPropsWithoutRef, ElementRef, ReactNode } from "react";
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import { motion, useReducedMotion } from "motion/react";
-import type { Transition } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import * as Box from "@radix-ui/react-checkbox";
+import { Check, Minus } from "lucide-react";
 import "../lib/pui-foundation.css";
+import control from "../lib/control.module.css";
 import styles from "./checkbox.module.css";
 
-export interface CheckboxProps extends Omit<
-  ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,
-  "onCheckedChange"
-> {
-  /** pui: any content, not only text. */
+export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<typeof Box.Root>, "onCheckedChange"> {
   label?: ReactNode;
   description?: ReactNode;
-  /** pui: shows the dash and reports aria-checked="mixed" whatever `checked` is, as on a native checkbox: a "select all" box over a partial selection.
-   *  It only changes the look; a click still toggles `checked`. */
   indeterminate?: boolean;
-  /** pui: called with the new state after a click. `checked="indeterminate"` becomes checked; under the `indeterminate` prop `checked` toggles. */
   onCheckedChange?: (checked: boolean) => void;
+  size?: "sm" | "md" | "lg";
 }
 
-/** Both marks share three points, so the check morphs into the dash and back instead of swapping. */
-const checkPath = "M4.25 9.25 L7.25 12.25 L13.75 5.75";
-const dashPath = "M4.75 9 L9 9 L13.25 9";
-
-export const Checkbox = forwardRef<
-  ElementRef<typeof CheckboxPrimitive.Root>,
-  CheckboxProps
->(function Checkbox(
-  {
-    label,
-    description,
-    id,
-    className,
-    checked,
-    defaultChecked,
-    onCheckedChange,
-    indeterminate,
-    ...props
-  },
-  ref,
+export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox(
+  { label, description, indeterminate, onCheckedChange, size = "md", className, id, ...props }, ref,
 ) {
-  const generatedId = useId();
-  const controlId = id ?? generatedId;
-  const reduced = useReducedMotion();
-  const [internal, setInternal] = useState<CheckboxPrimitive.CheckedState>(
-    defaultChecked ?? false,
+  const generated = useId();
+  const key = id ?? generated;
+  const hint = description != null ? key + "-hint" : undefined;
+  // A mixed summary can represent either underlying boolean. Let Radix toggle that boolean.
+  const box = (
+    <Box.Root
+      {...props}
+      id={key}
+      ref={ref}
+      data-size={size}
+      data-slot="checkbox"
+      aria-describedby={[props["aria-describedby"], hint].filter(Boolean).join(" ") || undefined}
+      {...(indeterminate && { "aria-checked": "mixed" as const, "data-state": "indeterminate" })}
+      onCheckedChange={(next) => onCheckedChange?.(next === true)}
+      className={[styles.box, control.focus, className].filter(Boolean).join(" ")}
+    >
+      <Check aria-hidden strokeWidth={3} />
+      <Minus aria-hidden strokeWidth={3} />
+    </Box.Root>
   );
-  const current = checked ?? internal;
-  const state = indeterminate ? "indeterminate" : current;
-  const on = state !== false;
-  const change = (next: CheckboxPrimitive.CheckedState) => {
-    // pui: Radix checks a mixed box; with the indeterminate prop the box toggles `checked` underneath instead.
-    const value = indeterminate ? current !== true : next;
-    if (checked === undefined) setInternal(value);
-    onCheckedChange?.(value === true);
-  };
-  const fade: Transition = {
-    duration: on ? motionTokens.duration.instant : motionTokens.duration.fast,
-    ease: [...motionTokens.ease.standard],
-  };
+  if (label == null && !hint) return box;
   return (
-    <div className={styles.field}>
-      <CheckboxPrimitive.Root
-        {...props}
-        id={controlId}
-        ref={ref}
-        checked={state}
-        onCheckedChange={change}
-        className={[styles.box, className].filter(Boolean).join(" ")}
-        aria-describedby={description ? `${controlId}-description` : undefined}
-        aria-label={props["aria-label"] ?? (label ? undefined : "Checkbox")}
-      >
-        <span className={styles.visual} aria-hidden="true">
-          <motion.span
-            className={styles.fill}
-            initial={false}
-            animate={{ opacity: on ? 1 : 0, scale: on ? 1 : 0.6 }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : { scale: motionTokens.spring.snappy, opacity: fade }
-            }
-          />
-          <svg
-            className={styles.mark}
-            viewBox="0 0 18 18"
-            fill="none"
-            focusable="false"
-          >
-            <motion.path
-              initial={false}
-              animate={{
-                d: state === "indeterminate" ? dashPath : checkPath,
-                pathLength: on ? 1 : 0,
-                opacity: on ? 1 : 0,
-              }}
-              transition={
-                reduced
-                  ? { duration: 0 }
-                  : {
-                      d: motionTokens.spring.morph,
-                      pathLength: motionTokens.spring.snappy,
-                      opacity: fade,
-                    }
-              }
-              stroke="currentColor"
-              strokeWidth={1.75}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-      </CheckboxPrimitive.Root>
-      {label || description ? (
-        <div className={styles.copy}>
-          {label ? <label htmlFor={controlId}>{label}</label> : null}
-          {description ? (
-            <span id={`${controlId}-description`}>{description}</span>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
+    <span className={styles.row} data-slot="checkbox-row">
+      {box}
+      <span className={styles.copy}>
+        {label != null && <label htmlFor={key}>{label}</label>}
+        {hint && <span className={styles.hint} id={hint}>{description}</span>}
+      </span>
+    </span>
   );
 });
-
-Checkbox.displayName = "Checkbox";

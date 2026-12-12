@@ -1,54 +1,78 @@
-/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: tokens carry the --pui- prefix; the pui rules at the end add Arc's body type on the portal, the close button's reset and keyboard focus outline, and the width and footer props. */
-.overlay { position: fixed; inset: 0; z-index: 50; background: oklch(10% 0 0 / .46); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
-/* Centered with auto margins (like a native modal dialog) so transform stays free for the entrance spring. */
-.content { position: fixed; z-index: 51; inset: 0; width: min(calc(100vw - var(--pui-space-8)), 440px); height: fit-content; max-height: calc(100vh - var(--pui-space-8)); max-height: calc(100dvh - var(--pui-space-8)); margin: auto; overflow: auto; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-surface); background: var(--pui-surface-raised); color: var(--pui-foreground); box-shadow: var(--pui-shadow-floating); }
-/* Motion animates both layers. Keyframes only run when DialogContent sits under a bare Radix root. */
-.keyframes.overlay[data-state="open"] { animation: overlay-in var(--pui-duration-standard) var(--pui-ease-enter) both; }
-.keyframes.overlay[data-state="closed"] { animation: overlay-out var(--pui-duration-fast) var(--pui-ease-standard) both; }
-.keyframes.content[data-state="open"] { animation: content-fade-in var(--pui-duration-fast) var(--pui-ease-enter) both, content-rise-in var(--pui-duration-spring) var(--pui-ease-spring) both; }
-.keyframes.content[data-state="closed"] { animation: content-out var(--pui-duration-fast) var(--pui-ease-standard) both; }
-.content:focus { outline: none; }
-/* While the layers leave, clicks pass through, so the trigger can reopen the dialog mid-exit. Radix sets pointer-events inline on the overlay. */
-.overlay[data-state="closed"], .content[data-state="closed"] { pointer-events: none !important; }
-.header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--pui-space-5); padding: var(--pui-space-6); border-bottom: 1px solid var(--pui-border); }
-.title { margin: 0; font-family: var(--pui-font-body); font-size: var(--pui-text-lg); font-weight: 500; letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
-.description { margin: var(--pui-space-2) 0 0; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
-.title, .description { position: relative; overflow-wrap: anywhere; }
-.swap { display: block; }
-/* Line height sits on the text itself, so a page-level heading reset cannot shrink the title and pull the close button off its line. */
-.title .swap { line-height: var(--pui-leading-body); }
-/* A compact icon button: quick press, spring release. The negative margin centres it on the title's first line. */
-.close { flex: 0 0 auto; margin-block: calc((var(--pui-text-lg) * var(--pui-leading-body) - var(--pui-control-height-sm)) / 2); display: grid; place-items: center; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-sm); background: color-mix(in oklab, var(--pui-surface-muted) 50%, transparent); color: var(--pui-text-secondary); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
-@media (hover: hover) and (pointer: fine) { .close:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } }
-.close:active { transform: scale(.96); transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard); }
-.body { padding: var(--pui-space-6); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
-@keyframes overlay-in { from { opacity: 0; } }
-@keyframes overlay-out { to { opacity: 0; } }
-@keyframes content-fade-in { from { opacity: 0; } }
-@keyframes content-rise-in { from { transform: translateY(8px) scale(.96); } }
-@keyframes content-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
-@keyframes content-fade-out { to { opacity: 0; } }
-/* The close button is a 32px sm control; on touch an invisible ring makes the target 40px. */
-@media (pointer: coarse) { .close { position: relative; } .close::after { position: absolute; inset: -4px; content: ""; } }
-@media (prefers-reduced-motion: reduce) {
-  .keyframes.overlay[data-state="open"], .keyframes.content[data-state="open"] { animation: overlay-in var(--pui-duration-instant) var(--pui-ease-standard) both; }
-  .keyframes.overlay[data-state="closed"] { animation: overlay-out var(--pui-duration-instant) var(--pui-ease-standard) both; }
-  .keyframes.content[data-state="closed"] { animation: content-fade-out var(--pui-duration-instant) var(--pui-ease-standard) both; }
-  .close, .close:active { transition: none; }
-  .close:active { transform: none; }
+.veil, .panel {
+  position: fixed;
+  z-index: var(--pui-dialog-z-index, 52);
+  animation: fade var(--pui-duration-standard) var(--pui-ease-enter);
 }
-/* pui: the panel renders in a portal on <body>, where Arc's pages set the body type; pui's page does not, so the panel and its overlay set Arc's body type themselves. */
-.overlay, .content { font-family: var(--pui-font-body); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
-/* pui: browsers give buttons their own padding, font and letter-spacing; Arc's pages reset them globally, so the close button does it itself. */
-.close { padding: 0; font: inherit; letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the close button draws its own. */
-.close:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
-/* pui: the width prop sets --dialog-width; the panel still never grows past the viewport minus the gutter. */
-.content { width: min(calc(100vw - var(--pui-space-8)), var(--dialog-width, 440px)); }
-/* pui: with a footer the header and footer stay put and the body scrolls between them. */
-.pinned { display: flex; flex-direction: column; overflow: hidden; }
-.pinned > .body { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.footer { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--pui-space-2); padding: var(--pui-space-4) var(--pui-space-6); }
-/* Under a body the footer draws its own rule; straight under the header, the header's rule is enough. */
-.body + .footer { border-top: 1px solid var(--pui-border); }
+.veil {
+  inset: 0;
+  background: var(--pui-dialog-scrim, light-dark(#0005, #0009));
+}
+.panel {
+  --_pui-gutter: min(6vw, var(--pui-space-6));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* Keep fixed descendants positioned against the viewport after entrance. */
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: var(--pui-dialog-width, calc(27.5rem * var(--pui-scale)));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--pui-surface-raised);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-surface);
+  box-shadow: var(--pui-shadow-floating);
+  color: var(--pui-foreground);
+  font: 400 var(--pui-text-base)/1.5 var(--pui-font-body);
+  outline: none;
+  animation-name: reveal;
+  animation-duration: calc(220ms * var(--pui-motion-distance));
+}
+.header {
+  padding: var(--_pui-gutter);
+  padding-inline-end: calc(var(--_pui-gutter) + var(--pui-control-height-sm));
+  overflow-wrap: anywhere;
+  flex: none;
+}
+.title {
+  font: 600 var(--pui-text-xl)/1.3 var(--pui-font-display);
+  letter-spacing: var(--pui-tracking-display);
+  margin: 0;
+}
+.description {
+  color: var(--pui-text-secondary);
+  margin: var(--pui-space-1) 0 0;
+}
+.body {
+  min-height: 0;
+  padding: 0 var(--_pui-gutter) var(--_pui-gutter);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pui-space-2);
+  justify-content: flex-end;
+  padding: var(--pui-space-4) var(--_pui-gutter);
+  border-top: 1px solid var(--pui-border-subtle);
+  background: color-mix(in oklab, var(--pui-surface-muted) 50%, transparent);
+}
+.panel .close {
+  position: absolute;
+  top: calc(var(--_pui-gutter) * .75);
+  inset-inline-end: calc(var(--_pui-gutter) * .75);
+  color: var(--pui-text-secondary);
+}
+.veil[data-state="closed"], .panel[data-state="closed"] {
+  animation: dismiss 110ms var(--pui-ease-exit) both;
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes dismiss { to { opacity: 0; } }
+@keyframes reveal {
+  from { opacity: .2; transform: translateY(6px) scale(.985); }
+}

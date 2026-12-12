@@ -1,24 +1,16 @@
 import { useState } from "react";
 import { Input } from "@/components/pui/input/input";
-import styles from "./input-demo.module.css";
+import s from "./control-demo.module.css";
 
-/** A project name field: clearing it, or leaving only spaces, swaps the helper copy for an error. */
 export function InputDemo() {
-  const [name, setName] = useState("Arc launch");
-  const missing = !name.trim();
-
+  const [slug, setSlug] = useState("orbit-design");
+  const valid = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
   return (
-    <div className={styles.demo}>
-      <div className={styles.surface}>
-        <Input
-          label="Project name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          description={missing ? undefined : "Use a short, descriptive name."}
-          error={missing ? "Enter a project name." : undefined}
-        />
-      </div>
-      <div className={styles.status} role="status" />
+    <div className={s.stack}>
+      <Input label="Workspace URL" value={slug} onChange={(e) => setSlug(e.target.value)}
+        autoCapitalize="none" spellCheck={false} placeholder="workspace-name"
+        description={valid ? `example.com/${slug}` : undefined}
+        error={!valid ? "Use lowercase letters or numbers separated by hyphens." : undefined} />
     </div>
   );
 }

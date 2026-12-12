@@ -73,7 +73,7 @@ function SignIn() {
   );
 }
 
-/** What pui adds to Arc's Input: a hidden label, sizes, and every native input prop. */
+/** PUI Input examples include a hidden label, sizes, and every native input prop. */
 export function Examples() {
   return (
     <div style={root}>

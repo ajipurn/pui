@@ -65,7 +65,7 @@ function OwnerForm() {
   );
 }
 
-/** What pui adds to Arc's Select: a hidden label, sizes, an error, and option descriptions. */
+/** PUI Select examples include a hidden label, sizes, an error, and option descriptions. */
 export function Examples() {
   return (
     <div style={root}>

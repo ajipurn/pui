@@ -1,29 +1,26 @@
-/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: Arc tokens carry the --pui- prefix. */
-/* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
-/* pui: the rows keep their own height when a form grid stretches the field. */
-.field { display: grid; align-content: start; min-width: 0; }
-.label { margin-bottom: var(--pui-space-2); color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); }
-/* Focus answers with the border colour alone (no rings or halos); the field itself never changes size. */
-.input { width: 100%; min-height: var(--pui-control-height-md); padding: 0 var(--pui-space-3); border: 1px solid var(--pui-border-strong); border-radius: var(--pui-radius-control); background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-field); line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); outline: none; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard); }
-.input::placeholder { color: var(--pui-text-muted); }
-@media (hover: hover) and (pointer: fine) { .input:hover:not(:disabled, [aria-invalid="true"]) { border-color: var(--pui-foreground); } }
-.input:focus-visible { border-color: var(--pui-foreground); }
-.input[aria-invalid="true"] { border-color: var(--pui-danger); }
-.input:disabled { cursor: not-allowed; opacity: .5; background: var(--pui-surface-muted); }
-/* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
-.messageSlot { display: block; overflow: hidden; }
-.description, .error { display: block; padding-top: var(--pui-space-2); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
-.description { color: var(--pui-text-muted); } .error { color: var(--pui-danger); }
-/* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */
-.words { position: relative; display: block; }
-.word { display: inline-block; white-space: pre; }
-/* One column per character of a count. Tabular digits keep columns equal, so only a gained or lost digit changes the width. */
-.column { position: relative; display: inline-flex; justify-content: center; font-variant-numeric: tabular-nums; }
-.column > span { display: inline-block; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .input { transition-duration: .01ms; } }
-/* pui: each size takes its height and radius from the scale (--pui-control-height-* and --pui-radius-*); md is Arc's field. Smaller fields take smaller type (never under the phone floor). */
-.xs { min-height: var(--pui-control-height-xs); padding: 0 var(--pui-space-2); border-radius: var(--pui-radius-xs); font-size: max(var(--pui-text-xs), var(--pui-text-field-floor, 0px)); }
-.sm { min-height: var(--pui-control-height-sm); border-radius: var(--pui-radius-sm); font-size: max(var(--pui-text-sm), var(--pui-text-field-floor, 0px)); }
-.lg { min-height: var(--pui-control-height-lg); padding: 0 var(--pui-space-4); border-radius: var(--pui-radius-lg); }
+.input {
+  font-size: max(var(--_pui-type), var(--pui-text-field-floor));
+  caret-color: var(--pui-accent);
+}
+.input::placeholder { color: var(--pui-text-muted); opacity: 1; }
+.input::selection { background: color-mix(in oklab, var(--pui-accent) 23%, transparent); }
+.group {
+  --_adornment: min(var(--_pui-height), calc(9 * var(--pui-unit)));
+  display: grid;
+  position: relative;
+  min-width: 0;
+  font-size: var(--_pui-type);
+  color: var(--pui-text-secondary);
+}
+.start, .end {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  place-items: center;
+  width: var(--_adornment);
+  z-index: 1;
+}
+.start { inset-inline-start: 0; }
+.end { inset-inline-end: 0; }
+.start + .input { padding-inline-start: var(--_adornment); }
+.input:has(+ .end) { padding-inline-end: var(--_adornment); }

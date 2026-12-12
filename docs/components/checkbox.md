@@ -1,29 +1,14 @@
-# checkbox (v0.3.0)
+# Checkbox
 
-Import: `@/components/pui/checkbox/checkbox`.
-
-## Added or changed
-| Prop | Type | Default | Note |
-| --- | --- | --- | --- |
-| `indeterminate` | `boolean` | `false` | New. Shows the dash and sets `aria-checked="mixed"` whatever `checked` is. Like a native checkbox, it only changes the look: a click toggles `checked` (false becomes true, true becomes false). |
-| `checked` | `boolean \| "indeterminate"` | | Unchanged (Radix). Controlled when set. `checked="indeterminate"` still works; a click on it reports `true`. |
-| `defaultChecked` | `boolean \| "indeterminate"` | `false` | Unchanged. |
-| `onCheckedChange` | `(checked: boolean) => void` | | Was `(checked: boolean \| "indeterminate") => void`. A click never produced `"indeterminate"`, so handlers typed for the old signature still compile and see the same values. The one exception: a form reset back to an initial `"indeterminate"` now reports `false`. |
-| `label`, `description` | `ReactNode` | | Were `string`. Rich content now renders inside the `<label>` and the description. |
-
-Everything else (`disabled`, `name`, `value`, `required`, `id`, `aria-*`) passes through to Radix's checkbox as before.
-
-## Usage
 ```tsx
-<Checkbox
-  label="Select all"
-  checked={allSelected}
-  indeterminate={someSelected && !allSelected}
-  onCheckedChange={(on) => setSelection(on ? allIds : [])}
-/>
+import { Checkbox } from "pui/checkbox";
+
+<Checkbox label="Select all files" description={summary} checked={all}
+  indeterminate={!all && some} onCheckedChange={selectAll} />
 ```
 
-## For the template
-- The template's `Checkbox checked onChange indeterminate children` maps to `checked`, `onCheckedChange`, `indeterminate`, and `label` (rich content allowed). Without a label, pass `aria-label`.
-- Radix renders a `button role="checkbox"`, not an `<input>`: the template test that reads `input.indeterminate` must check `aria-checked="mixed"` instead.
-- The hit area is pui's 40px (`--pui-control-height-md`) box around an 18px square, not the template's 16px box.
+The button forwards its ref, `id`, `name`, `value`, `disabled`, `required`, ARIA attributes and events to the Radix root. Provide a `label`, an external label, or an accessible name. Both `label` and `description` accept React content.
+
+Use `checked` or `defaultChecked`. `onCheckedChange` receives a boolean. The `indeterminate` flag draws a dash and exposes a mixed state while preserving the underlying boolean for the next click. A Radix `checked="indeterminate"` value goes to true on the first click.
+
+Choose `sm`, `md` (default) or `lg` for 16, 18 or 20px at scale 1. Style the button via `className` and the `checkbox` slot. With a label or hint, the wrapper has the `checkbox-row` slot.

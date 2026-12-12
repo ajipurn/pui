@@ -18,7 +18,7 @@ const FILES = [
   { id: "notes", name: "Notes.md" },
 ];
 
-/** What pui adds to Arc's Checkbox: the indeterminate prop, a boolean onCheckedChange, and rich labels. */
+/** PUI Checkbox examples include the indeterminate prop, a boolean onCheckedChange, and rich labels. */
 export function Examples() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(["brief"]));
   const all = selected.size === FILES.length;

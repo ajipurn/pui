@@ -1,22 +1,58 @@
-/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: tokens carry the --pui- prefix; the pui rules at the end give the switch its surroundings' tracking and a keyboard focus outline. */
-.switch { display: inline-flex; min-height: var(--pui-control-height-md); align-items: center; gap: var(--pui-space-3); padding: 0; border: 0; color: var(--pui-foreground); background: transparent; font: inherit; font-size: var(--pui-text-sm); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.switch:disabled { cursor: not-allowed; opacity: .5; }
-/* Fixed box: the thumb moves inside it with transforms, so nothing around the switch shifts. The track crossfades between the two fills. */
-.track { position: relative; box-sizing: border-box; display: flex; flex: 0 0 auto; width: 42px; height: 24px; align-items: center; padding: 3px; border-radius: var(--pui-radius-pill); background: var(--pui-control-track); isolation: isolate; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); } /* size-ok: the switch track */
-.track::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--pui-control-on); opacity: 0; transition: opacity var(--pui-duration-standard) var(--pui-ease-standard); }
-.switch[data-state="checked"] .track::before { opacity: 1; }
-.thumb { flex: 0 0 auto; width: 18px; height: 18px; border-radius: var(--pui-radius-pill); background: var(--pui-control-thumb); box-shadow: var(--pui-control-thumb-shadow); will-change: transform; transition: background-color var(--pui-duration-standard) var(--pui-ease-standard); }
-.switch[data-state="checked"] .thumb { background: var(--pui-control-thumb-on); }
-@media (hover: hover) and (pointer: fine) { .switch[data-state="unchecked"]:hover:not(:disabled) .track { background: var(--pui-control-track-hover); } }
-.switch:focus-visible { outline: none; }
-.label { line-height: var(--pui-leading-body); }
-@media (prefers-reduced-motion: reduce) { .track, .track::before, .thumb { transition: none; } }
-/* pui: browsers reset letter-spacing on buttons; Arc's pages restore it globally, so the switch takes its surroundings' tracking itself. */
-.switch { letter-spacing: inherit; }
-/* pui: on Arc's pages the global keyboard focus outline wins over the `outline: none` above; pui's foundation leaves that outline out, so the switch draws it here. */
-.switch:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
-/* pui: the sm size, a 34 by 20 track with a 14px thumb on a --pui-control-height-sm row. */
-.sm { min-height: var(--pui-control-height-sm); gap: var(--pui-space-2); }
-.sm .track { width: 34px; height: 20px; } /* size-ok: the switch track */
-.sm .thumb { width: 14px; height: 14px; }
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pui-space-2);
+  min-height: var(--_pui-height);
+  font: 480 var(--_pui-type)/1.45 var(--pui-font-body);
+  color: var(--pui-foreground);
+}
+.row label { cursor: pointer; }
+.track {
+  --_pui-side: calc(6 * var(--pui-unit));
+  --_pui-travel: calc(4.5 * var(--pui-unit));
+  --_pui-pad: calc(.75 * var(--pui-unit));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  box-sizing: border-box;
+  flex: none;
+  width: calc(var(--_pui-side) + var(--_pui-travel));
+  height: var(--_pui-side);
+  margin: 0;
+  padding: var(--_pui-pad);
+  border: 0;
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-control-track);
+  cursor: pointer;
+  transition: background-color calc(var(--pui-duration-fast) * var(--pui-motion-distance));
+}
+.track[data-size="sm"] { --_pui-side: var(--pui-space-5); --_pui-travel: calc(3.5 * var(--pui-unit)); }
+.track[data-size="lg"] { --_pui-side: calc(7 * var(--pui-unit)); --_pui-travel: var(--pui-space-5); }
+.track::after { content: ""; position: absolute; inset: -4px 0; }
+.thumb {
+  height: 100%;
+  aspect-ratio: 1;
+  background: var(--pui-control-thumb);
+  border-radius: inherit;
+  box-shadow: var(--pui-control-thumb-shadow);
+  transition: transform var(--pui-duration-standard) var(--pui-ease-enter);
+}
+.track:focus-visible .thumb { transition: none; }
+.track[data-state="checked"] { background: var(--pui-control-on); }
+.thumb[data-state="checked"] {
+  transform: translateX(var(--_pui-travel));
+  background: var(--pui-control-thumb-on);
+}
+.thumb[data-state="checked"]:dir(rtl) { transform: translateX(calc(-1 * var(--_pui-travel))); }
+.track:disabled, .track:disabled + label { opacity: .5; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .track:enabled[data-state="unchecked"]:hover { background: var(--pui-control-track-hover); }
+  .track:enabled[data-state="checked"]:hover { background: var(--pui-accent-strong); }
+}
+@media (forced-colors: active) {
+  .track { outline: 1px solid ButtonText; forced-color-adjust: none; background: Canvas; }
+  .track[data-state="checked"] { background: Highlight; }
+  .thumb { background: ButtonText; }
+  .thumb[data-state="checked"] { background: HighlightText; }
+}
