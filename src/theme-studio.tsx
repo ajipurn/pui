@@ -79,7 +79,7 @@ export function ThemeStudio({ settings, appearance, onChange }: StudioProps) {
                 if (value === "workspace") void loadWorkspace();
               }} />
           </header>
-          <PuiTheme {...settings} className={s.canvas} role="region" aria-label="Live preview">
+          <PuiTheme {...settings} className={`${s.canvas} marks`} role="region" aria-label="Live preview">
             <Suspense fallback={<span role="status">Loading preview…</span>}>
               {preview === "project" && <ProjectPreview />}
               {preview === "workspace" && <WorkspacePreview />}
@@ -89,14 +89,14 @@ export function ThemeStudio({ settings, appearance, onChange }: StudioProps) {
         </section>
         <section className={s.settings} aria-label="Theme settings">
           <header className={s.bar}>
-            <h2><SlidersHorizontal size={16} aria-hidden /> Customize</h2>
+            <h2><SlidersHorizontal size={15} aria-hidden /> Customize</h2>
             <Button variant="ghost" size="sm" onClick={() => onChange(studioDefaults)}>
               <RotateCcw size={14} aria-hidden /> Reset
             </Button>
           </header>
           <Choices label="Accent color" current={settings.accent} values={["graphite", "iris", "blue", "jade", "amber", "rose"]}
             onPick={(accent) => onChange({ ...settings, accent })}>
-            {(value) => <span data-pui-accent={value}>{value === settings.accent && <Check size={16} strokeWidth={2.5} />}</span>}
+            {(value) => <span data-pui-accent={value}>{value === settings.accent && <Check size={14} strokeWidth={2.5} />}</span>}
           </Choices>
           <label className={s.setting}>
             <span>Scale <output>{percent}%</output></span>
@@ -119,7 +119,7 @@ export function ThemeStudio({ settings, appearance, onChange }: StudioProps) {
         </section>
       </div>
       <section className={s.code}>
-        <h2><Code2 size={20} aria-hidden /> Theme code</h2>
+        <h2><Code2 size={18} aria-hidden /> Theme code</h2>
         <CodeBlock title="theme.tsx" code={snippet} />
       </section>
     </main>

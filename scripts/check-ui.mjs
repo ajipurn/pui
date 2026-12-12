@@ -61,6 +61,8 @@ try {
   await page.goto(url);
   await page.addScriptTag({ content: axe.source });
   await input.waitFor();
+  // Every token is rem-based: a shell that changes the root size moves the whole library off the 4px grid.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "16px");
   assert.equal(await studio.getAttribute("data-pui-accent"), "graphite");
   assert.ok(await role("radio", "graphite").isChecked());
   const graphite = { Light: "oklch(0.255 0.008 264)", Dark: "oklch(0.93 0.004 264)" };
