@@ -1,29 +1,32 @@
 import { useState } from "react";
+import { Button } from "@/components/pui/button/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from "@/components/pui/drawer/drawer";
-import styles from "./drawer-demo.module.css";
+import { Checkbox } from "@/components/pui/checkbox/checkbox";
+import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
+import s from "./control-demo.module.css";
 
-const FACTS = [["Owner", "Emma Collins"], ["Due", "Oct 16"], ["Status", "In review"]] as const;
+const edges = [
+  { value: "left", label: "Left" }, { value: "top", label: "Top" },
+  { value: "bottom", label: "Bottom" }, { value: "right", label: "Right" },
+] as const;
 
-/** The uiarc.dev Drawer preview: Open details slides Launch details in from the right edge of the stage, its container. */
 export function DrawerDemo() {
-  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const [side, setSide] = useState<(typeof edges)[number]["value"]>("right");
+  const [files, setFiles] = useState(true);
+  const [notes, setNotes] = useState(false);
   return (
-    <div className={styles.demo}>
-      <div ref={setStage} className={styles.stage}>
-        <Drawer>
-          <DrawerTrigger asChild>
-            <button type="button" className={styles.button}>Open details</button>
-          </DrawerTrigger>
-          <DrawerContent container={stage} title="Launch details" description="Northwind onboarding refresh">
-            <dl className={styles.facts}>
-              {FACTS.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
-            </dl>
-            <DrawerClose asChild>
-              <button type="button" className={`${styles.button} ${styles.primary} ${styles.done}`}>Done</button>
-            </DrawerClose>
-          </DrawerContent>
-        </Drawer>
-      </div>
+    <div className={s.stack}>
+      <SegmentedControl fullWidth label="Drawer edge" size="sm" value={side} options={edges} onValueChange={setSide} />
+      <Drawer>
+        <DrawerTrigger asChild><Button variant="secondary">Export options</Button></DrawerTrigger>
+        <DrawerContent side={side} title="Export project" description="Choose what goes in the archive."
+          actions={<DrawerClose asChild><Button size="sm">Done</Button></DrawerClose>}>
+          <div className={s.list}>
+            <Checkbox label="Source files" checked={files} onCheckedChange={setFiles} />
+            <Checkbox label="Review notes" checked={notes} onCheckedChange={setNotes} />
+          </div>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }

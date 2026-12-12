@@ -1,62 +1,36 @@
-// From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: adds an indeterminate state (value null), valueLabel, and keeps a passed aria-label when there is no label.
-"use client";
-import { useEffect } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type TargetAndTransition, type Transition } from "motion/react";
+import type { ComponentPropsWithRef } from "react";
 import { Check } from "lucide-react";
-import { motionTokens } from "../lib/motion-tokens";
-import { PresenceSpan } from "../lib/presence";
 import "../lib/pui-foundation.css";
-import styles from "./progress.module.css";
+import s from "./progress.module.css";
 
-export interface ProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  /** pui: null is work that cannot say how far it is: the value hides and a stripe slides along the track. */
+export interface ProgressProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   value?: number | null;
   max?: number;
   label?: string;
   showValue?: boolean;
-  /** pui: text shown instead of the counted percentage and read as aria-valuetext, such as "21 of 50". */
   valueLabel?: string;
 }
 
-const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
-const textIn: TargetAndTransition = { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` };
-const textOut: TargetAndTransition = { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: exitFast };
-const iconIn: TargetAndTransition = { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)` };
-const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
-const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
-
-export function Progress({ value = 0, max = 100, label, showValue = false, valueLabel, className, ...props }: ProgressProps) {
-  const reduce = useReducedMotion();
-  // pui: an indeterminate value counts as 0, so the fill grows from empty once the work can say how far it is.
-  const indeterminate = value === null;
-  const safeMax = max > 0 ? max : 100;
-  const safeValue = Math.min(Math.max(value ?? 0, 0), safeMax);
-  const percentage = Math.round((safeValue / safeMax) * 100);
-  const complete = !indeterminate && percentage >= 100;
-  // One spring drives both the fill and the counted label, so the number always matches the bar.
-  const progress = useMotionValue(percentage);
-  // The fill slides in from the left instead of scaling, so its rounded end keeps its shape at every value.
-  const x = useTransform(progress, latest => `${Math.min(Math.max(latest, 0), 100) - 100}%`);
-  const counted = useTransform(progress, latest => `${Math.round(Math.min(Math.max(latest, 0), 100))}%`);
-  useEffect(() => {
-    if (reduce) { progress.jump(percentage); return; }
-    const controls = animate(progress, percentage, motionTokens.spring.smooth);
-    return () => controls.stop();
-  }, [percentage, progress, reduce]);
-  const enter: Transition = reduce ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
-  const classes = [styles.progress, className].filter(Boolean).join(" ");
-  return <div {...props} className={classes} data-complete={complete ? "" : undefined} data-indeterminate={indeterminate ? "" : undefined} role="progressbar" aria-label={label ?? props["aria-label"] ?? "Progress"} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={indeterminate ? undefined : safeValue} aria-valuetext={indeterminate ? undefined : valueLabel ?? `${percentage}%`}>
-    {(label || (showValue && !indeterminate)) ? <div className={styles.meta}>
-      {label ? <span className={styles.label}><AnimatePresence mode="popLayout" initial={false}><PresenceSpan key={label} className={styles.line} initial={reduce ? { opacity: 0 } : textIn} animate={shown} exit={reduce ? fadeOut : textOut} transition={enter}>{label}</PresenceSpan></AnimatePresence></span> : <span />}
-      {showValue && !indeterminate ? <span className={styles.value}>
-        {/* Completion lands as the fill arrives: a check settles in beside the final count. */}
-        <AnimatePresence initial={false}>{complete && <motion.span key="done" className={styles.done} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? enter : { ...motionTokens.spring.snappy, delay: .24 }}><Check size={14} strokeWidth={1.75} aria-hidden="true" /></motion.span>}</AnimatePresence>
-        <motion.span className={styles.count}>{valueLabel ?? counted}</motion.span>
-      </span> : null}
-    </div> : null}
-    <div className={styles.track}>{indeterminate ? <span className={styles.stripe} /> : <motion.span className={styles.fill} style={{ x }} />}</div>
-  </div>;
+export function Progress({ value = 0, max = 100, label, showValue, valueLabel, className, ...props }: ProgressProps) {
+  const total = Number.isFinite(max) && max > 0 ? max : 100;
+  const now = value === null ? undefined : Math.min(total, Math.max(0, value || 0));
+  const percent = (now ?? 0) / total * 100;
+  const text = now === undefined ? undefined : valueLabel ?? Math.round(percent) + "%";
+  return (
+    <div {...props} role="progressbar" data-slot="progress" aria-valuemin={0} aria-valuemax={total}
+      data-complete={now === total || undefined} data-indeterminate={now === undefined || undefined}
+      aria-label={label ?? props["aria-label"] ?? "Progress"} aria-valuenow={now} aria-valuetext={text}
+      className={[s.progress, className].filter(Boolean).join(" ")}>
+      {(label || (showValue && text)) && (
+        <div className={s.row}>
+          <span>{label}</span>
+          {showValue && text && <span className={s.value}>{now === total && <Check size="1em" aria-hidden />}{text}</span>}
+        </div>
+      )}
+      <div className={s.track} data-slot="track">
+        <div className={s.fill} data-slot="indicator" style={now === undefined ? undefined : { width: percent + "%" }} />
+      </div>
+    </div>
+  );
 }
-
 export default Progress;

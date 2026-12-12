@@ -1,19 +1,14 @@
 import { Accordion } from "@/components/pui/accordion/accordion";
-import styles from "./accordion-demo.module.css";
+import s from "./control-demo.module.css";
 
-const ITEMS = [
-  {
-    title: "What is included?",
-    content: "A focused set of accessible primitives, with sensible keyboard behavior and motion that respects reduced motion preferences.",
-  },
-  { title: "Can I use this in a product?", content: "Yes. Copy the component source and adjust the tokens to fit your product." },
-];
-
-/** The uiarc.dev preview: two questions, the first open; opening one closes the other. */
 export function AccordionDemo() {
   return (
-    <div className={styles.preview}>
-      <Accordion items={ITEMS} />
+    <div className={s.stack}>
+      <Accordion items={[
+        { title: "Who can see this project?", content: "Only people you invite can open a private project." },
+        { title: "Can I change access later?", content: "Open project settings and choose a new visibility level." },
+        { title: "What happens to shared links?", content: "Existing links follow the current visibility setting." },
+      ]} />
     </div>
   );
 }

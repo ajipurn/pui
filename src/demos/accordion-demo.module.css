@@ -1,2 +1,0 @@
-/* The uiarc.dev Accordion preview, rebuilt from its rendered DOM and computed styles: two questions at the top of a 460px column that leaves room for either answer. */
-.preview { display: grid; width: min(460px, 100%); min-height: 184px; align-content: start; gap: 14px; color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: -0.15px; line-height: 1.4; }

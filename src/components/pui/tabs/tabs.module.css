@@ -1,36 +1,51 @@
-/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* Positioned so an outgoing panel pops out exactly where it was while the next one takes its place. */
-.root { position: relative; }
-.listShell { position: relative; display: inline-flex; max-width: 100%; min-width: 0; align-items: center; isolation: isolate; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-md); background: var(--pui-surface-muted); }
-.viewport { min-width: 0; overflow-x: auto; border-radius: inherit; scrollbar-width: none; }
-.viewport::-webkit-scrollbar { display: none; }
-.listShell[data-left="true"] .viewport { mask-image: linear-gradient(to right, transparent, black 35px, black); }
-.listShell[data-right="true"] .viewport { mask-image: linear-gradient(to right, black, black calc(100% - 35px), transparent); }
-.listShell[data-left="true"][data-right="true"] .viewport { mask-image: linear-gradient(to right, transparent, black 35px, black calc(100% - 35px), transparent); }
-/* The list owns the stacking context so the gliding highlight passes under every label, not over earlier ones. */
-/* pui: 3px of padding inside the 1px frame makes the bar 40px, --pui-control-height-md, like a SegmentedControl; tabs take the frame's radius minus that 4px inset. */
-.list { isolation: isolate; display: inline-flex; width: max-content; align-items: center; gap: var(--pui-space-1); padding: 3px; }
-.scrollButton { position: absolute; z-index: 2; top: 0; bottom: 0; display: grid; width: 33px; place-items: center; border: 0; background: var(--pui-surface-muted); color: var(--pui-foreground); }
-.scrollLeft { left: 0; border-radius: var(--pui-radius-control) 0 0 var(--pui-radius-control); }
-.scrollRight { right: 0; border-radius: 0 var(--pui-radius-control) var(--pui-radius-control) 0; }
-.scrollButton:disabled { opacity: 0; pointer-events: none; }
-.scrollButton:focus-visible { --pui-focus-outline-offset: -3px; }
-.trigger { position: relative; -webkit-tap-highlight-color: transparent; display: inline-grid; min-width: 5.5rem; place-items: center; flex: 0 0 auto; min-height: var(--pui-control-height-sm); border: 0; border-radius: calc(var(--pui-radius-md) - 4px); padding: 0 var(--pui-space-3); background: transparent; color: var(--pui-text-muted); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
-@media (hover: hover) and (pointer: fine) { .trigger:hover { color: var(--pui-foreground); } }
-.trigger:active { color: var(--pui-foreground); }.trigger[data-state="active"] { color: var(--pui-accent-strong); }
-.selection { position: absolute; z-index: -1; inset: 0; border: 1px solid var(--pui-border); border-radius: inherit; background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); will-change: transform; }
-.triggerLabel { position: relative; z-index: 1; }
-.trigger:disabled { cursor: not-allowed; opacity: .5; }
-.content { margin-top: var(--pui-space-4); color: var(--pui-text-secondary); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
-/* The outgoing panel is lifted out of flow by the presence animation; drop its margin so it stays in place and ignore stray clicks. */
-.content[data-motion-pop-id] { margin-top: 0; }
-.content[data-state="inactive"] { pointer-events: none; }
-.content:focus-visible { --pui-focus-outline-offset: 3px; border-radius: var(--pui-radius-control); }
-@media (prefers-reduced-motion: reduce) { .trigger { transition: none; } }
-/* pui: browsers reset letter-spacing on buttons; Arc's pages restore it globally, so tabs and scroll buttons take their surroundings' tracking. */
-.trigger, .scrollButton { letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so tabs, scroll buttons and panels draw their own.
-   The offsets above (scroll buttons inset, panels further out) feed it. */
-.trigger:focus-visible, .scrollButton:focus-visible, .content:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
-/* pui: a label that holds an icon (or a dot) beside its text lines them up. */
-.triggerLabel:has(> *) { display: inline-flex; align-items: center; gap: var(--pui-space-2); }
+.root { min-width: 0; }
+.list {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--pui-space-1);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--pui-border);
+}
+.tab {
+  flex: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pui-space-2);
+  padding: 0 var(--_pui-inset);
+  background: none;
+  height: var(--_pui-height);
+  border: 0;
+  color: var(--pui-text-secondary);
+  font: 520 var(--_pui-type)/1.25 var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
+  cursor: pointer;
+}
+.tab[aria-selected="true"] { color: var(--pui-accent); }
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: var(--pui-space-1);
+  border-block-end: 2px solid currentColor;
+}
+.tab:disabled { opacity: .45; cursor: not-allowed; }
+.tab:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: -3px; border-radius: var(--_pui-corner); }
+.panel { padding-block-start: var(--pui-space-4); min-width: 0; }
+.panel[data-state="inactive"] { display: none; }
+.root[data-orientation="vertical"] { display: flex; align-items: flex-start; gap: var(--pui-space-4); }
+.list[data-orientation="vertical"] { flex-direction: column; border: 0; border-inline-end: 1px solid var(--pui-border); }
+.list[data-orientation="vertical"] .tab { justify-content: start; }
+.list[data-orientation="vertical"] .tab::after {
+  inset-block: var(--pui-space-1);
+  inset-inline: auto 0;
+  border: none;
+  border-inline-end: 2px solid currentColor;
+}
+.panel[data-orientation="vertical"] { flex: 1; padding: 0; }
+@media (hover: hover) and (pointer: fine) { .tab:enabled:hover { color: var(--pui-accent); } }

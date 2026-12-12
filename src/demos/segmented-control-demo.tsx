@@ -1,18 +1,21 @@
 import { useState } from "react";
-import { SegmentedControl, type Segment } from "@/components/pui/segmented-control/segmented-control";
+import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
+import { Badge } from "@/components/pui/badge/badge";
+import s from "./control-demo.module.css";
 
-const VIEWS: Segment[] = [
-  { value: "review", label: "Review" },
-  { value: "activity", label: "Activity" },
-  { value: "files", label: "Files" },
-];
+const stages = [
+  { value: "draft", label: "Drafts", accessory: <Badge size="sm">2</Badge> },
+  { value: "review", label: "In review" },
+  { value: "done", label: "Approved" },
+] as const;
+const results = { draft: "Icon library, Spacing guide", review: "Keyboard shortcuts", done: "Release notes" };
 
-/** The Segmented control preview on uiarc.dev: one control straight on the stage. */
 export function SegmentedControlDemo() {
-  const [view, setView] = useState("review");
+  const [stage, setStage] = useState<keyof typeof results>("draft");
   return (
-    <div style={{ letterSpacing: "-0.15px", lineHeight: 1.4 }}>
-      <SegmentedControl label="Project view" options={VIEWS} value={view} onValueChange={setView} />
+    <div className={s.stack}>
+      <SegmentedControl label="Stage" fullWidth options={stages} value={stage} onValueChange={setStage} />
+      <span role="status">{results[stage]}</span>
     </div>
   );
 }

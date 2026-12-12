@@ -1,28 +1,42 @@
-import { useState, type CSSProperties } from "react";
-import { Archive, Download, Ellipsis, Pencil } from "lucide-react";
-import { DropdownMenu, type DropdownItem } from "@/components/pui/dropdown-menu/dropdown-menu";
-import styles from "./dropdown-menu-demo.module.css";
+import { useState } from "react";
+import { Archive, Pencil, Star } from "lucide-react";
+import { DropdownMenu } from "@/components/pui/dropdown-menu/dropdown-menu";
+import { Button } from "@/components/pui/button/button";
+import { Dialog, DialogContent } from "@/components/pui/dialog/dialog";
+import { Input } from "@/components/pui/input/input";
+import s from "./control-demo.module.css";
 
-// uiarc's page typography, which its preview inherits.
-const type: CSSProperties = { fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
-
-/** Project actions behind one trigger; the status line names the last one taken. */
 export function DropdownMenuDemo() {
-  const [status, setStatus] = useState("");
-  const items: DropdownItem[] = [
-    { label: "Edit project", icon: <Pencil size={15} />, onSelect: () => setStatus("Edit opened") },
-    { label: "Download brief", icon: <Download size={15} />, onSelect: () => setStatus("Brief queued") },
-    { label: "Archive", icon: <Archive size={15} />, onSelect: () => setStatus("Project archived"), separatorBefore: true },
-  ];
-
+  const [starred, setStarred] = useState(false);
+  const [name, setName] = useState("Orbit");
+  const [folder, setFolder] = useState("Personal");
+  const [editing, setEditing] = useState(false);
   return (
-    <div className={styles.preview} style={type}>
-      <div className={styles.surface}>
-        <DropdownMenu label="Project actions" icon={<Ellipsis size={15} />} items={items} />
+    <div className={s.stack}>
+      <div className={s.row}>
+        <span role="status">{starred && <Star size={14} fill="currentColor" aria-label="Starred" />} {name} · {folder}</span>
+        <DropdownMenu label="Manage" items={[
+          { type: "checkbox", label: "Star project", checked: starred, onCheckedChange: setStarred },
+          { label: "Rename", icon: <Pencil size={15} />, onSelect: () => setEditing(true) },
+          { type: "submenu", label: "Move to", items: [
+            { type: "radio", label: "Folder", value: folder, onValueChange: setFolder,
+              options: ["Personal", "Shared", "Archive"].map((label) => ({ value: label, label })) },
+          ] },
+          { label: "Archive project", separatorBefore: true, icon: <Archive size={15} />,
+            disabled: folder === "Archive", onSelect: () => setFolder("Archive") },
+        ]} />
       </div>
-      <div className={styles.status} role="status">
-        {status}
-      </div>
+      <Dialog open={editing} onOpenChange={setEditing}>
+        <DialogContent title="Rename project" footer={<Button type="submit" form="rename">Save name</Button>}>
+          <form id="rename" onSubmit={(event) => {
+            event.preventDefault();
+            setName(String(new FormData(event.currentTarget).get("title")).trim());
+            setEditing(false);
+          }}>
+            <Input label="Name" name="title" required pattern=".*\S.*" defaultValue={name} maxLength={30} />
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

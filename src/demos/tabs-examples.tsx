@@ -17,8 +17,6 @@ const dot: CSSProperties = { width: 6, height: 6, borderRadius: "50%", backgroun
 
 type View = "runs" | "settings" | "danger";
 
-/** What pui adds to Arc's Tabs: labels that hold an icon or a dot line up, and a clicked tab takes focus without a keyboard ring.
- *  Shown controlled, with a disabled tab, the way the template uses it. */
 export function Examples() {
   const [view, setView] = useState<View>("runs");
   return (

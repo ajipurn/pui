@@ -1,107 +1,32 @@
-/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/*
- * One formula tints every tone and colour from the shared --pui-tone-* family, so they read as one set in both themes:
- *   background  the tone mixed into the surface (10% light, a barely tinted 12% dark)
- *   text        the tone, deepened toward the foreground in light (AA on the tint) and the bright pastel itself in dark
- *   mark        the icon or dot, closer to the pure tone
- *   ring        transparent by default; `outline` draws a hairline of the tone
- * All mixes run in oklab: oklch tints turn pink after the production build.
- */
 .badge {
-  --badge-tone: var(--pui-text-secondary);
-  --badge-tint: 10%;
-  --badge-ink: 84%;
-  --badge-background: color-mix(in oklab, var(--badge-tone) var(--badge-tint), var(--pui-surface));
-  --badge-foreground: color-mix(in oklab, var(--badge-tone) var(--badge-ink), var(--pui-foreground));
-  --badge-color: color-mix(in oklab, var(--badge-tone) 88%, var(--pui-foreground));
-  --badge-border: transparent;
-  --badge-radius: 6px;
-  --badge-height: 24px;
-  --badge-pad: 10px;
-  --badge-gap: 5px;
-  --badge-icon: 14px;
-  --badge-dot: 6px;
   box-sizing: border-box;
   display: inline-flex;
-  min-height: var(--badge-height);
-  flex: none;
   align-items: center;
-  justify-content: center;
   vertical-align: middle;
-  border: 1px solid var(--badge-border);
-  border-radius: var(--badge-radius);
-  padding: 0 var(--badge-pad);
-  color: var(--badge-foreground);
-  background: var(--badge-background);
-  font-family: var(--pui-font-body);
-  font-size: var(--pui-text-xs);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.005em;
-  line-height: 1;
+  gap: .38em;
+  padding: 0 .55em;
+  min-height: calc(5 * var(--pui-unit));
+  border-radius: var(--pui-radius-xs);
+  border: 1px solid transparent;
   white-space: nowrap;
-  /* Clip keeps the corners clean while the badge morphs around swapped text. */
-  overflow: clip;
-  transition: border-color var(--pui-duration-standard) var(--pui-ease-standard), background-color var(--pui-duration-standard) var(--pui-ease-standard), color var(--pui-duration-standard) var(--pui-ease-standard);
+  color: var(--pui-badge-color, var(--_tone, var(--pui-text-secondary)));
+  background: var(--pui-badge-background, color-mix(in oklab, currentColor 9%, transparent));
+  font: 530 var(--pui-text-xs)/1.3 var(--pui-font-body);
+  font-variant-numeric: tabular-nums;
 }
-
-:global(:root:is(.dark, [data-theme="dark"])) .badge { --badge-tint: 12%; --badge-ink: 94%; }
-@media (prefers-color-scheme: dark) { :global(:root:not(.light):not([data-theme="light"])) .badge { --badge-tint: 12%; --badge-ink: 94%; } }
-.outline { --badge-border: color-mix(in oklab, var(--badge-tone) 14%, var(--pui-border)); }
-:global(:root:is(.dark, [data-theme="dark"])) .outline { --badge-border: color-mix(in oklab, var(--badge-tone) 22%, var(--pui-border)); }
-@media (prefers-color-scheme: dark) { :global(:root:not(.light):not([data-theme="light"])) .outline { --badge-border: color-mix(in oklab, var(--badge-tone) 22%, var(--pui-border)); } }
-
-/* Sizes on the four point grid. The leading edge tightens beside a mark so the visual padding matches the trailing edge. */
-.sm { --badge-height: 20px; --badge-radius: 5px; --badge-pad: 8px; --badge-gap: 4px; --badge-icon: 12px; --badge-dot: 5px; font-size: 11px; }
-.md { --badge-height: 24px; --badge-radius: 6px; --badge-pad: 10px; --badge-gap: 5px; --badge-icon: 14px; --badge-dot: 6px; }
-.lg { --badge-height: 28px; --badge-radius: 7px; --badge-pad: 12px; --badge-gap: 6px; --badge-icon: 16px; --badge-dot: 7px; font-size: var(--pui-text-sm); }
-/* Full round ends, the original look. Declared after the sizes so it wins over their radius. */
-.pill { --badge-radius: var(--pui-radius-pill); }
-.withIcon { padding-inline-start: calc(var(--badge-pad) - 2px); }
-.withDot { padding-inline-start: calc(var(--badge-pad) - 1px); }
-
-/* Flex all the way down: an inline box here would sit on a text baseline and push the label off centre. */
-.body { display: flex; align-items: center; }
-.content { position: relative; display: flex; width: max-content; align-items: center; gap: var(--badge-gap); }
-.label, .glyph { position: relative; display: inline-flex; align-items: center; }
-/* Trim the line box to cap height and baseline, so flex centring puts the letters on the badge's optical centre at every size. */
-.text { display: block; text-box: trim-both cap alphabetic; }
-
-.icon {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  color: var(--badge-color);
-  line-height: 0;
-}
-.glyph > svg { display: block; width: var(--badge-icon); height: var(--badge-icon); }
-
-.dot {
-  display: block;
-  width: var(--badge-dot);
-  height: var(--badge-dot);
-  flex: none;
-  border-radius: 50%;
-  background: var(--badge-color);
-}
-
-.neutral { --badge-tone: var(--pui-text-secondary); }
-.info { --badge-tone: var(--pui-info, var(--pui-tone-sky)); }
-.success { --badge-tone: var(--pui-success); }
-.warning { --badge-tone: var(--pui-warning); }
-.danger { --badge-tone: var(--pui-danger); }
-/* Categorical colours (method tags, labels) override the tone. */
-.teal { --badge-tone: var(--pui-tone-teal); }
-.sky { --badge-tone: var(--pui-tone-sky); }
-.orchid { --badge-tone: var(--pui-tone-orchid); }
-.violet { --badge-tone: var(--pui-tone-violet); }
-.rose { --badge-tone: var(--pui-tone-rose); }
-.amber { --badge-tone: var(--pui-tone-amber); }
-/* Amber is the lightest hue, so light mode deepens its text a little further. */
-.warning, .amber { --badge-ink: 76%; }
-
-@media (prefers-reduced-motion: reduce) {
-  .badge { transition-duration: var(--pui-duration-instant); }
-}
+.badge[data-size="sm"] { min-height: calc(4.5 * var(--pui-unit)); padding-inline: .4em; }
+.badge[data-size="lg"] { min-height: var(--pui-space-6); font-size: var(--pui-text-sm); }
+.badge[data-pill] { border-radius: var(--pui-radius-pill); }
+.badge[data-outline] { border-color: color-mix(in oklab, currentColor 40%, transparent); background: transparent; }
+.icon { display: inline-flex; }
+.dot { width: .5em; height: .5em; flex: none; border-radius: 50%; background: currentColor; }
+.badge[data-tone="success"] { --_tone: var(--pui-success); }
+.badge[data-tone="info"] { --_tone: var(--pui-info); }
+.badge[data-tone="warning"] { --_tone: var(--pui-warning); }
+.badge[data-tone="danger"] { --_tone: var(--pui-danger); }
+.badge[data-tone="teal"] { --_tone: var(--pui-tone-teal); }
+.badge[data-tone="sky"] { --_tone: var(--pui-tone-sky); }
+.badge[data-tone="orchid"] { --_tone: var(--pui-tone-orchid); }
+.badge[data-tone="violet"] { --_tone: var(--pui-tone-violet); }
+.badge[data-tone="rose"] { --_tone: var(--pui-tone-rose); }
+.badge[data-tone="amber"] { --_tone: var(--pui-tone-amber); }

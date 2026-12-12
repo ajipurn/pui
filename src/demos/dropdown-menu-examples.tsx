@@ -49,7 +49,7 @@ const avatar: CSSProperties = {
 };
 
 /**
- * The custom trigger pui adds: an IconButton, a Button, or any element in place of Arc's label and icon, plus side and align.
+ * Examples of custom triggers, placement and alignment.
  * The last menu opens a Dialog from an item; closing the dialog returns focus to the menu's trigger.
  * The view menu shows the v0.4.0 entries: checkbox items, a labelled radio group with two-line rows, and a submenu; its
  * trigger carries a Tooltip that is off while the menu is open.

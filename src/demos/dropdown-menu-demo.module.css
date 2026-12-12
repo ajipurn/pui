@@ -1,5 +1,0 @@
-/* The layout of the Dropdown menu preview on uiarc.dev: the trigger centred in a 620px column, over a status line that names the last action. */
-.preview { display: grid; width: min(100%, 620px); gap: 16px; }
-.surface { display: grid; gap: 8px; justify-items: center; }
-.surface > * { max-width: 100%; }
-.status { min-height: 18px; color: var(--pui-text-muted); font-size: 12px; text-align: center; }

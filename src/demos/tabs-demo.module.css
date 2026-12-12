@@ -1,4 +1,0 @@
-/* The uiarc.dev Tabs preview, rebuilt from its rendered DOM and computed styles: a three-tab strip over a one-line caption. */
-.preview { display: grid; width: min(804px, 100%); min-height: 118px; justify-items: center; align-content: center; gap: 14px; color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: -0.15px; line-height: 1.4; text-align: center; }
-.tabs { width: min(420px, 100%); }
-.caption { margin: 0; color: var(--pui-text-secondary); font-size: var(--pui-text-xs); line-height: 1.45; }

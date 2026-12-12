@@ -33,7 +33,6 @@ const SIDES: { side: NonNullable<TooltipProps["side"]>; label: string; Icon: typ
   { side: "left", label: "To the left", Icon: ArrowLeft },
 ];
 
-/** What pui adds to Arc's Tooltip: bubbles beside their trigger travel sideways. Shown with what the template relies on: any focusable trigger. */
 export function Examples() {
   return (
     <div style={root}>

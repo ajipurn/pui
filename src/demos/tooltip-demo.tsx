@@ -1,17 +1,15 @@
-import { CircleQuestionMark } from "lucide-react";
+import { useState } from "react";
+import { Star } from "lucide-react";
+import { Button } from "@/components/pui/button/button";
 import { Tooltip } from "@/components/pui/tooltip/tooltip";
-import styles from "./tooltip-demo.module.css";
 
-/** The uiarc.dev preview: a help icon whose tooltip says who can see the project, above a hint to hover or focus it. */
 export function TooltipDemo() {
+  const [saved, setSaved] = useState(false);
   return (
-    <div className={styles.preview}>
-      <Tooltip content="Only workspace members can see this project">
-        <span className={styles.tipButton} tabIndex={0} aria-label="Project visibility information">
-          <CircleQuestionMark size={16} aria-hidden="true" />
-        </span>
-      </Tooltip>
-      <span className={styles.muted}>Hover or focus the icon</span>
-    </div>
+    <Tooltip content={saved ? "Remove from favorites" : "Add to favorites"} closeOnClick={false}>
+      <Button variant="secondary" aria-pressed={saved} onClick={() => setSaved(!saved)}>
+        <Star size="1.1em" aria-hidden fill={saved ? "currentColor" : "none"} /> Favorite
+      </Button>
+    </Tooltip>
   );
 }

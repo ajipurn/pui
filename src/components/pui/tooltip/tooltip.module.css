@@ -1,29 +1,15 @@
-/* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: the bubble is a floating layer, so it takes --pui-radius-menu like menus and popovers. */
-.tooltip { --tooltip-y: 3px; z-index: 90; max-width: 15rem; padding: var(--pui-space-3) var(--pui-space-4); border: 1px solid color-mix(in oklab, var(--pui-background) 14%, var(--pui-foreground)); border-radius: var(--pui-radius-menu); background: var(--pui-foreground); color: var(--pui-background); box-shadow: var(--pui-shadow-raised); font-size: var(--pui-text-sm); font-weight: 400; line-height: var(--pui-leading-body); transform-origin: var(--radix-tooltip-content-transform-origin); transition: opacity var(--pui-duration-fast) var(--pui-ease-enter), transform var(--pui-duration-fast) var(--pui-ease-enter); }
-.tooltip[data-side="bottom"] { --tooltip-y: -3px; }
-/* The first tooltip waits, then rises a few pixels from its trigger. Within the skip window the next one only fades.
-   Transitions instead of keyframes, so returning to the trigger while it fades out reverses the fade instead of restarting it. */
-@starting-style {
-  .tooltip[data-state$="-open"] { opacity: 0; transform: translateY(var(--tooltip-y)) scale(.97); }
-  .tooltip[data-instant][data-state$="-open"] { transform: none; }
+.tip {
+  z-index: var(--pui-tooltip-z-index, 90);
+  max-width: min(20rem, var(--radix-tooltip-content-available-width));
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  padding: calc(1.5 * var(--pui-unit)) var(--pui-space-2);
+  color: var(--pui-tooltip-color, var(--pui-background));
+  background: var(--pui-tooltip-background, var(--pui-foreground));
+  border-radius: min(var(--pui-radius-sm), var(--pui-space-3));
+  box-shadow: var(--pui-shadow-raised);
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  font: 480 var(--pui-text-xs)/1.4 var(--pui-font-body);
 }
-.tooltip[data-instant][data-state$="-open"] { transition: opacity var(--pui-duration-instant) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard); }
-/* Radix unmounts when the exit animation ends, so a no-op keyframe times the exit while the transition does the visual work. */
-.tooltip[data-state="closed"] { opacity: 0; transform: scale(.98); transition: opacity var(--pui-duration-instant) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard); animation: tooltip-exit var(--pui-duration-instant) linear both; }
-.text { position: relative; display: block; overflow: clip; overflow-clip-margin: var(--pui-space-2); }
-.measure { position: absolute; top: 0; left: 0; width: max-content; max-width: calc(15rem - 2 * var(--pui-space-4) - 2px); visibility: hidden; pointer-events: none; }
-.line { display: block; width: max-content; max-width: calc(15rem - 2 * var(--pui-space-4) - 2px); }
-@keyframes tooltip-exit { to { --tooltip-exit: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .tooltip, .tooltip[data-state="closed"], .tooltip[data-instant][data-state$="-open"] { transform: none; transition: opacity var(--pui-duration-instant) var(--pui-ease-standard); }
-}
-/* pui: the bubble renders in a portal on <body>, where Arc's pages set the body type; pui's page does not, so the bubble sets it itself.
-   The tracking is Arc's body tracking at the 15px body size, which the 13px bubble inherits there. */
-.tooltip { font-family: var(--pui-font-body); letter-spacing: calc(var(--pui-tracking-body) * 15 / 13); }
-/* pui: a bubble beside its trigger travels sideways from it instead of rising. */
-.tooltip:is([data-side="left"], [data-side="right"]) { --tooltip-y: 0px; }
-@starting-style {
-  .tooltip[data-side="left"]:not([data-instant])[data-state$="-open"] { transform: translateX(3px) scale(.97); }
-  .tooltip[data-side="right"]:not([data-instant])[data-state$="-open"] { transform: translateX(-3px) scale(.97); }
-}
+.tip:not([data-instant]) { animation: appear calc(var(--pui-duration-fast) * var(--pui-motion-distance)) var(--pui-ease-enter); }
+@keyframes appear { from { opacity: .2; transform: scale(.965); } }

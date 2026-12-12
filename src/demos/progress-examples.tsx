@@ -15,7 +15,6 @@ const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 1
 
 const ROWS = 120;
 
-/** What pui adds to Arc's Progress: an indeterminate state (value null), valueLabel, and an aria-label when there is no visible label. */
 export function Examples() {
   const [imported, setImported] = useState<number | null>(null);
   const done = imported !== null && imported >= ROWS;
