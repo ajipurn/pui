@@ -1,6 +1,0 @@
-/* The uiarc preview's frame for the date picker (previews-actions-inputs: preview, surface, status line), read from its computed styles.
-   The preview keeps 504px of height so the calendar opens inside it; the field is 340px wide. */
-.preview { display: grid; width: min(620px, 100%); min-height: 504px; align-content: start; gap: 16px; }
-.surface { display: grid; gap: 8px; justify-items: center; }
-.surface > * { width: 340px; max-width: 100%; }
-.status { min-height: 18px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-align: center; }

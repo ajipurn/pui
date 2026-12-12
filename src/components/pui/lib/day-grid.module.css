@@ -1,0 +1,37 @@
+.grid {
+  min-width: 0;
+  color: var(--pui-foreground);
+  font: 450 var(--pui-text-sm)/1.4 var(--pui-font-body);
+  font-variant-numeric: tabular-nums;
+}
+.nav, .titles, .months { display: flex; align-items: center; }
+.nav { gap: var(--pui-space-1); margin-bottom: var(--pui-space-2); }
+.nav:dir(rtl) svg { transform: scaleX(-1); }
+.titles { flex: 1; text-align: center; gap: var(--pui-space-4); font-weight: 600; font-size: var(--pui-text-base); }
+.titles span, .month { flex: 1 1 0; min-width: 0; }
+.months { gap: var(--pui-space-4); align-items: flex-start; }
+.month { table-layout: fixed; width: 100%; border-spacing: 0 var(--pui-unit); }
+.month th { font-size: var(--pui-text-xs); font-weight: 500; color: var(--pui-text-secondary); overflow: hidden; white-space: nowrap; }
+.month td, .month th { padding: 0; text-align: center; }
+.month td { height: var(--pui-day-size, var(--pui-control-height-sm)); }
+.day {
+  display: block;
+  width: 100%;
+  height: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: min(var(--pui-radius-md), 50%);
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+}
+.day[aria-current] { box-shadow: inset 0 0 0 1px var(--pui-border-strong); font-weight: 650; }
+.day[aria-disabled] { opacity: .38; cursor: not-allowed; }
+.month td[aria-selected="true"] { background: var(--pui-accent-subtle); }
+.month td:is([data-start], :first-child) { border-start-start-radius: var(--pui-radius-md); border-end-start-radius: var(--pui-radius-md); }
+.month td:is([data-end], :last-child) { border-start-end-radius: var(--pui-radius-md); border-end-end-radius: var(--pui-radius-md); }
+.month :is([data-start], [data-end]) .day { background: var(--pui-accent); color: var(--pui-accent-foreground); font-weight: 600; box-shadow: none; }
+.day:focus-visible { outline: 2px solid var(--pui-focus-outline); outline-offset: 1px; }
+@media (hover: hover) { .month td:not([data-start], [data-end]) .day:not([aria-disabled]):hover { background: var(--pui-accent-subtle); } }
+@media (forced-colors: active) { .month td[aria-selected="true"] { outline: 1px solid Highlight; } }
