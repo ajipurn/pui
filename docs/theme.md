@@ -33,10 +33,10 @@ export function Workspace() {
 | Option | Values | Effect |
 | --- | --- | --- |
 | `appearance` | `system`, `light`, `dark` | Sets the scope's CSS color scheme. Omit it to inherit the host's scheme. |
-| `accent` | `graphite`, `iris`, `blue`, `jade`, `amber`, `rose` | Sets action, selection and focus colors. Graphite is the default with or without a theme provider. It uses `#333333` in light mode and `#e5e5e5` in dark mode. |
+| `accent` | `graphite`, `iris`, `blue`, `jade`, `amber`, `rose` | Sets action, selection and focus colors. Graphite is the default with or without a theme provider. It uses the neutral ink, `oklch(25.5% .008 264)` in light mode and `oklch(93% .004 264)` in dark mode. |
 | `scale` | Number, default 1 | Clamps to 0.8–1.2. Multiplies tokenized type, spacing and dimensions. |
 | `density` | `compact`, `default`, `comfortable` | Changes control height by −4, 0 or +4 px before scaling, at a 16px root. |
-| `radius` | `none`, `small`, `medium`, `large`, `full` | Controls use 0, 4, 8, 12px or a pill at md. Large surfaces keep bounded corners. |
+| `radius` | `none`, `small`, `medium`, `large`, `full` | Controls use 0, 4, 8, 12px or a pill at md. Menus, panels and surfaces scale from 12, 14 and 18px. |
 | `motion` | `system`, `reduced` | Reduces movement within the scope. An OS preference for reduced motion takes priority. |
 | `tokens` | `PuiTokens` | Overrides named `--pui-*` variables in this scope, nested scopes and supported portals. |
 
@@ -55,13 +55,26 @@ At the default scale and a 16px root, the base spacing unit is 4px. Horizontal c
 
 Small controls have a 1.5rem floor. On narrow screens, Input keeps text at least 16px. Scale changes token values without modifying the document font size or applying a CSS transform. Check touch spacing when combining compact controls.
 
+Corners nest: a menu (12px) holds 8px items (`--pui-radius-menu-item`) at a 4px inset, a panel (14px) at 6px and a surface (18px) at 10px. Modal surfaces share one backdrop, `--pui-scrim`; `--pui-dialog-scrim` still overrides it.
+
+### Color, elevation and motion
+
+Neutrals share one hue, `--pui-gray-hue` (264), and step in OKLCH lightness from `--pui-background` through `--pui-surface`, `--pui-surface-muted` and three border weights to `--pui-foreground`. Body text keeps at least 5.3:1 contrast on every surface in both schemes. Elevation has three steps: `--pui-shadow-resting` for cards, `--pui-shadow-raised` for lifted cards and `--pui-shadow-floating` for menus, popovers and dialogs. Dark mode adds a lit top edge to the raised and floating steps.
+
+Durations: `--pui-duration-instant` (100ms, press and color feedback), `-fast` (150, hover), `-standard` (200), `-spring` (250, markers and thumbs), `-considered` (300, panels and page arrivals) and `-slow` (450, collapses and large moves). Easings: `--pui-ease-standard`, `-enter`, `-exit`, `-in-out`, `-spring` and the sampled spring `-smooth`.
+
+Every duration multiplies by `--pui-motion-distance`, which is 0 under `motion="reduced"` or an OS preference for reduced motion. `bun run check:tokens` fails when a component stylesheet uses a raw duration, a private easing, an off-scale font size, a raw color or a layout-property transition without a `/* token-ok: <reason> */` note.
+
 ### Application and component overrides
 
 All foundation selectors have zero specificity. Use a plain `:root` rule for application defaults. For scoped overrides, use the typed `tokens` prop. Pair custom accent backgrounds with a foreground that has sufficient contrast in both schemes.
 
+Graphite pairs neutral primary actions with blue interactive details. Other presets reuse the accent for both roles. Override `--pui-detail` to choose the color of focused fields, calendar selections and chart highlights. The theme derives the pale surface (`--pui-wash`), edge (`--pui-line`) and focus ring from that color. Set `--pui-detail` to `var(--pui-accent)` to keep these details neutral in Graphite.
+
 ```tsx
 <PuiTheme tokens={{
   "--pui-accent": "#075b54",
+  "--pui-detail": "var(--pui-accent)",
   "--pui-accent-foreground": "white",
   "--pui-button-hover": "#064841",
   "--pui-field-border": "var(--pui-text-muted)",

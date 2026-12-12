@@ -26,6 +26,7 @@
     "verify:package": "node scripts/verify-package.mjs",
     "check:reusable": "node scripts/check-reusable.mjs",
     "check:ui": "node scripts/check-ui.mjs",
+    "check:tokens": "node scripts/check-tokens.mjs",
     "readme:catalog": "node scripts/readme-catalog.mjs",
     "release": "node scripts/release.mjs"
   },
