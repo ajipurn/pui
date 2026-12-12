@@ -144,6 +144,26 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
     await page.keyboard.press("Escape");
     await page.locator(popup).waitFor({ state: "detached" });
   }
+  // MultiSelect keeps focus on its trigger, so the list follows the highlighted option instead.
+  await open("multi-select");
+  const tags = preview.locator('button[aria-haspopup="listbox"]').first();
+  const shortTags = await page.addStyleTag({ content: '[aria-multiselectable="true"] { max-height: 84px !important; }' });
+  await tags.click();
+  for (let i = 0; i < 4; i++) await tags.press("ArrowDown");
+  const multi = await page.locator('[aria-multiselectable="true"]').evaluate(async (host) => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const view = host.querySelector("[data-overlayscrollbars-viewport]");
+    const box = host.getBoundingClientRect();
+    const item = view.querySelector('[role="option"]').getBoundingClientRect();
+    const frame = view.getBoundingClientRect();
+    const active = view.querySelector('[data-active="true"]').getBoundingClientRect();
+    return { overlay: host.querySelectorAll(".os-scrollbar-vertical").length, native: view.offsetWidth - view.clientWidth,
+      scrolls: view.scrollTop > 0, inset: Math.min(item.left - box.left, box.right - item.right) >= 4,
+      activeShown: active.top >= frame.top - 1 && active.bottom <= frame.bottom + 1, page: scrollY };
+  });
+  assert.deepEqual(multi, { overlay: 1, native: 0, scrolls: true, inset: true, activeShown: true, page: 0 }, "multi-select scrolling list");
+  await tags.press("Escape");
+  await shortTags.evaluate((style) => style.remove());
   await short.evaluate((style) => style.remove());
   // The page scrolls on <html>. An open modal list must not turn <body> into a scroller that unsticks the top bar.
   await open("select");
@@ -154,7 +174,7 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   assert.deepEqual(await page.evaluate(() => [document.querySelector(".topbar").getBoundingClientRect().top, scrollY]), [0, scrolled]);
   await page.keyboard.press("Escape");
   await page.getByRole("listbox").waitFor({ state: "detached" });
-  console.log("ok    overlay scrollbars and list insets in Combobox, Select and DropdownMenu");
+  console.log("ok    overlay scrollbars and list insets in Combobox, Select, DropdownMenu and MultiSelect");
 
   await open("pagination");
   assert.ok(await find("button", "Previous page").isDisabled());

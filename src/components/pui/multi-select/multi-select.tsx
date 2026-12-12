@@ -5,8 +5,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Variants } from "motion/react";
 import { ChevronDown, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motionTokens } from "../lib/motion-tokens";
+import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import "../lib/pui-foundation.css";
 import styles from "./multi-select.module.css";
 
@@ -252,6 +253,26 @@ export function MultiSelect({
     }
   };
   const reduce = useReducedMotion();
+  const viewport = useRef<HTMLDivElement>(null);
+  const attachViewport = useCallback((node: HTMLDivElement | null) => {
+    viewport.current = node;
+    const detach = overlayScrollbars(node);
+    return () => {
+      detach?.();
+      viewport.current = null;
+    };
+  }, []);
+  // Keep the keyboard highlight in view. Only the list scrolls, never the page around it.
+  useLayoutEffect(() => {
+    const view = viewport.current;
+    const option = view?.querySelectorAll<HTMLElement>('[role="option"]')[activeIndex];
+    if (!view || !option) return;
+    const frame = view.getBoundingClientRect();
+    const item = option.getBoundingClientRect();
+    const inset = parseFloat(getComputedStyle(view).paddingTop) || 0;
+    if (item.top < frame.top + inset) view.scrollTop -= frame.top + inset - item.top;
+    else if (item.bottom > frame.bottom - inset) view.scrollTop += item.bottom - frame.bottom + inset;
+  }, [activeIndex]);
 
   return (
     <div
@@ -432,6 +453,7 @@ export function MultiSelect({
                 },
               }}
             >
+              <div ref={attachViewport} className={styles.viewport} data-slot="multi-select-viewport">
               {options.map((option, index) => (
                 <button
                   type="button"
@@ -455,6 +477,7 @@ export function MultiSelect({
                   </AnimatePresence>
                 </button>
               ))}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
