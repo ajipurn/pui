@@ -91,6 +91,22 @@ export async function checkMotion({ page, go, reduced = false }) {
   if (reduced) assert.ok(drawn.every((length) => length === 1), "checkbox mark drew in reduced mode: " + drawn);
   else assert.ok(drawn.some((length) => length > 0 && length < 1), "checkbox mark did not draw: " + drawn);
 
+  // The opening spring should travel through intermediate heights only in full motion.
+  await go("morph-select");
+  const heights = await stage.getByRole("combobox", { name: "Status" }).evaluate(async (button) => {
+    const shape = button.parentElement.parentElement;
+    const frames = [];
+    button.click();
+    for (let i = 0; i < 10; i++) {
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+      frames.push(shape.offsetHeight);
+    }
+    return frames;
+  });
+  assert.ok(heights.at(-1) > 100, "Morph Select opened");
+  assert.equal(new Set(heights.slice(2)).size > 1, !reduced, "Morph Select height frames: " + heights);
+  await page.keyboard.press("Escape");
+
   // MultiSelect: the menu, chips, clear button, checks and overflow count move in full motion and jump straight
   // to their final state when the theme or the OS asks for reduced motion.
   await go("multi-select");
@@ -143,6 +159,8 @@ export async function checkMotion({ page, go, reduced = false }) {
   const moved = stage.getByRole("button", { name: "Page 4", exact: true }).first();
   await page.waitForFunction(() => [...document.querySelectorAll('#preview [aria-label^="Page "]')]
     .every((button) => ["", "none"].includes(button.style.transform)));
+  // On a phone the number strip scrolls; clicking Page 5 may have left Page 4 outside it.
+  await moved.scrollIntoViewIfNeeded();
   const box = await moved.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -219,6 +237,6 @@ export async function checkMotion({ page, go, reduced = false }) {
     }
   }
   await page.setViewportSize(size);
-  console.log("ok    selection, calendar, pagination, sorting, checkbox, multi-select, press and date popup frames ("
+  console.log("ok    selection, calendar, pagination, sorting, checkbox, morph-select, multi-select, press and date popup frames ("
     + (reduced ? "reduced" : "full") + " motion)");
 }

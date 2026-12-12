@@ -1,7 +1,52 @@
-.nav, .numbers { display: flex; align-items: center; gap: var(--pui-space-1); min-width: 0; }
-.nav { max-width: 100%; width: fit-content; }
+.nav, .pager, .numbers { display: flex; align-items: center; gap: var(--pui-space-1); min-width: 0; }
+.nav {
+  flex-wrap: wrap;
+  max-width: 100%;
+  width: fit-content;
+  /* The number strip adds one unit above and below; two units at the sides give an even inset. */
+  padding: var(--pui-unit) var(--pui-space-2);
+  border-radius: var(--pui-radius-panel);
+  border: 1px solid var(--pui-border);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-control);
+  box-sizing: border-box;
+}
 .nav:dir(rtl) svg { transform: scaleX(-1); }
-.numbers { padding: 4px; overflow-x: auto; scrollbar-width: thin; }
+/* Rows per page; the pager wraps below it when both don't fit on one line. */
+.size { flex: none; align-self: center; margin-inline-end: var(--pui-unit); }
+/* The trigger acts like the pager's ghost buttons: no field border or halo, the same fill and focus outline.
+   The end inset drops the chevron's own side bearing so both sides look even. */
+.size [data-slot="trigger"][data-variant] {
+  gap: var(--pui-unit);
+  padding-inline-end: calc(var(--_pui-inset) - var(--pui-unit));
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--pui-text-secondary);
+}
+.size [data-slot="trigger"][data-variant][data-state="open"] {
+  background: color-mix(in oklab, var(--pui-foreground) 8%, transparent);
+  color: var(--pui-foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  .size [data-slot="trigger"][data-variant]:hover {
+    border-color: transparent;
+    background: color-mix(in oklab, var(--pui-foreground) 8%, transparent);
+    color: var(--pui-foreground);
+  }
+}
+.pager { max-width: 100%; }
+/* A phone keeps Previous, Next and the first and last pages; the five-page jumps would make the numbers scroll. */
+@media (max-width: 480px) {
+  .jump { display: none; }
+}
+.gap {
+  padding-inline: 2px;
+  color: var(--pui-text-muted);
+  user-select: none;
+}
+/* Touch hit areas reach 44px, past the strip's height; the strip only scrolls sideways. */
+.numbers { padding: 4px; overflow: auto hidden; scrollbar-width: thin; }
 .numbers .page {
   min-width: var(--_pui-height);
   padding-inline: var(--pui-space-1);
@@ -9,7 +54,11 @@
   /* Motion owns transform as the five-page window slides. */
   transition-property: background-color, border-color, color, box-shadow, scale;
 }
-.numbers .page[aria-current] { z-index: 1; }
+.numbers .page[aria-current] {
+  z-index: 1;
+  --pui-button-background: var(--pui-detail);
+  border-color: var(--pui-detail);
+}
 @starting-style {
   .numbers .page [data-slot="content"] { opacity: 0; }
 }
