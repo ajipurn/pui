@@ -14,7 +14,7 @@
   height: 100%;
   pointer-events: none;
   visibility: hidden;
-  color: var(--accent, light-dark(oklch(0.33 0 0), oklch(0.8 0 0)));
+  color: var(--accent, var(--pui-tone-violet));
   outline-color: light-dark(#000, #fff);
 }
 

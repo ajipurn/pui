@@ -30,7 +30,7 @@
 .editor p { margin: 0; }
 .editor h1,
 .editor h2,
-.editor h3 { font-weight: 500; letter-spacing: -.02em; line-height: 1.25; }
+.editor h3 { font-weight: 620; letter-spacing: -.03em; line-height: 1.25; }
 .editor h1 { font-size: var(--pui-text-2xl); }
 .editor h2 { font-size: var(--pui-text-xl); }
 .editor h3 { font-size: var(--pui-text-lg); }
@@ -49,7 +49,13 @@
   font-size: .86em;
 }
 
-.editor blockquote { padding-left: 14px; border-left: 2px solid var(--pui-border-strong); color: var(--pui-text-secondary); }
+.editor blockquote {
+  border-left: 3px solid var(--pui-detail);
+  color: var(--pui-text-secondary);
+  background: var(--pui-wash);
+  padding: var(--pui-space-2) var(--pui-space-3);
+  border-radius: 0 var(--pui-radius-sm) var(--pui-radius-sm) 0;
+}
 
 .editor ul,
 .editor ol { margin-block: 0; padding-left: 1.45em; }
@@ -60,7 +66,7 @@
 .editor li { padding-left: .2em; }
 .editor li + li { margin-top: .2em; }
 .editor li > :is(ul, ol) { margin-top: .2em; }
-.editor li::marker { color: var(--pui-text-muted); }
+.editor li::marker { color: var(--pui-detail); }
 .editor ol > li::marker { font-variant-numeric: tabular-nums; }
 
 .editor pre {
@@ -128,9 +134,9 @@
   transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard);
 }
 .tool:active { transform: scale(.96); }
-.tool[aria-pressed="true"] { background: var(--pui-accent-subtle); color: var(--pui-accent-strong); }
+.tool[aria-pressed="true"] { background: var(--pui-wash); color: var(--pui-detail); }
 .tool:focus-visible { background: var(--pui-surface-muted); color: var(--pui-foreground); }
-@media (hover: hover) and (pointer: fine) { .tool:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } .tool[aria-pressed="true"]:hover { background: var(--pui-accent-subtle); color: var(--pui-accent-strong); } }
+@media (hover: hover) and (pointer: fine) { .tool:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } .tool[aria-pressed="true"]:hover { background: var(--pui-wash); color: var(--pui-detail); } }
 
 .linkInput {
   width: min(15rem, 60vw);

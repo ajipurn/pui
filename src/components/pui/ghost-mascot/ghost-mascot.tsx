@@ -1,3 +1,5 @@
+import "../lib/pui-foundation.css";
+import { MascotLight } from "../lib/mascot-light";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
@@ -345,6 +347,7 @@ export function GhostMascot({
     >
       <svg className={styles.svg} viewBox={drawing.viewBox} width={size} height={size} role="img" aria-label={text} focusable="false">
         <defs>
+          <MascotLight id={clipId + "-light"} />
           <clipPath id={clipId}>
             <path ref={shapeRef(0)} d={initial.sheet} />
           </clipPath>
@@ -366,7 +369,7 @@ export function GhostMascot({
           <g ref={(el) => void (parts.current.fade = el)} opacity={initial.opacity}>
             <g clipPath={`url(#${clipId})`}>
               <path ref={shapeRef(1)} className={styles.shade} d={initial.sheet} />
-              <path ref={shapeRef(2)} className={styles.body} d={initial.sheet} transform="translate(-1.8 -3)" />
+              <path ref={shapeRef(2)} fill={`url(#${clipId}-light)`} d={initial.sheet} transform="translate(-1.8 -3)" />
             </g>
             {tone === "sheet" && !color && <path ref={shapeRef(3)} className={styles.outline} d={initial.sheet} />}
           </g>

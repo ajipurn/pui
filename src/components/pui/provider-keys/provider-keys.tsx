@@ -1,3 +1,4 @@
+import "../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, IconButton } from "../button/button";
 import { Tooltip } from "../tooltip/tooltip";

@@ -1,7 +1,16 @@
 .trigger { display: flex; align-items: center; gap: var(--pui-space-2); cursor: pointer; justify-content: space-between; }
 .trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.trigger svg { flex: none; color: var(--pui-text-secondary); }
+.trigger svg {
+  flex: none;
+  color: var(--pui-detail);
+}
 .trigger[data-empty] { color: var(--pui-text-muted); }
 .popup { width: calc(20rem * var(--pui-scale)); }
 .popup .calendar { width: 100%; border: none; background: transparent; }
-.actions { display: flex; justify-content: space-between; padding: var(--pui-space-2); border-top: 1px solid var(--pui-border); }
+.actions {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--pui-space-2);
+  border-top: 1px solid var(--pui-border);
+  background: var(--pui-surface-muted);
+}

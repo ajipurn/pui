@@ -1,19 +1,19 @@
 .root {
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. Override --series-1…4 to recolour agents. */
-  --at-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --at-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --at-surface-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --at-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --at-border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --at-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --at-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --at-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --at-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --at-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-  --at-series-1: var(--series-1, light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250)));
-  --at-series-2: var(--series-2, light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316)));
-  --at-series-3: var(--series-3, light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65)));
-  --at-series-4: var(--series-4, light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160)));
+  --at-fg: var(--pui-foreground);
+  --at-surface: var(--pui-surface);
+  --at-surface-raised: var(--pui-surface-raised);
+  --at-border: var(--pui-border);
+  --at-border-subtle: var(--pui-border-subtle);
+  --at-secondary: var(--pui-text-secondary);
+  --at-muted: var(--pui-text-muted);
+  --at-success: var(--pui-success);
+  --at-danger: var(--pui-danger);
+  --at-ring: var(--pui-focus-outline);
+  --at-series-1: var(--series-1, var(--pui-series-1));
+  --at-series-2: var(--series-2, var(--pui-series-2));
+  --at-series-3: var(--series-3, var(--pui-series-3));
+  --at-series-4: var(--series-4, var(--pui-series-4));
   --at-shadow-floating: 0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34)), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
   --at-shine: light-dark(oklab(1 0 0 / 0.62), oklab(0.96 0 0 / 0.22));
   --at-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -25,10 +25,10 @@
   position: relative;
   min-width: 0;
   border: 1px solid var(--at-border);
-  border-radius: 24px;
+  border-radius: var(--pui-radius-surface);
   background: var(--at-surface);
   color: var(--at-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 13px;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -61,9 +61,9 @@
 
 .title {
   margin: 0;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -212,6 +212,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--c);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--c) 15%, transparent);
 }
 
 .label .dot {
@@ -505,7 +506,7 @@
   z-index: 4;
   width: 1px;
   margin-left: -0.5px;
-  background: var(--at-fg);
+  background: var(--pui-detail);
   opacity: 0.5;
   pointer-events: none;
   transition: opacity 200ms var(--at-ease);
@@ -548,8 +549,8 @@
   height: 9px;
   margin: -4.5px 0 0 -4.5px;
   border-radius: 50%;
-  background: var(--at-fg);
-  box-shadow: 0 0 0 2px var(--at-surface);
+  background: var(--pui-detail);
+  box-shadow: 0 0 0 2px var(--at-surface), 0 0 0 5px var(--pui-focus-ring);
   transition: transform 150ms var(--at-ease);
 }
 

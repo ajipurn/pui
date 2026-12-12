@@ -1,17 +1,17 @@
 .root {
-  --ar-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --ar-fg-2: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --ar-fg-3: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --ar-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --ar-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --ar-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --ar-fg: var(--pui-foreground);
+  --ar-fg-2: var(--pui-text-secondary);
+  --ar-fg-3: var(--pui-text-muted);
+  --ar-surface: var(--pui-surface);
+  --ar-muted: var(--pui-surface-muted);
+  --ar-border: var(--pui-border);
   --ar-hover: color-mix(in oklab, var(--ar-fg) 5%, transparent);
-  --ar-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --ar-on-accent: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --ar-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --ar-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --ar-warning: light-dark(oklch(0.55 0.12 68), oklch(0.83 0.12 78));
-  --ar-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --ar-accent: var(--pui-detail);
+  --ar-on-accent: var(--pui-accent-foreground);
+  --ar-success: var(--pui-success);
+  --ar-danger: var(--pui-danger);
+  --ar-warning: var(--pui-warning);
+  --ar-ring: var(--pui-focus-outline);
   --ar-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
   --ar-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -26,7 +26,7 @@
   border-radius: var(--pui-radius-panel);
   background: var(--ar-surface);
   color: var(--ar-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
@@ -67,6 +67,7 @@
   min-height: 0;
   padding: 16px 16px 14px 24px;
   border-bottom: 1px solid var(--ar-border);
+  background-image: var(--pui-panel-sheen);
 }
 
 .titleRow {
@@ -80,9 +81,9 @@
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 1.1;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -302,7 +303,7 @@ div.stepHead {
   justify-content: center;
   width: 16px;
   height: 16px;
-  color: var(--ar-fg-3);
+  color: var(--ar-accent);
   transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -496,7 +497,7 @@ div.stepHead {
 .diffCard {
   overflow: hidden;
   border: 1px solid var(--ar-border);
-  border-radius: 16px;
+  border-radius: var(--pui-radius-surface);
   background: var(--ar-surface);
 }
 

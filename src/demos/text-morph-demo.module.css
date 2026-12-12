@@ -2,7 +2,7 @@
 .canvas { display: grid; width: min(760px, 100%); min-width: 0; place-items: center; padding: 8px; }
 .demo { display: grid; width: 100%; min-width: 0; justify-items: center; gap: 28px; text-align: center; }
 /* 11vw between Arc's 3xl and 5xl sizes: measured as 28px at a 240px viewport, 11vw from 260px to 360px, 40px above. */
-.display { margin: 0; font-family: var(--pui-font-display); font-size: clamp(var(--pui-text-3xl), 11vw, var(--pui-text-5xl)); font-weight: 400; line-height: var(--pui-leading-display); letter-spacing: var(--pui-tracking-display); }
+.display { --pui-morph-color: var(--pui-detail); margin: 0; font-family: var(--pui-font-display); font-size: clamp(var(--pui-text-3xl), 11vw, var(--pui-text-5xl)); font-weight: 600; line-height: var(--pui-leading-display); letter-spacing: var(--pui-tracking-display); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 .chip { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 14px 0 11px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-pill); background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
 @media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--pui-surface-muted); } }

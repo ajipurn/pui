@@ -7,7 +7,10 @@
 .body { display: flex; }
 .presets { padding: var(--pui-space-2); display: flex; flex-direction: column; gap: 2px; border-inline-end: 1px solid var(--pui-border); }
 .presets .choice { justify-content: flex-start; }
-.choice[aria-pressed="true"] { background: var(--pui-accent-subtle); color: var(--pui-accent); }
+.choice[aria-pressed="true"] {
+  background: var(--pui-wash);
+  color: var(--pui-detail);
+}
 .days { min-width: 0; flex: 1; padding: var(--pui-space-3); }
 .footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pui-space-2); padding: var(--pui-space-3); border-top: 1px solid var(--pui-border); }
 .footer > span { flex: 1 1 10rem; color: var(--pui-text-secondary); }
@@ -21,3 +24,4 @@
   .footer > span { flex-basis: 100%; }
   .footer { justify-content: flex-end; }
 }
+.trigger svg { color: var(--pui-detail); }

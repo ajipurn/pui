@@ -1,19 +1,19 @@
 .root {
   /* Colours follow the inherited color-scheme. Shadows whose geometry differs by theme carry both layers, one transparent. */
-  --fs-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --fs-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --fs-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --fs-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --fs-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --fs-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-  --fs-back: light-dark(oklab(0.8292 0 0), oklab(0.4976 0 0));
+  --fs-fg: var(--pui-foreground);
+  --fs-muted: var(--pui-text-muted);
+  --fs-surface: var(--pui-surface);
+  --fs-hover: var(--pui-surface-muted);
+  --fs-border: var(--pui-border);
+  --fs-ring: var(--pui-focus-outline);
+  --fs-back: var(--pui-detail);
   --fs-back-edge: light-dark(oklch(0 0 0 / 0.07), oklch(1 0 0 / 0.07));
-  --fs-card: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --fs-card: var(--pui-surface-muted);
   --fs-card-shadow:
     0 0 0 1px light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08)),
     0 10px 30px light-dark(oklch(0 0 0 / 0.14), transparent),
     0 12px 32px light-dark(transparent, oklch(0 0 0 / 0.45));
-  --fs-front: light-dark(oklch(1 0 0 / 0.62), oklch(0.22 0 0 / 0.58));
+  --fs-front: color-mix(in oklab, var(--pui-detail) 54%, transparent);
   --fs-front-shadow:
     inset 0 1px 0 light-dark(oklch(1 0 0 / 0.95), oklch(1 0 0 / 0.16)),
     inset 0 0 0 1px light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.1)),
@@ -122,10 +122,12 @@
   left: -98px;
   z-index: 50;
   width: 196px;
-  height: 108px; /* size-ok: folder flap illustration */
+  height: 108px;
+  /* size-ok: folder flap illustration */
   overflow: hidden;
-  border-radius: 14px 14px 18px 18px; /* size-ok: folder flap illustration */
-  background: var(--fs-front);
+  border-radius: 14px 14px 18px 18px;
+  /* size-ok: folder flap illustration */
+  background: linear-gradient(150deg, #ffffff55, transparent 65%), var(--fs-front);
   box-shadow: var(--fs-front-shadow);
   -webkit-backdrop-filter: blur(14px) saturate(1.5);
   backdrop-filter: blur(14px) saturate(1.5);

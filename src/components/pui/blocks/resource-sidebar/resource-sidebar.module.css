@@ -1,53 +1,17 @@
 /* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: the sidebar's Tailwind classes, including the ones cn() computes, as plain CSS; Panelo's theme tokens are scoped to the sidebar as --rs-*, and the parts of Tailwind's preflight and Panelo's [data-panelo] base the sidebar relies on are set on its own elements. */
-
-/* Panelo's tokens, exact: the base theme's lab() values and the panelo-theme item's tone. Dark values follow. */
+/* Keep the sidebar's local role names while inheriting the nearest PUI theme. */
 .root {
-  --rs-background: lab(98.2502% -0.0147223 -0.760174);
-  --rs-foreground: lab(2.75381% 0 0);
-  --rs-muted: lab(96.52% -0.0000298023 0.0000119209);
-  --rs-muted-foreground: lab(48.496% 0 0);
-  --rs-border: lab(90.952% 0 -0.0000119209);
-  --rs-ring: lab(44.7973% 21.7242 -69.441);
-  --rs-popover: lab(100% 0 0);
-  --rs-popover-foreground: lab(2.75381% 0 0);
-  --rs-accent-foreground: lab(7.78201% -0.0000149012 0);
-  --rs-scrollbar-thumb: lab(81.44% -0.0000298023 0);
-  --rs-tone-blue-solid: oklch(0.616 0.185 261.2);
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  --rs-background: lab(4.9094% -0.00365824 -1.13512);
-  --rs-foreground: lab(98.26% 0 0);
-  --rs-muted: lab(15.204% 0 -0.00000596046);
-  --rs-muted-foreground: lab(66.128% -0.0000298023 0.0000119209);
-  --rs-border: lab(100% 0 0 / 0.08);
-  --rs-ring: lab(63.7165% 10.3928 -57.2698);
-  --rs-popover: lab(7.55646% 0 0);
-  --rs-popover-foreground: lab(98.26% 0 0);
-  --rs-accent-foreground: lab(98.26% 0 0);
-  --rs-scrollbar-thumb: lab(28.08% 0 -0.00000596046);
-}
-
-@media (prefers-color-scheme: dark) {
-  .root:not(:global(:is(.light, [data-theme="light"])) *) {
-    --rs-background: lab(4.9094% -0.00365824 -1.13512);
-    --rs-foreground: lab(98.26% 0 0);
-    --rs-muted: lab(15.204% 0 -0.00000596046);
-    --rs-muted-foreground: lab(66.128% -0.0000298023 0.0000119209);
-    --rs-border: lab(100% 0 0 / 0.08);
-    --rs-ring: lab(63.7165% 10.3928 -57.2698);
-    --rs-popover: lab(7.55646% 0 0);
-    --rs-popover-foreground: lab(98.26% 0 0);
-    --rs-accent-foreground: lab(98.26% 0 0);
-    --rs-scrollbar-thumb: lab(28.08% 0 -0.00000596046);
-  }
-}
-
-/* relative flex h-full rounded-[18px] bg-muted font-sans text-foreground ring-1 ring-border/70. Panelo's pages also give it Geist,
-   preflight's 1.5 line height and thin scrollbars in the theme's thumb colour. pui: a panel in the page, on pui's panel radius;
-   rows are pui's sm controls (xs when compact). */
-.root {
+  --rs-background: var(--pui-background);
+  --rs-foreground: var(--pui-foreground);
+  --rs-muted: var(--pui-surface-muted);
+  --rs-muted-foreground: var(--pui-text-secondary);
+  --rs-border: var(--pui-border);
+  --rs-ring: var(--pui-focus-outline);
+  --rs-popover: var(--pui-surface-raised);
+  --rs-popover-foreground: var(--pui-foreground);
+  --rs-accent-foreground: var(--pui-foreground);
+  --rs-scrollbar-thumb: var(--pui-border-strong);
+  --rs-tone-blue-solid: var(--pui-series-1);
   --row: var(--pui-control-height-sm);
   --row-radius: var(--pui-radius-sm);
   position: relative;
@@ -57,7 +21,7 @@
   background-color: var(--rs-muted);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--rs-border) 70%, transparent);
   color: var(--rs-foreground);
-  font-family: Geist, "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   line-height: 1.5;
   scrollbar-width: thin;
   scrollbar-color: var(--rs-scrollbar-thumb) transparent;
@@ -183,7 +147,7 @@
 /* bg-foreground/[0.1] text-foreground hover:bg-foreground/[0.1] */
 .railButton[aria-current="page"],
 .railButton[aria-current="page"]:hover {
-  background-color: color-mix(in oklab, var(--rs-foreground) 10%, transparent);
+  background-color: var(--pui-focus-ring);
   color: var(--rs-foreground);
 }
 
@@ -451,7 +415,7 @@
 
 /* More with one of its pages chosen: bg-foreground/[0.1], which hover still lightens. */
 .moreSelected {
-  background-color: color-mix(in oklab, var(--rs-foreground) 10%, transparent);
+  background-color: var(--pui-focus-ring);
 }
 
 @media (hover: hover) {
@@ -463,7 +427,7 @@
 /* The current page: bg-foreground/[0.1] hover:bg-foreground/[0.1] */
 .row[aria-current="page"],
 .row[aria-current="page"]:hover {
-  background-color: color-mix(in oklab, var(--rs-foreground) 10%, transparent);
+  background-color: var(--pui-focus-ring);
 }
 
 /* More while its flyout is open: aria-expanded:bg-foreground/[0.05] aria-expanded:text-foreground */
@@ -602,3 +566,4 @@
 .resize:focus-visible .resizeLine {
   background-color: var(--rs-ring);
 }
+.root [aria-current="page"] .icon { color: var(--pui-detail); }

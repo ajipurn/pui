@@ -1,10 +1,10 @@
 .demo {
-  --demo-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --demo-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --demo-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --demo-rule: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --demo-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --demo-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --demo-fg: var(--pui-foreground);
+  --demo-secondary: var(--pui-text-secondary);
+  --demo-muted: var(--pui-text-muted);
+  --demo-rule: var(--pui-border-subtle);
+  --demo-success: var(--pui-success);
+  --demo-danger: var(--pui-danger);
   --demo-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   display: grid;

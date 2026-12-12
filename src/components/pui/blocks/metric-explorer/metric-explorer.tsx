@@ -1,3 +1,4 @@
+import "../../lib/pui-foundation.css";
 import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatedCounter } from "../../lib/animated-counter";
 import { Spring, Ticker } from "../../lib/spring";

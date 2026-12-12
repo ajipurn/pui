@@ -13,7 +13,10 @@
 }
 .value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trigger[data-placeholder] .value { color: var(--pui-text-muted); }
-.trigger svg { color: var(--pui-text-secondary); flex: none; }
+.trigger svg {
+  color: var(--pui-detail);
+  flex: none;
+}
 .popup {
   composes: surface from "../lib/popup-motion.module.css";
   z-index: var(--pui-select-z-index, 1000);
@@ -47,9 +50,15 @@
   outline: none;
   cursor: pointer;
 }
-.option[data-highlighted] { background: var(--pui-accent-subtle); }
+.option[data-highlighted] {
+  background: var(--pui-wash);
+}
 .option[data-disabled] { opacity: .5; cursor: not-allowed; }
 .copy { display: grid; overflow-wrap: anywhere; }
 .detail { font-size: var(--pui-text-xs); color: var(--pui-text-secondary); }
-.check { display: flex; color: var(--pui-accent); }
+.check {
+  display: flex;
+  color: var(--pui-detail);
+}
 @media (forced-colors: active) { .option[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; } }
+.option[data-selected] { font-weight: 600; }

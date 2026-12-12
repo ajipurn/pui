@@ -1,3 +1,4 @@
+import { Rocket } from "lucide-react";
 import { CelebrateButton } from "@/components/pui/celebrate-button/celebrate-button";
 import styles from "@/components/pui/celebrate-button/demo.module.css";
 
@@ -9,7 +10,7 @@ export function CelebrateButtonDemo() {
   return (
     <div className={styles.demo} data-demo="celebrate-button">
       <CelebrateButton onAction={publishSite} pendingLabel="Publishing" successLabel="Published">
-        Publish site
+        <Rocket size="1.05em" aria-hidden /> Publish site
       </CelebrateButton>
     </div>
   );

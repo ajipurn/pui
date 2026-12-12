@@ -1,3 +1,5 @@
+import "../lib/pui-foundation.css";
+import { MascotLight } from "../lib/mascot-light";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { MascotEngine } from "./ai-mascot-engine";
@@ -269,6 +271,7 @@ export function AiMascot({
     >
       <svg ref={svg} className={styles.svg} viewBox={drawing.viewBox.join(" ")} width={size} height={size} role="img" aria-label={text} focusable="false">
         <defs>
+          <MascotLight id={clipId + "-light"} />
           <clipPath id={clipId}>
             <path d={PEBBLE} />
           </clipPath>
@@ -293,7 +296,7 @@ export function AiMascot({
         <g ref={set("group")} transform={initial.group}>
           <g clipPath={`url(#${clipId})`}>
             <path className={styles.shade} d={PEBBLE} />
-            <path className={styles.body} d={PEBBLE} transform="translate(-2.5 -4)" />
+            <path fill={`url(#${clipId}-light)`} d={PEBBLE} transform="translate(-2.5 -4)" />
           </g>
           {tone === "soft" && !color && <path className={styles.outline} d={PEBBLE} />}
           <g className={styles.eyes}>

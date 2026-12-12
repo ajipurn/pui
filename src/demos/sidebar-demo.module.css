@@ -73,7 +73,7 @@
 
 .statValue {
   display: flex;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 20px;
   font-weight: 500;
   line-height: 1;
@@ -87,7 +87,7 @@
 
 .listTitle {
   margin: 0 0 8px;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 13px;
   font-weight: 500;
   line-height: 1.1;

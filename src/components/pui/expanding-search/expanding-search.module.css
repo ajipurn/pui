@@ -3,7 +3,20 @@
 /* The root is the lane the field may grow into. Only the shell and the panel take pointer events, so an idle lane never blocks what sits under it. */
 .root { position: relative; width: 100%; min-width: var(--pui-control-height-md); height: var(--pui-control-height-md); pointer-events: none; }
 /* One shell is both the button and the field. Its width rides a spring and its radius follows the width, from a circle to the control radius. */
-.shell { position: absolute; top: 0; right: 0; height: 100%; overflow: hidden; border: 1px solid var(--pui-border); border-radius: calc(var(--pui-control-height-md) / 2 - (var(--pui-control-height-md) / 2 - var(--pui-radius-control)) * var(--es-open, 0)); background: var(--pui-surface); color: var(--pui-text-secondary); pointer-events: auto; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-standard) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
+.shell {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--pui-border);
+  border-radius: calc(var(--pui-control-height-md) / 2 - (var(--pui-control-height-md) / 2 - var(--pui-radius-control)) * var(--es-open, 0));
+  background: var(--pui-panel-sheen) var(--pui-surface);
+  color: var(--pui-detail);
+  pointer-events: auto;
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-standard) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring);
+  box-shadow: var(--pui-shadow-control);
+}
 .root[data-anchor="start"] .shell { right: auto; left: 0; }
 /* Centered, both edges are pinned and auto margins split the spare width, so the one width spring grows the field evenly. No second motion moves it. */
 .root[data-anchor="center"] .shell, .root[data-anchor="center"] .panel { left: 0; right: 0; margin-inline: auto; }
@@ -39,7 +52,14 @@
 /* Nested corners step down from the panel by its inset. The highlight paints under every row's content, so text never hides while it travels.
    pui: a one-line row is a menu row (--pui-control-height-sm); a row with a meta line takes the lg height. */
 .option { position: relative; display: flex; min-height: var(--pui-control-height-sm); align-items: center; gap: 12px; padding: 4px 12px; border-radius: var(--pui-radius-sm); color: var(--pui-foreground); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-.highlight { position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in oklab, var(--pui-foreground) 6%, transparent); pointer-events: none; }
+.highlight {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pui-wash);
+  pointer-events: none;
+}
 .optionIcon { display: grid; flex: none; width: 18px; place-items: center; color: var(--pui-text-muted); transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 .option[data-active] .optionIcon { color: var(--pui-foreground); }
 .option:has(.optionMeta) { min-height: var(--pui-control-height-lg); }

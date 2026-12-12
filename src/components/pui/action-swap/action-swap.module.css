@@ -42,3 +42,8 @@
 .button { letter-spacing: inherit; }
 /* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the pill draws its own. */
 .button:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+.button:is(.neutral, .accent, .success, .danger, .warning) {
+  background-image: var(--pui-glaze);
+  box-shadow: var(--pui-bevel), var(--pui-shadow-resting);
+}
+.button.quiet { box-shadow: var(--pui-shadow-control); }

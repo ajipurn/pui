@@ -3,7 +3,7 @@ import s from "./control-demo.module.css";
 
 export function SelectDemo() {
   return (
-    <div className={s.stack}>
+    <div className={`${s.stack} ${s.surface}`}>
       <Select label="Default access" defaultValue="viewer" options={[
         { value: "editor", label: "Editor", description: "Can edit and publish projects" },
         { value: "viewer", label: "Viewer", description: "Can open projects and leave comments" },

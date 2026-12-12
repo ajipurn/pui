@@ -26,7 +26,13 @@
   text-decoration: none;
   border-radius: var(--pui-radius-xs);
 }
-.crumb [aria-current] { color: var(--pui-foreground); font-weight: 550; }
+.crumb [aria-current] {
+  color: var(--pui-detail);
+  font-weight: 550;
+  background: var(--pui-wash);
+  border-radius: var(--pui-radius-sm);
+  padding: var(--pui-unit) var(--pui-space-2);
+}
 .link:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 @media (hover: hover) and (pointer: fine) { .link:hover { text-decoration: underline; text-underline-offset: .25em; color: var(--pui-accent); } }
 

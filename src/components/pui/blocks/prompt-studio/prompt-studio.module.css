@@ -1,27 +1,27 @@
 /* Tokens live on the block and on the portal layer that holds its menus, so both follow the theme. */
 .root,
 .layer {
-  --ps-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --ps-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --ps-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --ps-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --ps-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --ps-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --ps-edge-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --ps-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --ps-fill: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --ps-fg: var(--pui-foreground);
+  --ps-secondary: var(--pui-text-secondary);
+  --ps-muted: var(--pui-text-muted);
+  --ps-surface: var(--pui-surface);
+  --ps-raised: var(--pui-surface-raised);
+  --ps-edge: var(--pui-border);
+  --ps-edge-strong: var(--pui-border-strong);
+  --ps-divider: var(--pui-border-subtle);
+  --ps-fill: var(--pui-surface-muted);
   --ps-fill-soft: light-dark(oklab(0.978 0 0 / 0.6), oklab(0.26 0 0 / 0.6));
-  --ps-solid: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --ps-solid-hover: light-dark(oklch(0.24 0 0), oklch(0.91 0 0));
-  --ps-on-solid: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --ps-good: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --ps-bad: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --ps-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --ps-solid: var(--pui-accent);
+  --ps-solid-hover: var(--pui-foreground);
+  --ps-on-solid: var(--pui-accent-foreground);
+  --ps-good: var(--pui-success);
+  --ps-bad: var(--pui-danger);
+  --ps-ring: var(--pui-focus-outline);
   --ps-claude: rgb(217 119 87);
-  --ps-series-1: var(--series-1, light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250)));
-  --ps-series-2: var(--series-2, light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316)));
-  --ps-series-3: var(--series-3, light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65)));
-  --ps-series-4: var(--series-4, light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160)));
+  --ps-series-1: var(--series-1, var(--pui-series-1));
+  --ps-series-2: var(--series-2, var(--pui-series-2));
+  --ps-series-3: var(--series-3, var(--pui-series-3));
+  --ps-series-4: var(--series-4, var(--pui-series-4));
   --ps-pop-shadow:
     0 20px 48px light-dark(oklch(0 0 0 / 0.105), transparent), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent),
     0 22px 55px light-dark(transparent, oklch(0 0 0 / 0.34));
@@ -75,7 +75,7 @@
   max-width: 760px;
   justify-self: center;
   border: 1px solid var(--ps-edge);
-  border-radius: 24px;
+  border-radius: var(--pui-radius-surface);
   background: var(--ps-surface);
 }
 
@@ -100,6 +100,7 @@
   gap: 8px 12px;
   padding: 14px 16px 14px 28px;
   border-bottom: 1px solid var(--ps-edge);
+  background-image: var(--pui-panel-sheen);
 }
 
 .titleGroup {
@@ -112,9 +113,9 @@
 .title {
   margin: 0;
   overflow: hidden;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 1.1;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -141,6 +142,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--ps-good);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ps-good) 14%, transparent);
 }
 
 .draftDot {
@@ -575,7 +577,7 @@
 
 .runKeys {
   /* The symbols fall back past Inter; name the same fallback the original reaches. */
-  font-family: Inter, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -772,7 +774,7 @@
   max-width: 352px;
   padding: 6px;
   border: 1px solid var(--ps-edge);
-  border-radius: 20px;
+  border-radius: var(--pui-radius-surface);
   outline: none;
   background: var(--ps-raised);
   box-shadow: var(--ps-pop-shadow);
@@ -1014,7 +1016,7 @@
   width: 240px;
   padding: 4px;
   border: 1px solid var(--ps-edge);
-  border-radius: 16px;
+  border-radius: var(--pui-radius-surface);
   background: var(--ps-raised);
   box-shadow: var(--ps-pop-shadow);
   font-size: 13px;

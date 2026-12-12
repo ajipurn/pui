@@ -1,24 +1,21 @@
 .root {
   /* Colours follow the inherited color-scheme. Pass `accent` (or set --ot-accent) to recolour the story. */
-  --ot-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --ot-accent-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --ot-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --ot-bg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --ot-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --ot-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --ot-sunken: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --ot-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --ot-border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --ot-border-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --ot-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --ot-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --ot-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --ot-bar: light-dark(
-    color-mix(in oklab, oklch(0.59 0 0) 34%, oklch(1 0 0)),
-    color-mix(in oklab, oklch(0.64 0 0) 46%, oklch(0.215 0 0))
-  );
+  --ot-accent: var(--pui-detail);
+  --ot-accent-fg: var(--pui-accent-foreground);
+  --ot-fg: var(--pui-foreground);
+  --ot-bg: var(--pui-accent-foreground);
+  --ot-surface: var(--pui-surface);
+  --ot-raised: var(--pui-surface-raised);
+  --ot-sunken: var(--pui-surface-muted);
+  --ot-border: var(--pui-border);
+  --ot-border-subtle: var(--pui-border-subtle);
+  --ot-border-strong: var(--pui-border-strong);
+  --ot-muted: var(--pui-text-muted);
+  --ot-secondary: var(--pui-text-secondary);
+  --ot-danger: var(--pui-danger);
+  --ot-bar: color-mix(in oklab, var(--ot-accent) 36%, var(--ot-surface));
   --ot-edge-seen: light-dark(oklch(0.82 0 0), color-mix(in oklab, oklch(0.64 0 0) 45%, oklch(0.4 0 0)));
-  --ot-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --ot-font: var(--pui-font-body);
   --ot-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ot-fast: 150ms;
   --ot-standard: 200ms;
@@ -69,6 +66,7 @@
   height: 48px;
   padding: 0 20px;
   border-bottom: 1px solid var(--ot-border-subtle);
+  background-image: var(--pui-panel-sheen);
 }
 
 .title {

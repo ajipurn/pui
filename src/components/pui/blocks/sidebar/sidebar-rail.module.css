@@ -1,18 +1,18 @@
 .shell {
   /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
-  --sr-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --sr-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --sr-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --sr-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --sr-side: light-dark(oklab(0.9879 0 0), oklab(0.2 0 0));
-  --sr-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --sr-rule: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --sr-sep: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --sr-fill: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --sr-fg: var(--pui-foreground);
+  --sr-secondary: var(--pui-text-secondary);
+  --sr-muted: var(--pui-text-muted);
+  --sr-surface: var(--pui-surface);
+  --sr-side: var(--pui-background);
+  --sr-edge: var(--pui-border);
+  --sr-rule: var(--pui-border-subtle);
+  --sr-sep: var(--pui-border-strong);
+  --sr-fill: var(--pui-surface-muted);
   --sr-hover: light-dark(oklab(0.15 0 0 / 0.045), oklab(0.96 0 0 / 0.05));
   --sr-active: light-dark(oklab(0.15 0 0 / 0.07), oklab(0.96 0 0 / 0.08));
-  --sr-dot: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --sr-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --sr-dot: var(--pui-accent);
+  --sr-ring: var(--pui-focus-outline);
   --sr-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: relative;
@@ -22,10 +22,10 @@
   overflow: hidden;
   container-type: inline-size;
   border: 1px solid var(--sr-edge);
-  border-radius: 16px;
+  border-radius: var(--pui-radius-surface);
   background: var(--sr-surface);
   color: var(--sr-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 15px;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -123,7 +123,7 @@
   width: 28px;
   height: 28px;
   border-radius: 9px;
-  background: light-dark(rgb(23, 24, 27), rgb(244, 244, 245));
+  background: var(--pui-glaze) var(--pui-detail);
   box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.12), transparent);
   color: light-dark(rgb(255, 255, 255), rgb(23, 24, 27));
 }
@@ -250,7 +250,7 @@
 
 .item.lit,
 .item[aria-current="page"] {
-  color: var(--sr-fg);
+  color: var(--pui-detail);
 }
 
 .item.lit:hover {
@@ -264,7 +264,8 @@
   width: 100%;
   height: 100%;
   border-radius: 8px;
-  background: var(--sr-active);
+  background: var(--pui-wash);
+  box-shadow: inset 0 0 0 1px var(--pui-line);
 }
 
 .icon {
@@ -549,8 +550,8 @@
   z-index: 2;
   padding: 4px 8px;
   border-radius: 9999px;
-  background: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  color: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  background: var(--pui-foreground);
+  color: var(--pui-accent-foreground);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;

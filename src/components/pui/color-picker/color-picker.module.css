@@ -1,7 +1,7 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* pui: tokens carry the --pui- prefix; the pui rules at the end give the controls their type and keyboard focus outlines. */
 /* The swatch is the panel's top left corner: the panel opens over it and grows out of its box. Leave room below and to the right.
-   pui: the trigger and the panel's head are lg rows (48px) with the 32px chip 8px in from the edge; the panel is a popover (--pui-radius-menu; the opening clip reads its corner from the panel). */
+   pui: the trigger and the panel's head are lg rows (48px) with a chip two thirds of their height, as far in from the edge as from the top; the panel is a popover (--pui-radius-menu; the opening clip reads its corner from the panel). */
 .root {
   --picker-fill: var(--pui-surface);
   --picker-width: min(19rem, calc(100vw - 32px));
@@ -15,17 +15,48 @@
 :global(:root:is(.dark, [data-theme="dark"])) .root { --picker-fill: var(--pui-surface-raised); --checker: repeating-conic-gradient(oklch(42% 0 0) 0 25%, oklch(30% 0 0) 0 50%) 0 0 / 10px 10px; }
 @media (prefers-color-scheme: dark) { :global(:root:not(.light):not([data-theme="light"])) .root { --picker-fill: var(--pui-surface-raised); --checker: repeating-conic-gradient(oklch(42% 0 0) 0 25%, oklch(30% 0 0) 0 50%) 0 0 / 10px 10px; } }
 
-.trigger, .head { display: flex; height: var(--pui-control-height-lg); align-items: center; gap: 10px; padding: 0 18px 0 7px; }
+.trigger, .head {
+  /* The chip is two thirds of the row and sits as far from the rounded end as from the top and bottom,
+     so it stays concentric with the pill at any scale or density. 1px is the border. */
+  --_chip: calc(var(--pui-control-height-lg) * 2 / 3);
+  display: flex;
+  height: var(--pui-control-height-lg);
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 0 calc((var(--pui-control-height-lg) - var(--_chip)) / 2 - 1px);
+}
 .trigger {
-  border: 1px solid var(--pui-border); border-radius: var(--pui-radius-pill); background: var(--picker-fill); box-shadow: var(--pui-shadow-resting); color: inherit; font: inherit; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--picker-fill);
+  box-shadow: var(--pui-shadow-control);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 .triggerText { display: grid; min-width: 0; text-align: start; line-height: 1.15; }
 .name { color: var(--pui-text-secondary); font-size: var(--pui-text-xs); }
-.hex { font-size: var(--pui-text-sm); font-variant-numeric: tabular-nums; font-weight: 500; }
+.hex {
+  font-size: var(--pui-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: .025em;
+}
 
 /* A chip over a checkerboard, so opacity reads as opacity. */
-.chip { position: relative; display: block; width: 32px; height: 32px; flex: none; overflow: hidden; border-radius: 50%; background: var(--checker); } /* size-ok: the colour chip is a mark, not a control. */
+.chip {
+  position: relative;
+  display: block;
+  width: var(--_chip, 32px);
+  height: var(--_chip, 32px);
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--checker);
+  box-shadow: 0 0 0 2px var(--pui-surface), 0 0 0 3px var(--pui-border);
+} /* size-ok: the colour chip is a mark, not a control. */
 .chip > span { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px oklch(0% 0 0 / .1); }
 
 /* The floating layer. Its drop shadow follows the clipped shape, so the shadow grows with the panel. */

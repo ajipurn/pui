@@ -13,7 +13,7 @@ const results = { draft: "Icon library, Spacing guide", review: "Keyboard shortc
 export function SegmentedControlDemo() {
   const [stage, setStage] = useState<keyof typeof results>("draft");
   return (
-    <div className={s.stack}>
+    <div className={`${s.stack} ${s.surface}`}>
       <SegmentedControl label="Stage" fullWidth options={stages} value={stage} onValueChange={setStage} />
       <span role="status">{results[stage]}</span>
     </div>

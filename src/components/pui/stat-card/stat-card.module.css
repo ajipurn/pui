@@ -1,10 +1,7 @@
-/* The Metrics dashboard's "Online now" card: a hairline rule, a head row, then the optional bars and axis.
-   The rule is --pui-border, not the screen's lighter divider (--pui-border-subtle), which vanishes on --pui-surface-muted in dark. */
 .card {
   display: grid;
   gap: 8px;
-  padding: 12px 8px 4px;
-  border-top: 1px solid var(--pui-border);
+  padding: var(--pui-space-4);
   color: var(--pui-foreground);
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
@@ -12,6 +9,11 @@
   line-height: var(--pui-leading-body);
   letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
+  border: 1px solid var(--pui-border);
+  box-sizing: border-box;
+  background: var(--pui-panel-sheen) var(--pui-surface);
+  box-shadow: var(--pui-shadow-control);
+  border-radius: var(--pui-radius-panel);
 }
 
 .head {
@@ -59,14 +61,14 @@
 .bars span {
   height: 100%;
   flex: 1;
-  border-radius: 2px 2px 0 0;
-  background: color-mix(in oklab, var(--pui-accent) 30%, transparent);
+  border-radius: var(--pui-radius-pill);
+  background: linear-gradient(var(--pui-detail), var(--pui-line));
   transform-origin: bottom;
   transition: transform var(--pui-duration-considered) var(--pui-ease-standard);
 }
 
 .bars span:last-child {
-  background: var(--pui-accent);
+  background: var(--pui-series-2);
 }
 
 .axis {

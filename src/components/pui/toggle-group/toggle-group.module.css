@@ -3,11 +3,11 @@
 /* A flat row on the surface. Pressed options sink into a tinted fill, unlike a segmented control's raised pill on a sunken track. */
 /* pui: size sets the outer height and radius from one step of the --pui-control-height and --pui-radius scales, so the group lines up with a Button of that size.
    Items fill it inside the 1px frame and the padding and take the outer radius minus that inset, so the corners stay concentric. */
-.group { --tg-h: calc(var(--pui-control-height-md) - 2 * var(--tg-pad) - 2px); --tg-gap: 2px; --tg-pad: 3px; --tg-radius: calc(var(--pui-radius-md) - var(--tg-pad) - 1px); --tg-fill: color-mix(in oklab, var(--pui-control-on) 11%, var(--pui-surface)); isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-md); background: var(--pui-surface); }
+.group { --tg-h: calc(var(--pui-control-height-md) - 2 * var(--tg-pad) - 2px); --tg-gap: 2px; --tg-pad: 3px; --tg-radius: calc(var(--pui-radius-md) - var(--tg-pad) - 1px); --tg-fill: color-mix(in oklab, var(--pui-detail) 11%, var(--pui-surface)); isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-md); background: var(--pui-surface); }
 .sm { --tg-h: calc(var(--pui-control-height-sm) - 2 * var(--tg-pad) - 2px); --tg-radius: max(2px, calc(var(--pui-radius-sm) - var(--tg-pad) - 1px)); border-radius: var(--pui-radius-sm); }
 .group[aria-disabled="true"] { opacity: .52; }
-:global(:root:is(.dark, [data-theme="dark"])) .group { --tg-fill: color-mix(in oklab, var(--pui-control-on) 14%, var(--pui-surface)); }
-@media (prefers-color-scheme: dark) { :global(:root:not(.light):not([data-theme="light"])) .group { --tg-fill: color-mix(in oklab, var(--pui-control-on) 14%, var(--pui-surface)); } }
+:global(:root:is(.dark, [data-theme="dark"])) .group { --tg-fill: color-mix(in oklab, var(--pui-detail) 14%, var(--pui-surface)); }
+@media (prefers-color-scheme: dark) { :global(:root:not(.light):not([data-theme="light"])) .group { --tg-fill: color-mix(in oklab, var(--pui-detail) 14%, var(--pui-surface)); } }
 
 .item { position: relative; display: inline-flex; min-width: var(--tg-h); height: var(--tg-h); flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: var(--tg-radius); padding: 0 10px; background: transparent; color: var(--pui-text-secondary); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard); }
 .sm .item { padding: 0 8px; font-size: var(--pui-text-xs); }
@@ -16,7 +16,9 @@
   .item:hover:not(:disabled) { color: var(--pui-foreground); }
   .item[data-state="off"]:hover:not(:disabled) { background: var(--pui-surface-muted); }
 }
-.item[data-state="on"] { color: var(--pui-foreground); }
+.item[data-state="on"] {
+  color: var(--pui-detail);
+}
 .item:focus-visible { color: var(--pui-foreground); background: var(--pui-surface-muted); }
 .item[data-state="on"]:focus-visible { background: transparent; }
 
@@ -27,7 +29,15 @@
 .item:active:not(:disabled) .content { transform: scale(.96); transition-duration: var(--pui-duration-fast); transition-timing-function: var(--pui-ease-standard); }
 
 /* Single: Motion moves one fill between options. Multiple: every option owns a fill that fades and settles in place. */
-.fill { position: absolute; z-index: 0; inset: 0; border-radius: var(--tg-radius); background: var(--tg-fill); pointer-events: none; }
+.fill {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: var(--tg-radius);
+  background: var(--tg-fill);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--pui-line);
+}
 .group[data-type="multiple"] .fill { opacity: 0; transform: scale(.86); transition: opacity var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring), right var(--pui-duration-standard) var(--pui-ease-standard), left var(--pui-duration-standard) var(--pui-ease-standard), border-radius var(--pui-duration-standard) var(--pui-ease-standard); }
 .group[data-type="multiple"] .item[data-state="on"] .fill { opacity: 1; transform: none; }
 /* Neighbours that are both on join into one shape across the gap. */

@@ -1,6 +1,6 @@
 .group {
   display: grid;
-  gap: var(--pui-space-1);
+  gap: var(--pui-space-2);
   margin: 0;
   padding: 0;
   min-inline-size: 0;
@@ -12,41 +12,53 @@
 .option {
   display: flex;
   align-items: flex-start;
-  gap: var(--pui-space-2);
-  padding: var(--pui-space-2) var(--pui-space-3);
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-3);
   border-radius: min(var(--pui-radius-md), var(--pui-space-4));
   cursor: pointer;
   overflow-wrap: anywhere;
   transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
+  background: var(--pui-surface);
+  border: 1px solid var(--pui-border);
 }
-.option:has(:checked) { background: var(--pui-accent-subtle); }
+.option:has(:checked) {
+  background: var(--pui-wash);
+  border-color: var(--pui-line);
+  box-shadow: var(--pui-shadow-resting);
+}
 .option:has(:disabled) { cursor: not-allowed; opacity: .5; }
+/* The dot is painted in the radio's own background, so it stays concentric with the ring at any subpixel position.
+   Registered so its radius can transition. 50% of the inner radius is the full dot. */
+@property --_pui-radio-dot { syntax: "<length-percentage>"; inherits: false; initial-value: 0%; }
 .radio {
   flex: none;
   appearance: none;
-  display: grid;
-  place-items: center;
   box-sizing: border-box;
   border: 1px solid var(--pui-text-muted);
   border-radius: 50%;
-  background: var(--pui-surface);
-  margin: calc(.375 * var(--pui-unit)) 0 0;
+  /* About one device pixel of antialiasing on the dot's edge. */
+  --_edge: .5px;
+  background: radial-gradient(circle closest-side, var(--pui-control-glyph) calc(var(--_pui-radio-dot) - var(--_edge)),
+    transparent calc(var(--_pui-radio-dot) + var(--_edge))) var(--pui-surface);
+  /* Centre the ring on the first line of the label, whatever its size. */
+  font: inherit;
+  margin: max(0px, (1lh - 4.5 * var(--pui-unit)) / 2) 0 0;
   width: calc(4.5 * var(--pui-unit));
   aspect-ratio: 1;
   cursor: inherit;
-  transition: border-color var(--pui-duration-exit), background-color var(--pui-duration-exit);
+  transition: border-color var(--pui-duration-exit), background-color var(--pui-duration-exit),
+    --_pui-radio-dot var(--pui-duration-exit) var(--pui-ease-exit);
 }
-.radio:checked { border-color: var(--pui-control-on); background: var(--pui-control-on); }
-.radio::after {
-  content: "";
-  width: 50%;
-  aspect-ratio: 1;
-  border-radius: inherit;
-  background: var(--pui-control-glyph);
-  scale: 0;
-  transition: scale var(--pui-duration-exit) var(--pui-ease-exit);
+.radio:checked {
+  --_pui-radio-dot: 50%;
+  border-color: var(--pui-control-on);
+  background-color: var(--pui-control-on);
+  box-shadow: 0 0 0 3px var(--pui-focus-ring);
+  transition: border-color var(--pui-duration-exit), background-color var(--pui-duration-exit),
+    --_pui-radio-dot var(--pui-duration-spring) var(--pui-ease-spring);
 }
-.radio:checked::after { scale: none; transition: scale var(--pui-duration-spring) var(--pui-ease-spring); }
+@media (resolution >= 2dppx) { .radio { --_edge: .25px; } }
+@media (resolution >= 3dppx) { .radio { --_edge: .17px; } }
 .radio:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 .description { display: block; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); font-weight: 400; }
-@media (forced-colors: active) { .radio { appearance: auto; } .radio::after { content: none; } }
+@media (forced-colors: active) { .radio { appearance: auto; } }

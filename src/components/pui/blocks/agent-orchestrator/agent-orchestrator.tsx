@@ -1,3 +1,4 @@
+import "../../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "../../button/button";
 import { useReducedMotion } from "../../lib/use-reduced-motion";

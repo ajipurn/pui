@@ -35,5 +35,57 @@ export async function checkBlocks({ page, go }) {
   });
   assert.ok(ring, "the reveal countdown does not ring its button");
   await reveal.click();
-  console.log("ok    table checkbox, workflow stop mark and reveal countdown");
+
+  // The arming status pill is as wide as its current label, with no room kept for a longer one.
+  await go("arming-switch");
+  const pill = await preview.locator("header > span[data-status]").first().evaluate((status) => {
+    const labels = status.lastElementChild;
+    const range = document.createRange();
+    range.selectNodeContents(labels.querySelector("[data-active]"));
+    return Math.abs(labels.getBoundingClientRect().width - range.getBoundingClientRect().width) < .5;
+  });
+  assert.ok(pill, "the arming status pill keeps room for a longer label");
+
+  // The switch thumb keeps the same gap on every side, and a press stretches it inward, never past the track's end.
+  await go("switch");
+  const track = preview.getByRole("switch").first();
+  const gaps = () => track.evaluate((element) => {
+    const a = element.getBoundingClientRect();
+    const b = element.querySelector('[data-slot="thumb"]').getBoundingClientRect();
+    return { start: b.left - a.left, end: a.right - b.right, top: b.top - a.top, bottom: a.bottom - b.bottom, on: element.dataset.state === "checked" };
+  });
+  const rest = await gaps();
+  const outer = rest.on ? rest.end : rest.start;
+  assert.ok([rest.top, rest.bottom].every((gap) => Math.abs(gap - outer) < .5), "switch thumb is off centre: " + JSON.stringify(rest));
+  const box = await track.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  const held = await gaps();
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  assert.ok(Math.abs((held.on ? held.end : held.start) - outer) < .5, "a held switch thumb moves off its end: " + JSON.stringify(held));
+
+  // Calendar month buttons round their hover to the bar's corner, inset by its padding.
+  await go("calendar");
+  const corner = await preview.getByRole("button", { name: "Previous month" }).first().evaluate((button) => {
+    const bar = getComputedStyle(button.parentElement);
+    return parseFloat(getComputedStyle(button).borderTopLeftRadius) - (parseFloat(bar.borderTopLeftRadius) - parseFloat(bar.paddingTop));
+  });
+  assert.ok(Math.abs(corner) < .5, "calendar month buttons are not concentric with their bar");
+
+  // The colour chip sits as far from the pill's rounded end as from its top and bottom, at any scale.
+  await go("color-picker");
+  for (const scale of [".8", "1", "1.2"]) {
+    const inset = await preview.locator(".stage-frame").evaluate((stage, scale) => {
+      stage.setAttribute("data-pui-theme", "");
+      stage.style.setProperty("--pui-scale", scale);
+      const chip = stage.querySelector("button [class*=chip]");
+      const a = chip.closest("button").getBoundingClientRect();
+      const c = chip.getBoundingClientRect();
+      return [c.left - a.left, c.top - a.top, a.bottom - c.bottom];
+    }, scale);
+    assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
+  }
+  console.log("ok    table checkbox, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons and colour chip");
 }

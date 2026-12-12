@@ -6,13 +6,37 @@
 .field { display: grid; align-content: start; width: 100%; min-width: 0; }
 .field label { margin-bottom: var(--pui-space-2); font-size: var(--pui-text-sm); font-weight: 500; }
 /* The shell animates its height to .content, which carries the wrapping rows. The ring contracts onto the border on focus. */
-.control { box-sizing: content-box; overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); background: var(--pui-surface); box-shadow: 0 0 0 6px transparent; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-standard) var(--pui-ease-standard); }
+.control {
+  box-sizing: content-box;
+  overflow: hidden;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-control);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-control);
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-standard) var(--pui-ease-standard);
+}
 @media (hover: hover) and (pointer: fine) { .control:hover:not(:focus-within) { border-color: var(--pui-border-strong); } }
 .control:focus-within { border-color: var(--pui-foreground); box-shadow: 0 0 0 3px var(--pui-focus-ring); outline: 2px solid transparent; outline-offset: 2px; }
 /* Equal 7px padding makes one row fill the minimum height exactly, so existing tags hold their line when a second row opens.
    pui: tags are xs pills (24px) in the md field; the remove button sits 3px inside the tag's edge on every side, concentric with its round end. */
 .content { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px; min-height: calc(var(--pui-control-height-md) - 2px); box-sizing: border-box; padding: 7px; cursor: text; }
-.tag { position: relative; display: inline-flex; align-items: center; gap: 3px; min-height: var(--pui-control-height-xs); box-sizing: border-box; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-pill); padding: 0 2px 0 8px; background: var(--pui-surface-muted); color: var(--pui-foreground); font-size: var(--pui-text-sm); white-space: nowrap; cursor: default; }
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: var(--pui-control-height-xs);
+  box-sizing: border-box;
+  border: 1px solid var(--pui-line);
+  border-radius: var(--pui-radius-pill);
+  padding: 0 2px 0 8px;
+  background: var(--pui-wash);
+  color: var(--pui-detail);
+  font-size: var(--pui-text-sm);
+  white-space: nowrap;
+  cursor: default;
+  font-weight: 550;
+}
 .tag button { display: grid; width: calc(var(--pui-control-height-xs) - 6px); height: calc(var(--pui-control-height-xs) - 6px); place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--pui-text-secondary); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring); }
 @media (hover: hover) and (pointer: fine) { .tag button:hover { background: var(--pui-surface); color: var(--pui-foreground); } }
 .tag button:focus-visible { background: var(--pui-surface); color: var(--pui-foreground); outline: none; box-shadow: inset 0 0 0 1.5px var(--pui-focus-ring); }

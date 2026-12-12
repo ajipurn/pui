@@ -5,12 +5,14 @@ import { useReducedMotion } from "./use-reduced-motion";
 // The marker can be inset from its item, so measure the pseudo-element itself.
 function markerBox(item: HTMLElement) {
   const style = getComputedStyle(item, "::after");
+  // offsetLeft/Top round each item independently, causing a jump with fractional glyph widths.
+  const bounds = item.getBoundingClientRect();
   const px = (value: string, fallback: number) => Number.isFinite(parseFloat(value)) ? parseFloat(value) : fallback;
   return {
-    x: item.offsetLeft + px(style.left, 0),
-    y: item.offsetTop + px(style.top, 0),
-    w: px(style.width, item.offsetWidth),
-    h: px(style.height, item.offsetHeight),
+    x: bounds.left + px(style.left, 0),
+    y: bounds.top + px(style.top, 0),
+    w: px(style.width, bounds.width),
+    h: px(style.height, bounds.height),
     transform: style.transform,
   };
 }

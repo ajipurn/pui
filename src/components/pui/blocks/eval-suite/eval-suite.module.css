@@ -1,23 +1,23 @@
 .root {
-  --es-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --es-fg-2: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --es-fg-3: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --es-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --es-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --es-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --es-line: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --es-quiet: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --es-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --es-accent-hover: light-dark(oklch(0.24 0 0), oklch(0.91 0 0));
-  --es-on-accent: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --es-pass: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --es-fail: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --es-error: light-dark(oklch(0.55 0.12 68), oklch(0.83 0.12 78));
+  --es-fg: var(--pui-foreground);
+  --es-fg-2: var(--pui-text-secondary);
+  --es-fg-3: var(--pui-text-muted);
+  --es-surface: var(--pui-surface);
+  --es-muted: var(--pui-surface-muted);
+  --es-border: var(--pui-border);
+  --es-line: var(--pui-border-subtle);
+  --es-quiet: var(--pui-border-strong);
+  --es-accent: var(--pui-detail);
+  --es-accent-hover: var(--pui-foreground);
+  --es-on-accent: var(--pui-accent-foreground);
+  --es-pass: var(--pui-success);
+  --es-fail: var(--pui-danger);
+  --es-error: var(--pui-warning);
   --es-pass-bg: color-mix(in oklab, var(--es-pass) 16%, var(--es-surface));
   --es-fail-bg: color-mix(in oklab, var(--es-fail) 15%, var(--es-surface));
   --es-error-bg: color-mix(in oklab, var(--es-error) 20%, var(--es-surface));
   --es-ghost: color-mix(in oklab, var(--es-fg) 55%, var(--es-surface));
-  --es-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --es-ring: var(--pui-focus-outline);
   --es-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
   --es-claude: rgb(217, 119, 87);
   --es-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -26,7 +26,7 @@
   display: grid;
   max-width: 100%;
   color: var(--es-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
@@ -60,7 +60,7 @@
   max-width: 760px;
   container-type: inline-size;
   border: 1px solid var(--es-border);
-  border-radius: 24px;
+  border-radius: var(--pui-radius-surface);
   background: var(--es-surface);
 }
 
@@ -109,6 +109,7 @@
   align-items: center;
   column-gap: 16px;
   padding: 18px 20px 16px 22px;
+  background-image: var(--pui-panel-sheen);
 }
 
 .title {
@@ -116,9 +117,9 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 1.1;
   letter-spacing: -0.03em;
   text-overflow: ellipsis;
@@ -426,7 +427,7 @@
 
 .sparkLine {
   fill: none;
-  stroke: var(--es-quiet);
+  stroke: var(--es-accent);
   stroke-width: 1.5;
 }
 
@@ -520,7 +521,7 @@
   margin: 2px 0 0;
   overflow: hidden;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -675,7 +676,7 @@
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  background: var(--es-fg-3);
+  background: var(--pui-detail);
   clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0 round 3px);
   transition:
     clip-path 0.32s var(--es-out),

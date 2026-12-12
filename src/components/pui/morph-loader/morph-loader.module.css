@@ -1,7 +1,7 @@
 .root {
-  /* Tone colours: the host's --success and --danger when it has them, Arc's values otherwise. */
-  --morph-loader-success: var(--success, light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162)));
-  --morph-loader-error: var(--danger, light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8)));
+  /* Tone colours: the host's --success and --danger when it has them, PUI defaults otherwise. */
+  --morph-loader-success: var(--success, var(--pui-success));
+  --morph-loader-error: var(--danger, var(--pui-danger));
 
   position: relative;
   display: inline-grid;
@@ -47,3 +47,8 @@
     transition-duration: 100ms;
   }
 }
+.root[data-tone][data-status="loading"] .svg {
+  stroke: var(--pui-detail);
+}
+.root[data-tone][data-status="loading"] path:nth-child(2) { stroke: var(--pui-tone-violet); }
+.root[data-tone][data-status="loading"] path:nth-child(3) { stroke: var(--pui-tone-teal); }

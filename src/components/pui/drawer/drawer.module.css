@@ -1,7 +1,7 @@
 .shade, .panel { position: fixed; z-index: var(--pui-drawer-z-index, 50); }
 .shade {
   inset: 0;
-  background: var(--pui-dialog-scrim, light-dark(#0004, #0008));
+  background: var(--pui-dialog-scrim, light-dark(#0b163c57, #030719a6));
   animation: fade var(--pui-duration-standard) ease-out;
 }
 .shade[data-state="closed"] { animation: veilOut calc(var(--pui-duration-fast) * var(--pui-motion-distance)) ease-out; }
@@ -47,6 +47,7 @@
   flex-wrap: wrap;
   padding: var(--pui-space-4) var(--pui-space-5);
   border-bottom: 1px solid var(--pui-border);
+  background: var(--pui-panel-sheen);
 }
 .handle { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; cursor: grab; user-select: none; touch-action: none; }
 .handle:active { cursor: grabbing; }

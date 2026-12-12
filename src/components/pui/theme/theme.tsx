@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ComponentPropsWithRef, type CSSProperties } from "react";
+import { createContext, useContext, useMemo, type ComponentPropsWithRef, type CSSProperties } from "react";
 import "../lib/pui-foundation.css";
 
 export type PuiTokens = { [key: `--pui-${string}`]: string | number | undefined };
@@ -45,15 +45,15 @@ export function usePuiPortalProps(): Partial<ReturnType<typeof attributes>> {
 
 export function PuiTheme({ appearance, accent, scale, density, radius, motion, tokens, style, ...div }: PuiThemeProps) {
   const parent = usePuiTheme();
-  const options: PuiThemeOptions = {
+  const options = useMemo<PuiThemeOptions>(() => ({
     appearance: appearance ?? parent.appearance,
     accent: accent ?? parent.accent,
     density: density ?? parent.density,
     radius: radius ?? parent.radius,
     motion: motion ?? parent.motion,
     scale: scale != null && Number.isFinite(scale) ? Math.max(0.8, Math.min(1.2, scale)) : parent.scale,
-    tokens: { ...parent.tokens, ...tokens },
-  };
+    tokens: tokens ? { ...parent.tokens, ...tokens } : parent.tokens,
+  }), [parent, appearance, accent, density, radius, motion, scale, tokens]);
   const attrs = attributes(options);
   return (
     <Scope value={options}>

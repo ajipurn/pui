@@ -2,14 +2,14 @@
 .orb,
 .transcript,
 .controls {
-  --vo-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --vo-bg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --vo-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --vo-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --vo-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --vo-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --vo-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --vo-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --vo-fg: var(--pui-foreground);
+  --vo-bg: var(--pui-accent-foreground);
+  --vo-secondary: var(--pui-text-secondary);
+  --vo-muted: var(--pui-text-muted);
+  --vo-border: var(--pui-border);
+  --vo-raised: var(--pui-surface-raised);
+  --vo-hover: var(--pui-surface-muted);
+  --vo-danger: var(--pui-danger);
   --vo-shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
   --vo-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --vo-leading: 1.4;
@@ -30,7 +30,7 @@
 .orb {
   display: block;
   flex: 0 0 auto;
-  color: var(--voice-orb-tint, var(--accent, light-dark(oklch(0.33 0 0), oklch(0.8 0 0))));
+  color: var(--voice-orb-tint, var(--accent, var(--pui-detail)));
   caret-color: var(--voice-orb-tint-2, transparent);
   outline-color: light-dark(#000, #fff);
 }
@@ -134,7 +134,7 @@
   padding: 0 22px 0 18px;
   border: 0;
   background: none;
-  color: var(--vo-fg);
+  color: var(--pui-detail);
   font: inherit;
   font-size: 0.8125rem;
   letter-spacing: inherit;

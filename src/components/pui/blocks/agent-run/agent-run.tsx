@@ -1,3 +1,4 @@
+import "../../lib/pui-foundation.css";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../../button/button";
 import { TextShimmer } from "../../lib/text-shimmer";

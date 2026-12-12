@@ -3,12 +3,12 @@
  * or --mascot-ground; the defaults sit in :where() so a className always wins.
  */
 :where(.root) {
-  --mascot-accent: light-dark(oklch(33% 0 0), oklch(80% 0 0));
-  --mascot-accent-fg: light-dark(oklch(100% 0 0), oklch(19% 0 0));
-  --mascot-fg: light-dark(oklch(15% 0 0), oklch(96% 0 0));
-  --mascot-bg: light-dark(oklch(100% 0 0), oklch(19% 0 0));
-  --mascot-muted: light-dark(oklch(96.5% 0 0), oklch(25% 0 0));
-  --mascot-edge: light-dark(oklch(93.5% 0 0), oklch(29% 0 0));
+  --mascot-accent: var(--pui-detail);
+  --mascot-accent-fg: var(--pui-accent-foreground);
+  --mascot-fg: var(--pui-foreground);
+  --mascot-bg: var(--pui-accent-foreground);
+  --mascot-muted: var(--pui-border-subtle);
+  --mascot-edge: var(--pui-border);
   --mascot-body: var(--mascot-accent);
   --mascot-eye: var(--mascot-accent-fg);
   --mascot-dot: var(--mascot-accent);
@@ -74,8 +74,8 @@
   fill: var(--mascot-shade);
 }
 
-.body {
-  fill: var(--mascot-body);
+.svg {
+  color: var(--mascot-body);
 }
 
 .outline {

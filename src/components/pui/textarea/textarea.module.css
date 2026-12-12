@@ -3,9 +3,10 @@
   height: auto;
   min-height: var(--_pui-height);
   max-width: 100%;
-  line-height: var(--pui-leading-body);
+  line-height: 1.65;
   font-size: max(var(--_pui-type), var(--pui-text-field-floor));
-  padding-block: max(var(--pui-unit), (var(--_pui-height) - 1lh - 2px) / 2);
-  caret-color: var(--pui-accent);
+  padding-block: var(--pui-space-3);
+  caret-color: var(--pui-detail);
+  border-radius: var(--pui-radius-menu);
 }
 .area::placeholder { color: var(--pui-text-muted); opacity: 1; }

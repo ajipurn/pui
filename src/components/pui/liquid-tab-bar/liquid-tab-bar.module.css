@@ -3,21 +3,20 @@
  * so the engine only writes widths, label fades and the clip-path.
  */
 .bar {
-  --lt-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --lt-muted: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --lt-fill: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --lt-edge: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --lt-on-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --lt-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --lt-fg: var(--pui-detail);
+  --lt-muted: var(--pui-text-secondary);
+  --lt-fill: var(--pui-surface);
+  --lt-edge: var(--pui-border-subtle);
+  --lt-on-fg: var(--pui-accent-foreground);
+  --lt-ring: var(--pui-focus-outline);
   --lt-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   position: relative;
   flex: none;
   max-width: 100%;
   height: calc(var(--liquid-height) + 2 * var(--liquid-pad));
   border-radius: 9999px;
   background: var(--lt-fill);
-  box-shadow: inset 0 0 0 1px var(--lt-edge);
+  box-shadow: var(--pui-shadow-raised), inset 0 0 0 1px var(--pui-border);
   isolation: isolate;
   color: var(--lt-muted);
   font-size: 13px;
@@ -128,10 +127,11 @@
 .lens {
   position: absolute;
   inset: 0;
-  background: var(--lt-fg);
+  background: var(--pui-glaze) var(--lt-fg);
   color: var(--lt-on-fg);
   pointer-events: none;
   will-change: clip-path;
+  box-shadow: var(--pui-bevel);
 }
 
 .lens .tab {
@@ -183,7 +183,7 @@
   padding: 0 5px;
   overflow: hidden;
   border-radius: 9999px;
-  background: var(--lt-fg);
+  background: var(--pui-danger);
   box-shadow: 0 0 0 2px var(--lt-fill);
   color: var(--lt-on-fg);
   font-size: 11px;

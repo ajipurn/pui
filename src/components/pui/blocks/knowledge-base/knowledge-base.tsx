@@ -1,3 +1,4 @@
+import "../../lib/pui-foundation.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import SegmentedControl from "../../segmented-control/segmented-control";

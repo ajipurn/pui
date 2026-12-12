@@ -1,3 +1,4 @@
+import "../../lib/pui-foundation.css";
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button, IconButton } from "../../button/button";
 import { Input } from "../../input/input";

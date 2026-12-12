@@ -3,9 +3,9 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  border: 1px solid var(--pui-border);
   border-radius: 9999px;
-  background: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  background: var(--pui-surface-muted);
 }
 
 .img {
@@ -21,7 +21,7 @@
 
 /* Without a photo the circle holds the person's initials. */
 .initials {
-  color: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
+  color: var(--pui-text-secondary);
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
@@ -36,7 +36,7 @@
   z-index: 2;
   width: 8px;
   height: 8px;
-  border: 1px solid light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  border: 1px solid var(--pui-surface);
   border-radius: 9999px;
   box-shadow: 0 0 0 1px light-dark(oklab(0.935 0 0 / 0.7), oklab(0.29 0 0 / 0.7));
   transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -49,9 +49,9 @@
 }
 
 .online {
-  background: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
+  background: var(--pui-success);
 }
 
 .away {
-  background: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  background: var(--pui-text-muted);
 }

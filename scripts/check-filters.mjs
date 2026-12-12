@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 
-export async function checkFilters({ page, go, role, checkAccessibility }) {
+export async function checkFilters({ page, go, role, checkAccessibility, graphite }) {
   const preview = page.locator("#preview .stage-frame");
   const find = (role, name) => preview.getByRole(role, { name, exact: true });
   const open = async (key) => {
@@ -113,7 +113,33 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   assert.deepEqual(scroll, { native: 0, overlay: 1, moved: true });
   await model.press("PageDown");
   await page.waitForFunction(() => document.getElementById(document.activeElement.getAttribute("aria-activedescendant")));
+  const activeId = await model.getAttribute("aria-activedescendant");
+  await options.first().evaluate((row) => {
+    const view = row.closest('[data-slot="combobox-viewport"]');
+    view.scrollTop = view.scrollHeight;
+  });
+  await page.locator('[aria-label="Model options"] [aria-posinset="5000"]').waitFor();
+  assert.equal(await model.getAttribute("aria-activedescendant"), activeId);
+  assert.ok(await model.evaluate((input) => {
+    const active = document.getElementById(input.getAttribute("aria-activedescendant"));
+    return active?.hasAttribute("data-active") && active.closest('[role="listbox"]').id === input.getAttribute("aria-controls");
+  }), "wheel scrolling keeps the active option mounted");
+  assert.ok(await options.count() < 50);
+  await model.press("ArrowDown");
+  await page.waitForFunction(() => {
+    const row = document.getElementById(document.activeElement.getAttribute("aria-activedescendant"));
+    if (!row) return false;
+    const box = row.getBoundingClientRect();
+    const view = row.closest('[data-slot="combobox-viewport"]').getBoundingClientRect();
+    return box.top >= view.top && box.bottom <= view.bottom + 1;
+  });
+  await model.fill("nvidia");
+  await model.press("ArrowUp");
+  await page.locator('[aria-label="Model options"] [aria-posinset="500"][data-active]').waitFor();
+  await model.press("ArrowDown");
+  await page.locator('[aria-label="Model options"] [aria-posinset="1"][data-active]').waitFor();
   await model.fill("anthropic/lyra-5-pro");
+  assert.equal(await options.count(), 1);
   await model.press("ArrowDown");
   await model.press("Enter");
   assert.match(await model.inputValue(), /Lyra/i);
@@ -183,6 +209,31 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   await find("button", "Next page").click();
   assert.ok(await find("button", "Next page").isDisabled());
   assert.equal(await find("button", "Page 8").getAttribute("aria-current"), "page");
+  assert.ok(await find("button", "Forward 5 pages").isDisabled());
+  await find("button", "Back 5 pages").click();
+  assert.equal(await find("button", "Page 3").getAttribute("aria-current"), "page");
+  // Rows 41–60 stay in view at 10 per page: page 5 of 16, with a gap on both sides.
+  await find("combobox", "Rows per page").click();
+  await role("option", "10 per page").click();
+  await preview.getByText("Files 41–50 of 156").waitFor();
+  assert.equal(await find("button", "Page 5").getAttribute("aria-current"), "page");
+  assert.deepEqual(await preview.locator('nav [aria-label^="Page "], nav [aria-hidden="true"]:not(svg)')
+    .evaluateAll((items) => items.map((item) => item.textContent)), ["1", "…", "4", "5", "6", "…", "16"]);
+  await find("button", "Forward 5 pages").click();
+  await find("button", "Forward 5 pages").click();
+  assert.equal(await find("button", "Page 15").getAttribute("aria-current"), "page");
+  await find("button", "Forward 5 pages").click();
+  assert.equal(await find("button", "Page 16").getAttribute("aria-current"), "page");
+  // A phone drops the jumps, and every window of numbers fits without scrolling.
+  await page.setViewportSize({ width: 375, height: 812 });
+  assert.ok(await preview.locator('[aria-label="Forward 5 pages"]').isHidden());
+  for (const number of [1, 5, 16]) {
+    await find("button", "Page " + number).click();
+    assert.equal(await preview.locator("nav [aria-current]").evaluate((item) =>
+      item.parentElement.scrollWidth - item.parentElement.clientWidth), 0, "pagination strip scrolls at page " + number);
+  }
+  await page.setViewportSize({ width: 1366, height: 940 });
+  console.log("ok    pagination steps, five-page jumps, gaps, rows per page and phone layout");
 
   await open("sortable-data-table");
   const table = find("table", "Storage by folder");
@@ -212,7 +263,7 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   await trigger.click();
   await range.waitFor();
   await checkAccessibility('[data-slot="date-popup"]');
-  assert.equal(await apply.evaluate((button) => getComputedStyle(button).backgroundColor), "rgb(229, 229, 229)");
+  assert.equal(await apply.evaluate((button) => getComputedStyle(button).backgroundColor), graphite.Dark);
   await page.keyboard.press("Escape");
   await range.waitFor({ state: "detached" });
   await role("button", "System").click();

@@ -36,11 +36,11 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
 .frame { position: absolute; top: 0; bottom: 0; left: 0; z-index: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--pui-radius-control); background: transparent; pointer-events: none; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-standard) var(--pui-ease-standard); }
 .root[data-multiline] .frame { right: 0; }
 @media (hover: hover) and (pointer: fine) {
-  .display:not([aria-disabled="true"]):hover ~ .frame { background: var(--pui-surface-muted); }
+  .display:not([aria-disabled="true"]):hover ~ .frame { background: var(--pui-wash); border-color: var(--pui-line); }
   .pencil { opacity: 0; transition: opacity var(--pui-duration-fast) var(--pui-ease-standard); }
   .display:hover ~ .frame .pencil, .display:focus-visible ~ .frame .pencil, .pencil:hover { opacity: 1; }
 }
-.root[data-editing] .frame { border-color: var(--pui-foreground); background: var(--pui-surface); box-shadow: 0 0 0 3px var(--pui-focus-ring); }
+.root[data-editing] .frame { border-color: var(--pui-detail); background: var(--pui-surface); box-shadow: 0 0 0 3px var(--pui-focus-ring); }
 .root[data-invalid] .frame { border-color: var(--pui-danger); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pui-danger) 24%, transparent); }
 .root[data-flash="on"] .frame { border-color: color-mix(in oklab, var(--pui-danger) 30%, transparent); background: color-mix(in oklab, var(--pui-danger) 9%, transparent); }
 /* The wash leaves slowly, without any movement, once the message has been read. */
@@ -57,7 +57,11 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
 .cancel { border-color: var(--pui-border); background: var(--pui-surface); color: var(--pui-text-secondary); }
 .save:active, .cancel:active { transform: scale(.96); }
 @media (hover: hover) and (pointer: fine) { .save:hover { background: color-mix(in oklab, var(--pui-foreground) 86%, var(--pui-background)); } .cancel:hover { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); color: var(--pui-foreground); } }
-.pencil { margin-left: 2px; color: var(--pui-text-muted); cursor: pointer; }
+.pencil {
+  margin-left: 2px;
+  color: var(--pui-detail);
+  cursor: pointer;
+}
 .spinner { display: block; width: 14px; height: 14px; margin-left: 2px; border: 1.5px solid var(--pui-text-muted); border-right-color: transparent; border-radius: var(--pui-radius-pill); animation: spin .7s linear infinite; } /* motion: continuous spinner loop. */
 .saved { display: grid; margin-left: 1px; place-items: center; color: var(--pui-success); }
 .failedIcon { margin-left: 1px; color: var(--pui-danger); }

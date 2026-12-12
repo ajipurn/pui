@@ -1,24 +1,19 @@
 /* The block's token set. */
 .root {
   /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
-  --mp-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --mp-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --mp-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --mp-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --mp-fill: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --mp-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --mp-edge-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --mp-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --mp-good: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --mp-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --mp-fg: var(--pui-foreground);
+  --mp-secondary: var(--pui-text-secondary);
+  --mp-muted: var(--pui-text-muted);
+  --mp-surface: var(--pui-surface);
+  --mp-fill: var(--pui-surface-muted);
+  --mp-edge: var(--pui-border);
+  --mp-edge-strong: var(--pui-border-strong);
+  --mp-divider: var(--pui-border-subtle);
+  --mp-good: var(--pui-success);
+  --mp-ring: var(--pui-focus-outline);
   --mp-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* The shared spring, sampled for CSS: 0.44 s, no overshoot. */
-  --mp-spring: linear(0 0%, 0.0213 2.78%, 0.0739 5.56%, 0.1443 8.33%, 0.2235 11.11%, 0.305 13.89%, 0.3849 16.67%,
-      0.4606 19.44%, 0.5305 22.22%, 0.594 25%, 0.6508 27.78%, 0.7011 30.56%, 0.7452 33.33%, 0.7836 36.11%,
-      0.8168 38.89%, 0.8454 41.67%, 0.8699 44.44%, 0.8907 47.22%, 0.9084 50%, 0.9234 52.78%, 0.9361 55.56%,
-      0.9467 58.33%, 0.9557 61.11%, 0.9632 63.89%, 0.9694 66.67%, 0.9747 69.44%, 0.979 72.22%, 0.9826 75%,
-      0.9857 77.78%, 0.9882 80.56%, 0.9902 83.33%, 0.992 86.11%, 0.9934 88.89%, 0.9946 91.67%, 0.9955 94.44%,
-      0.9963 97.22%, 1 100%);
+  --mp-spring: var(--pui-ease-smooth);
 
   color: var(--mp-fg);
   -webkit-tap-highlight-color: transparent;
@@ -81,6 +76,7 @@
     background-color 0.1s var(--mp-ease),
     border-color 0.15s var(--mp-ease),
     box-shadow 0.15s var(--mp-ease);
+  box-shadow: var(--pui-shadow-control);
 }
 
 .trigger:focus-visible {
@@ -208,7 +204,9 @@
   width: 100%;
   margin: 4px 0 0;
   border: 1px solid var(--mp-divider);
-  border-radius: var(--pui-radius-control);
+  border-radius: var(--pui-radius-panel);
+  background: var(--pui-panel-sheen) var(--mp-surface);
+  box-shadow: var(--pui-shadow-resting);
 }
 
 .fact {

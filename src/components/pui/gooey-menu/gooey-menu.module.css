@@ -3,11 +3,11 @@
  * the accent: set --goo-color and --goo-ink on the root to change the liquid and its icons.
  */
 .root {
-  --goo-color: var(--accent, light-dark(oklch(0.33 0 0), oklch(0.8 0 0)));
-  --goo-ink: var(--accent-foreground, light-dark(oklch(1 0 0), oklch(0.19 0 0)));
-  --goo-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --goo-surface: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --goo-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  --goo-color: var(--accent, var(--pui-detail));
+  --goo-ink: var(--accent-foreground, var(--pui-accent-foreground));
+  --goo-fg: var(--pui-foreground);
+  --goo-surface: var(--pui-surface-raised);
+  --goo-edge: var(--pui-border);
   --goo-shadow: 0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.035);
 
   position: relative;
@@ -166,14 +166,15 @@
   border: 0;
   border-radius: 50%;
   outline: none;
-  background: none;
+  background: var(--pui-glaze);
   color: var(--goo-ink);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--pui-bevel);
 }
 
 .trigger:focus-visible {
-  outline: 2px solid light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  outline: 2px solid var(--pui-focus-outline);
   outline-offset: 2px;
 }
 

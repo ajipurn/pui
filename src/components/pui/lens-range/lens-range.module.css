@@ -1,20 +1,20 @@
 .root {
   /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
   --lr-inset: 14px;
-  --lr-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --lr-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --lr-fg: var(--pui-foreground);
+  --lr-muted: var(--pui-text-muted);
   --lr-tick: light-dark(oklch(0.86 0 0), oklch(0.4 0 0));
   --lr-track: light-dark(oklch(0.895 0 0), oklch(0.33 0 0));
-  --lr-stop: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --lr-accent: light-dark(oklch(0.23 0 0), oklch(0.93 0 0));
+  --lr-stop: var(--pui-text-muted);
+  --lr-accent: var(--pui-detail);
   --lr-fill: light-dark(var(--lr-accent), color-mix(in oklch, var(--lr-accent) 50%, var(--lr-track)));
-  --lr-bubble: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --lr-bubble-fg: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --lr-bubble: var(--lr-accent);
+  --lr-bubble-fg: var(--pui-accent-foreground);
   --lr-knob: light-dark(oklch(1 0 0), oklch(0.97 0 0));
   --lr-knob-edge: light-dark(oklch(0 0 0 / 0.07), oklch(0 0 0 / 0.3));
   --lr-knob-shadow: light-dark(oklch(0 0 0 / 0.14), oklch(0 0 0 / 0.35));
   --lr-knob-glow: light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.2));
-  --lr-knob-ring: light-dark(oklch(0.38 0 0), oklch(0.62 0 0));
+  --lr-knob-ring: var(--lr-accent);
   --lr-ring: light-dark(oklch(0.15 0 0 / 0.35), oklch(0.96 0 0 / 0.45));
 
   position: relative;
@@ -152,7 +152,7 @@
   top: 53px;
   right: var(--lr-inset);
   left: var(--lr-inset);
-  height: 2px;
+  height: var(--pui-unit);
   border-radius: 9999px;
   background: var(--lr-track);
 }
@@ -208,9 +208,10 @@
 
 .knobFace {
   width: 22px;
-  height: 22px; /* size-ok: slider knob face */
+  height: 22px;
+  /* size-ok: slider knob face */
   border-radius: 50%;
-  background: var(--lr-knob);
+  background: radial-gradient(circle, var(--lr-accent) 20%, var(--lr-knob) 24%);
   box-shadow:
     0 0 0 0.5px var(--lr-knob-edge),
     0 1px 2px var(--lr-knob-shadow),

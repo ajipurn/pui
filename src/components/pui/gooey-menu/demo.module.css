@@ -2,7 +2,7 @@
 .demo {
   display: grid;
   width: min(440px, 100%);
-  color: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
+  color: var(--pui-foreground);
   font-size: 15px;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -13,14 +13,14 @@
   height: 460px; /* size-ok: preview board the menu opens in */
   padding: 24px;
   overflow: clip;
-  border: 1px solid light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  background: light-dark(oklch(1 0 0), oklch(0.215 0 0));
+  background: var(--pui-surface);
 }
 
 .heading {
   margin: 0 0 12px;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 20px;
   font-weight: 500;
   line-height: 22px;
@@ -42,7 +42,7 @@
   align-items: center;
   gap: 12px;
   min-height: 48px; /* size-ok: read-only list row, not a control */
-  border-bottom: 1px solid light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
+  border-bottom: 1px solid var(--pui-border-subtle);
 }
 
 .rowIcon {
@@ -50,11 +50,11 @@
   place-items: center;
   width: 20px;
   height: 20px; /* size-ok: icon */
-  color: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  color: var(--pui-text-muted);
 }
 
 .rowIcon[data-fresh] {
-  color: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
+  color: var(--pui-accent);
 }
 
 .rowIcon svg {
@@ -70,7 +70,7 @@
 }
 
 .rowMeta {
-  color: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  color: var(--pui-text-muted);
   font-size: 12px;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;

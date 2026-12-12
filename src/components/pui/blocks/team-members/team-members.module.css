@@ -1,23 +1,23 @@
 /* Colour tokens, shared by the block and its portalled role menu. Light and dark values match the original. */
 .tokens {
-  --tm-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --tm-fill: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --tm-surface: var(--pui-surface);
+  --tm-fill: var(--pui-surface-muted);
   --tm-hover: light-dark(oklab(0.9879 0 0), oklab(0.23975 0 0));
-  --tm-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --tm-border-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --tm-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --tm-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --tm-fg-2: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --tm-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --tm-on-accent: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --tm-seat: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --tm-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --tm-warning: light-dark(oklch(0.55 0.12 68), oklch(0.83 0.12 78));
-  --tm-online: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --tm-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --tm-border: var(--pui-border);
+  --tm-border-strong: var(--pui-border-strong);
+  --tm-divider: var(--pui-border-subtle);
+  --tm-fg: var(--pui-foreground);
+  --tm-fg-2: var(--pui-text-secondary);
+  --tm-muted: var(--pui-text-muted);
+  --tm-on-accent: var(--pui-accent-foreground);
+  --tm-seat: var(--pui-accent);
+  --tm-danger: var(--pui-danger);
+  --tm-warning: var(--pui-warning);
+  --tm-online: var(--pui-success);
+  --tm-ring: var(--pui-focus-outline);
   --tm-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
   --tm-status-ring: light-dark(oklab(0.935 0 0 / 0.7), oklab(0.29 0 0 / 0.7));
-  --tm-menu: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --tm-menu: var(--pui-surface-raised);
   --tm-menu-shadow: 0 20px 48px oklch(0 0 0 / 0.105), 0 3px 10px oklch(0 0 0 / 0.045);
 }
 
@@ -43,10 +43,10 @@
   max-width: 100%;
   overflow: hidden;
   border: 1px solid var(--tm-border);
-  border-radius: 16px;
+  border-radius: var(--pui-radius-surface);
   background: var(--tm-surface);
   color: var(--tm-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 12px;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -76,6 +76,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 16px 20px;
+  background-image: var(--pui-panel-sheen);
 }
 
 .heading {
@@ -85,7 +86,7 @@
 .heading h2 {
   margin: 0;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -129,7 +130,7 @@
   bottom: 0;
   left: 0;
   border-radius: 9999px;
-  background: var(--tm-seat);
+  background: linear-gradient(90deg, var(--pui-detail), var(--pui-tone-violet));
   transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -217,9 +218,9 @@
   max-width: 100%;
   height: 26px;
   padding: 0 3px 0 9px;
-  border: 1px solid var(--tm-border);
+  border: 1px solid var(--pui-line);
   border-radius: 9999px;
-  background: var(--tm-fill);
+  background: var(--pui-wash);
   line-height: 18px;
   cursor: default;
 }
@@ -349,7 +350,7 @@
   align-items: baseline;
   gap: 8px;
   margin: 0;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.1;

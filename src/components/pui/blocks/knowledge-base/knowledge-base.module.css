@@ -5,7 +5,7 @@
   width: 100%;
   max-width: 720px;
   border: 1px solid var(--kb-border);
-  border-radius: 24px;
+  border-radius: var(--pui-radius-surface);
   background: var(--kb-surface);
   container: kb / inline-size;
 }
@@ -70,9 +70,9 @@
 
 .title {
   margin: 0;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 1.1;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -210,7 +210,7 @@
   margin: 8px 20px 6px;
   padding: 10px 10px 10px 14px;
   border: 1px solid var(--kb-border);
-  border-radius: 16px;
+  border-radius: var(--pui-radius-surface);
   color: var(--kb-secondary);
   font-size: 12px;
   line-height: 1.4;
@@ -331,7 +331,7 @@
   display: block;
   height: 100%;
   border-radius: 9999px;
-  background: var(--kb-similarity);
+  background: linear-gradient(95deg, var(--kb-similarity), var(--pui-series-2));
   transform-origin: 0 50%;
   will-change: transform;
 }
@@ -373,14 +373,15 @@
   gap: 12px;
   margin: 10px 20px 0;
   padding: 14px 16px;
-  border: 1px dashed var(--kb-strong);
-  border-radius: 16px;
+  border: 1px dashed var(--pui-line);
+  border-radius: var(--pui-radius-surface);
   color: var(--kb-secondary);
   font-size: 13px;
   line-height: 1.4;
   transition:
     border-color 150ms var(--kb-ease),
     background-color 150ms var(--kb-ease);
+  background: var(--pui-panel-sheen);
 }
 
 .drop[data-dragging] {

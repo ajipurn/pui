@@ -1,9 +1,9 @@
 .demo {
-  --am-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --am-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --am-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --am-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --am-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
+  --am-fg: var(--pui-foreground);
+  --am-secondary: var(--pui-text-secondary);
+  --am-surface: var(--pui-surface);
+  --am-edge: var(--pui-border);
+  --am-divider: var(--pui-border-subtle);
   --am-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   box-sizing: border-box;

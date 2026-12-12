@@ -5,8 +5,8 @@
   height: 1.55em;
   place-items: center;
   overflow: hidden;
-  color: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  font-family: Geist, "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  color: var(--pui-tone-amber);
+  font-family: var(--pui-font-display);
   font-size: clamp(3rem, 17cqi, 8rem);
   font-weight: 500;
   line-height: 1;

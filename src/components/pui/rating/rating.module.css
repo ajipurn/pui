@@ -19,11 +19,17 @@
 .lift, .pop { display: grid; width: var(--glyph); height: var(--glyph); pointer-events: none; }
 .base, .kept, .fill { display: grid; grid-area: 1 / 1; }
 .base svg, .kept svg, .fill svg { width: var(--glyph); height: var(--glyph); }
-.base svg { fill: transparent; stroke: var(--pui-border-strong); transition: fill var(--pui-duration-standard) var(--pui-ease-standard), stroke var(--pui-duration-standard) var(--pui-ease-standard); }
+.base svg {
+  fill: color-mix(in oklab, var(--pui-series-3) 10%, var(--pui-surface));
+  stroke: color-mix(in oklab, var(--pui-series-3) 46%, var(--pui-border-strong));
+  transition: fill var(--pui-duration-standard) var(--pui-ease-standard), stroke var(--pui-duration-standard) var(--pui-ease-standard);
+}
 /* Once a value shows, empty stars soften from an outline into a quiet solid, so a partly filled star reads as one shape. */
 .stars[data-rated] .base svg { fill: var(--pui-border); stroke: var(--pui-border); }
 .kept { color: color-mix(in oklab, var(--pui-warning) 30%, transparent); }
-.fill { color: var(--pui-warning); }
+.fill {
+  color: var(--pui-series-3);
+}
 .kept svg, .fill svg { fill: currentColor; stroke: currentColor; }
 .value { display: inline-grid; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 .value[data-empty] { color: var(--pui-text-muted); }

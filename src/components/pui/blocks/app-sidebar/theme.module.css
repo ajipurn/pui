@@ -19,8 +19,20 @@
   --tone-cyan: var(--pui-tone-teal);
   --shadow-xs: var(--pui-shadow-resting);
   --shadow-md: var(--pui-shadow-raised);
-  --brand: var(--pui-accent);
+  --brand: var(--pui-detail);
   color: var(--foreground);
   font: 400 var(--pui-text-lg)/var(--pui-leading-body) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
 }
+
+/* Keep the rail and its portalled menus independent of the host reset. */
+:where(.theme) :where(button, input) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+:where(.theme) :where(button:enabled) { cursor: pointer; }
+:where(.theme) :where(ul, ol) { list-style: none; margin: 0; padding: 0; }

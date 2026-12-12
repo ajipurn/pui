@@ -3,22 +3,22 @@
  * stage, so every part keeps its proportions at any width. Moving parts are written by the engine.
  */
 .root {
-  --as-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --as-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --as-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --as-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --as-edge: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --as-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --as-focus: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-  --as-ring: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --as-cover: light-dark(oklch(0.5 0 0), oklch(0.64 0 0));
+  --as-fg: var(--pui-foreground);
+  --as-secondary: var(--pui-text-secondary);
+  --as-muted: var(--pui-text-muted);
+  --as-surface: var(--pui-surface);
+  --as-edge: var(--pui-border);
+  --as-divider: var(--pui-border-subtle);
+  --as-focus: var(--pui-focus-outline);
+  --as-ring: var(--pui-accent);
+  --as-cover: light-dark(oklch(.55 .22 28), oklch(.62 .21 28));
   --as-cover-shadow: light-dark(oklab(0.308 0 0), oklab(0.3808 0 0));
   --as-amber: oklch(0.84 0.165 76);
   --as-green: oklch(0.81 0.19 150);
   --as-red: oklch(0.67 0.23 27);
   --as-tone: var(--as-muted);
   --as-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --as-spring: linear(0 0%, 0.0213 2.77778%, 0.0739 5.55556%, 0.1443 8.33333%, 0.2235 11.1111%, 0.305 13.8889%, 0.3849 16.6667%, 0.4606 19.4444%, 0.5305 22.2222%, 0.594 25%, 0.6508 27.7778%, 0.7011 30.5556%, 0.7452 33.3333%, 0.7836 36.1111%, 0.8168 38.8889%, 0.8454 41.6667%, 0.8699 44.4444%, 0.8907 47.2222%, 0.9084 50%, 0.9234 52.7778%, 0.9361 55.5556%, 0.9467 58.3333%, 0.9557 61.1111%, 0.9632 63.8889%, 0.9694 66.6667%, 0.9747 69.4444%, 0.979 72.2222%, 0.9826 75%, 0.9857 77.7778%, 0.9882 80.5556%, 0.9902 83.3333%, 0.992 86.1111%, 0.9934 88.8889%, 0.9946 91.6667%, 0.9955 94.4444%, 0.9963 97.2222%, 1 100%);
+  --as-spring: var(--pui-ease-smooth);
   --as-brush: 0.34;
   --as-caustic: 0.5;
   --as-cover-k: 0%;
@@ -58,11 +58,11 @@
 }
 
 .root:is([data-status="armed"], [data-status="running"]) {
-  --as-tone: light-dark(oklch(0.55 0.12 68), oklch(0.83 0.12 78));
+  --as-tone: var(--pui-warning);
 }
 
 .root[data-status="done"] {
-  --as-tone: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
+  --as-tone: var(--pui-success);
 }
 
 .root[data-status="failed"] {
@@ -78,6 +78,7 @@
   border: 1px solid var(--as-edge);
   border-radius: var(--pui-radius-panel);
   background: var(--as-surface);
+  box-shadow: var(--pui-shadow-raised);
 }
 
 .header {
@@ -98,9 +99,9 @@
 
 .title {
   margin: 0;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
@@ -118,7 +119,8 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 6px;
-  height: 28px; /* size-ok: read-only status badge, not a control */
+  height: 28px;
+  /* size-ok: read-only status badge, not a control */
   padding: 0 10px 0 8px;
   border-radius: 9999px;
   background-color: color-mix(in oklab, var(--as-tone) 11%, transparent);
@@ -126,11 +128,20 @@
   line-height: 1.4;
   white-space: nowrap;
   transition: background-color 0.2s var(--as-ease);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--as-tone) 18%, transparent);
 }
 
 .statusIcons,
 .statusLabels {
   display: grid;
+}
+
+/* The pill fits the active label. A leaving label collapses to no width while it fades, so the pill never keeps
+   room for the longest label, and its width eases from one label to the next where the browser can size to auto. */
+.statusLabels {
+  justify-items: start;
+  overflow-x: clip;
+  interpolate-size: allow-keywords;
 }
 
 .statusIcon {
@@ -161,16 +172,19 @@
 
 .statusLabel {
   grid-area: 1 / 1;
+  width: 0;
   opacity: 0;
   transform: translateY(5px);
   filter: blur(2px);
   transition:
     opacity 0.15s var(--as-ease),
     transform 0.44s var(--as-spring),
-    filter 0.15s var(--as-ease);
+    filter 0.15s var(--as-ease),
+    width 0.44s var(--as-spring);
 }
 
 .statusLabel[data-active] {
+  width: auto;
   opacity: 1;
   transform: none;
   filter: none;
@@ -608,7 +622,7 @@
 }
 
 .headDot {
-  fill: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  fill: var(--pui-surface-raised);
   stroke: var(--as-ring);
   stroke-width: 1.6px;
 }

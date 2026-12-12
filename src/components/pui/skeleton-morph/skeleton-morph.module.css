@@ -1,5 +1,5 @@
 .root {
-  --sm-skeleton: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
+  --sm-skeleton: color-mix(in oklab, var(--pui-detail) 6%, var(--pui-surface-muted));
   --sm-pulse-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
@@ -63,7 +63,7 @@
   height: 100%;
   overflow: hidden;
   pointer-events: none;
-  background: var(--sm-skeleton);
+  background: linear-gradient(105deg, var(--sm-skeleton) 10%, color-mix(in oklab, var(--sm-skeleton) 56%, var(--pui-surface)), var(--sm-skeleton) 90%);
 }
 
 .block[data-state="content"] .placeholder {

@@ -1,18 +1,18 @@
 .figure {
   /* Colours follow the inherited color-scheme. Override --sb-series-1…4 to recolour branches. */
-  --sb-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --sb-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --sb-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --sb-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --sb-series-1: light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250));
-  --sb-series-2: light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316));
-  --sb-series-3: light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65));
-  --sb-series-4: light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160));
+  --sb-surface: var(--pui-surface);
+  --sb-fg: var(--pui-foreground);
+  --sb-secondary: var(--pui-text-secondary);
+  --sb-muted: var(--pui-text-muted);
+  --sb-series-1: var(--pui-series-1);
+  --sb-series-2: var(--pui-series-2);
+  --sb-series-3: var(--pui-series-3);
+  --sb-series-4: var(--pui-series-4);
   --sb-ink: color-mix(in oklab, var(--sb-fg) 34%, var(--sb-surface));
   --sb-track: color-mix(in oklab, var(--sb-fg) 3%, transparent);
   --sb-hover: color-mix(in oklab, var(--sb-fg) 5%, transparent);
-  --sb-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
-  --sb-tip: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --sb-ring: var(--pui-focus-outline);
+  --sb-tip: var(--pui-surface-raised);
   --sb-tip-shadow: light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34));
   --sb-tip-shadow-near: light-dark(oklch(0 0 0 / 0.045), oklch(0 0 0 / 0.2));
   --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -176,7 +176,7 @@
   padding: 0 8px;
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: radial-gradient(circle closest-side, var(--pui-wash), transparent 96%);
   color: var(--sb-fg);
   font: inherit;
   letter-spacing: inherit;
@@ -216,7 +216,7 @@
 }
 
 .centerValue {
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: max(16px, 6.4cqi);
   font-weight: 500;
   line-height: 1.15;
@@ -360,6 +360,7 @@
   border-radius: 50%;
   background: var(--fill);
   transition: background-color 150ms var(--sb-ease);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--fill) 15%, transparent);
 }
 
 .rowLabel {

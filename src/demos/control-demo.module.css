@@ -1,12 +1,37 @@
-/* The controls sit straight on the stage, without a card around them. */
-.stack {
-  width: min(100%, calc(24rem * var(--pui-scale)));
+.stack, .actions {
+  box-sizing: border-box;
+  width: min(100%, calc(26rem * var(--pui-scale)));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pui-space-4);
   color: var(--pui-foreground);
   font: 480 var(--pui-text-base)/1.5 var(--pui-font-body);
 }
-.actions { width: min(100%, 34rem); display: grid; gap: var(--pui-space-5); }
+.actions { width: min(100%, 34rem); gap: var(--pui-space-5); }
+.stack.wide { width: min(100%, calc(34rem * var(--pui-scale))); }
+.surface {
+  padding: clamp(var(--pui-space-3), 4cqi, var(--pui-space-6));
+  background: var(--pui-surface);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-surface);
+  box-shadow: var(--pui-shadow-raised);
+}
 .row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--pui-space-2); }
 .stack .row { justify-content: space-between; }
 .list { display: grid; gap: var(--pui-space-3); }
+.item { display: flex; min-width: 0; align-items: center; gap: var(--pui-space-3); }
+.item > svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  color: var(--ink, var(--pui-detail));
+  background: color-mix(in oklab, currentColor 10%, transparent);
+}
+.row:nth-child(2) .item { --ink: var(--pui-tone-violet); }
+.row:nth-child(3) .item { --ink: var(--pui-tone-teal); }
+.section { display: grid; gap: var(--pui-space-3); }
+.section + .section { border-top: 1px solid var(--pui-border-subtle); padding-top: var(--pui-space-4); }
+.section .row { justify-content: flex-start; }
+.caption { font-size: var(--pui-text-sm); color: var(--pui-text-secondary); }
+.section strong { font-weight: 600; }

@@ -7,7 +7,7 @@ const folders = ["Workspace", "Orbit", "Design files"];
 export function BreadcrumbDemo() {
   const [depth, setDepth] = useState(folders.length);
   return (
-    <div className={s.stack}>
+    <div className={`${s.stack} ${s.surface}`}>
       <Breadcrumb ariaLabel="Project path" items={folders.slice(0, depth).map((label, index) => ({
         label, onClick: index + 1 === depth ? undefined : () => setDepth(index + 1),
       }))} />

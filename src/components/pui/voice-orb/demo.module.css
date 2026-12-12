@@ -1,9 +1,9 @@
 /* The docs preview card around the orb: status, orb button, transcript, controls and a note. */
 .demo {
-  --demo-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --demo-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --demo-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --demo-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --demo-surface: var(--pui-surface);
+  --demo-border: var(--pui-border);
+  --demo-secondary: var(--pui-text-secondary);
+  --demo-muted: var(--pui-text-muted);
 
   container-type: inline-size;
   display: grid;

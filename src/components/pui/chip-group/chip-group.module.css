@@ -62,6 +62,7 @@
   transition:
     background-color var(--pui-duration-fast) var(--pui-ease-standard),
     border-color var(--pui-duration-fast) var(--pui-ease-standard);
+  box-shadow: var(--pui-shadow-control);
 }
 /* The check grows from its left edge where the label started; the slot hands its width to the label in one layout step, and the label's offset springs it over. */
 .check {
@@ -72,7 +73,7 @@
   width: 14px;
   height: 14px;
   place-items: center;
-  color: var(--pui-accent-strong);
+  color: var(--pui-detail);
   transform-origin: 0 50%;
 }
 .check svg {
@@ -94,8 +95,8 @@
 
 /* Selected reads as a quiet tint of the accent (neutral by default) plus the check, never color alone. */
 .body[data-selected="true"] .surface {
-  border-color: color-mix(in oklab, var(--pui-accent) 42%, var(--pui-border));
-  background: color-mix(in oklab, var(--pui-accent) 11%, var(--pui-surface));
+  border-color: color-mix(in oklab, var(--pui-detail) 42%, var(--pui-border));
+  background: color-mix(in oklab, var(--pui-detail) 11%, var(--pui-surface));
 }
 .chip[aria-pressed="true"] {
   color: var(--pui-foreground);
@@ -108,8 +109,8 @@
     border-color: var(--pui-border-strong);
   }
   .chip[aria-pressed="true"]:hover .surface {
-    border-color: color-mix(in oklab, var(--pui-accent) 60%, var(--pui-border));
-    background: color-mix(in oklab, var(--pui-accent) 16%, var(--pui-surface));
+    border-color: color-mix(in oklab, var(--pui-detail) 60%, var(--pui-border));
+    background: color-mix(in oklab, var(--pui-detail) 16%, var(--pui-surface));
   }
 }
 
@@ -165,7 +166,7 @@
   outline: var(--pui-focus-outline-width, 2px) solid
     var(
       --pui-focus-outline,
-      color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)
+      color-mix(in oklab, var(--pui-detail) 72%, transparent)
     );
   outline-offset: var(--pui-focus-outline-offset, 2px);
 }

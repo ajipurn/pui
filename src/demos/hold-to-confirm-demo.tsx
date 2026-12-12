@@ -65,6 +65,7 @@ export function HoldToConfirmDemo() {
     <div className={styles.stage} style={type}>
       <div ref={hold} className={styles.hold}>
         <HoldToConfirm
+          tone="danger"
           label="Hold to delete"
           confirmedLabel="Deleted"
           confirmed={deleted}

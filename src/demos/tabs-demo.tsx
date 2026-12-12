@@ -4,7 +4,7 @@ import s from "./control-demo.module.css";
 
 export function TabsDemo() {
   return (
-    <div className={s.stack}>
+    <div className={`${s.stack} ${s.surface}`}>
       <Tabs defaultValue="draft">
         <TabsList aria-label="Release">
           <TabsTrigger value="draft">Draft</TabsTrigger>

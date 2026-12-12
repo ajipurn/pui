@@ -1,20 +1,20 @@
 .root {
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. Override --series-1…4 to recolour types. */
-  --pr-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --pr-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --pr-surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --pr-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --pr-border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --pr-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --pr-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --pr-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --pr-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --pr-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --pr-fg: var(--pui-foreground);
+  --pr-surface: var(--pui-surface);
+  --pr-surface-muted: var(--pui-surface-muted);
+  --pr-border: var(--pui-border);
+  --pr-border-subtle: var(--pui-border-subtle);
+  --pr-secondary: var(--pui-text-secondary);
+  --pr-muted: var(--pui-text-muted);
+  --pr-accent: var(--pui-accent);
+  --pr-success: var(--pui-success);
+  --pr-danger: var(--pui-danger);
   --pr-field-ring: light-dark(oklab(0.60225 0 0), oklab(0.5705 0 0));
-  --pr-name: var(--series-1, light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250)));
-  --pr-email: var(--series-2, light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316)));
-  --pr-phone: var(--series-3, light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65)));
-  --pr-card: var(--series-4, light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160)));
+  --pr-name: var(--series-1, var(--pui-series-1));
+  --pr-email: var(--series-2, var(--pui-series-2));
+  --pr-phone: var(--series-3, var(--pui-series-3));
+  --pr-card: var(--series-4, var(--pui-series-4));
   --pr-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pr-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
@@ -25,10 +25,10 @@
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--pr-border);
-  border-radius: 20px;
+  border-radius: var(--pui-radius-surface);
   background: var(--pr-surface);
   color: var(--pr-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 13px;
   line-height: 22px;
   letter-spacing: -0.01em;
@@ -136,7 +136,7 @@
   min-width: 0;
   padding: 12px 14px;
   border-radius: 14px;
-  background: var(--pr-surface-muted);
+  background: var(--pui-panel-sheen) var(--pr-surface-muted);
   box-shadow: inset 0 0 0 1px transparent;
   transition:
     background-color 150ms var(--pr-ease),
@@ -226,6 +226,7 @@
   font-size: 12px;
   letter-spacing: normal;
   white-space: nowrap;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 24%, transparent);
 }
 
 /* Type cells */
@@ -366,7 +367,7 @@
 .guardIcon {
   display: block;
   flex: none;
-  color: var(--pr-muted);
+  color: var(--pui-tone-teal);
   transition: color 150ms var(--pr-ease);
 }
 

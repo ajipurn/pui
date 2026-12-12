@@ -1,3 +1,4 @@
+import "../lib/pui-foundation.css";
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { GAP, HEIGHT, LiquidEngine, PAD, SLOT, type LabelMode } from "./engine";

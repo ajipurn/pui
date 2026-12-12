@@ -6,7 +6,7 @@ import s from "./control-demo.module.css";
 export function ProgressDemo() {
   const [count, setCount] = useState(2);
   return (
-    <div className={s.stack}>
+    <div className={`${s.stack} ${s.surface}`}>
       <Progress label="Review checklist" showValue value={count} max={5} valueLabel={count + " of 5"} />
       <div className={s.row}>
         <Button size="sm" variant="ghost" onClick={() => setCount(0)}>Start over</Button>

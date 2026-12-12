@@ -1,22 +1,16 @@
 /* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: every Tailwind class of the page as plain CSS with the same computed values; Panelo's tokens scoped to the screen; viewport breakpoints became container queries on the screen; no photo faces. */
-
-/* ---------- Tokens ---------- */
-
-/* Each token is light-dark(light, dark). The screen follows the system setting, or `dark` / `light` (or data-theme) on an
-   ancestor. Panelo's theme tokens are the panelo-theme registry item's values; the base tokens (background … ring) are the
-   values paneloui.com's [data-panelo] rule ships. In dark, the tone solids keep their light values, as in Panelo. */
+/* Surface roles follow PUI. The screen keeps its own category colors. */
 .screen {
-  --background: light-dark(oklch(0.985 0.002 268), oklch(0.176 0.004 268));
-  --foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-  --card: light-dark(oklch(1 0 0), oklch(0.203 0.003 268));
-  --popover: light-dark(oklch(1 0 0), oklch(0.203 0 0));
+  --background: var(--pui-background);
+  --foreground: var(--pui-foreground);
+  --card: var(--pui-surface);
+  --popover: var(--pui-surface-raised);
   --popover-foreground: var(--foreground);
-  --muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
-  --muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
-  --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 8%));
+  --muted: var(--pui-surface-muted);
+  --muted-foreground: var(--pui-text-muted);
+  --border: var(--pui-border);
   --ring: var(--pui-focus-outline);
-  --scrollbar-thumb: light-dark(oklch(0.84 0 0), oklch(0.38 0 0));
+  --scrollbar-thumb: var(--pui-border-strong);
 
   --success: light-dark(oklch(0.52 0.13 150), oklch(0.78 0.15 152));
   --success-solid: light-dark(oklch(0.53 0.15 150), oklch(0.53 0.14 152));
@@ -55,7 +49,7 @@
   --ai-from: light-dark(oklch(0.646 0.136 3.5), oklch(0.74 0.13 3.5));
   --ai-to: light-dark(oklch(0.62 0.171 259.4), oklch(0.72 0.15 259.4));
 
-  --cr-accent: var(--pui-accent);
+  --cr-accent: var(--pui-detail);
   --cr-ink: var(--pui-accent-strong);
 
   /* Raised things take a shadow as their border: three transparent layers in light, one white ring in dark. */
@@ -72,18 +66,6 @@
   --cr-swap-ease: cubic-bezier(0.2, 0, 0, 1);
   --cr-fold-ease: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* Keep the screen surface and shadow overrides while inheriting the PUI accent. */
-  --pui-surface-muted: var(--background);
-  --pui-surface: var(--card);
-  --pui-surface-raised: var(--popover);
-  --pui-foreground: var(--foreground);
-  --pui-text-muted: var(--muted-foreground);
-  --pui-border: light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));
-  --pui-shadow-resting: 0 1px 2px -1px light-dark(oklch(0 0 0 / 0.06), transparent), 0 2px 4px 0 light-dark(oklch(0 0 0 / 0.04), transparent);
-  --pui-shadow-floating: var(--cr-shadow-lg);
-  --pui-font-body: Geist, "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --pui-tracking-body: normal;
-
   container: crm / inline-size;
   position: relative;
   display: flex;
@@ -92,7 +74,7 @@
   overflow: clip;
   background-color: var(--background);
   color: var(--foreground);
-  font-family: Geist, "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -472,8 +454,8 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  background-color: var(--card);
-  color: var(--foreground);
+  background-color: var(--pui-wash);
+  color: var(--cr-accent);
   box-shadow: var(--cr-raise);
 }
 
@@ -1405,6 +1387,7 @@
 .eventCard {
   margin-top: 8px;
   padding: 12px;
+  background-image: var(--pui-panel-sheen);
 }
 
 .eventInner {
@@ -1455,6 +1438,7 @@
   font-size: 0.875rem;
   line-height: 1.5rem;
   color: color-mix(in oklab, var(--foreground) 85%, transparent);
+  border-inline-start: 3px solid var(--pui-line);
 }
 
 .noteCard {

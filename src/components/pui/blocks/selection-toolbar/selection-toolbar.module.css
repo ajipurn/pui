@@ -6,8 +6,8 @@
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
   padding: 5px 5px 5px 14px;
-  background: var(--pui-surface-raised);
-  box-shadow: var(--pui-shadow-raised);
+  background: var(--pui-panel-sheen) var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
   color: var(--pui-foreground);
   transform-origin: 50% 100%;
 }
@@ -15,9 +15,10 @@
 .count {
   position: relative;
   flex: 0 0 auto;
-  color: var(--pui-text-secondary);
+  color: var(--pui-detail);
   font-size: var(--pui-text-xs);
   white-space: nowrap;
+  font-weight: 580;
 }
 
 .countSlot {

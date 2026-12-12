@@ -1,3 +1,4 @@
+import "../../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement, type RefObject } from "react";
 import { Badge, type BadgeTone } from "../../badge/badge";
 import { Button, IconButton } from "../../button/button";

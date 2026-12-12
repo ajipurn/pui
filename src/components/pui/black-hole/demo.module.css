@@ -1,17 +1,17 @@
 /* The docs preview inbox around the BlackHole: a panel with a head, the list, and an undo toast below. */
 .demo {
-  --fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --border-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --control-on: light-dark(oklch(0.23 0 0), oklch(0.93 0 0));
-  --control-glyph: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
+  --fg: var(--pui-foreground);
+  --surface: var(--pui-surface);
+  --surface-muted: var(--pui-surface-muted);
+  --border: var(--pui-border);
+  --border-subtle: var(--pui-border-subtle);
+  --border-strong: var(--pui-border-strong);
+  --control-on: var(--pui-accent);
+  --control-glyph: var(--pui-accent-foreground);
+  --secondary: var(--pui-text-secondary);
+  --muted: var(--pui-text-muted);
   --shadow: 0 1px 2px light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --ring: var(--pui-focus-outline);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   display: grid;

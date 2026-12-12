@@ -1,3 +1,4 @@
+import "../../lib/pui-foundation.css";
 import { useId, useMemo } from "react";
 import { useControllable } from "../../lib/use-controllable";
 import { useReducedMotion } from "../../lib/use-reduced-motion";

@@ -1,14 +1,14 @@
 /* The docs preview around the Morph loader: a stage, the shape picker and two status buttons. */
 .demo {
-  --ml-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --ml-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --ml-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --ml-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --ml-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --ml-surface-muted: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --ml-surface-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --ml-fg: var(--pui-foreground);
+  --ml-accent: var(--pui-accent);
+  --ml-secondary: var(--pui-text-secondary);
+  --ml-border: var(--pui-border);
+  --ml-surface: var(--pui-surface);
+  --ml-surface-muted: var(--pui-surface-muted);
+  --ml-surface-raised: var(--pui-surface-raised);
   --ml-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --ml-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --ml-ring: var(--pui-focus-outline);
   --ml-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   display: grid;

@@ -5,11 +5,11 @@
   max-width: min(20rem, var(--radix-tooltip-content-available-width));
   overflow-wrap: anywhere;
   box-sizing: border-box;
-  padding: calc(1.5 * var(--pui-unit)) var(--pui-space-2);
+  padding: var(--pui-space-2) var(--pui-space-3);
   color: var(--pui-tooltip-color, var(--pui-background));
   background: var(--pui-tooltip-background, var(--pui-foreground));
-  border-radius: min(var(--pui-radius-sm), var(--pui-space-3));
-  box-shadow: var(--pui-shadow-raised);
+  border-radius: var(--pui-radius-md);
+  box-shadow: inset 0 1px 0 #ffffff22, var(--pui-shadow-raised);
   transform-origin: var(--radix-tooltip-content-transform-origin);
   font: 480 var(--pui-text-xs)/1.4 var(--pui-font-body);
 }

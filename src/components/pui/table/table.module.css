@@ -107,8 +107,8 @@
   gap: 2px;
   border-radius: var(--pui-radius-sm);
   padding: 0 4px 0 12px;
-  background: var(--pui-surface-muted);
-  color: var(--pui-text-secondary);
+  background: var(--pui-wash);
+  color: var(--pui-detail);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -228,7 +228,7 @@
   top: 0;
   height: var(--head-height);
   border-bottom: 1px solid var(--pui-border);
-  background: var(--pui-surface);
+  background: var(--pui-surface-muted);
   color: var(--pui-text-secondary);
   font-weight: 500;
   text-align: left;
@@ -246,7 +246,7 @@
 }
 
 .table tr[data-selected] td {
-  background: color-mix(in oklab, var(--pui-accent) 8%, var(--pui-surface));
+  background: color-mix(in oklab, var(--pui-detail) 8%, var(--pui-surface));
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -255,7 +255,7 @@
   }
 
   .table tbody tr[data-selected]:hover td {
-    background: color-mix(in oklab, var(--pui-accent) 11%, var(--pui-surface));
+    background: color-mix(in oklab, var(--pui-detail) 11%, var(--pui-surface));
   }
 
   .table tbody tr:hover td.emptyCell {

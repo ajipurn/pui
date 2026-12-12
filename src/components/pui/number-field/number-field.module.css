@@ -18,7 +18,19 @@
 .label[data-scrub] { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 /* A hairline shell. Focus darkens the border only (the library draws no rings); a typed value past a limit tints it with the warning
    role instead, calm rather than alarming. Set --number-field-width to resize the shell. */
-.control { display: flex; align-items: center; width: min(100%, var(--nf-width)); min-height: var(--nf-height); gap: 2px; border: 1px solid var(--pui-border); border-radius: var(--nf-radius); padding: var(--nf-inset); background: var(--pui-surface); transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-standard) var(--pui-ease-standard), opacity var(--pui-duration-fast) var(--pui-ease-standard); }
+.control {
+  display: flex;
+  align-items: center;
+  width: min(100%, var(--nf-width));
+  min-height: var(--nf-height);
+  gap: 2px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--nf-radius);
+  padding: var(--nf-inset);
+  background: var(--pui-surface);
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-standard) var(--pui-ease-standard), opacity var(--pui-duration-fast) var(--pui-ease-standard);
+  box-shadow: var(--pui-shadow-control);
+}
 @media (hover: hover) and (pointer: fine) { .control:hover, .field:has(.label[data-scrub]:hover) .control { border-color: var(--pui-border-strong); } }
 .control[data-scrubbing] { border-color: var(--pui-foreground); }
 .control:has(input:focus) { border-color: var(--pui-foreground); }
@@ -26,7 +38,25 @@
 .control[data-warn]:has(input:focus) { border-color: color-mix(in oklab, var(--pui-warning) 80%, var(--pui-border)); }
 .control[data-disabled] { opacity: .5; background: var(--pui-surface-muted); }
 /* Radius steps in by the shell's inset, so the pressed fill sits concentric with the shell. */
-.step { display: grid; width: var(--nf-step); height: var(--nf-step); flex: 0 0 var(--nf-step); place-items: center; border: 0; border-radius: max(2px, calc(var(--nf-radius) - var(--nf-inset) - 1px)); padding: 0; background: transparent; color: var(--pui-text-secondary); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), opacity var(--pui-duration-standard) var(--pui-ease-standard); }
+.step {
+  display: grid;
+  width: var(--nf-step);
+  height: var(--nf-step);
+  flex: 0 0 var(--nf-step);
+  place-items: center;
+  border: 0;
+  border-radius: max(2px, calc(var(--nf-radius) - var(--nf-inset) - 1px));
+  padding: 0;
+  background: var(--pui-wash);
+  color: var(--pui-detail);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), opacity var(--pui-duration-standard) var(--pui-ease-standard);
+}
 .icon { display: grid; place-items: center; }
 .icon svg { transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
 @media (hover: hover) and (pointer: fine) { .step:hover:not(:disabled, [aria-disabled="true"]) { background: var(--pui-surface-muted); color: var(--pui-foreground); } }

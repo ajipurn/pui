@@ -1,3 +1,4 @@
+import "../../lib/pui-foundation.css";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../button/button";
 import { AnimatedCounter } from "../../lib/animated-counter";

@@ -1,23 +1,23 @@
 .root {
   /* Colours follow the inherited color-scheme. */
-  --ao-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --ao-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --ao-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --ao-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --ao-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --ao-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --ao-subtle: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --ao-line: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --ao-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --ao-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --ao-on-primary: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --ao-surface: var(--pui-surface);
+  --ao-fg: var(--pui-foreground);
+  --ao-secondary: var(--pui-text-secondary);
+  --ao-muted: var(--pui-text-muted);
+  --ao-border: var(--pui-border);
+  --ao-strong: var(--pui-border-strong);
+  --ao-subtle: var(--pui-surface-muted);
+  --ao-line: var(--pui-accent);
+  --ao-danger: var(--pui-danger);
+  --ao-success: var(--pui-success);
+  --ao-on-primary: var(--pui-accent-foreground);
   --ao-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --ao-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --ao-ring: var(--pui-focus-outline);
   --ao-claude: rgb(217 119 87);
-  --ao-series-1: light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250));
-  --ao-series-2: light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316));
-  --ao-series-3: light-dark(oklch(0.72 0.18 74), oklch(0.665 0.21 65));
-  --ao-series-4: light-dark(oklch(0.58 0.21 182), oklch(0.63 0.18 160));
+  --ao-series-1: var(--pui-series-1);
+  --ao-series-2: var(--pui-series-2);
+  --ao-series-3: var(--pui-series-3);
+  --ao-series-4: var(--pui-series-4);
   --ao-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   container-type: inline-size;
@@ -30,7 +30,7 @@
   border-radius: var(--pui-radius-panel);
   background: var(--ao-surface);
   color: var(--ao-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 13px;
   font-weight: 400;
   line-height: 20px;
@@ -75,13 +75,14 @@
   min-width: 0;
   padding: 18px 20px 16px;
   border-bottom: 1px solid var(--ao-border);
+  background-image: var(--pui-panel-sheen);
 }
 
 .goal {
   margin: 0;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 1.1;
   letter-spacing: -0.01em;
   text-wrap: pretty;
@@ -158,6 +159,8 @@
   place-items: center;
   width: 20px;
   height: 20px;
+  border-radius: 50%;
+  background: var(--pui-wash);
 }
 
 .nodeMark svg {
@@ -308,7 +311,7 @@
   position: relative;
   min-width: 0;
   border: 1px solid var(--ao-border);
-  border-radius: 16px;
+  border-radius: var(--pui-radius-surface);
   background: var(--ao-surface);
   transition: border-color 0.15s var(--ao-ease);
 }
@@ -333,6 +336,7 @@
   text-align: left;
   cursor: pointer;
   transition: background-color 0.15s var(--ao-ease);
+  background-image: var(--pui-panel-sheen);
 }
 
 @media (hover: hover) {

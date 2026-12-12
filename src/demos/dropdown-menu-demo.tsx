@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, Pencil, Star } from "lucide-react";
+import { Archive, Layers, Pencil, Star } from "lucide-react";
 import { DropdownMenu } from "@/components/pui/dropdown-menu/dropdown-menu";
 import { Button } from "@/components/pui/button/button";
 import { Dialog, DialogContent } from "@/components/pui/dialog/dialog";
@@ -12,9 +12,9 @@ export function DropdownMenuDemo() {
   const [folder, setFolder] = useState("Personal");
   const [editing, setEditing] = useState(false);
   return (
-    <div className={s.stack}>
+    <div className={`${s.stack} ${s.surface}`}>
       <div className={s.row}>
-        <span role="status">{starred && <Star size={14} fill="currentColor" aria-label="Starred" />} {name} · {folder}</span>
+        <span className={s.item} role="status"><Layers size="1.1em" aria-hidden />{starred && <Star size={14} fill="currentColor" aria-label="Starred" />} {name} · {folder}</span>
         <DropdownMenu label="Manage" items={[
           { type: "checkbox", label: "Star project", checked: starred, onCheckedChange: setStarred },
           { label: "Rename", icon: <Pencil size={15} />, onSelect: () => setEditing(true) },

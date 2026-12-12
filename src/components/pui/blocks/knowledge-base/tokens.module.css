@@ -1,28 +1,28 @@
 /* The block's colours, shared by the card and the layers it portals to the page (menu, settings, select).
    They follow the inherited color-scheme; a .dark or .light ancestor pins it. */
 .tokens {
-  --kb-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --kb-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --kb-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --kb-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --kb-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --kb-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --kb-divider: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --kb-fill: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --kb-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
+  --kb-fg: var(--pui-foreground);
+  --kb-secondary: var(--pui-text-secondary);
+  --kb-muted: var(--pui-text-muted);
+  --kb-surface: var(--pui-surface);
+  --kb-raised: var(--pui-surface-raised);
+  --kb-border: var(--pui-border);
+  --kb-divider: var(--pui-border-subtle);
+  --kb-fill: var(--pui-surface-muted);
+  --kb-strong: var(--pui-border-strong);
   --kb-track: light-dark(oklch(0.895 0 0), oklch(0.33 0 0));
-  --kb-on: light-dark(oklch(0.23 0 0), oklch(0.93 0 0));
+  --kb-on: var(--pui-accent);
   --kb-slider-fill: light-dark(oklch(0.23 0 0), oklch(0.62 0 0));
-  --kb-knob: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --kb-knob: var(--pui-accent-foreground);
   --kb-slider-knob: light-dark(oklch(1 0 0), oklch(0.97 0 0));
-  --kb-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --kb-on-accent: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --kb-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --kb-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --kb-similarity: light-dark(oklch(0.58 0.15 250), oklch(0.73 0.15 250));
-  --kb-relevance: light-dark(oklch(0.45 0.19 307), oklch(0.54 0.21 316));
+  --kb-accent: var(--pui-accent);
+  --kb-on-accent: var(--pui-accent-foreground);
+  --kb-success: var(--pui-success);
+  --kb-danger: var(--pui-danger);
+  --kb-similarity: var(--pui-series-1);
+  --kb-relevance: var(--pui-series-2);
   --kb-hit: light-dark(oklab(0.72 0.0496 0.173 / 0.24), oklab(0.665 0.0887 0.1903 / 0.24));
-  --kb-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --kb-ring: var(--pui-focus-outline);
   --kb-hover: color-mix(in oklab, var(--kb-fg) 4%, transparent);
   --kb-open: color-mix(in oklab, var(--kb-fg) 2.5%, var(--kb-surface));
   --kb-knob-shadow: 0 0 0 0.5px light-dark(oklch(0 0 0 / 0.07), oklch(0 0 0 / 0.3)), 0 1px 2px light-dark(oklch(0 0 0 / 0.14), oklch(0 0 0 / 0.35)),
@@ -30,10 +30,10 @@
   --kb-layer-shadow: 0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34)), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
   --kb-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* The smooth spring (critically damped) sampled for CSS transitions. */
-  --kb-smooth: linear(0 0%, 0.0213 2.77778%, 0.0739 5.55556%, 0.1443 8.33333%, 0.2235 11.1111%, 0.305 13.8889%, 0.3849 16.6667%, 0.4606 19.4444%, 0.5305 22.2222%, 0.594 25%, 0.6508 27.7778%, 0.7011 30.5556%, 0.7452 33.3333%, 0.7836 36.1111%, 0.8168 38.8889%, 0.8454 41.6667%, 0.8699 44.4444%, 0.8907 47.2222%, 0.9084 50%, 0.9234 52.7778%, 0.9361 55.5556%, 0.9467 58.3333%, 0.9557 61.1111%, 0.9632 63.8889%, 0.9694 66.6667%, 0.9747 69.4444%, 0.979 72.2222%, 0.9826 75%, 0.9857 77.7778%, 0.9882 80.5556%, 0.9902 83.3333%, 0.992 86.1111%, 0.9934 88.8889%, 0.9946 91.6667%, 0.9955 94.4444%, 0.9963 97.2222%, 1 100%);
+  --kb-smooth: var(--pui-ease-smooth);
 
   color: var(--kb-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 15px;
   line-height: 1.4;
   letter-spacing: -0.01em;

@@ -1,16 +1,16 @@
 .root {
   /* Colours follow the inherited color-scheme; .dark/.light ancestors pin it. */
-  --pk-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --pk-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --pk-border-subtle: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --pk-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --pk-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --pk-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --pk-hover: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --pk-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --pk-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --pk-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --pk-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --pk-surface: var(--pui-surface);
+  --pk-border: var(--pui-border);
+  --pk-border-subtle: var(--pui-border-subtle);
+  --pk-fg: var(--pui-foreground);
+  --pk-secondary: var(--pui-text-secondary);
+  --pk-muted: var(--pui-text-muted);
+  --pk-hover: var(--pui-surface-muted);
+  --pk-success: var(--pui-success);
+  --pk-danger: var(--pui-danger);
+  --pk-accent: var(--pui-accent);
+  --pk-ring: var(--pui-focus-outline);
   --pk-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pk-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --pk-pad: 20px;
@@ -20,10 +20,10 @@
   max-width: 680px;
   overflow: hidden;
   border: 1px solid var(--pk-border);
-  border-radius: 20px;
+  border-radius: var(--pui-radius-surface);
   background: var(--pk-surface);
   color: var(--pk-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 13px;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -51,6 +51,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px var(--pk-pad);
+  background-image: var(--pui-panel-sheen);
 }
 
 .heading {
@@ -60,7 +61,7 @@
 
 .title {
   margin: 0;
-  font-family: Geist, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-display);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.1;
@@ -112,6 +113,8 @@
   display: block;
   width: 20px;
   height: 20px;
+  box-shadow: 0 0 0 5px var(--pk-surface), 0 0 0 6px var(--pk-border);
+  border-radius: var(--pui-unit);
 }
 
 .mark svg {
@@ -264,8 +267,8 @@
   margin: -2px -6px -2px 0;
   padding: 0 6px;
   border: 0;
-  border-radius: var(--pui-radius-xs);
-  background: none;
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-muted);
   color: var(--pk-secondary);
   font-size: 12px;
   line-height: 18px;

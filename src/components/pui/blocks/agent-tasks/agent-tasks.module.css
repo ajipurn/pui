@@ -1,32 +1,32 @@
 .root {
   /* Colours follow the inherited color-scheme. */
-  --at-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --at-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --at-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --at-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --at-strong: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --at-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --at-raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --at-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --at-on-accent: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --at-success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --at-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --at-ring: light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  --at-fg: var(--pui-foreground);
+  --at-secondary: var(--pui-text-secondary);
+  --at-muted: var(--pui-text-muted);
+  --at-border: var(--pui-border);
+  --at-strong: var(--pui-border-strong);
+  --at-surface: var(--pui-surface);
+  --at-raised: var(--pui-surface-raised);
+  --at-accent: var(--pui-detail);
+  --at-on-accent: var(--pui-accent-foreground);
+  --at-success: var(--pui-success);
+  --at-danger: var(--pui-danger);
+  --at-ring: var(--pui-focus-outline);
   --at-kbd-border: light-dark(oklab(0.8895 0 0), oklab(0.3408 0 0));
   --at-kbd-shadow: light-dark(oklab(0.8555 0 0), oklch(0 0 0 / 0.5));
-  --at-flash: light-dark(oklch(0.33 0 0 / 0.1), oklch(0.8 0 0 / 0.13));
+  --at-flash: var(--pui-accent-subtle);
   --at-hover: color-mix(in oklab, var(--at-fg) 4.5%, transparent);
   --at-open: color-mix(in oklab, var(--at-fg) 2.5%, transparent);
   --at-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
   /* Monospace text and key caps keep the font's own spacing. */
   --at-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* The smooth spring (critically damped) sampled for CSS transitions. */
-  --at-smooth: linear(0 0%, 0.0213 2.77778%, 0.0739 5.55556%, 0.1443 8.33333%, 0.2235 11.1111%, 0.305 13.8889%, 0.3849 16.6667%, 0.4606 19.4444%, 0.5305 22.2222%, 0.594 25%, 0.6508 27.7778%, 0.7011 30.5556%, 0.7452 33.3333%, 0.7836 36.1111%, 0.8168 38.8889%, 0.8454 41.6667%, 0.8699 44.4444%, 0.8907 47.2222%, 0.9084 50%, 0.9234 52.7778%, 0.9361 55.5556%, 0.9467 58.3333%, 0.9557 61.1111%, 0.9632 63.8889%, 0.9694 66.6667%, 0.9747 69.4444%, 0.979 72.2222%, 0.9826 75%, 0.9857 77.7778%, 0.9882 80.5556%, 0.9902 83.3333%, 0.992 86.1111%, 0.9934 88.8889%, 0.9946 91.6667%, 0.9955 94.4444%, 0.9963 97.2222%, 1 100%);
+  --at-smooth: var(--pui-ease-smooth);
 
   display: block;
   max-width: 100%;
   color: var(--at-fg);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pui-font-body);
   font-size: 15px;
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -48,7 +48,7 @@
   max-width: 760px;
   margin: 0 auto;
   border: 1px solid var(--at-border);
-  border-radius: 24px;
+  border-radius: var(--pui-radius-surface);
   background: var(--at-surface);
   container-type: inline-size;
 }
@@ -78,6 +78,7 @@
 /* Composer */
 .composer {
   padding: 8px 8px 0;
+  background-image: var(--pui-panel-sheen);
 }
 
 .field {
@@ -159,8 +160,8 @@
   padding: 0 6px 0 8px;
   border: 0;
   border-radius: 10px;
-  background: none;
-  color: var(--at-secondary);
+  background: var(--pui-wash);
+  color: var(--at-accent);
   font: inherit;
   font-size: 13px;
   line-height: 1;
@@ -311,7 +312,7 @@
 
 .card {
   position: relative;
-  border-radius: 16px;
+  border-radius: var(--pui-radius-surface);
   overflow: hidden;
   transition: background-color 150ms var(--at-ease);
 }
@@ -395,7 +396,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 16px;
+  border-radius: var(--pui-radius-surface);
 }
 
 .toggle:focus-visible {

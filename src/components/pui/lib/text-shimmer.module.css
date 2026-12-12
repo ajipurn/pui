@@ -1,7 +1,7 @@
 /* An entry may tint the muted copy by setting --pui-shimmer-base on an ancestor. */
 .shimmer {
   --ts-highlight: currentColor;
-  --ts-base: var(--pui-shimmer-base, color-mix(in oklab, currentColor 12%, light-dark(oklch(0.59 0 0), oklch(0.64 0 0))));
+  --ts-base: var(--pui-shimmer-base, color-mix(in oklab, currentColor 12%, var(--pui-text-muted)));
   display: block;
   white-space: nowrap;
 }

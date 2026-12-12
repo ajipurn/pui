@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { Button, ButtonLink } from "../src/components/pui/button/button";
 import { Input } from "../src/components/pui/input/input";
 import { Dialog, DialogTrigger, DialogContent } from "../src/components/pui/dialog/dialog";
+import { DataGrid } from "../src/components/pui/data-grid/data-grid";
 import { DatePicker } from "../src/components/pui/date-picker/date-picker";
 import { Combobox } from "../src/components/pui/combobox/combobox";
 import { FileDropzone } from "../src/components/pui/file-dropzone/file-dropzone";
@@ -54,5 +55,16 @@ createRoot(mount).render(
         </form>
       </PuiTheme>
     </PuiTheme>
+    <DataGrid label="Remote accounts" columns={[{ key: "name", label: "Account" }]} maxHeight={320}
+      dataSource={{
+        blockSize: 100,
+        async getRows({ start, end }) {
+          const rows = Array.from({ length: end - start }, (_, i) => ({
+            id: String(start + i), name: `Account ${start + i}`,
+          }));
+          mount.dataset.ranges = (mount.dataset.ranges ?? "") + `[${start},${end})`;
+          return { rows, rowCount: 10000 };
+        },
+      }} />
   </PuiProvider>,
 );

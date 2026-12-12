@@ -35,7 +35,7 @@
   font: 450 var(--_pui-type)/1.2 var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   -webkit-tap-highlight-color: transparent;
-  transition-property: background-color, border-color, box-shadow, color, transform, scale;
+  transition-property: background-color, border-color, box-shadow, color, transform, scale, translate;
   transition-timing-function: var(--pui-ease-standard);
   transition-duration: calc(var(--pui-duration-fast) * var(--pui-motion-distance));
 }
@@ -60,7 +60,10 @@
   text-align: start;
   color: var(--pui-foreground);
 }
-.label { font-weight: 550; letter-spacing: var(--pui-tracking-body); }
+.label {
+  font-weight: 600;
+  letter-spacing: var(--pui-tracking-body);
+}
 .hidden {
   position: absolute;
   width: 1px;
@@ -81,14 +84,14 @@
   background: var(--pui-field-background, var(--pui-surface));
   color: var(--pui-foreground);
   border-color: var(--pui-field-border, var(--pui-border-strong));
-  box-shadow: 0 1px 2px #17171709;
+  box-shadow: var(--pui-shadow-control);
 }
 @media (hover: hover) and (pointer: fine) {
-  .input:enabled:hover { border-color: var(--pui-text-muted); }
+  .input:enabled:hover { border-color: color-mix(in oklab, var(--pui-text-muted) 55%, var(--pui-border)); }
 }
 .input:is(:focus, [data-state="open"]) {
-  border-color: var(--pui-accent);
-  box-shadow: 0 0 0 3px var(--pui-focus-ring);
+  border-color: var(--pui-detail);
+  box-shadow: 0 0 0 3px var(--pui-focus-ring), var(--pui-shadow-resting);
 }
 .input:focus:not(:focus-visible) { outline: none; }
 .input.input[aria-invalid="true"] {

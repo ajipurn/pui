@@ -6,7 +6,7 @@
 
 .shimmer {
   --ts-highlight: currentColor;
-  --ts-base: color-mix(in oklab, currentColor 12%, light-dark(oklch(59% 0 0), oklch(64% 0 0)));
+  --ts-base: color-mix(in oklab, currentColor 12%, var(--pui-text-muted));
 }
 
 .stage {

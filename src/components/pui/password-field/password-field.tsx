@@ -34,7 +34,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
         <IconButton variant="ghost" size="xs" className={s.reveal} disabled={props.disabled}
           aria-label={shown ? text.hidePassword : text.showPassword}
           onMouseDown={(event) => event.preventDefault()} onClick={() => setShown((old) => !old)}>
-          <Icon size="1.25em" aria-hidden />
+          <Icon aria-hidden />
         </IconButton>
       }
     />

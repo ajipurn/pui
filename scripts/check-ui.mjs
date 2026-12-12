@@ -5,6 +5,7 @@ import { createServer } from "vite";
 import { checkControls } from "./check-controls.mjs";
 import { checkMotion } from "./check-motion.mjs";
 import { checkBlocks } from "./check-blocks.mjs";
+import { checkVirtualization } from "./check-virtualization.mjs";
 import { checkFilters } from "./check-filters.mjs";
 
 // Run against the working tree. Each run gets a private port and an empty browser profile.
@@ -36,13 +37,18 @@ try {
     await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "pui/" + key, key);
     await page.locator("#preview .stage-frame > *").first().waitFor();
   };
-  async function checkAccessibility(scope) {
-    const issues = await page.evaluate(async (scope) => {
-      // Inspect the readable state, after portals have been positioned and faded in.
+  // Wait for finite entrances to settle before measuring bounds or checking contrast.
+  async function settle(scope) {
+    await page.locator(scope).evaluate(async (node) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const effects = document.querySelector(scope).getAnimations({ subtree: true });
-      await Promise.all(effects.filter((effect) => effect.effect.getComputedTiming().endTime <= 500)
-        .map((effect) => effect.finished.catch(() => {})));
+      await Promise.all(node.getAnimations({ subtree: true })
+        .filter((animation) => animation.effect.getComputedTiming().endTime <= 500)
+        .map((animation) => animation.finished.catch(() => {})));
+    });
+  }
+  async function checkAccessibility(scope) {
+    await settle(scope);
+    const issues = await page.evaluate(async (scope) => {
       const { violations } = await window.axe.run(scope, {
         runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
       });
@@ -56,14 +62,15 @@ try {
   await input.waitFor();
   assert.equal(await studio.getAttribute("data-pui-accent"), "graphite");
   assert.ok(await role("radio", "graphite").isChecked());
-  assert.equal(await css(review, "background-color"), "rgb(51, 51, 51)");
+  const graphite = { Light: "oklch(0.255 0.008 264)", Dark: "oklch(0.93 0.004 264)" };
+  assert.equal(await css(review, "background-color"), graphite.Light);
   await checkAccessibility("main");
   await page.evaluate(() => document.fonts.ready);
-  for (const [scheme, gray] of [["Light", 51], ["Dark", 229]]) {
+  for (const [scheme, gray] of Object.entries(graphite)) {
     await role("button", scheme).click();
     await page.waitForFunction((scheme) => document.documentElement.classList.contains(scheme), scheme.toLowerCase());
     await page.waitForFunction((gray) => getComputedStyle(document.querySelector('button[type="submit"]')).backgroundColor
-      === "rgb(" + [gray, gray, gray].join(", ") + ")", gray);
+      === gray, gray);
     const accent = await css(review, "background-color");
     assert.equal(await css(role("checkbox", "Add a README"), "background-color"), accent);
     assert.equal(await css(role("switch", "Email updates"), "background-color"), accent);
@@ -107,11 +114,13 @@ try {
   await role("button", "Apply").click();
   await report.getByText("1–4 of 30 days").waitFor();
   console.log("ok    usage report region, dates, cross-page sorting and pagination");
-  await checkFilters({ page, go, role, checkAccessibility });
+  await checkFilters({ page, go, role, checkAccessibility, graphite });
+  await checkVirtualization({ page, go, checkAccessibility });
   await checkBlocks({ page, go });
   await checkMotion({ page, go });
   await page.goto(url + "#theme");
   await input.waitFor();
+  await settle('[aria-label="Live preview"]');
   for (const item of [input, select, review]) assert.equal(await height(item), 40);
   await role("radio", "none").check();
   assert.equal(await css(input, "border-top-left-radius"), "0px");
@@ -246,6 +255,12 @@ try {
   assert.equal(await css(studio, "--pui-motion-distance"), "0");
   await role("button", "Light").click();
   await page.evaluate(() => import("/scripts/ui-fixture.tsx").then(() => undefined));
+  const remote = role("grid", "Remote accounts");
+  await remote.locator('[data-id="0"]').waitFor();
+  await remote.evaluate(({ parentElement: view }) => { view.scrollTop = view.scrollHeight; });
+  await remote.locator('[data-id="9999"]').waitFor();
+  assert.equal(await page.locator("[data-ranges]").getAttribute("data-ranges"), "[0,100)[9900,10000)",
+    "a pinned active row must not fetch the intervening remote blocks");
   const nested = role("textbox", "Nested name");
   await nested.waitFor();
   await role("button", "Open filters").click();
@@ -269,7 +284,7 @@ try {
   console.log("ok    nested popup focus, form value and Escape inside a modal");
   assert.equal(await css(nested, "color-scheme"), "dark");
   assert.equal(await css(studio, "color-scheme"), "light");
-  assert.equal(await css(role("button", "Unthemed action"), "background-color"), "rgb(51, 51, 51)");
+  assert.equal(await css(role("button", "Unthemed action"), "background-color"), graphite.Light);
   const localSearch = role("searchbox", "Uncontrolled search");
   await localSearch.press("Escape");
   assert.equal(await localSearch.inputValue(), "");
@@ -310,6 +325,21 @@ try {
     await page.setViewportSize({ width: 1440, height: 920 });
     await page.reload();
     await studio.waitFor();
+    await press("Control+k");
+    const docsSearch = role("searchbox", "Search components");
+    await page.waitForFunction(() => document.activeElement.matches('.sidebar input[type="search"]'));
+    await docsSearch.fill("Date picker");
+    await press("Enter");
+    await role("heading", "Date picker").first().waitFor();
+    await page.locator(".sidebar a[aria-current=page]").waitFor();
+    assert.equal(await docsSearch.inputValue(), "");
+    await role("tab", "Code").click();
+    await page.locator("#doc-panel code").getByText("DatePicker", { exact: true }).first().waitFor();
+    await role("tab", "Code").press("ArrowLeft");
+    await role("button", "Phone width").click();
+    await page.locator('#preview .stage[data-viewport="mobile"]').waitFor();
+    await role("button", "Full width").click();
+    console.log("ok    docs search, active category, source tab, keyboard and preview widths");
     const links = await page.locator(".sidebar a").evaluateAll((nodes) =>
       nodes.filter((el) => el.hash && el.hash !== "#theme").map((el) => [el.hash, el.textContent]));
     assert.ok(links.length >= 96);
@@ -317,9 +347,24 @@ try {
       await page.goto(url + hash);
       await role("heading", label).first().waitFor();
       await page.locator("#preview .stage-frame > *").first().waitFor({ state: "attached" });
+      const key = hash.slice(1);
+      const expected = await page.evaluate(async (key) => {
+        const kind = document.querySelector(".doc").dataset.kind;
+        const root = kind === "component" ? "" : kind + "s/";
+        const entry = await import(`/src/components/pui/${root}${key}/${key}.tsx`);
+        const names = Object.keys(entry).filter((name) => /^[A-Z][a-z]/.test(name));
+        return `import { ${names.join(", ")} } from "pui/${key}";`;
+      }, key);
+      assert.equal(await page.locator("#import pre code").textContent(), expected, hash);
       assert.deepEqual(errors, [], hash);
     }
-    console.log("ok    mounted " + links.length + " catalog previews");
+    await page.reload();
+    await page.locator("#preview .stage-frame > *").first().waitFor({ state: "attached" });
+    await page.waitForFunction(() => {
+      const rect = document.querySelector(".sidebar a[aria-current=page]")?.getBoundingClientRect();
+      return rect && rect.top >= 0 && rect.bottom <= innerHeight;
+    });
+    console.log("ok    mounted " + links.length + " catalog previews, verified imports and direct navigation");
   }
   assert.deepEqual(errors, []);
 } finally {

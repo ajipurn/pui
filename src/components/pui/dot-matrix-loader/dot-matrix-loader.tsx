@@ -1,3 +1,4 @@
+import "../lib/pui-foundation.css";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { createEngine, DOT_COUNT, dotOpacity, dotRadius, type Engine, type LoaderState, type Variant } from "./dot-matrix-engine";

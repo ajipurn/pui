@@ -1,3 +1,4 @@
+import "../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Button, IconButton } from "../button/button";
 import { Spring, Ticker } from "../lib/spring";
@@ -96,7 +97,7 @@ function usePillSize(refs: SizeRefs, expanded: boolean, available: number, reduc
     const { surface, root, slot } = refs;
     const e = engine.current!;
     if (!surface.current || !root.current) return;
-    surface.current.style.width = `${e.w.x}px`;
+    surface.current.style.width = `${Math.min(e.w.x, latest.current.available)}px`;
     surface.current.style.height = `${e.h.x}px`;
     root.current.style.width = `${e.r.x}px`;
     const s = slot.current;
@@ -107,7 +108,8 @@ function usePillSize(refs: SizeRefs, expanded: boolean, available: number, reduc
     const { ghost, body, surface } = refs;
     const e = engine.current!;
     const { expanded, available, reduced } = latest.current;
-    if (!ghost.current || !surface.current) return;
+    // Wait for the parent measurement before placing a long activity label.
+    if (!ghost.current || !surface.current || !Number.isFinite(available)) return;
     const closedW = Math.min(ghost.current.offsetWidth, available);
     const openW = Math.max(Math.min(PANEL_W, available), closedW);
     // The content spans the open panel, so a pill wider than 384px opens into a panel as wide.

@@ -1,23 +1,23 @@
 /* Colour tokens for the wizard and its portalled list: light-dark() follows the page scheme, and .dark/.light ancestors pin it. */
 .tokens {
-  --fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --strong: light-dark(oklch(0.24 0 0), oklch(0.91 0 0));
-  --muted: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --faint: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --raised: light-dark(oklch(1 0 0), oklch(0.24 0 0));
-  --subtle: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --hairline: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --edge: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --on-accent: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --accent-soft: light-dark(oklch(0.33 0 0 / 0.1), oklch(0.8 0 0 / 0.13));
-  --danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
-  --success: light-dark(oklch(0.5 0.12 162), oklch(0.79 0.14 162));
-  --warning: light-dark(oklch(0.55 0.12 68), oklch(0.83 0.12 78));
+  --fg: var(--pui-foreground);
+  --strong: var(--pui-foreground);
+  --muted: var(--pui-text-secondary);
+  --faint: var(--pui-text-muted);
+  --surface: var(--pui-surface);
+  --raised: var(--pui-surface-raised);
+  --subtle: var(--pui-surface-muted);
+  --border: var(--pui-border);
+  --hairline: var(--pui-border-subtle);
+  --edge: var(--pui-border-strong);
+  --accent: var(--pui-accent);
+  --on-accent: var(--pui-accent-foreground);
+  --accent-soft: var(--pui-accent-subtle);
+  --danger: var(--pui-danger);
+  --success: var(--pui-success);
+  --warning: var(--pui-warning);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --spring: linear(0, 0.0213 2.78%, 0.0739 5.56%, 0.1443 8.33%, 0.2235 11.11%, 0.305 13.89%, 0.3849 16.67%, 0.4606 19.44%, 0.5305 22.22%, 0.594 25%, 0.6508 27.78%, 0.7011 30.56%, 0.7452 33.33%, 0.7836 36.11%, 0.8168 38.89%, 0.8454 41.67%, 0.8699 44.44%, 0.8907 47.22%, 0.9084 50%, 0.9234 52.78%, 0.9361 55.56%, 0.9467 58.33%, 0.9557 61.11%, 0.9632 63.89%, 0.9694 66.67%, 0.9747 69.44%, 0.979 72.22%, 0.9826 75%, 0.9857 77.78%, 0.9882 80.56%, 0.9902 83.33%, 0.992 86.11%, 0.9934 88.89%, 0.9946 91.67%, 0.9955 94.44%, 0.9963 97.22%, 1);
+  --spring: var(--pui-ease-smooth);
 
   color-scheme: light dark;
 }

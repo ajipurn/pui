@@ -11,19 +11,49 @@
 
 /* The pad keeps the 600 by 260 ratio of its coordinate space, so strokes scale with it at every width. */
 .pad {
-  position: relative; aspect-ratio: 600 / 260; overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel);
-  background: var(--pui-surface); cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; isolation: isolate;
+  position: relative;
+  aspect-ratio: 600 / 260;
+  overflow: hidden;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  background: linear-gradient(transparent 72%, var(--pui-wash) 72%) var(--pui-surface);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
   transition: border-color var(--pui-duration-fast) var(--pui-ease-standard);
+  box-shadow: var(--pui-shadow-control);
 }
 .pad[data-drawing] { border-color: var(--pui-border-strong); }
 
 .guide { position: absolute; inset: 0; pointer-events: none; }
-.baseline { position: absolute; left: 7%; right: 7%; top: 72%; border-top: 1.5px dashed var(--pui-border-strong); }
-.mark { position: absolute; left: 7%; top: 72%; color: var(--pui-text-muted); translate: 0 calc(-100% - 6px); }
+.baseline {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 72%;
+  border-top: 1.5px dashed var(--pui-line);
+}
+.mark {
+  position: absolute;
+  left: 7%;
+  top: 72%;
+  color: var(--pui-detail);
+  translate: 0 calc(-100% - 6px);
+}
 .signer { position: absolute; left: 7%; top: calc(72% + 8px); color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
 .hint {
-  position: absolute; left: 50%; top: 72%; translate: -50% calc(-100% - 8px); color: var(--pui-text-muted);
-  font-size: var(--pui-text-lg); line-height: var(--pui-leading-body); white-space: nowrap;
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  translate: -50% calc(-100% - 8px);
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xl);
+  line-height: var(--pui-leading-body);
+  white-space: nowrap;
+  font-family: Georgia, serif;
+  font-style: italic;
 }
 
 .ink { position: absolute; inset: 0; pointer-events: none; }

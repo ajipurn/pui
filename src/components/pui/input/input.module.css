@@ -1,9 +1,9 @@
 .input {
   font-size: max(var(--_pui-type), var(--pui-text-field-floor));
-  caret-color: var(--pui-accent);
+  caret-color: var(--pui-detail);
 }
 .input::placeholder { color: var(--pui-text-muted); opacity: 1; }
-.input::selection { background: color-mix(in oklab, var(--pui-accent) 23%, transparent); }
+.input::selection { background: color-mix(in oklab, var(--pui-detail) 23%, transparent); }
 .group {
   --_adornment: min(var(--_pui-height), calc(9 * var(--pui-unit)));
   display: grid;
@@ -20,10 +20,15 @@
   width: var(--_adornment);
   z-index: 1;
 }
-.start { inset-inline-start: 0; }
-.end { inset-inline-end: 0; }
+.start {
+  inset-inline-start: 0;
+  color: var(--pui-detail);
+  pointer-events: none;
+}
+/* A square slot, so a button in it sits as far from the end edge as from the top and bottom. */
+.end { inset-inline-end: 0; width: var(--_pui-height); }
 .start + .input { padding-inline-start: var(--_adornment); }
-.input:has(+ .end) { padding-inline-end: var(--_adornment); }
+.input:has(+ .end) { padding-inline-end: var(--_pui-height); }
 
 .group:focus-within .start { animation: focusIcon var(--pui-duration-spring) var(--pui-ease-enter); }
 @keyframes focusIcon { from { scale: .9; } }
