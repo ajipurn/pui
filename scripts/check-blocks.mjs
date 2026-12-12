@@ -74,6 +74,22 @@ export async function checkBlocks({ page, go }) {
   });
   assert.ok(Math.abs(corner) < .5, "calendar month buttons are not concentric with their bar");
 
+  // The pill's last inline action sits as far from its end as from its top and bottom, so its corners share the end cap's centre.
+  await go("agent-status");
+  for (const name of ["Approve", "Retry"]) {
+    const gap = await page.getByRole("button", { name, exact: true }).last().evaluate((button) => {
+      const pill = button.closest("[data-expanded]");
+      const p = pill.getBoundingClientRect();
+      const b = button.getBoundingClientRect();
+      const edge = parseFloat(getComputedStyle(pill).borderTopWidth);
+      const inset = [b.top - p.top, p.bottom - b.bottom, p.right - b.right].map((n) => n - edge);
+      const cap = parseFloat(getComputedStyle(pill).borderTopRightRadius) - edge;
+      const radius = Math.min(parseFloat(getComputedStyle(button).borderTopRightRadius), b.height / 2);
+      return Math.max(...inset.map((n) => Math.abs(n - inset[0])), Math.abs(cap - inset[0] - radius));
+    });
+    assert.ok(gap < .5, name + " is not concentric with the agent status pill: " + gap);
+  }
+
   // The colour chip sits as far from the pill's rounded end as from its top and bottom, at any scale.
   await go("color-picker");
   for (const scale of [".8", "1", "1.2"]) {
@@ -87,5 +103,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons and colour chip");
+  console.log("ok    table checkbox, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions and colour chip");
 }

@@ -415,13 +415,13 @@
   animation: fade-out var(--pui-duration-instant) var(--pui-ease-enter) both;
 }
 
-/* Inline actions */
+/* Inline actions sit the same distance from the 38px row's top, bottom and end, so each shares the end cap's centre. */
 .actions {
   display: flex;
   flex: none;
   align-items: center;
   gap: 4px;
-  padding-right: 4px;
+  padding-right: calc((38px - var(--pui-control-height-sm)) / 2);
 }
 
 .actions[data-phase="enter"] {
@@ -435,6 +435,8 @@
 /* pui's Button in the pill and panel keeps the softer proportions this block was drawn with. Scoped to the root,
    not the surface, so the hidden measuring row sizes the pill with the same buttons it will show. */
 .root :is(.action, .iconAction) { --pui-button-radius: var(--pui-radius-lg); }
+/* Concentric with the 19px end cap at that inset: 19px minus the inset is half the button's height. */
+.root .actions :is(.action, .iconAction) { --pui-button-radius: var(--pui-radius-pill); }
 .root .action {
   padding-inline: 12px;
   gap: 8px;
