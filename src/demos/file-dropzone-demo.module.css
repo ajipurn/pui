@@ -1,6 +1,0 @@
-/* The File dropzone preview on uiarc.dev, rebuilt from its computed styles (.re/file-dropzone/orig-chrome.json): a 620px preview
-   whose surface centres a 540px dropzone, and an empty 18px status line below. */
-.preview { display: grid; width: min(620px, 100%); gap: 16px; color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: 15px; letter-spacing: -0.15px; line-height: 1.4; }
-.surface { display: grid; justify-items: center; gap: 8px; }
-.surface > * { width: min(540px, 100%); max-width: 100%; }
-.status { min-height: 18px; color: var(--pui-text-muted); font-size: 12px; text-align: center; }

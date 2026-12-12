@@ -1,144 +1,40 @@
-// From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: tokens carry the --pui- prefix, and the stylesheet gives the radios Arc's page reset and keyboard focus outline.
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef } from "react";
-import { animate, motion, useReducedMotion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+
+import { useId } from "react";
 import "../lib/pui-foundation.css";
-import styles from "./radio-group.module.css";
+import s from "./radio-group.module.css";
+
 export interface RadioGroupProps {
   label: string;
-  options: { value: string; label: string; description?: string }[];
+  options: { value: string; label: string; description?: string; disabled?: boolean }[];
   value: string;
   onValueChange: (value: string) => void;
   name?: string;
+  disabled?: boolean;
+  required?: boolean;
+  className?: string;
 }
 
-/** Sizes the highlight to the chosen row. A new choice glides on the morph spring; the first paint and resizes place it at once. */
-function place(
-  highlight: HTMLElement | null,
-  row: HTMLElement | null | undefined,
-  at: { current: string },
-  glide: boolean,
-) {
-  const next = row ? `${row.offsetTop} ${row.offsetHeight}` : "";
-  if (!highlight || next === at.current) return;
-  const visible = at.current !== "";
-  at.current = next;
-  if (!row) {
-    animate(highlight, { opacity: 0 }, { duration: 0 });
-    return;
-  }
-  const target = { y: row.offsetTop, height: row.offsetHeight, opacity: 1 };
-  if (glide && visible) {
-    animate(highlight, target, {
-      ...motionTokens.spring.morph,
-      opacity: { duration: 0 },
-    });
-    return;
-  }
-  // Written to the element too, so the paint that drops the server fallback already shows the highlight in place.
-  Object.assign(highlight.style, {
-    transform: `translateY(${target.y}px)`,
-    height: `${target.height}px`,
-    opacity: "1",
-  });
-  animate(highlight, target, { duration: 0 });
-}
-
-/** One highlight travels to the chosen row while the new dot springs in and the old one shrinks away, so a change reads as a single physical move. Arrow keys take the same path. Rows and text never resize. */
-export function RadioGroup({
-  label,
-  options,
-  value,
-  onValueChange,
-  name,
-}: RadioGroupProps) {
+export function RadioGroup({ label, options, value, onValueChange, name, disabled, required, className }: RadioGroupProps) {
   const id = useId();
-  const reduced = useReducedMotion();
-  const listRef = useRef<HTMLDivElement>(null);
-  const highlightRef = useRef<HTMLSpanElement>(null);
-  const rows = useRef<(HTMLLabelElement | null)[]>([]);
-  const shown = useRef<number | null>(null);
-  const at = useRef("");
-  const selected = options.findIndex((option) => option.value === value);
-  useLayoutEffect(() => {
-    place(
-      highlightRef.current,
-      rows.current[selected],
-      at,
-      shown.current !== null && shown.current !== selected && !reduced,
-    );
-    shown.current = selected;
-    listRef.current?.setAttribute("data-ready", "");
-  }, [selected, reduced]);
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() =>
-      place(highlightRef.current, rows.current[shown.current ?? -1], at, false),
-    );
-    observer.observe(list);
-    rows.current.forEach((row) => row && observer.observe(row));
-    return () => observer.disconnect();
-  }, [options.length]);
   return (
-    <fieldset className={styles.group}>
-      <legend>{label}</legend>
-      <div ref={listRef} className={styles.options}>
-        <span
-          ref={highlightRef}
-          className={styles.highlight}
-          aria-hidden="true"
-        />
-        {options.map((option, index) => {
-          const checked = value === option.value;
-          return (
-            <label
-              className={styles.option}
-              key={option.value}
-              ref={(node) => {
-                rows.current[index] = node;
-              }}
-            >
-              <input
-                type="radio"
-                name={name ?? id}
-                value={option.value}
-                checked={checked}
-                onChange={() => onValueChange(option.value)}
-              />
-              <span className={styles.mark} aria-hidden="true">
-                <motion.span
-                  className={styles.dot}
-                  initial={false}
-                  animate={
-                    checked
-                      ? { scale: 1, opacity: 1 }
-                      : { scale: 0.4, opacity: 0 }
-                  }
-                  transition={
-                    reduced
-                      ? { duration: 0 }
-                      : {
-                          ...motionTokens.spring.snappy,
-                          opacity: {
-                            duration: checked
-                              ? motionTokens.duration.fast
-                              : motionTokens.duration.instant,
-                          },
-                        }
-                  }
-                />
-              </span>
-              <span>
-                <strong>{option.label}</strong>
-                {option.description && <small>{option.description}</small>}
-              </span>
-            </label>
-          );
-        })}
-      </div>
+    <fieldset className={[s.group, className].filter(Boolean).join(" ")} disabled={disabled} data-slot="radio-group">
+      <legend className={s.legend}>{label}</legend>
+      {options.map((item, index) => {
+        const optionId = id + "-" + index;
+        return (
+          <label key={item.value} className={s.option} data-slot="radio-option">
+            <input type="radio" name={name ?? id} value={item.value} checked={value === item.value}
+              disabled={item.disabled} required={required} className={s.radio}
+              aria-labelledby={optionId} aria-describedby={item.description ? optionId + "-hint" : undefined}
+              onChange={() => onValueChange(item.value)} />
+            <span>
+              <span id={optionId}>{item.label}</span>
+              {item.description && <span id={optionId + "-hint"} className={s.description}>{item.description}</span>}
+            </span>
+          </label>
+        );
+      })}
     </fieldset>
   );
 }

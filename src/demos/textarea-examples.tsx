@@ -25,7 +25,6 @@ function SystemMessage() {
   );
 }
 
-/** What pui adds to Arc's Textarea: a hidden label, and every native textarea prop. */
 export function Examples() {
   return (
     <div style={root}>

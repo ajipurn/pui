@@ -1,74 +1,40 @@
-# file-dropzone (v0.3.0)
-
-pui adds two things to Arc's File dropzone. Arc's list mode and the uiarc preview are unchanged.
-
-- A simple mode: pass `onFiles` and the dropzone hands each drop, pick or paste to the app. It keeps no list and starts no upload. With `children` it becomes a drop region around the app's own content instead of showing the prompt.
-- `FileButton`: a pui `Button` that opens the file picker and calls `onFiles`.
-
-Both are exported from `@/components/pui/file-dropzone/file-dropzone`, next to `FileDropzone` and `formatFileSize`.
-
-## FileDropzone, simple mode
-
-`FileDropzoneProps` is now `FileDropzoneListProps | FileDropzoneSimpleProps`. Passing `onFiles` selects the simple mode. TypeScript rejects the list-mode props there (`maxFiles`, `onFilesChange`, `defaultItems`, `onUpload`, `listPlacement`, `compactAt`) and rejects `children` in list mode.
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `onFiles` | `(files: File[]) => void` | required | Gets the files of one drop, pick or paste that pass `accept` and `maxSize`. Not called when every file is refused. |
-| `children` | `ReactNode` | none | Turns the target into a region around this content (see below). |
-| `accept` | `string` | none | The input's accept syntax: `"image/png,image/jpeg"`, `"image/*"`, `".pdf"`. |
-| `multiple` | `boolean` | `true` | With `false`, only the first file of a drop is taken, and the error line says "You can add one file at a time." |
-| `maxSize` | `number` (bytes) | none | Larger files are refused on the error line. |
-| `label` | `string` | `"Add files"` | The prompt's heading. For a region, its accessible name. |
-| `description` | `string` | `"Drop files here or choose from your device"` | Prompt only. |
-| `note` | `string` | `"Accepted: <accept>"`, or no note without `accept` | Prompt only. |
-| `dropLabel` | `string` | `"Drop to add files"` (`"Drop to add the file"` when `multiple` is false) | Prompt only. |
-
-The simple mode keeps everything else from Arc's drop target: hover and drag states, the drop copy, the pointer glow, the shake on refusal, paste while the pointer is over it or focus is inside it, the error line (`role="alert"`), and the polite status line ("2 files added.").
-
-Refusals, in order of precedence, one message per drop:
-- type: "notes.csv is not an accepted file type." or "Some files were not added because their type is not accepted."
-- size: "scan.png is larger than 5 MB." or "Some files were not added because they are larger than 5 MB."
-- count (`multiple={false}`): "You can add one file at a time."
-
-The files that pass still reach `onFiles` when others are refused.
-
-### Region (`children`)
+# File dropzone
 
 ```tsx
-<FileDropzone onFiles={addFiles} accept={IMAGES.join(",")} maxSize={10 * MB} label="Drop images to attach">
-  <div className="space-y-2 p-3">…composer…</div>
+import { FileDropzone, FileButton } from "pui/file-dropzone";
+
+<FileDropzone label="Attach documents" accept=".txt,.pdf" maxFiles={4}
+  maxSize={5 * 1024 ** 2} onFilesChange={setAttachments} />
+
+<FileDropzone label="Add to the draft" onFiles={appendFiles}>
+  <Editor />
+  <FileButton onFiles={appendFiles}>Choose files</FileButton>
 </FileDropzone>
 ```
 
-- The region is a `div` with `role="group"` and `aria-label={label}`. It renders the children in place of the prompt, with no button and no file input of its own.
-- At rest it draws nothing: no surface, no edge, and the text colour is inherited.
-- While a file is held over it, it draws a 2px accent edge, and the glow and wash follow the pointer. It never breathes or shakes, so the content under it holds still.
-- Refusals show on the error line under the region.
+## File sources
 
-## FileButton
+The default picker supports browsing, dropping and pasting files. With a custom child region, provide your own keyboard-accessible picker. Paste works while the region has focus or is hovered and leaves editable fields alone.
 
-`FileButtonProps = Omit<ButtonProps, "type"> & { accept?: string; multiple?: boolean; onFiles: (files: File[]) => void }`
+`label`, `description`, `note` and `dropLabel` customize the default picker. `multiple` defaults to true and limits each selection when false. `accept` supports comma-separated file extensions, MIME types and wildcards. `maxSize` limits bytes per file. The dropzone reports a rejection in an alert and keeps valid files from the same selection. Validate files again on the server.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `onFiles` | `(files: File[]) => void` | required | Gets the picked files, unfiltered. The picker itself offers only `accept`. |
-| `accept` | `string` | none | Passed to the file input. |
-| `multiple` | `boolean` | `false` | |
-| `variant`, `size`, `loading`, `disabled`, … | from `ButtonProps` | Button's defaults (`primary`, `md`) | Sizes `xs` / `sm` / `md` / `lg`. `loading` and `disabled` do not open the picker. A caller's `onClick` runs first, and `preventDefault()` there keeps the picker closed. |
+## List mode
 
-The ref goes to the button. The hidden file input is a sibling of the button (`hidden`), so it takes no space in a flex or grid row.
+Omit `onFiles` to let PUI keep a removable list. `onFilesChange` receives the current array of local files after additions and removals. `maxFiles` counts the entire list. Set `listPlacement` to `inside` or `below` (default) and `compactAt` to the number of files that triggers a smaller picker, initially 3.
+
+`defaultItems` seeds the list with `FileDropzoneItem` values. Each needs a unique `id`, `name` and byte `size`. A remote item can supply a `preview` URL. An item with no local `file` stays out of `onFilesChange`.
 
 ```tsx
-<FileButton accept={IMAGES.join(",")} multiple onFiles={addFiles} size="sm" variant="ghost" disabled={room <= 0}>
-  <Paperclip /> Attach
-</FileButton>
+<FileDropzone label="Upload" onUpload={async (item, { signal, onProgress }) => {
+  if (!item.file) throw new Error("File unavailable");
+  await sendFile(item.file, { signal, onProgress });
+}} />
 ```
 
-## For the template (replacing `src/ui/Dropzone.tsx`)
+The application supplies `sendFile`. The optional `onUpload` callback runs per newly accepted file. Report progress in percent from 0 to 100. Resolve to mark the file uploaded or reject with an error to show a retry button. Set `retryable: false` on a seeded failure to omit retry. Pass the provided abort signal to the transport. Removing an uploading file or unmounting the dropzone aborts its signal.
 
-- `Dropzone` maps to `FileDropzone` with `onFiles` and `children`. `accept` becomes a comma-separated string: `accept={IMAGES.join(",")}`.
-- `className` is not a prop. Put spacing and borders on a child (`<div className="space-y-2 p-3">`), and put outer margins on a wrapper. The `.dropzone` and `[data-drop-target]` rules in `kit.css` can go.
-- react-aria's DropZone gave a drop of the wrong type the "cancel" operation, so its ring never showed and the drop was ignored without a word. pui shows the drag state for any file, then refuses a wrong type on the error line, with an alert. Images dropped with other files still go through.
-- react-aria rendered a visually hidden focusable button in the zone for keyboard paste. The pui region has no such stop. Keyboard users attach with the `FileButton` in the region, or paste while focus is inside it. Text fields keep handling their own paste, as the template's `Textarea onPaste` does now; the dropzone ignores paste in inputs and textareas, so a file is never added twice.
-- `FileButton`: `isDisabled` becomes `disabled`, `pending` becomes `loading`, and `accept` is a string. `multiple` is unchanged.
-- The simple mode has no `maxFiles`. The app keeps enforcing its own count, as `AgentDetailPage` does with `room`.
+## Application-managed mode
+
+Pass `onFiles(files)` to receive only new accepted files and manage the list and uploads yourself. Supplying `children` turns the region into a drop target for its contents. List props are unavailable in this mode.
+
+`FileButton` takes PUI Button props, `accept`, `multiple` and `onFiles`. It opens a file picker and supports choosing the same file again. Its `accept` is a native chooser hint. `formatFileSize(bytes)` returns a display string using powers of 1024.

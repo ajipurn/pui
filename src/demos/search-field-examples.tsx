@@ -42,14 +42,13 @@ function Filter() {
   );
 }
 
-/** What pui adds to Arc's SearchField: a hidden label, sizes, description and error, and an uncontrolled mode. */
 export function Examples() {
   return (
     <div style={root}>
       <div style={section}>
         <p style={caption}>size: xs, sm, md (default) and lg, from --pui-control-height-*. hideLabel keeps each label for screen readers only.</p>
         {SIZES.map((size) => (
-          <SearchField key={size} label={`Search, size ${size}`} hideLabel size={size} placeholder={`size="${size}"`} defaultValue="arc" />
+          <SearchField key={size} label={`Search, size ${size}`} hideLabel size={size} placeholder={`size="${size}"`} defaultValue="Orbit" />
         ))}
       </div>
       <div style={section}>

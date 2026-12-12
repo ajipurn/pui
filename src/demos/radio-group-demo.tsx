@@ -1,23 +1,17 @@
 import { useState } from "react";
 import { RadioGroup } from "@/components/pui/radio-group/radio-group";
-import styles from "./radio-group-demo.module.css";
+import s from "./control-demo.module.css";
 
-const modes = [
-  { value: "focused", label: "Focused review", description: "One reviewer at a time." },
-  { value: "open", label: "Open review", description: "Everyone can comment together." },
-  { value: "async", label: "Async review", description: "Reviewers leave notes when they can." },
-];
-
-/** The uiarc.dev preview: three review modes with "Focused review" chosen, above the preview's empty status row. */
 export function RadioGroupDemo() {
-  const [mode, setMode] = useState("focused");
-
+  const [value, setValue] = useState("daily");
   return (
-    <div className={styles.demo}>
-      <div className={styles.surface}>
-        <RadioGroup label="Review mode" options={modes} value={mode} onValueChange={setMode} />
-      </div>
-      <div className={styles.status} role="status" />
+    <div className={s.stack}>
+      <RadioGroup name="updates" label="Project updates" value={value} onValueChange={setValue}
+        options={[
+          { value: "live", label: "Immediately", description: "One email for each update" },
+          { value: "daily", label: "Daily digest", description: "A summary every morning" },
+          { value: "off", label: "Never" },
+        ]} />
     </div>
   );
 }

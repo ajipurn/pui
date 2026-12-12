@@ -1,20 +1,17 @@
 import { useState } from "react";
-import type { CSSProperties } from "react";
 import { SearchField } from "@/components/pui/search-field/search-field";
-import styles from "./search-field-demo.module.css";
+import s from "./control-demo.module.css";
 
-// uiarc's page typography, which its preview inherits.
-const type: CSSProperties = { fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
-
-/** A project search: typing shows the clear button, and clearing or Escape empties the field. */
+const pages = ["Overview", "Release notes", "Project settings", "Workspace settings"];
 export function SearchFieldDemo() {
   const [query, setQuery] = useState("");
+  const matches = pages.filter((page) => page.toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <div className={styles.preview} style={type}>
-      <div className={styles.surface}>
-        <SearchField label="Search projects" placeholder="Search by name" value={query} onValueChange={setQuery} />
+    <div className={s.stack}>
+      <SearchField label="Find a page" placeholder="Search pages" value={query} onValueChange={setQuery} />
+      <div role="status" className={s.list}>
+        {matches.length ? matches.map((title) => <span key={title}>{title}</span>) : "No pages found"}
       </div>
-      <div className={styles.status} role="status" />
     </div>
   );
 }
