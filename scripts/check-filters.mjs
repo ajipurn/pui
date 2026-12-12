@@ -21,6 +21,20 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   assert.equal(await sunday.locator("..").getAttribute("aria-selected"), "false");
   console.log("ok    leap year, month navigation, disabled Sunday");
 
+  // The title's month and year open their own grids, limited to the available months.
+  await find("button", "Choose month: March").click();
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "March 2028");
+  assert.ok(await find("button", "April 2028").getAttribute("aria-disabled"));
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await find("grid", "February 2028").waitFor();
+  await find("button", "Choose year: 2028").click();
+  assert.ok(await find("button", "Previous decade").isDisabled());
+  await checkAccessibility("#preview .stage-frame");
+  await page.keyboard.press("Escape");
+  await find("grid", "February 2028").waitFor();
+  console.log("ok    month and year grids");
+
   await open("date-picker");
   const single = find("button", "Review date");
   await single.click();
@@ -32,6 +46,10 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   await popup.waitFor({ state: "detached" });
   assert.notEqual(await single.innerText(), "Select a date");
   await single.click();
+  // Escape leaves the year grid but keeps the popup open.
+  await popup.getByRole("button", { name: /^Choose year:/ }).click();
+  await page.keyboard.press("Escape");
+  await popup.getByRole("button", { name: /^Choose year:/ }).waitFor();
   await popup.getByRole("button", { name: "Clear" }).click();
   await popup.waitFor({ state: "detached" });
   assert.equal(await single.innerText(), "Select a date");

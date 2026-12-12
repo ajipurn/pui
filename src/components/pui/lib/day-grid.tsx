@@ -22,7 +22,40 @@ export interface CalendarMessages {
   previousMonth: string;
   nextMonth: string;
   today: string;
+  chooseMonth: string;
+  chooseYear: string;
+  previousYear: string;
+  nextYear: string;
+  previousDecade: string;
+  nextDecade: string;
 }
+
+const defaultMessages: CalendarMessages = {
+  previousMonth: "Previous month", nextMonth: "Next month", today: "Today",
+  chooseMonth: "Choose month", chooseYear: "Choose year",
+  previousYear: "Previous year", nextYear: "Next year",
+  previousDecade: "Previous decade", nextDecade: "Next decade",
+};
+
+/** A zoomed view picks one unit of `span` months. `at` is the focused unit, counted from year 0. */
+interface Zoom { view: keyof typeof zooms; at: number; panel: number }
+const zooms = {
+  months: {
+    span: 1, step: 12, pad: 0, choose: "chooseMonth", previous: "previousYear", next: "nextYear",
+    part: { month: "long" }, name: { month: "long", year: "numeric" },
+  },
+  // A decade page shows the year on each side of it, like a month shows neighbouring days.
+  years: {
+    span: 12, step: 10, pad: 1, choose: "chooseYear", previous: "previousDecade", next: "nextDecade",
+    part: { year: "numeric" }, name: { year: "numeric" },
+  },
+} satisfies Record<string, {
+  span: number; step: number; pad: number; choose: keyof CalendarMessages;
+  previous: keyof CalendarMessages; next: keyof CalendarMessages;
+  part: Intl.DateTimeFormatOptions; name: Intl.DateTimeFormatOptions;
+}>;
+const monthIndex = (day: Date) => day.getFullYear() * 12 + day.getMonth();
+const unitOf = (view: Zoom["view"], day: Date) => Math.floor(monthIndex(day) / zooms[view].span);
 
 interface GridProps extends DayOptions {
   month: Date;
@@ -42,19 +75,36 @@ export function DayGrid({
   const grid = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
   const [cursor, setCursor] = useState<Date>();
+  const [zoom, setZoom] = useState<Zoom>();
   const first = addMonths(month, 0);
   const reduced = useReducedMotion();
-  const stamp = +first;
-  const previous = useRef(stamp);
+  const text = { ...defaultMessages, ...messages };
+  const unit = zoom && zooms[zoom.view];
+  const unitStart = (value: number) => addMonths(first, value * (unit?.span ?? 1) - monthIndex(first));
+  const core = zoom && unit ? Math.floor(zoom.at / unit.step) * unit.step : 0;
+  const view = zoom?.view ?? "days";
+  const page = zoom ? core : +first;
+  const previous = useRef({ view, page });
   useLayoutEffect(() => {
-    const step = Math.sign(stamp - previous.current);
-    previous.current = stamp;
+    const last = previous.current;
+    previous.current = { view, page };
     const root = grid.current;
-    if (!root || !step || reduced || !root.animate) return;
+    if (!root || reduced || !root.animate) return;
+    const [titles, body] = [s.titles, s.months].map((part) => root.querySelector("." + part));
+    // Zooming out to months or years grows the coarser view into place; picking one settles back into days.
+    if (last.view !== view) {
+      const zoom = body?.animate([{ opacity: 0, scale: view === "days" ? .96 : 1.04 }, { opacity: 1, scale: 1 }], {
+        duration: 1000 * motionTokens.spring.morph.visualDuration,
+        easing: `cubic-bezier(${motionTokens.ease.enter})`,
+      });
+      return () => zoom?.cancel();
+    }
+    const step = Math.sign(page - last.page);
+    if (!step) return;
     // Keep a single live grid so keyboard focus never lands in an outgoing month.
     const direction = root.matches(":dir(rtl)") ? -step : step;
-    const slides = [s.titles, s.months].map((part, index) =>
-      root.querySelector("." + part)?.animate([
+    const slides = [titles, body].map((part, index) =>
+      part?.animate([
         { opacity: .28, translate: direction * (index ? 5 : 3) + "% 0" },
         { opacity: 1, translate: "0 0" },
       ], {
@@ -62,7 +112,7 @@ export function DayGrid({
         easing: `cubic-bezier(${motionTokens.ease.enter})`,
       }));
     return () => slides.forEach((slide) => slide?.cancel());
-  }, [stamp, reduced]);
+  }, [view, page, reduced]);
   const after = addMonths(first, count);
   const inside = (day?: Date) => day && day >= first && day < after;
   const preferred = [cursor, selected?.start, selected?.end, today].find(inside) ?? first;
@@ -76,12 +126,21 @@ export function DayGrid({
   const long = dateFormatter(locale, { weekday: "long" });
   const label = dateFormatter(locale, { dateStyle: "full" });
   const number = dateFormatter(locale, { day: "numeric" });
+  const year = dateFormatter(locale, { year: "numeric" });
   const months = Array.from({ length: count }, (_, index) => addMonths(first, index));
+  const parts = title.formatToParts(first).map((part) => part.type);
+  const order: Zoom["view"][] = parts.indexOf("year") < parts.indexOf("month") ? ["years", "months"] : ["months", "years"];
+  // A zoomed page has 12 cells: months in rows of three, or wider rows beside a second month.
+  const columns = count === 1 ? 3 : 4;
+  const shown = zoom && unit ? {
+    start: unitStart(core), end: unitStart(core + unit.step), previous: text[unit.previous], next: text[unit.next],
+    label: year.formatRange(unitStart(core), unitStart(core + unit.step - 1)),
+  } : { start: first, end: after, previous: text.previousMonth, next: text.nextMonth };
 
   useLayoutEffect(() => {
     if (!refocus.current) return;
     refocus.current = false;
-    grid.current?.querySelector<HTMLButtonElement>('[data-day][tabindex="0"]')?.focus();
+    grid.current?.querySelector<HTMLButtonElement>(`.${s.months} [tabindex="0"]`)?.focus();
   });
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, day: Date) {
@@ -111,28 +170,121 @@ export function DayGrid({
     onPreview?.();
   }
 
+  /** Moves the zoomed focus to unit `at`, kept within the available dates. */
+  function zoomTo(view: Zoom["view"], at: number, panel: number) {
+    const lowest = min ? unitOf(view, min) : -Infinity;
+    const highest = max ? unitOf(view, max) : Infinity;
+    refocus.current = true;
+    setZoom({ view, panel, at: Math.min(Math.max(at, lowest), highest) });
+  }
+
+  function leave() {
+    refocus.current = true;
+    setZoom(undefined);
+  }
+
+  function choose(value: number) {
+    if (!zoom || !unit) return;
+    // A year keeps the month in view; the result is clamped into the available months.
+    const target = addMonths(first, value * unit.span + monthIndex(months[zoom.panel]) % unit.span - monthIndex(first));
+    leave();
+    browse(monthIndex(clampDay(target, min, max)) - zoom.panel - monthIndex(first));
+  }
+
+  function step(event: KeyboardEvent<HTMLButtonElement>) {
+    if (!zoom || !unit || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Escape") {
+      // Back to the days without closing a surrounding popup.
+      event.preventDefault();
+      event.stopPropagation();
+      leave();
+      return;
+    }
+    const direction = isRTL(event.currentTarget) ? -1 : 1;
+    const moves: Record<string, number> = {
+      ArrowLeft: -direction, ArrowRight: direction, ArrowUp: -columns, ArrowDown: columns,
+      PageUp: -unit.step, PageDown: unit.step,
+    };
+    if (!Object.hasOwn(moves, event.key)) return;
+    event.preventDefault();
+    zoomTo(zoom.view, zoom.at + moves[event.key], zoom.panel);
+  }
+
+  function pickGrid(zoom: Zoom, unit: (typeof zooms)[Zoom["view"]]) {
+    const cell = dateFormatter(locale, unit.part);
+    const name = dateFormatter(locale, unit.name);
+    const values = Array.from({ length: unit.step + 2 * unit.pad }, (_, index) => core - unit.pad + index);
+    const chosen = unitOf(zoom.view, months[zoom.panel]);
+    return (
+      <table role="grid" aria-label={shown.label}
+        className={`${s.month} ${s.picks}`} data-columns={columns}>
+        <tbody>
+          {Array.from({ length: values.length / columns }, (_, row) => (
+            <tr key={row}>
+              {values.slice(row * columns, (row + 1) * columns).map((value) => {
+                const start = unitStart(value);
+                const disabled = !!((min && addMonths(start, unit.span) <= min) || (max && start > max));
+                const active = value === chosen;
+                return (
+                  <td key={value} aria-selected={active} data-start={active || undefined} data-end={active || undefined}>
+                    <button type="button" data-slot={zoom.view === "months" ? "month" : "year"} className={s.day}
+                      data-outside={value < core || value >= core + unit.step || undefined}
+                      aria-label={name.format(start)} aria-disabled={disabled || undefined}
+                      aria-current={today && value === unitOf(zoom.view, today) ? "date" : undefined}
+                      tabIndex={value === zoom.at ? 0 : -1} onKeyDown={step}
+                      onClick={() => { if (!disabled) choose(value); }}>
+                      {cell.format(start)}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
   return (
     <div ref={grid} className={s.grid} data-slot="day-grid">
       <div className={s.nav}>
-        <IconButton variant="ghost" size="sm" aria-label={messages?.previousMonth ?? "Previous month"}
-          disabled={!!min && first <= min} onClick={() => browse(-1)}><ChevronLeft size="1.2em" /></IconButton>
+        <IconButton variant="ghost" size="sm" aria-label={shown.previous} disabled={!!min && shown.start <= min}
+          onClick={() => zoom && unit ? zoomTo(zoom.view, zoom.at - unit.step, zoom.panel) : browse(-1)}>
+          <ChevronLeft size="1.2em" />
+        </IconButton>
         <div aria-live="polite" className={s.titles}>
-          {months.map((date) => <span key={+date}>{title.format(date)}</span>)}
+          {zoom ? <span>{shown.label}</span>
+            : months.map((date, panel) => (
+              <span key={+date}>
+                {order.map((view) => {
+                  const part = dateFormatter(locale, zooms[view].part).format(date);
+                  return (
+                    <button type="button" key={view} className={s.part} aria-label={`${text[zooms[view].choose]}: ${part}`}
+                      onClick={() => { onPreview?.(); zoomTo(view, unitOf(view, date), panel); }}>
+                      {part}
+                    </button>
+                  );
+                })}
+              </span>
+            ))}
         </div>
         {showToday && count === 1 && (
           <Button variant="ghost" size="sm" disabled={!today || unavailable(today)}
             onClick={() => {
               if (!today) return;
+              setZoom(undefined);
               if (!inside(today)) onMonthChange(addMonths(today, 0));
               setCursor(today);
               onPick(today);
-            }}>{messages?.today ?? "Today"}</Button>
+            }}>{text.today}</Button>
         )}
-        <IconButton variant="ghost" size="sm" aria-label={messages?.nextMonth ?? "Next month"}
-          disabled={!!max && after > max} onClick={() => browse(1)}><ChevronRight size="1.2em" /></IconButton>
+        <IconButton variant="ghost" size="sm" aria-label={shown.next} disabled={!!max && shown.end > max}
+          onClick={() => zoom && unit ? zoomTo(zoom.view, zoom.at + unit.step, zoom.panel) : browse(1)}>
+          <ChevronRight size="1.2em" />
+        </IconButton>
       </div>
       <div className={s.months} onPointerLeave={() => onPreview?.()}>
-        {months.map((date) => {
+        {zoom && unit ? pickGrid(zoom, unit) : months.map((date) => {
           const offset = (date.getDay() - weekStartsOn + 7) % 7;
           const last = addDays(addMonths(date, 1), -1).getDate();
           const columns = Array.from({ length: 7 }, (_, index) => index);

@@ -19,11 +19,35 @@
 .nav:dir(rtl) svg { transform: scaleX(-1); }
 .titles { flex: 1; text-align: center; gap: var(--pui-space-4); font-weight: 600; font-size: var(--pui-text-base); }
 .titles span, .month { flex: 1 1 0; min-width: 0; }
+/* The month and the year in a title each open their own picker. */
+.part {
+  height: var(--pui-control-height-sm);
+  margin: 0;
+  padding: 0 var(--pui-space-1);
+  border: 0;
+  border-radius: var(--pui-button-radius);
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
+}
+.part:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: calc(var(--pui-focus-outline-offset) - 1px); }
+@media (hover: hover) and (pointer: fine) { .part:hover { background: color-mix(in oklab, var(--pui-foreground) 5%, transparent); } }
+.part:active { scale: calc(1 - .03 * var(--pui-motion-distance)); }
+.day[data-outside] { color: var(--pui-text-muted); }
 .months { gap: var(--pui-space-4); align-items: flex-start; }
 .month { table-layout: fixed; width: 100%; border-spacing: 0 var(--pui-unit); }
 .month th { font-size: var(--pui-text-xs); font-weight: 500; color: var(--pui-text-secondary); overflow: hidden; white-space: nowrap; }
 .month td, .month th { padding: 0; text-align: center; }
 .month td { height: var(--pui-day-size, var(--pui-control-height-sm)); }
+/* Twelve months or years fill the height of the six weeks they replace, so the panel never jumps. */
+.picks { --_pui-rows: 4; }
+.picks[data-columns="4"] { --_pui-rows: 3; }
+.picks td {
+  height: calc((12 * var(--pui-unit) + 6 * var(--pui-day-size, var(--pui-control-height-sm))) / var(--_pui-rows) - var(--pui-unit));
+}
 .day {
   display: block;
   width: 100%;
