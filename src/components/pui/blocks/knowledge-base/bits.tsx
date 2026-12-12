@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "../../button/button";
 import { Swap as Crossfade } from "../../lib/swap";
 import { TextShimmer } from "../../lib/text-shimmer";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
@@ -124,7 +125,7 @@ export function CopyButton({ text }: { text: string }) {
 
   return (
     <>
-      <button type="button" className={styles.copy} aria-label="Copy chunk" data-copy-state={state} onClick={copy}>
+      <Button variant="ghost" size="sm" aria-label="Copy chunk" data-copy-state={state} onClick={copy}>
         <span className={styles.copyGlyph} data-state={state} aria-hidden="true">
           <span key={state === "copied" ? "check" : "copy"} className={styles.copyLayer}>
             {state === "copied" ? <CheckIcon /> : <CopyIcon />}
@@ -140,7 +141,7 @@ export function CopyButton({ text }: { text: string }) {
             {WORDS[state]}
           </span>
         </span>
-      </button>
+      </Button>
       <span className={styles.srOnly} role="status" aria-live="polite">
         {state === "idle" ? "" : `Copy chunk: ${WORDS[state]}`}
       </span>

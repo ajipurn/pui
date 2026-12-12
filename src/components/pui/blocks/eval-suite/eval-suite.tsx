@@ -281,7 +281,6 @@ export function EvalSuite({
                 <span className={styles.chipVersion}>{baseline.version}</span>
               </span>
             </span>
-            <span className={styles.metaDivider} aria-hidden="true" />
             <span className={styles.metaItem}>
               <span className={styles.metaKey} data-keep="">
                 Judge

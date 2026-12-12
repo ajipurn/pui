@@ -1,35 +1,13 @@
 .root {
-  /* Colours follow the inherited color-scheme. */
-  --at-fg: var(--pui-foreground);
-  --at-secondary: var(--pui-text-secondary);
-  --at-muted: var(--pui-text-muted);
-  --at-border: var(--pui-border);
-  --at-strong: var(--pui-border-strong);
-  --at-surface: var(--pui-surface);
-  --at-raised: var(--pui-surface-raised);
-  --at-accent: var(--pui-detail);
-  --at-on-accent: var(--pui-accent-foreground);
-  --at-success: var(--pui-success);
-  --at-danger: var(--pui-danger);
-  --at-ring: var(--pui-focus-outline);
-  --at-kbd-border: light-dark(oklab(0.8895 0 0), oklab(0.3408 0 0));
-  --at-kbd-shadow: light-dark(oklab(0.8555 0 0), oklch(0 0 0 / 0.5));
-  --at-flash: var(--pui-accent-subtle);
-  --at-hover: color-mix(in oklab, var(--at-fg) 4.5%, transparent);
-  --at-open: color-mix(in oklab, var(--at-fg) 2.5%, transparent);
-  --at-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
-  /* Monospace text and key caps keep the font's own spacing. */
-  --at-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* The smooth spring (critically damped) sampled for CSS transitions. */
-  --at-smooth: var(--pui-ease-smooth);
-
+  --at-hover: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  --at-open: color-mix(in oklab, var(--pui-foreground) 2.5%, transparent);
   display: block;
   max-width: 100%;
-  color: var(--at-fg);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 15px;
+  font-size: var(--pui-text-md);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -47,9 +25,10 @@
   flex-direction: column;
   max-width: 760px;
   margin: 0 auto;
-  border: 1px solid var(--at-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--at-surface);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-resting);
   container-type: inline-size;
 }
 
@@ -72,7 +51,7 @@
 }
 
 .claude {
-  color: rgb(217, 119, 87);
+  color: rgb(217, 119, 87); /* token-ok: Claude brand mark */
 }
 
 /* Composer */
@@ -83,14 +62,15 @@
 
 .field {
   display: grid;
-  border: 1px solid var(--at-border);
-  border-radius: 17px;
-  background: var(--at-surface);
-  transition: border-color 150ms var(--at-ease);
+  border: 1px solid var(--pui-border);
+  /* Concentric with the panel: its corner less the composer's 8px inset. */
+  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-2));
+  background: var(--pui-surface);
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .field:has(.textarea:focus) {
-  border-color: var(--at-strong);
+  border-color: var(--pui-border-strong);
 }
 
 .textarea {
@@ -103,9 +83,9 @@
   padding: 13px 16px 2px;
   border: 0;
   background: none;
-  color: var(--at-fg);
+  color: var(--pui-foreground);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--pui-text-md);
   line-height: 1.5;
   letter-spacing: inherit;
   resize: none;
@@ -115,7 +95,7 @@
 }
 
 .textarea::placeholder {
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
   opacity: 1;
 }
 
@@ -159,34 +139,34 @@
   margin: 0;
   padding: 0 6px 0 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--pui-radius-md);
   background: var(--pui-wash);
-  color: var(--at-accent);
+  color: var(--pui-detail);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1;
   letter-spacing: inherit;
   cursor: pointer;
   transition:
-    background-color 150ms var(--at-ease),
-    color 150ms var(--at-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .chip:hover {
     background: var(--at-hover);
-    color: var(--at-fg);
+    color: var(--pui-foreground);
   }
 }
 
 .chip[data-state="open"] {
   background: var(--at-hover);
-  color: var(--at-fg);
+  color: var(--pui-foreground);
 }
 
 .chip:focus-visible {
-  outline: 2px solid var(--at-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .chip:focus:not(:focus-visible) {
@@ -218,7 +198,7 @@
   flex: none;
   width: 14px;
   height: 14px;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .submit {
@@ -233,9 +213,9 @@
   align-items: center;
   gap: 2px;
   padding: 0 0 1px;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--pui-text-2xs);
   font-weight: 500;
   line-height: 1;
   letter-spacing: normal;
@@ -249,11 +229,11 @@
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
-  border: 1px solid var(--at-kbd-border);
-  border-radius: 5px;
-  background: var(--at-raised);
-  box-shadow: 0 1px 0 var(--at-kbd-shadow);
-  color: var(--at-secondary);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-xs);
+  background: var(--pui-surface-raised);
+  box-shadow: 0 1px 0 var(--pui-border-strong); /* token-ok: the keycap's lower edge */
+  color: var(--pui-text-secondary);
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
@@ -267,8 +247,8 @@
 
 .error {
   margin: 6px 10px 0;
-  color: var(--at-danger);
-  font-size: 12px;
+  color: var(--pui-danger);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -277,7 +257,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: 12px 12px 6px;
+  padding: var(--pui-space-3) var(--pui-space-5) var(--pui-space-2);
 }
 
 .filters {
@@ -286,7 +266,7 @@
 
 .count {
   display: flex;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -312,9 +292,10 @@
 
 .card {
   position: relative;
-  border-radius: var(--pui-radius-surface);
+  /* Concentric with the panel: its corner less the list's 8px inset. */
+  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-2));
   overflow: hidden;
-  transition: background-color 150ms var(--at-ease);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .card + .card::before {
@@ -325,8 +306,8 @@
   left: 12px;
   z-index: 1;
   height: 1px;
-  background: var(--at-border);
-  transition: opacity 150ms var(--at-ease);
+  background: var(--pui-border);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .card[data-open] {
@@ -338,7 +319,7 @@
   opacity: 0;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .card:hover {
     background: var(--at-hover);
   }
@@ -349,7 +330,7 @@
   }
 
   .card:hover .chevron {
-    color: var(--at-fg);
+    color: var(--pui-foreground);
   }
 }
 
@@ -359,12 +340,12 @@
 
 @keyframes fresh {
   0% {
-    background-color: var(--at-flash);
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    background-color: var(--pui-accent-subtle);
+    animation-timing-function: var(--pui-ease-enter);
   }
   30% {
-    background-color: var(--at-flash);
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    background-color: var(--pui-accent-subtle);
+    animation-timing-function: var(--pui-ease-enter);
   }
   100% {
     background-color: transparent;
@@ -383,7 +364,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--pui-radius-md);
   background: none;
   color: inherit;
   font: inherit;
@@ -396,12 +377,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--pui-radius-surface);
+  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-2));
 }
 
 .toggle:focus-visible {
-  outline: 2px solid var(--at-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .toggle:focus:not(:focus-visible) {
@@ -419,7 +400,7 @@
   flex: 1 1 0%;
   min-width: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   line-height: 20px;
   text-wrap: pretty;
@@ -430,8 +411,8 @@
 
 .time {
   flex: none;
-  color: var(--at-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 20px;
   font-variant-numeric: tabular-nums;
 }
@@ -442,10 +423,10 @@
   width: 16px;
   height: 16px;
   margin: 2px -2px 0 -4px;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
   transition:
-    transform 0.44s var(--at-smooth),
-    color 150ms var(--at-ease);
+    transform var(--pui-duration-slow) var(--pui-ease-smooth),
+    color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .card[data-open] .chevron {
@@ -457,8 +438,8 @@
   align-items: center;
   gap: 12px;
   overflow: hidden;
-  color: var(--at-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -479,7 +460,7 @@
 }
 
 .metaItem .mark:not(.claude) {
-  color: var(--at-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .metaText {
@@ -514,12 +495,12 @@
 }
 
 .fade > [data-phase="enter"] {
-  animation: riseIn2 160ms var(--at-ease) both;
+  animation: riseIn2 var(--pui-duration-fast) var(--pui-ease-enter) both;
 }
 
 .fade > [data-phase="exit"],
 .swapItem[data-phase="exit"] {
-  animation: fadeOut 100ms ease-out both;
+  animation: fadeOut var(--pui-duration-instant) ease-out both;
   pointer-events: none;
 }
 
@@ -556,8 +537,8 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  color: var(--at-secondary);
-  font-size: 13px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
   line-height: 20px;
 }
 
@@ -566,23 +547,23 @@
   flex: none;
   width: 15px;
   height: 15px;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .status[data-status="ready"] > svg {
-  color: var(--at-success);
+  color: var(--pui-success);
 }
 
 .status[data-status="failed"] > svg {
-  color: var(--at-danger);
+  color: var(--pui-danger);
 }
 
 .status:is([data-status="running"], [data-status="setting-up"]) > svg {
-  color: var(--at-accent);
+  color: var(--pui-detail);
 }
 
 .spin {
-  animation: spin 0.9s linear infinite;
+  animation: spin 800ms linear infinite;
 }
 
 @keyframes spin {
@@ -605,11 +586,11 @@
 .shimmer {
   background-image: linear-gradient(
     90deg,
-    var(--at-secondary) 0,
-    var(--at-secondary) 38%,
-    var(--at-fg) 50%,
-    var(--at-secondary) 62%,
-    var(--at-secondary) 100%
+    var(--pui-text-secondary) 0,
+    var(--pui-text-secondary) 38%,
+    var(--pui-foreground) 50%,
+    var(--pui-text-secondary) 62%,
+    var(--pui-text-secondary) 100%
   );
   background-size: 250% 100%;
   background-clip: text;
@@ -620,13 +601,13 @@
 
 .live > .shimmer[data-phase="enter"] {
   animation:
-    riseIn3 160ms var(--at-ease) both,
+    riseIn3 var(--pui-duration-fast) var(--pui-ease-enter) both,
     shimmer 2.2s linear infinite;
 }
 
 .live > .shimmer[data-phase="exit"] {
   animation:
-    fadeOut 100ms ease-out both,
+    fadeOut var(--pui-duration-instant) var(--pui-ease-exit) both,
     shimmer 2.2s linear infinite;
 }
 
@@ -640,14 +621,14 @@
 }
 
 .quietFact {
-  color: var(--at-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
 .reason {
-  color: var(--at-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -655,8 +636,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--at-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
@@ -667,11 +648,11 @@
 }
 
 .add {
-  color: var(--at-success);
+  color: var(--pui-success);
 }
 
 .del {
-  color: var(--at-danger);
+  color: var(--pui-danger);
 }
 
 .diffBar {
@@ -680,7 +661,7 @@
   width: 32px;
   height: 4px;
   overflow: hidden;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
 }
 
 .diffAdd,
@@ -690,23 +671,23 @@
 }
 
 .diffAdd {
-  background: var(--at-success);
+  background: var(--pui-success);
 }
 
 .diffDel {
-  background: var(--at-danger);
+  background: var(--pui-danger);
 }
 
 .diffFiles {
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .fact {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: var(--at-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -715,15 +696,15 @@
   flex: none;
   width: 14px;
   height: 14px;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .fact[data-tone="success"] > svg {
-  color: var(--at-success);
+  color: var(--pui-success);
 }
 
 .fact[data-tone="danger"] > svg {
-  color: var(--at-danger);
+  color: var(--pui-danger);
 }
 
 /* Swap: keyed content crossfades while the slot's width follows it. */
@@ -745,7 +726,7 @@
 }
 
 .swapItem[data-phase="enter"] {
-  animation: riseIn2 160ms var(--at-ease) both;
+  animation: riseIn2 var(--pui-duration-fast) var(--pui-ease-enter) both;
 }
 
 .swapItem[data-phase="exit"] {
@@ -786,9 +767,9 @@
   margin: 0;
   padding: 0 10px 0 8px;
   border-radius: var(--pui-radius-control);
-  color: var(--at-fg);
+  color: var(--pui-foreground);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1;
   letter-spacing: inherit;
   white-space: nowrap;
@@ -802,7 +783,7 @@
   height: 14px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   a.prChip:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -810,8 +791,8 @@
 }
 
 .prChip:focus-visible {
-  outline: 2px solid var(--at-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 /* Details */
@@ -824,7 +805,7 @@
   gap: 14px;
   margin: 0 12px;
   padding: 12px 0 14px;
-  border-top: 1px solid var(--at-border);
+  border-top: 1px solid var(--pui-border);
 }
 
 .section {
@@ -838,22 +819,22 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 4px;
-  color: var(--at-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
   line-height: 18px;
 }
 
 .sectionCount {
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .quiet {
   margin: 0;
-  color: var(--at-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 24px;
 }
 
@@ -876,12 +857,12 @@
   align-items: center;
   gap: 8px;
   min-height: 24px;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
 .stepRow {
-  color: var(--at-secondary);
+  color: var(--pui-text-secondary);
 }
 
 .stepIcon,
@@ -890,7 +871,7 @@
   place-items: center;
   width: 14px;
   height: 14px;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .stepIcon svg,
@@ -901,15 +882,15 @@
 }
 
 .step[data-state="active"] .stepIcon {
-  color: var(--at-accent);
+  color: var(--pui-detail);
 }
 
 .step[data-state="failed"] .stepIcon {
-  color: var(--at-danger);
+  color: var(--pui-danger);
 }
 
 .step:is([data-state="active"], [data-state="failed"]) .stepText {
-  color: var(--at-fg);
+  color: var(--pui-foreground);
 }
 
 .stepText {
@@ -919,34 +900,34 @@
 }
 
 .stepTime {
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .stepDetail {
   display: block;
   margin: 0 0 4px 22px;
-  color: var(--at-secondary);
-  font-family: var(--at-mono);
-  font-size: 11.5px;
-  line-height: 17px;
+  color: var(--pui-text-secondary);
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
+  line-height: 18px;
   overflow-wrap: anywhere;
   letter-spacing: normal;
 }
 
 .file[data-change="added"] .fileIcon {
-  color: var(--at-success);
+  color: var(--pui-success);
 }
 
 .file[data-change="deleted"] .fileIcon {
-  color: var(--at-danger);
+  color: var(--pui-danger);
 }
 
 .path {
   display: flex;
   min-width: 0;
-  font-family: var(--at-mono);
-  font-size: 11.5px;
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
   letter-spacing: normal;
 }
@@ -956,7 +937,7 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--at-muted);
+  color: var(--pui-text-muted);
 }
 
 .base {
@@ -969,8 +950,8 @@
 .fileStat {
   display: flex;
   gap: 6px;
-  font-family: var(--at-mono);
-  font-size: 11.5px;
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
   letter-spacing: normal;
 }
@@ -982,18 +963,18 @@
   gap: 4px;
   padding: 40px 24px 44px;
   text-align: center;
-  animation: riseIn2 200ms var(--at-ease) both;
+  animation: riseIn2 var(--pui-duration-standard) var(--pui-ease-enter) both;
 }
 
 .emptyTitle {
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   line-height: 1.4;
 }
 
 .emptyBody {
-  color: var(--at-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 18px;
 }
 
@@ -1004,37 +985,31 @@
   gap: 12px;
   margin: 0 20px;
   padding: 8px 0 12px;
-  border-top: 1px solid var(--at-border);
+  border-top: 1px solid var(--pui-border);
 }
 
 .undoText {
   min-width: 0;
   overflow: hidden;
-  color: var(--at-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .undoTitle {
-  color: var(--at-fg);
+  color: var(--pui-foreground);
 }
 
 /* Layout follows the panel's own width. */
 @container (min-width: 600px) {
   .summary {
-    padding: 14px 14px 12px;
-  }
-
-  .card + .card::before {
-    right: 14px;
-    left: 14px;
+    padding-top: var(--pui-space-4);
   }
 
   .details {
     gap: 28px;
-    margin: 0 14px;
   }
 
   .details[data-files] {
@@ -1089,14 +1064,16 @@
 
   .shimmer {
     background: none;
-    color: var(--at-secondary);
+    color: var(--pui-text-secondary);
   }
 
-  .card,
-  .card + .card::before,
-  .chevron,
-  .chip,
-  .field {
-    transition: none;
-  }
+}
+
+:global([data-pui-motion="reduced"]) :is(.spin, .shimmer, .live > .shimmer[data-phase], .card[data-fresh], .empty) {
+  animation: none;
+}
+
+:global([data-pui-motion="reduced"]) .shimmer {
+  background: none;
+  color: var(--pui-text-secondary);
 }

@@ -1,3 +1,4 @@
+import { useDismissLayer } from "../../lib/use-dismiss-layer";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button, IconButton } from "../../button/button";
@@ -6,26 +7,11 @@ import { Select } from "../../select/select";
 import { Switch } from "../../switch/switch";
 import { Collapse } from "./bits";
 import { Slider } from "./controls";
-import { KindIcon, PlusIcon, SlidersIcon, UploadIcon } from "./icons";
-import { usePlacement, useOutsidePress } from "./layer";
+import { ChevronDownIcon, KindIcon, PlusIcon, SlidersIcon, UploadIcon } from "./icons";
+import { usePlacement } from "./layer";
 import { MENU_ITEMS, type EmbeddingModel, type RetrievalSettings, type SourceKind } from "./model";
 import parts from "./parts.module.css";
 import tokens from "./tokens.module.css";
-
-/** Calls `close` when Escape is pressed inside the open layer. */
-function useEscape(open: boolean, layer: RefObject<HTMLElement | null>, close: () => void) {
-  useEffect(() => {
-    const el = layer.current;
-    if (!open || !el) return;
-    const key = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      e.preventDefault();
-      close();
-    };
-    el.addEventListener("keydown", key);
-    return () => el.removeEventListener("keydown", key);
-  });
-}
 
 interface SettingsProps {
   settings: RetrievalSettings;
@@ -50,8 +36,8 @@ export function SettingsPopover({ settings, onChange, models, reindexCount, need
     setOpen(false);
     if (refocus) trigger.current?.focus();
   };
-  useOutsidePress(open, [layer, trigger], () => close(false));
-  useEscape(open, layer, () => close(true));
+  // A nested select portals its list to the page.
+  useDismissLayer(open, layer, close, trigger, "[data-radix-popper-content-wrapper]");
 
   useEffect(() => {
     if (open) layer.current?.focus();
@@ -63,6 +49,7 @@ export function SettingsPopover({ settings, onChange, models, reindexCount, need
         <IconButton
           ref={trigger}
           variant="secondary"
+          size="sm"
           aria-label={needsReindex ? "Retrieval settings, re-index needed" : "Retrieval settings"}
           aria-haspopup="dialog"
           aria-expanded={open}
@@ -150,8 +137,13 @@ export function AddSourceMenu({ accept, onAdd, onFiles, fileInput }: AddSourcePr
   return (
     <>
       <DropdownMenu
-        label="Add source"
-        icon={<PlusIcon width={16} height={16} />}
+        trigger={
+          <Button variant="secondary" size="sm">
+            <PlusIcon width={16} height={16} />
+            Add source
+            <ChevronDownIcon width={16} height={16} />
+          </Button>
+        }
         align="end"
         items={[
           ...MENU_ITEMS.map((m) => ({ label: m.label, icon: <KindIcon kind={m.kind} width={16} height={16} />, onSelect: () => onAdd(m.kind) })),

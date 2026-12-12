@@ -1,4 +1,3 @@
-/* Colours come from the call insights root tokens. */
 .glyph {
   display: grid;
   place-items: center;
@@ -12,8 +11,8 @@
   grid-area: 1 / 1;
   place-items: center;
   transition:
-    opacity 150ms var(--ci-ease),
-    transform 300ms var(--ci-spring);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-considered) var(--pui-ease-smooth);
 }
 
 .glyph[data-state="idle"] [data-layer="done"],
@@ -25,7 +24,7 @@
 .tick {
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 300ms var(--ci-spring);
+  transition: stroke-dashoffset var(--pui-duration-considered) var(--pui-ease-smooth);
 }
 
 .glyph[data-state="copied"] .tick {
@@ -42,11 +41,4 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .glyphLayer,
-  .tick {
-    transition: none;
-  }
 }

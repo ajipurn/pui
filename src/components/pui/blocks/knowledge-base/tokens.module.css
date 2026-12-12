@@ -1,42 +1,13 @@
 /* The block's colours, shared by the card and the layers it portals to the page (menu, settings, select).
    They follow the inherited color-scheme; a .dark or .light ancestor pins it. */
 .tokens {
-  --kb-fg: var(--pui-foreground);
-  --kb-secondary: var(--pui-text-secondary);
-  --kb-muted: var(--pui-text-muted);
-  --kb-surface: var(--pui-surface);
-  --kb-raised: var(--pui-surface-raised);
-  --kb-border: var(--pui-border);
-  --kb-divider: var(--pui-border-subtle);
-  --kb-fill: var(--pui-surface-muted);
-  --kb-strong: var(--pui-border-strong);
-  --kb-track: light-dark(oklch(0.895 0 0), oklch(0.33 0 0));
-  --kb-on: var(--pui-accent);
-  --kb-slider-fill: light-dark(oklch(0.23 0 0), oklch(0.62 0 0));
-  --kb-knob: var(--pui-accent-foreground);
-  --kb-slider-knob: light-dark(oklch(1 0 0), oklch(0.97 0 0));
-  --kb-accent: var(--pui-accent);
-  --kb-on-accent: var(--pui-accent-foreground);
-  --kb-success: var(--pui-success);
-  --kb-danger: var(--pui-danger);
-  --kb-similarity: var(--pui-series-1);
-  --kb-relevance: var(--pui-series-2);
-  --kb-hit: light-dark(oklab(0.72 0.0496 0.173 / 0.24), oklab(0.665 0.0887 0.1903 / 0.24));
-  --kb-ring: var(--pui-focus-outline);
-  --kb-hover: color-mix(in oklab, var(--kb-fg) 4%, transparent);
-  --kb-open: color-mix(in oklab, var(--kb-fg) 2.5%, var(--kb-surface));
-  --kb-knob-shadow: 0 0 0 0.5px light-dark(oklch(0 0 0 / 0.07), oklch(0 0 0 / 0.3)), 0 1px 2px light-dark(oklch(0 0 0 / 0.14), oklch(0 0 0 / 0.35)),
-    0 2px 6px light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.2));
-  --kb-layer-shadow: 0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34)), 0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
-  --kb-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* The smooth spring (critically damped) sampled for CSS transitions. */
-  --kb-smooth: var(--pui-ease-smooth);
-
-  color: var(--kb-fg);
+  --kb-hit: color-mix(in oklab, var(--pui-tone-amber) 24%, transparent);
+  --kb-open: color-mix(in oklab, var(--pui-foreground) 2.5%, var(--pui-surface));
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 15px;
+  font-size: var(--pui-text-md);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
 }
 

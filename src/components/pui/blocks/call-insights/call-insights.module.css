@@ -1,38 +1,17 @@
 .root {
-  /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
-  --ci-fg: var(--pui-foreground);
-  --ci-surface: var(--pui-surface);
-  --ci-secondary: var(--pui-text-secondary);
-  --ci-muted: var(--pui-text-muted);
-  --ci-border: var(--pui-border);
-  --ci-divider: var(--pui-border-subtle);
-  --ci-strong: var(--pui-border-strong);
-  --ci-subtle: var(--pui-surface-muted);
-  --ci-line: var(--pui-accent);
-  --ci-on-line: var(--pui-accent-foreground);
-  --ci-check: var(--pui-accent);
-  --ci-series-1: var(--pui-series-1);
-  --ci-series-2: var(--pui-series-2);
-  --ci-high: var(--pui-danger);
-  --ci-medium: var(--pui-warning);
-  --ci-low: var(--pui-success);
-  --ci-ring: var(--pui-focus-outline);
-  --ci-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* A critically damped spring, sampled for CSS. */
-  --ci-spring: var(--pui-ease-smooth);
-
   position: relative;
   display: block;
   max-width: min(100%, 680px);
   container-type: inline-size;
-  border: 1px solid var(--ci-border);
-  border-radius: var(--pui-radius-panel);
-  background: var(--ci-surface);
-  color: var(--ci-fg);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-surface);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-resting);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 20px;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -64,8 +43,8 @@
 
 /* Sections */
 .section {
-  padding: 16px 24px;
-  border-top: 1px solid var(--ci-border);
+  padding: var(--pui-space-5);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .sectionHead {
@@ -83,20 +62,23 @@
   gap: 8px;
   min-width: 0;
   margin: 0;
-  font-family: var(--pui-font-display);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: var(--pui-text-sm);
+  font-weight: 550;
+  line-height: 20px;
   white-space: nowrap;
+}
+
+/* A ghost icon button in a head lines its glyph up with the column edge and keeps the head 28px tall. */
+.sectionHead [data-copy-state] {
+  margin: calc(-1 * var(--pui-unit)) calc(-2 * var(--pui-unit)) calc(-1 * var(--pui-unit)) 0;
 }
 
 .sectionMeta {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--ci-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
   min-width: 0;
 }
@@ -125,8 +107,8 @@
 
 .model {
   overflow: hidden;
-  color: var(--ci-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-weight: 400;
   text-overflow: ellipsis;
 }
@@ -137,7 +119,10 @@
   grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
+  padding-block: var(--pui-space-4);
   border-top: 0;
+  border-radius: calc(var(--pui-radius-surface) - 1px) calc(var(--pui-radius-surface) - 1px) 0 0;
+  background-image: var(--pui-panel-sheen);
 }
 
 .logo {
@@ -145,7 +130,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--pui-radius-lg);
   background: var(--pui-glaze) var(--pui-detail);
   color: var(--pui-accent-foreground);
   font-weight: 500;
@@ -159,11 +144,9 @@
 .title {
   margin: 0;
   overflow: hidden;
-  font-family: var(--pui-font-display);
-  font-size: 15px;
-  font-weight: 580;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: var(--pui-text-md);
+  font-weight: 600;
+  line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -174,8 +157,8 @@
   gap: 6px;
   margin: 2px 0 0;
   overflow: hidden;
-  color: var(--ci-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -200,29 +183,29 @@
 }
 
 .risk {
-  --tone: var(--ci-high);
+  --tone: var(--pui-danger);
   display: grid;
   align-items: center;
   justify-items: center;
   height: 24px;
   padding: 0 8px;
   border: 1px solid color-mix(in oklab, var(--tone) 32%, transparent);
-  border-radius: 999px;
+  border-radius: var(--pui-radius-pill);
   background: color-mix(in oklab, var(--tone) 10%, transparent);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   line-height: 16px;
   white-space: nowrap;
   transition:
-    background-color 200ms var(--ci-ease),
-    border-color 200ms var(--ci-ease);
+    background-color var(--pui-duration-standard) var(--pui-ease-enter),
+    border-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .risk[data-risk="medium"] {
-  --tone: var(--ci-medium);
+  --tone: var(--pui-warning);
 }
 
 .risk[data-risk="low"] {
-  --tone: var(--ci-low);
+  --tone: var(--pui-success);
 }
 
 .riskFace {
@@ -234,9 +217,9 @@
   transform: translateY(2px);
   visibility: hidden;
   transition:
-    opacity 100ms var(--ci-ease),
-    transform 100ms var(--ci-ease),
-    visibility 0s linear 100ms;
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    transform var(--pui-duration-instant) var(--pui-ease-enter),
+    visibility 0s linear var(--pui-duration-instant);
 }
 
 .riskFace[data-active] {
@@ -244,8 +227,8 @@
   transform: none;
   visibility: visible;
   transition:
-    opacity 150ms var(--ci-ease),
-    transform 150ms var(--ci-ease),
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-fast) var(--pui-ease-enter),
     visibility 0s;
 }
 
@@ -270,11 +253,11 @@
   flex: none;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--ci-border);
-  border-radius: 9999px;
-  background: var(--ci-subtle);
-  box-shadow: 0 0 0 2px var(--ci-surface);
-  font-size: 9px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-muted);
+  box-shadow: 0 0 0 2px var(--pui-surface); /* token-ok: knockout ring between stacked avatars */
+  font-size: var(--pui-text-2xs);
   font-weight: 500;
 }
 
@@ -283,7 +266,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
 }
 
 /* Talk time */
@@ -293,7 +276,7 @@
   height: 8px;
   margin: 4px 0 0;
   clip-path: inset(0 100% 0 0 round 4px);
-  transition: clip-path 420ms var(--ci-ease);
+  transition: clip-path var(--pui-duration-slow) var(--pui-ease-enter);
 }
 
 .bar[data-in] {
@@ -302,8 +285,8 @@
 
 .segment {
   min-width: 4px;
-  border-radius: 2px;
-  transition: opacity 150ms var(--ci-ease);
+  border-radius: 2px; /* token-ok: data mark, squared to read as one bar */
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .segment[data-side-break] {
@@ -323,8 +306,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  transition: opacity 150ms var(--ci-ease);
+  font-size: var(--pui-text-xs);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .segment[data-dim],
@@ -336,12 +319,12 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: 2px; /* token-ok: legend key matches the squared bar segment */
 }
 
 .legendName {
   overflow: hidden;
-  color: var(--ci-secondary);
+  color: var(--pui-text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -364,18 +347,18 @@
   right: 0;
   left: 0;
   height: 2px;
-  border-radius: 1px;
+  border-radius: var(--pui-radius-pill);
   background: var(--pui-detail);
 }
 
 .rail {
-  background: var(--ci-border);
+  background: var(--pui-border);
 }
 
 .railFill {
-  background: var(--ci-muted);
+  background: var(--pui-text-muted);
   transform-origin: left;
-  transition: transform 200ms var(--ci-ease);
+  transition: transform var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .markers {
@@ -392,16 +375,16 @@
   height: 24px;
   margin: 0 0 0 -12px;
   padding: 0;
-  border: 1px solid var(--ci-border);
+  border: 1px solid var(--pui-border);
   border-radius: 50%;
-  background: var(--ci-surface);
-  color: var(--ci-secondary);
+  background: var(--pui-surface);
+  color: var(--pui-text-secondary);
   cursor: pointer;
   transition:
-    background-color 150ms var(--ci-ease),
-    border-color 150ms var(--ci-ease),
-    color 150ms var(--ci-ease),
-    transform 100ms var(--ci-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    border-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
 }
 
 /* Keeps a 40px hit area on the 24px marker. */
@@ -411,20 +394,27 @@
   inset: -8px;
 }
 
-.marker:hover {
-  border-color: var(--ci-muted);
-  background: var(--ci-subtle);
-  color: var(--ci-fg);
+@media (hover: hover) and (pointer: fine) {
+  .marker:hover {
+    border-color: var(--pui-text-muted);
+    background: var(--pui-surface-muted);
+    color: var(--pui-foreground);
+  }
+
+  .play:hover {
+    background: var(--pui-accent-strong);
+  }
 }
 
 .marker[aria-checked="true"] {
-  border-color: var(--ci-fg);
-  background: var(--ci-fg);
-  color: var(--ci-surface);
+  border-color: var(--pui-foreground);
+  background: var(--pui-foreground);
+  color: var(--pui-surface);
 }
 
-.marker:active {
-  transform: scale(0.92);
+.marker:active,
+.play:active {
+  scale: calc(1 - .025 * var(--pui-motion-distance));
 }
 
 .ticks {
@@ -433,8 +423,8 @@
   justify-content: space-between;
   gap: 12px;
   margin: 4px 0 0;
-  color: var(--ci-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 16px;
 }
 
@@ -451,10 +441,10 @@
 
 .panel {
   margin: 12px 0 0;
-  padding: 12px;
-  border: 1px solid var(--ci-divider);
-  border-radius: 14px;
-  background: color-mix(in oklab, var(--ci-subtle) 55%, transparent);
+  padding: var(--pui-space-3);
+  border: 1px solid var(--pui-border-subtle);
+  border-radius: var(--pui-radius-panel);
+  background: color-mix(in oklab, var(--pui-surface-muted) 55%, transparent);
 }
 
 /* Every quote shares one grid cell, so the well never changes height. */
@@ -470,9 +460,9 @@
   transform: translateY(2px);
   visibility: hidden;
   transition:
-    opacity 100ms var(--ci-ease),
-    transform 100ms var(--ci-ease),
-    visibility 0s linear 100ms;
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    transform var(--pui-duration-instant) var(--pui-ease-enter),
+    visibility 0s linear var(--pui-duration-instant);
 }
 
 .quote[data-active] {
@@ -480,8 +470,8 @@
   transform: none;
   visibility: visible;
   transition:
-    opacity 150ms var(--ci-ease),
-    transform 150ms var(--ci-ease),
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-fast) var(--pui-ease-enter),
     visibility 0s;
 }
 
@@ -500,8 +490,8 @@
 .quoteRole {
   min-width: 0;
   overflow: hidden;
-  color: var(--ci-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -512,8 +502,8 @@
   align-items: center;
   gap: 4px;
   margin-left: auto;
-  color: var(--ci-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
 }
 
@@ -548,20 +538,12 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--ci-line);
-  color: var(--ci-on-line);
+  background: var(--pui-accent);
+  color: var(--pui-accent-foreground);
   cursor: pointer;
   transition:
-    background-color 150ms var(--ci-ease),
-    transform 100ms var(--ci-ease);
-}
-
-.play:hover {
-  background: color-mix(in oklab, var(--ci-line) 86%, var(--ci-fg));
-}
-
-.play:active {
-  transform: scale(0.94);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-enter);
 }
 
 .playFace {
@@ -571,16 +553,16 @@
   opacity: 0;
   transform: scale(0.8);
   transition:
-    opacity 100ms var(--ci-ease),
-    transform 100ms var(--ci-ease);
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    transform var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .playFace[data-active] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 150ms var(--ci-ease),
-    transform 150ms var(--ci-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .playGlyph {
@@ -588,7 +570,7 @@
 }
 
 .spinner {
-  animation: ci-spin 0.8s linear infinite;
+  animation: ci-spin 800ms linear infinite;
 }
 
 @keyframes ci-spin {
@@ -607,10 +589,10 @@
   grid-area: 1 / 1;
   position: relative;
   height: 28px;
-  border-radius: 6px;
+  border-radius: var(--pui-radius-sm);
   cursor: pointer;
   touch-action: none;
-  transition: opacity 100ms var(--ci-ease);
+  transition: opacity var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .player[data-state="error"] .wave {
@@ -627,12 +609,14 @@
   gap: 1px;
 }
 
+/* Each bar spans the row and is clipped to its level (--h), so a new waveform animates without relayout. */
 .bars > span {
   flex: 0 1 3px;
+  align-self: stretch;
   min-width: 1px;
-  border-radius: 2px;
-  background: color-mix(in oklab, var(--ci-muted) 45%, transparent);
-  transition: height 200ms var(--ci-ease);
+  clip-path: inset(calc((1 - var(--h, 1)) * 50%) 0 round var(--pui-radius-pill));
+  background: color-mix(in oklab, var(--pui-text-muted) 45%, transparent);
+  transition: clip-path var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 /* The played layer is clipped in from --p, which playback writes each frame. */
@@ -641,7 +625,7 @@
 }
 
 .played > span {
-  background: var(--ci-fg);
+  background: var(--pui-foreground);
 }
 
 .clipError {
@@ -650,34 +634,34 @@
   align-items: center;
   gap: 6px;
   overflow: hidden;
-  color: var(--ci-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 100ms var(--ci-ease),
-    visibility 0s linear 100ms;
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    visibility 0s linear var(--pui-duration-instant);
 }
 
 .player[data-state="error"] .clipError {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity 150ms var(--ci-ease),
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
     visibility 0s;
 }
 
 .clipTime {
   min-width: 64px;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
 }
 
 .clipTotal {
-  color: var(--ci-muted);
+  color: var(--pui-text-muted);
 }
 
 /* Summary: the ghost reserves the full text's height while the stream fills in over it. */
@@ -702,7 +686,7 @@
 }
 
 .chunk {
-  animation: ci-fade 150ms var(--ci-ease) both;
+  animation: ci-fade var(--pui-duration-fast) var(--pui-ease-enter) both;
 }
 
 @keyframes ci-fade {
@@ -713,9 +697,9 @@
 
 .thinking {
   align-self: start;
-  color: var(--ci-muted);
+  color: var(--pui-text-muted);
   opacity: 0;
-  transition: opacity 100ms var(--ci-ease);
+  transition: opacity var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .thinking[data-on] {
@@ -724,7 +708,7 @@
 
 .summaryEmpty {
   margin: 0;
-  color: var(--ci-muted);
+  color: var(--pui-text-muted);
 }
 
 /* Next steps */
@@ -753,27 +737,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   transition:
-    color 150ms var(--ci-ease),
-    text-decoration-color 150ms var(--ci-ease);
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    text-decoration-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .step[data-done] .stepLabel {
-  color: var(--ci-muted);
-  text-decoration-color: var(--ci-muted);
+  color: var(--pui-text-muted);
+  text-decoration-color: var(--pui-text-muted);
 }
 
 .owner {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--ci-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
 }
 
 .due {
-  color: var(--ci-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   text-align: right;
   white-space: nowrap;
 }
@@ -788,8 +772,8 @@
 .marker:focus-visible,
 .play:focus-visible,
 .wave:focus-visible {
-  outline: 2px solid var(--ci-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 /* Responsive: wide containers get the attendee stack and a one-row legend. */
@@ -806,7 +790,7 @@
 /* Narrow containers keep marks and avatars and drop the words beside them. */
 @container (width <= 460px) {
   .section {
-    padding: 16px;
+    padding-inline: var(--pui-space-4);
   }
 
   .company,
@@ -828,28 +812,13 @@
   }
 }
 
+/* Duration tokens already zero under reduced motion; only the endless spinner needs stopping. */
 @media (prefers-reduced-motion: reduce) {
-  .bar,
-  .railFill,
-  .bars > span,
-  .marker,
-  .play {
-    transition: none;
-  }
-
-  .quote,
-  .quote[data-active],
-  .riskFace,
-  .riskFace[data-active] {
-    transform: none;
-  }
-
-  .marker:active,
-  .play:active {
-    transform: none;
-  }
-
-  .chunk {
+  .spinner {
     animation: none;
   }
+}
+
+:global([data-pui-motion="reduced"]) .spinner {
+  animation: none;
 }

@@ -1,21 +1,9 @@
 /* The block's token set. */
 .root {
   /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
-  --mp-fg: var(--pui-foreground);
-  --mp-secondary: var(--pui-text-secondary);
-  --mp-muted: var(--pui-text-muted);
-  --mp-surface: var(--pui-surface);
-  --mp-fill: var(--pui-surface-muted);
-  --mp-edge: var(--pui-border);
-  --mp-edge-strong: var(--pui-border-strong);
-  --mp-divider: var(--pui-border-subtle);
-  --mp-good: var(--pui-success);
-  --mp-ring: var(--pui-focus-outline);
-  --mp-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* The shared spring, sampled for CSS: 0.44 s, no overshoot. */
-  --mp-spring: var(--pui-ease-smooth);
 
-  color: var(--mp-fg);
+  color: var(--pui-foreground);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -38,9 +26,9 @@
   min-height: 460px;
   padding: 24px 16px;
   container-type: inline-size;
-  font-size: 15px;
+  font-size: var(--pui-text-md);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
 }
 
 .stage {
@@ -62,37 +50,37 @@
   height: var(--pui-control-height-md);
   margin: 0;
   padding: 0 12px 0 13px;
-  border: 1px solid var(--mp-edge);
-  border-radius: 9999px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-pill);
   outline: none;
-  background: var(--mp-surface);
+  background: var(--pui-surface);
   color: inherit;
   font: inherit;
-  font-size: 13px;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   text-align: center;
   cursor: pointer;
   transition:
-    background-color 0.1s var(--mp-ease),
-    border-color 0.15s var(--mp-ease),
-    box-shadow 0.15s var(--mp-ease);
+    background-color var(--pui-duration-instant) var(--pui-ease-enter),
+    border-color var(--pui-duration-fast) var(--pui-ease-enter),
+    box-shadow var(--pui-duration-fast) var(--pui-ease-enter);
   box-shadow: var(--pui-shadow-control);
 }
 
 .trigger:focus-visible {
-  outline: 2px solid var(--mp-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .trigger[data-state="open"] {
-  border-color: var(--mp-edge-strong);
-  background: var(--mp-fill);
+  border-color: var(--pui-border-strong);
+  background: var(--pui-surface-muted);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .trigger:hover {
-    border-color: var(--mp-edge-strong);
-    background: var(--mp-fill);
+    border-color: var(--pui-border-strong);
+    background: var(--pui-surface-muted);
   }
 }
 
@@ -155,16 +143,16 @@
 
 .triggerEffort {
   flex: none;
-  color: var(--mp-muted);
+  color: var(--pui-text-muted);
 }
 
 .chevron {
   flex: none;
   width: 15px;
   height: 15px;
-  color: var(--mp-muted);
+  color: var(--pui-text-muted);
   stroke-width: 1.75;
-  transition: transform 0.44s var(--mp-spring);
+  transition: transform var(--pui-duration-slow) var(--pui-ease-smooth);
 }
 
 .trigger[data-state="open"] .chevron {
@@ -192,8 +180,8 @@
 .description {
   grid-area: 1 / 1;
   margin: 0;
-  color: var(--mp-secondary);
-  font-size: 13px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
   line-height: 1.5;
   text-wrap: balance;
 }
@@ -203,33 +191,33 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
   margin: 4px 0 0;
-  border: 1px solid var(--mp-divider);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  background: var(--pui-panel-sheen) var(--mp-surface);
+  background: var(--pui-panel-sheen) var(--pui-surface);
   box-shadow: var(--pui-shadow-resting);
 }
 
 .fact {
   display: grid;
-  gap: 3px;
+  gap: var(--pui-space-1);
   min-width: 0;
-  padding: 11px 8px 12px;
+  padding: var(--pui-space-3) var(--pui-space-2);
 }
 
 .fact + .fact {
-  border-left: 1px solid var(--mp-divider);
+  border-left: 1px solid var(--pui-border-subtle);
 }
 
 .fact dt {
-  color: var(--mp-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 1.3;
 }
 
 .fact dd {
   margin: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
@@ -243,7 +231,7 @@
   }
 
   .fact:nth-child(n + 3) {
-    border-top: 1px solid var(--mp-divider);
+    border-top: 1px solid var(--pui-border-subtle);
   }
 
   .fact:nth-child(odd) {
@@ -266,8 +254,8 @@
 
 .note {
   margin: 0;
-  color: var(--mp-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
 }
 
@@ -283,8 +271,8 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  color: var(--mp-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
 }
 
@@ -292,7 +280,7 @@
   flex: none;
   width: 14px;
   height: 14px;
-  color: var(--mp-good);
+  color: var(--pui-success);
 }
 
 .srOnly {
@@ -327,11 +315,4 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .trigger,
-  .chevron {
-    transition: none;
-  }
 }

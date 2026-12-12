@@ -1,19 +1,5 @@
 .root {
-  --ar-fg: var(--pui-foreground);
-  --ar-fg-2: var(--pui-text-secondary);
-  --ar-fg-3: var(--pui-text-muted);
-  --ar-surface: var(--pui-surface);
-  --ar-muted: var(--pui-surface-muted);
-  --ar-border: var(--pui-border);
-  --ar-hover: color-mix(in oklab, var(--ar-fg) 5%, transparent);
-  --ar-accent: var(--pui-detail);
-  --ar-on-accent: var(--pui-accent-foreground);
-  --ar-success: var(--pui-success);
-  --ar-danger: var(--pui-danger);
-  --ar-warning: var(--pui-warning);
-  --ar-ring: var(--pui-focus-outline);
-  --ar-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --ar-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --ar-hover: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
 
   position: relative;
   display: block;
@@ -22,15 +8,16 @@
   max-width: 720px;
   overflow: clip;
   container-type: inline-size;
-  border: 1px solid var(--ar-border);
-  border-radius: var(--pui-radius-panel);
-  background: var(--ar-surface);
-  color: var(--ar-fg);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-surface);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-resting);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 400;
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
   tab-size: 4;
 }
 
@@ -43,7 +30,7 @@
 }
 
 .root code {
-  font-family: var(--ar-mono);
+  font-family: var(--pui-font-mono);
 }
 
 .srOnly {
@@ -65,8 +52,9 @@
   gap: 4px;
   min-width: 0;
   min-height: 0;
-  padding: 16px 16px 14px 24px;
-  border-bottom: 1px solid var(--ar-border);
+  /* The icon button on the end carries its own inset, so the end padding is 4px shorter. */
+  padding: var(--pui-space-4) var(--pui-space-4) var(--pui-space-4) var(--pui-space-5);
+  border-bottom: 1px solid var(--pui-border-subtle);
   background-image: var(--pui-panel-sheen);
 }
 
@@ -81,11 +69,9 @@
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  font-family: var(--pui-font-display);
-  font-size: 15px;
-  font-weight: 580;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: var(--pui-text-md);
+  font-weight: 600;
+  line-height: 20px;
   text-wrap: balance;
 }
 
@@ -100,7 +86,7 @@
   gap: 12px;
   min-width: 0;
   padding: 0 8px 0 0;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-muted);
 }
 
 .model {
@@ -116,7 +102,7 @@
 .modelMark {
   display: flex;
   flex: 0 0 auto;
-  color: rgb(217, 119, 87);
+  color: rgb(217, 119, 87); /* token-ok: Claude brand mark */
 }
 
 .modelMark svg {
@@ -134,41 +120,41 @@
 
 .status {
   display: block;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .status[data-status="waiting"] {
-  color: var(--ar-fg);
+  color: var(--pui-foreground);
 }
 
 .statusIcon {
   display: block;
   flex: 0 0 auto;
-  color: var(--ar-fg-3);
+  color: var(--pui-text-muted);
 }
 
 .status[data-status="working"] .statusIcon {
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .status[data-status="waiting"] .statusIcon {
-  color: var(--ar-warning);
+  color: var(--pui-warning);
 }
 
 .status[data-status="done"] .statusIcon {
-  color: var(--ar-success);
+  color: var(--pui-success);
 }
 
 .timer {
   display: block;
   min-width: 4ch;
-  color: var(--ar-fg-3);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
 .spin {
-  animation: spin 1s linear infinite;
+  animation: spin 800ms linear infinite;
 }
 
 @keyframes spin {
@@ -195,7 +181,7 @@
 }
 
 .swapItem[data-phase="enter"] {
-  animation: swapIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: swapIn var(--pui-duration-fast) var(--pui-ease-spring) both;
 }
 
 .swapItem[data-phase="exit"] {
@@ -203,7 +189,7 @@
   top: 0;
   left: 0;
   pointer-events: none;
-  animation: swapOut 100ms ease-out forwards;
+  animation: swapOut var(--pui-duration-instant) ease-out forwards;
 }
 
 @keyframes swapIn {
@@ -224,7 +210,7 @@
 .stepsArea {
   min-width: 0;
   min-height: 0;
-  padding: 6px 8px;
+  padding: var(--pui-space-2);
 }
 
 .collapse,
@@ -255,15 +241,16 @@
   min-width: 0;
   min-height: 36px;
   margin: 0;
-  padding: 0 12px 0 16px;
+  padding: 0 var(--pui-space-3);
   border: 0;
-  border-radius: calc(var(--pui-radius-control) - 2px);
+  /* Concentric with the panel: its corner less the steps area inset. */
+  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-2));
   background: transparent;
-  color: var(--ar-fg);
+  color: var(--pui-foreground);
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
-  transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 button.stepHead {
@@ -274,7 +261,7 @@ div.stepHead {
   outline: none;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   button.stepHead:hover,
   .fold:hover {
     background-color: var(--ar-hover);
@@ -285,8 +272,8 @@ div.stepHead {
 .fold:focus-visible,
 .fileTab:focus-visible,
 .panel:focus-visible {
-  outline: 2px solid var(--ar-ring);
-  outline-offset: -2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 .stepHead:focus:not(:focus-visible),
@@ -303,8 +290,8 @@ div.stepHead {
   justify-content: center;
   width: 16px;
   height: 16px;
-  color: var(--ar-accent);
-  transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--pui-detail);
+  transition: color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .stepIcon svg {
@@ -312,11 +299,11 @@ div.stepHead {
 }
 
 .step[data-status="running"] .stepIcon {
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .step[data-status="waiting"] .stepIcon {
-  color: var(--ar-warning);
+  color: var(--pui-warning);
 }
 
 .brandMark {
@@ -325,29 +312,29 @@ div.stepHead {
 }
 
 .brandMark[data-brand="npm"] {
-  color: rgb(203, 56, 55);
+  color: rgb(203, 56, 55); /* token-ok: npm brand mark */
 }
 
 .brandMark[data-brand="typescript"] {
-  color: rgb(49, 120, 198);
+  color: rgb(49, 120, 198); /* token-ok: TypeScript brand mark */
 }
 
 .brandMark[data-brand="github"] {
-  color: var(--ar-fg);
+  color: var(--pui-foreground);
 }
 
 .stepLabel {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
   white-space: nowrap;
   text-overflow: ellipsis;
-  transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .step:is([data-status="running"], [data-status="waiting"]) .stepLabel {
-  color: var(--ar-fg);
+  color: var(--pui-foreground);
 }
 
 .verb {
@@ -368,7 +355,7 @@ div.stepHead {
 
 .count {
   margin-left: 0.4em;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -380,8 +367,8 @@ div.stepHead {
 .stepTime {
   flex: 0 0 auto;
   min-width: 3.5ch;
-  color: var(--ar-fg-3);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -392,7 +379,7 @@ div.stepHead {
   flex: 0 0 auto;
   width: 14px;
   height: 14px;
-  color: var(--ar-success);
+  color: var(--pui-success);
 }
 
 .stepState svg {
@@ -400,11 +387,11 @@ div.stepHead {
 }
 
 .step[data-status="rejected"] .stepState {
-  color: var(--ar-fg-3);
+  color: var(--pui-text-muted);
 }
 
 .checkPath {
-  animation: draw 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: draw var(--pui-duration-considered) var(--pui-ease-enter) both;
 }
 
 @keyframes draw {
@@ -417,12 +404,12 @@ div.stepHead {
   display: flex;
   flex: 0 0 auto;
   width: 16px;
-  color: var(--ar-fg-3);
+  color: var(--pui-text-muted);
 }
 
 .chevron {
   display: block;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 [aria-expanded="true"] .chevron {
@@ -433,7 +420,7 @@ div.stepHead {
 
 .stepBody {
   min-width: 0;
-  padding: 2px 12px 12px 42px;
+  padding: 2px var(--pui-space-3) var(--pui-space-3) 38px;
 }
 
 .details {
@@ -444,17 +431,17 @@ div.stepHead {
 
 .thought {
   margin: 0;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
   text-wrap: pretty;
 }
 
 .io {
   display: grid;
   overflow: hidden;
-  border: 1px solid var(--ar-border);
-  border-radius: 12px;
-  font-family: var(--ar-mono);
-  font-size: 12px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-md);
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   line-height: 20px;
   letter-spacing: normal;
 }
@@ -463,8 +450,8 @@ div.stepHead {
   display: block;
   padding: 6px 12px;
   overflow: auto;
-  border-bottom: 1px solid var(--ar-border);
-  background: var(--ar-muted);
+  border-bottom: 1px solid var(--pui-border);
+  background: var(--pui-surface-muted);
   white-space: pre;
 }
 
@@ -472,7 +459,7 @@ div.stepHead {
   display: grid;
   padding: 6px 12px;
   overflow: auto;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .ioOutput code {
@@ -490,15 +477,15 @@ div.stepHead {
 
 .changeSummary {
   margin: 0;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
   text-wrap: pretty;
 }
 
 .diffCard {
   overflow: hidden;
-  border: 1px solid var(--ar-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--ar-surface);
+  background: var(--pui-surface);
 }
 
 .fileTabs {
@@ -507,7 +494,7 @@ div.stepHead {
   min-width: 0;
   padding: 6px;
   overflow: auto;
-  border-bottom: 1px solid var(--ar-border);
+  border-bottom: 1px solid var(--pui-border);
   scrollbar-width: none;
 }
 
@@ -520,32 +507,32 @@ div.stepHead {
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--pui-radius-md);
   background: transparent;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
   font: inherit;
   letter-spacing: inherit;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .fileTab[aria-selected="true"] {
-  background: var(--ar-muted);
-  color: var(--ar-fg);
+  background: var(--pui-surface-muted);
+  color: var(--pui-foreground);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .fileTab:hover {
-    color: var(--ar-fg);
+    color: var(--pui-foreground);
   }
 }
 
 .fileName {
-  font-family: var(--ar-mono);
-  font-size: 12px;
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   letter-spacing: normal;
 }
@@ -553,17 +540,17 @@ div.stepHead {
 .diffCount {
   display: flex;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 
 .add {
-  color: var(--ar-success);
+  color: var(--pui-success);
 }
 
 .del {
-  color: var(--ar-danger);
+  color: var(--pui-danger);
 }
 
 .panels {
@@ -576,7 +563,7 @@ div.stepHead {
   min-width: 0;
   overflow: auto;
   transition:
-    opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity var(--pui-duration-fast) var(--pui-ease-spring),
     visibility 0s;
 }
 
@@ -584,8 +571,8 @@ div.stepHead {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.1s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.1s;
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    visibility 0s linear var(--pui-duration-instant);
 }
 
 .code {
@@ -593,8 +580,8 @@ div.stepHead {
   width: max-content;
   min-width: 100%;
   padding: 6px 0;
-  font-family: var(--ar-mono);
-  font-size: 12px;
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   line-height: 20px;
   letter-spacing: normal;
 }
@@ -606,16 +593,16 @@ div.stepHead {
 }
 
 .line[data-type="add"] {
-  background-color: color-mix(in oklab, var(--ar-success) 11%, transparent);
+  background-color: color-mix(in oklab, var(--pui-success) 11%, transparent);
 }
 
 .line[data-type="del"] {
-  background-color: color-mix(in oklab, var(--ar-danger) 10%, transparent);
+  background-color: color-mix(in oklab, var(--pui-danger) 10%, transparent);
 }
 
 .num {
   padding: 0 8px 0 0;
-  color: var(--ar-fg-3);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
   user-select: none;
@@ -627,11 +614,11 @@ div.stepHead {
 }
 
 .line[data-type="add"] .marker {
-  color: var(--ar-success);
+  color: var(--pui-success);
 }
 
 .line[data-type="del"] .marker {
-  color: var(--ar-danger);
+  color: var(--pui-danger);
 }
 
 .src {
@@ -639,7 +626,7 @@ div.stepHead {
 }
 
 .line[data-type="ctx"] .src {
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .verdict {
@@ -647,17 +634,17 @@ div.stepHead {
   align-items: center;
   gap: 6px;
   margin: 0;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .verdict svg {
   display: block;
   flex: 0 0 auto;
-  color: var(--ar-fg-3);
+  color: var(--pui-text-muted);
 }
 
 .verdict[data-tone="approved"] svg {
-  color: var(--ar-success);
+  color: var(--pui-success);
 }
 
 .verdict q {
@@ -672,7 +659,7 @@ div.stepHead {
 
 .decideStage {
   position: relative;
-  border-top: 1px solid var(--ar-border);
+  border-top: 1px solid var(--pui-border);
 }
 
 .decideSwap {
@@ -697,7 +684,7 @@ div.stepHead {
 
 .decideNote {
   margin: 0;
-  color: var(--ar-fg-3);
+  color: var(--pui-text-muted);
 }
 
 .decideActions {
@@ -726,16 +713,17 @@ div.stepHead {
   width: 100%;
   min-height: var(--pui-control-height-md);
   margin: 0;
-  padding: 0 12px 0 16px;
+  padding: 0 var(--pui-space-3);
   border: 0;
-  border-radius: calc(var(--pui-radius-control) - 2px);
+  /* Concentric with the panel: its corner less the steps area inset. */
+  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-2));
   background: transparent;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .fold > span {
@@ -754,7 +742,7 @@ div.stepHead {
   gap: 16px;
   min-width: 0;
   padding: 16px 24px 20px;
-  border-top: 1px solid var(--ar-border);
+  border-top: 1px solid var(--pui-border);
 }
 
 .summary {
@@ -763,7 +751,7 @@ div.stepHead {
 }
 
 .chunk {
-  transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-spring);
 }
 
 .chunk[data-shown="false"] {
@@ -782,11 +770,11 @@ div.stepHead {
   justify-content: space-between;
   gap: 12px;
   margin: 0;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .filesHead .diffCount {
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .fileList {
@@ -795,7 +783,7 @@ div.stepHead {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--ar-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-control);
 }
 
@@ -808,21 +796,21 @@ div.stepHead {
 }
 
 .fileRow + .fileRow {
-  border-top: 1px solid var(--ar-border);
+  border-top: 1px solid var(--pui-border);
 }
 
 .fileIcon {
   display: block;
   flex: 0 0 auto;
-  color: var(--ar-fg-3);
+  color: var(--pui-text-muted);
 }
 
 .filePath {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
-  font-family: var(--ar-mono);
-  font-size: 12px;
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
   letter-spacing: normal;
   white-space: nowrap;
@@ -839,16 +827,16 @@ div.stepHead {
   display: block;
   width: 8px;
   height: 8px;
-  border-radius: 2px;
-  background: var(--ar-border);
+  border-radius: 2px; /* token-ok: diffstat block, squared like a data mark */
+  background: var(--pui-border);
 }
 
 .diffBar > [data-kind="add"] {
-  background: var(--ar-success);
+  background: var(--pui-success);
 }
 
 .diffBar > [data-kind="del"] {
-  background: var(--ar-danger);
+  background: var(--pui-danger);
 }
 
 .checks {
@@ -858,7 +846,7 @@ div.stepHead {
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--ar-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .checks li {
@@ -870,7 +858,7 @@ div.stepHead {
 .checks svg {
   display: block;
   flex: 0 0 auto;
-  color: var(--ar-success);
+  color: var(--pui-success);
 }
 
 .resultActions {
@@ -889,16 +877,17 @@ div.stepHead {
 /* Below 520px: tighter padding, no durations, no detail indent, no diffstat blocks, full-width approval buttons. */
 @container (width < 520px) {
   .header {
-    padding: 12px 8px 12px 24px;
+    padding: var(--pui-space-3) var(--pui-space-2) var(--pui-space-3) var(--pui-space-4);
   }
 
   .stepsArea {
-    padding: 4px;
+    padding: var(--pui-space-1);
   }
 
   .stepHead,
   .fold {
-    padding: 0 10px 0 12px;
+    padding: 0 var(--pui-space-3);
+    border-radius: calc(var(--pui-radius-surface) - var(--pui-space-1));
   }
 
   .stepBody {
@@ -928,6 +917,7 @@ div.stepHead {
   }
 }
 
+/* Duration tokens already zero under reduced motion; the endless spin stops and a leaving swap face drops out at once. */
 @media (prefers-reduced-motion: reduce) {
   .spin,
   .checkPath,
@@ -938,11 +928,12 @@ div.stepHead {
   .swapItem[data-phase="exit"] {
     display: none;
   }
+}
 
-  .chevron,
-  .panel,
-  .panel:not([data-active]),
-  .chunk {
-    transition: none;
-  }
+:global([data-pui-motion="reduced"]) :is(.spin, .checkPath, .swapItem[data-phase="enter"]) {
+  animation: none;
+}
+
+:global([data-pui-motion="reduced"]) .swapItem[data-phase="exit"] {
+  display: none;
 }

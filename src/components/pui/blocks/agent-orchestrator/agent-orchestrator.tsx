@@ -68,7 +68,7 @@ export interface AgentOrchestratorProps {
 }
 
 const SERIES = 4;
-const laneColor = (k: number) => `var(--ao-series-${(k % SERIES) + 1})`;
+const laneColor = (k: number) => `var(--pui-series-${(k % SERIES) + 1})`;
 
 /** What a status line shows: a glyph, a word, and whether the word shimmers while work runs. */
 interface Status {

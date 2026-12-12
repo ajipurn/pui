@@ -265,12 +265,12 @@ function TalkTime({ speakers, company, revealed }: { speakers: CallSpeaker[]; co
   const sides = (["internal", "external"] as const).map((side) => speakers.filter((s) => s.side === side));
   const rows = sides.flatMap((group, k) =>
     group.map((s, i) => {
-      const series = `var(--ci-series-${k + 1})`;
+      const series = `var(--pui-series-${k + 1})`;
       const mix = 100 - Math.round((50 * i) / Math.max(1, group.length - 1));
       return {
         speaker: s,
         share: Math.round((s.talk / total) * 100),
-        color: i === 0 ? series : `color-mix(in oklab, ${series} ${mix}%, var(--ci-surface))`,
+        color: i === 0 ? series : `color-mix(in oklab, ${series} ${mix}%, var(--pui-surface))`,
         sideBreak: k === 0 && i === group.length - 1 && sides[1].length > 0,
       };
     }),

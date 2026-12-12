@@ -13,16 +13,11 @@
   border: 0;
 }
 
-.copy:focus-visible {
-  outline: 2px solid var(--kb-ring);
-  outline-offset: 2px;
-}
-
-:is(.copy, .thumb):focus:not(:focus-visible) {
+.thumb:focus:not(:focus-visible) {
   outline: none;
 }
 
-.copy svg {
+.copyGlyph svg {
   display: block;
   flex: none;
   stroke-width: 1.75;
@@ -42,8 +37,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: light-dark(oklch(0.55 0.12 68), oklch(0.76 0.13 72));
-  box-shadow: 0 0 0 2px var(--kb-surface);
+  background: var(--pui-warning);
+  box-shadow: 0 0 0 2px var(--pui-surface); /* token-ok: knockout ring that cuts the dot out of its icon */
 }
 
 /* Layers portalled to the page */
@@ -56,13 +51,13 @@
 
 .settings {
   position: fixed;
-  border: 1px solid var(--kb-border);
-  background: var(--kb-raised);
-  box-shadow: var(--kb-layer-shadow);
-  color: var(--kb-fg);
+  border: 1px solid var(--pui-border);
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
+  color: var(--pui-foreground);
   outline: none;
   transform-origin: var(--kb-origin, 100% 0%);
-  animation: kbLayerIn 200ms var(--kb-ease);
+  animation: kbLayerIn var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 @keyframes kbLayerIn {
@@ -75,13 +70,13 @@
 .settings {
   width: 336px;
   max-width: calc(100vw - 16px);
-  padding: 16px 16px 18px;
-  border-radius: 20px;
+  padding: var(--pui-space-4);
+  border-radius: var(--pui-radius-panel);
 }
 
 .settingsTitle {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -95,9 +90,9 @@
 /* Slider */
 .slider {
   display: grid;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--pui-tracking-body);
 }
 
 .sliderHeader {
@@ -114,7 +109,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  color: var(--kb-secondary);
+  color: var(--pui-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -140,9 +135,9 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    transform 440ms var(--kb-smooth),
-    opacity 200ms var(--kb-ease),
-    visibility 200ms;
+    transform var(--pui-duration-slow) var(--pui-ease-smooth),
+    opacity var(--pui-duration-standard) var(--pui-ease-enter),
+    visibility var(--pui-duration-standard);
 }
 
 .glyph[data-on] {
@@ -168,15 +163,15 @@
   left: 11px;
   height: 6px;
   margin-top: -3px;
-  border-radius: 9999px;
-  background: var(--kb-track);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-border-strong);
 }
 
 .fill {
   position: absolute;
   inset: 0;
-  border-radius: 9999px;
-  background: var(--kb-slider-fill);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-control-fill);
 }
 
 .thumbs {
@@ -190,11 +185,11 @@
   width: 22px;
   height: 22px;
   margin: -11px 0 0 -11px;
-  border-radius: 9999px;
-  background: var(--kb-slider-knob);
-  box-shadow: var(--kb-knob-shadow);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-control-thumb);
+  box-shadow: var(--pui-control-thumb-shadow);
   cursor: grab;
-  transition: box-shadow 150ms var(--kb-ease);
+  transition: box-shadow var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .thumb::after {
@@ -204,12 +199,12 @@
   left: -11px;
   width: 44px;
   height: 44px;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
 }
 
 .thumb:focus-visible {
-  outline: 2px solid var(--kb-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .bubble {
@@ -219,13 +214,11 @@
   align-items: center;
   min-height: 28px;
   padding: 0 12px;
-  border: 1px solid color-mix(in oklab, var(--kb-fg) 86%, var(--kb-surface));
-  border-radius: 9999px;
-  background: var(--kb-fg);
-  box-shadow:
-    0 6px 18px light-dark(oklch(0 0 0 / 0.065), oklch(0 0 0 / 0.22)),
-    0 1px 3px light-dark(oklch(0 0 0 / 0.035), transparent);
-  color: var(--kb-on-accent);
+  border: 1px solid color-mix(in oklab, var(--pui-foreground) 86%, var(--pui-surface));
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-foreground);
+  box-shadow: var(--pui-shadow-floating);
+  color: var(--pui-accent-foreground);
   font-weight: 500;
   white-space: nowrap;
   pointer-events: none;
@@ -233,8 +226,8 @@
   transform: translateX(-50%) scale(0.96);
   transform-origin: 50% 100%;
   transition:
-    opacity 150ms var(--kb-ease),
-    transform 150ms var(--kb-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    transform var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .bubble[data-visible] {
@@ -261,13 +254,13 @@
 .toggleText {
   display: grid;
   gap: 1px;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.4;
 }
 
 .toggleHint {
-  color: var(--kb-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 /* Model select */
@@ -285,11 +278,11 @@
   display: grid;
   gap: 10px;
   margin-top: 16px;
-  padding: 12px;
-  border: 1px solid var(--kb-border);
-  border-radius: 14px;
-  color: var(--kb-secondary);
-  font-size: 12px;
+  padding: var(--pui-space-3);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-lg);
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   line-height: 1.4;
 }
 
@@ -310,7 +303,7 @@
 }
 
 .swapItem[data-phase="enter"] {
-  animation: kbSwapIn 180ms var(--kb-ease) both;
+  animation: kbSwapIn var(--pui-duration-standard) var(--pui-ease-enter) both;
 }
 
 .swapItem[data-phase="exit"] {
@@ -318,7 +311,7 @@
   top: 0;
   left: 0;
   pointer-events: none;
-  animation: kbSwapOut 110ms ease-out forwards;
+  animation: kbSwapOut var(--pui-duration-instant) ease-out forwards;
 }
 
 @keyframes kbSwapIn {
@@ -340,38 +333,8 @@
   --pui-shimmer-base: color-mix(in oklab, currentColor 12%, oklch(59% 0 0));
 }
 
-/* Copy button */
-.copy {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  max-width: 100%;
-  min-height: 32px;
-  margin: 0;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: none;
-  color: var(--kb-secondary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: inherit;
-  cursor: pointer;
-  transition:
-    background-color 150ms var(--kb-ease),
-    border-color 150ms var(--kb-ease),
-    color 150ms var(--kb-ease);
-}
+/* Copy button: pui's ghost Button; the glyph and label below swap inside it. */
 
-@media (hover: hover) {
-  .copy:hover {
-    background: var(--kb-hover);
-    color: var(--kb-fg);
-  }
-}
 
 .copyGlyph {
   display: grid;
@@ -381,13 +344,13 @@
 }
 
 .copyGlyph[data-state="copied"] {
-  color: var(--kb-success);
+  color: var(--pui-success);
 }
 
 .copyLayer {
   display: grid;
   grid-area: 1 / 1;
-  animation: kbPop 220ms var(--kb-ease);
+  animation: kbPop var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .copyLayer svg {
@@ -418,7 +381,7 @@
 }
 
 .copyWord {
-  animation: kbSwapIn 180ms var(--kb-ease) both;
+  animation: kbSwapIn var(--pui-duration-standard) var(--pui-ease-enter) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
