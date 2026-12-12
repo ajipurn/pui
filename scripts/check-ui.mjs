@@ -4,6 +4,7 @@ import { chromium } from "playwright-core";
 import { createServer } from "vite";
 import { checkControls } from "./check-controls.mjs";
 import { checkMotion } from "./check-motion.mjs";
+import { checkBlocks } from "./check-blocks.mjs";
 import { checkFilters } from "./check-filters.mjs";
 
 // Run against the working tree. Each run gets a private port and an empty browser profile.
@@ -107,6 +108,7 @@ try {
   await report.getByText("1–4 of 30 days").waitFor();
   console.log("ok    usage report region, dates, cross-page sorting and pagination");
   await checkFilters({ page, go, role, checkAccessibility });
+  await checkBlocks({ page, go });
   await checkMotion({ page, go });
   await page.goto(url + "#theme");
   await input.waitFor();
