@@ -59,6 +59,7 @@ export function DrawerContent({
     if (!panel) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     gesture.current = { pointer: event.pointerId, from: coordinate(event), panel };
+    panel.style.removeProperty("--_drag");
     panel.dataset.dragging = "";
   }
   function move(event: PointerEvent<HTMLDivElement>) {
@@ -75,8 +76,8 @@ export function DrawerContent({
     delete panel.dataset.dragging;
     const distance = direction * (coordinate(event) - drag.from);
     const threshold = (lateral ? panel.offsetWidth : panel.offsetHeight) / 3;
-    panel.style.removeProperty("--_drag");
     if (event.type === "pointerup" && distance >= threshold) close();
+    else panel.style.removeProperty("--_drag");
   }
 
   return (

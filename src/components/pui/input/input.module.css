@@ -24,3 +24,6 @@
 .end { inset-inline-end: 0; }
 .start + .input { padding-inline-start: var(--_adornment); }
 .input:has(+ .end) { padding-inline-end: var(--_adornment); }
+
+.group:focus-within .start { animation: focusIcon var(--pui-duration-spring) var(--pui-ease-enter); }
+@keyframes focusIcon { from { scale: .9; } }

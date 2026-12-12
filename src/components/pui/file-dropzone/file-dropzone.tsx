@@ -1,5 +1,8 @@
 "use client";
 
+import { motion } from "motion/react";
+import { motionTokens } from "../lib/motion-tokens";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { forwardRef, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, FileText, RotateCcw, Upload, X } from "lucide-react";
 import { Button, IconButton, type ButtonProps } from "../button/button";
@@ -193,10 +196,12 @@ export function FileDropzone({
     return () => document.removeEventListener("paste", paste);
   });
 
+  const reduced = useReducedMotion();
   const list = rows.length > 0 && !onFiles && (
     <ul className={s.files} data-slot="files">
-      {rows.map((row) => (
-        <li key={row.id} className={s.file} data-state={row.status}>
+      {rows.map((row, index) => (
+        <motion.li layout={reduced ? false : "position"} layoutDependency={index}
+          transition={motionTokens.spring.morph} key={row.id} className={s.file} data-state={row.status}>
           <Thumbnail item={row} />
           <div className={s.info}>
             <span>{row.name}</span>
@@ -218,7 +223,7 @@ export function FileDropzone({
           }}>
             <X size="1.1em" aria-hidden />
           </IconButton>
-        </li>
+        </motion.li>
       ))}
     </ul>
   );

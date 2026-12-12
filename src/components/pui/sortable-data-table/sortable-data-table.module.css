@@ -54,6 +54,11 @@
 .summary { border-top: 1px solid var(--pui-border); padding: var(--pui-space-2) var(--pui-space-3); display: flex; gap: var(--pui-space-2); flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .summary, .emptyState { color: var(--pui-text-secondary); }
 .emptyState { text-align: center; margin: 0; padding: var(--pui-space-6); }
-.wrapper[data-busy] tbody { opacity: .5; transition: opacity var(--pui-duration-standard) 120ms; }
+.wrapper[data-busy] tbody { opacity: .5; transition: opacity var(--pui-duration-standard) var(--pui-duration-exit); }
 .skeletonBar { display: block; height: .85em; max-width: 9rem; border-radius: var(--pui-radius-xs); background: var(--pui-border); }
 @media (hover:hover) { .table tr:not([data-selected], [data-skeleton]):hover td, .sortButton:hover { background: var(--pui-surface-muted); } }
+
+.table th:is([aria-sort="ascending"], [aria-sort="descending"]) .arrow {
+  animation: turn var(--pui-duration-spring) var(--pui-ease-spring);
+}
+@keyframes turn { from { opacity: .4; rotate: -90deg; } }

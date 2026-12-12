@@ -142,6 +142,8 @@
 
   --pui-duration-instant: 90ms;
   --pui-duration-fast: 130ms;
+  --pui-duration-press: calc(var(--pui-duration-instant) * var(--pui-motion-distance));
+  --pui-duration-exit: calc(120ms * var(--pui-motion-distance));
   --pui-duration-standard: calc(180ms * var(--pui-motion-distance));
   --pui-duration-considered: calc(280ms * var(--pui-motion-distance));
   --pui-duration-spring: calc(240ms * var(--pui-motion-distance));

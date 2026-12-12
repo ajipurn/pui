@@ -49,9 +49,8 @@ export const defaultDateRangePresets: DateRangePreset[] = [
 
 function RangePanel({
   value, minDate, maxDate, locale = "en-US", months = "auto", presets = defaultDateRangePresets,
-  boundary, container, weekStartsOn, messages, label = "Date range", today, onChange,
-}: DateRangePickerProps & { today: Date }) {
-  const [limit] = useState(() => boundary?.() ?? null);
+  limit, weekStartsOn, messages, today, onChange,
+}: DateRangePickerProps & { today: Date; limit: HTMLElement | null }) {
   const available = () => Math.min(window.innerWidth, limit?.clientWidth ?? Infinity);
   const [width, setWidth] = useState(available);
   useEffect(() => {
@@ -81,7 +80,7 @@ function RangePanel({
     } else setAnchor(day);
   }
   return (
-    <DatePopup label={label} boundary={limit} container={container} className={s.popup}>
+    <>
       <div className={s.body} data-count={count}>
         {presets.length > 0 && (
           <div className={s.presets}>
@@ -116,7 +115,7 @@ function RangePanel({
           if (shown && allowed(shown)) onChange?.(shown);
         }}>{messages?.apply ?? "Apply"}</Button>
       </div>
-    </DatePopup>
+    </>
   );
 }
 
@@ -125,6 +124,7 @@ export function DateRangePicker({
   placeholder = "Select dates", locale = "en-US", ...props
 }: DateRangePickerProps) {
   const today = useToday();
+  const [limit, setLimit] = useState<HTMLElement | null>(null);
   const [parent, setParent] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useControllable<DateRange | null>(value, defaultValue, (range) => {
@@ -135,7 +135,10 @@ export function DateRangePicker({
   const text = period ? format.formatRange(period.start, period.end) : placeholder;
   return (
     <Popover.Root open={open} onOpenChange={(next, details) => {
-      if (next) setParent(details.trigger?.parentElement ?? null);
+      if (next) {
+        setParent(details.trigger?.parentElement ?? null);
+        setLimit(props.boundary?.() ?? null);
+      }
       setOpen(next);
     }}>
       <Popover.Trigger render={
@@ -144,9 +147,10 @@ export function DateRangePicker({
           <CalendarRange aria-hidden size="1.15em" /><span>{text}</span>
         </Button>
       } />
-      {open && today && <RangePanel {...props} label={label} locale={locale} today={today} value={period}
-        container={props.container ?? parent}
-        onChange={(range) => { setSelected(range); setOpen(false); }} />}
+      <DatePopup label={label} boundary={limit} container={props.container ?? parent} className={s.popup}>
+        {today && <RangePanel {...props} limit={limit} locale={locale} today={today} value={period}
+          onChange={(range) => { setSelected(range); setOpen(false); }} />}
+      </DatePopup>
     </Popover.Root>
   );
 }

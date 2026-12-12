@@ -36,9 +36,10 @@
   background: var(--pui-control-thumb);
   border-radius: inherit;
   box-shadow: var(--pui-control-thumb-shadow);
-  transition: transform var(--pui-duration-standard) var(--pui-ease-enter);
+  transition: transform var(--pui-duration-spring) var(--pui-ease-spring),
+    scale var(--pui-duration-exit) var(--pui-ease-enter), background-color var(--pui-duration-exit);
 }
-.track:focus-visible .thumb { transition: none; }
+.track:enabled:active .thumb { scale: calc(1 + .1 * var(--pui-motion-distance)) 1; }
 .track[data-state="checked"] { background: var(--pui-control-on); }
 .thumb[data-state="checked"] {
   transform: translateX(var(--_pui-travel));

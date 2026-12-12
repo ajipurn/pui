@@ -15,9 +15,15 @@
   user-select: none;
   touch-action: manipulation;
 }
-.content { display: inline-flex; align-items: center; justify-content: center; gap: inherit; }
+.content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  transition: opacity var(--pui-duration-exit), scale var(--pui-duration-standard) var(--pui-ease-enter);
+}
 .action:where([data-loading]) { cursor: progress; }
-.action[data-loading] .content { opacity: 0; }
+.action[data-loading] .content { opacity: 0; scale: .94; }
 .primary {
   --_pui-fill: var(--pui-accent);
   --_pui-ink: var(--pui-accent-foreground);
@@ -53,7 +59,9 @@
   }
 }
 .action:where(:active:not(:disabled, [aria-disabled="true"], [aria-haspopup], :focus-visible)) {
-  transform: scale(calc(1 - .025 * var(--pui-motion-distance)));
+  transition-duration: var(--pui-duration-press);
+  /* The scale property composes with transforms set by layout animation. */
+  scale: calc(1 - .025 * var(--pui-motion-distance));
   background-color: var(--pui-button-hover, var(--_pui-hover));
 }
 .loader {
@@ -64,8 +72,9 @@
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: spin 650ms linear infinite;
+  animation: spin 650ms linear infinite, arrive var(--pui-duration-standard) var(--pui-ease-enter);
 }
+@keyframes arrive { from { opacity: 0; scale: .65; } }
 @keyframes spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .loader { animation: none; } }
 :global([data-pui-motion="reduced"]) .loader { animation: none; }

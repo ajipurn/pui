@@ -1,4 +1,6 @@
 .tip {
+  composes: surface from "../lib/popup-motion.module.css";
+  --_start-scale: .96;
   z-index: var(--pui-tooltip-z-index, 90);
   max-width: min(20rem, var(--radix-tooltip-content-available-width));
   overflow-wrap: anywhere;
@@ -11,5 +13,5 @@
   transform-origin: var(--radix-tooltip-content-transform-origin);
   font: 480 var(--pui-text-xs)/1.4 var(--pui-font-body);
 }
-.tip:not([data-instant]) { animation: appear calc(var(--pui-duration-fast) * var(--pui-motion-distance)) var(--pui-ease-enter); }
-@keyframes appear { from { opacity: .2; transform: scale(.965); } }
+.tip:not([data-state="closed"]) { animation-duration: var(--pui-duration-exit); }
+.tip[data-instant]:not([data-state="closed"]) { animation: none; }

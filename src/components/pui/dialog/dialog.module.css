@@ -29,7 +29,7 @@
   font: 400 var(--pui-text-base)/1.5 var(--pui-font-body);
   outline: none;
   animation-name: reveal;
-  animation-duration: calc(220ms * var(--pui-motion-distance));
+  animation-duration: var(--pui-duration-spring);
 }
 .header {
   padding: var(--_pui-gutter);
@@ -69,10 +69,12 @@
   color: var(--pui-text-secondary);
 }
 .veil[data-state="closed"], .panel[data-state="closed"] {
-  animation: dismiss 110ms var(--pui-ease-exit) both;
+  animation: dismiss var(--pui-duration-exit) var(--pui-ease-exit) both;
 }
+.panel[data-state="closed"] { animation-name: recede; }
+@keyframes recede { to { opacity: 0; transform: translateY(var(--pui-unit)) scale(.985); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes dismiss { to { opacity: 0; } }
 @keyframes reveal {
-  from { opacity: .2; transform: translateY(6px) scale(.985); }
+  from { opacity: .2; transform: translateY(var(--pui-space-2)) scale(.97); }
 }

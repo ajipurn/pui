@@ -44,3 +44,9 @@
 .error, .detail { font: 400 var(--pui-text-xs)/1.5 var(--pui-font-body); color: var(--pui-text-secondary); }
 .error { color: var(--pui-danger); overflow-wrap: anywhere; }
 .status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+.target, .zone[data-region] { transition: background-color var(--pui-duration-standard); }
+.pick svg { transition: translate var(--pui-duration-spring) var(--pui-ease-spring); }
+.zone[data-dragging] .pick svg { translate: 0 calc(-1 * var(--pui-unit) * var(--pui-motion-distance)); }
+.file, .error { animation: add var(--pui-duration-spring) var(--pui-ease-enter); }
+@keyframes add { from { opacity: 0; translate: 0 var(--pui-unit); } }

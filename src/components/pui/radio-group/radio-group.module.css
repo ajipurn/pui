@@ -17,6 +17,7 @@
   border-radius: min(var(--pui-radius-md), var(--pui-space-4));
   cursor: pointer;
   overflow-wrap: anywhere;
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 .option:has(:checked) { background: var(--pui-accent-subtle); }
 .option:has(:disabled) { cursor: not-allowed; opacity: .5; }
@@ -33,9 +34,19 @@
   width: calc(4.5 * var(--pui-unit));
   aspect-ratio: 1;
   cursor: inherit;
+  transition: border-color var(--pui-duration-exit), background-color var(--pui-duration-exit);
 }
 .radio:checked { border-color: var(--pui-control-on); background: var(--pui-control-on); }
-.radio:checked::after { content: ""; width: 50%; aspect-ratio: 1; border-radius: inherit; background: var(--pui-control-glyph); }
+.radio::after {
+  content: "";
+  width: 50%;
+  aspect-ratio: 1;
+  border-radius: inherit;
+  background: var(--pui-control-glyph);
+  scale: 0;
+  transition: scale var(--pui-duration-exit) var(--pui-ease-exit);
+}
+.radio:checked::after { scale: none; transition: scale var(--pui-duration-spring) var(--pui-ease-spring); }
 .radio:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 .description { display: block; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); font-weight: 400; }
-@media (forced-colors: active) { .radio { appearance: auto; } .radio:checked::after { content: none; } }
+@media (forced-colors: active) { .radio { appearance: auto; } .radio::after { content: none; } }

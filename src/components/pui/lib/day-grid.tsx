@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button, IconButton } from "../button/button";
 import { addDays, addMonths, clampDay, dateFormatter, moveMonth, sameDay, startOfDay } from "./dates";
+import { motionTokens } from "./motion-tokens";
+import { useReducedMotion } from "./use-reduced-motion";
 import s from "./day-grid.module.css";
 
 export interface DayOptions {
@@ -40,6 +42,26 @@ export function DayGrid({
   const refocus = useRef(false);
   const [cursor, setCursor] = useState<Date>();
   const first = addMonths(month, 0);
+  const reduced = useReducedMotion();
+  const stamp = +first;
+  const previous = useRef(stamp);
+  useLayoutEffect(() => {
+    const step = Math.sign(stamp - previous.current);
+    previous.current = stamp;
+    const root = grid.current;
+    if (!root || !step || reduced || !root.animate) return;
+    // Keep a single live grid so keyboard focus never lands in an outgoing month.
+    const direction = root.matches(":dir(rtl)") ? -step : step;
+    const slides = [s.titles, s.months].map((part, index) =>
+      root.querySelector("." + part)?.animate([
+        { opacity: .28, translate: direction * (index ? 5 : 3) + "% 0" },
+        { opacity: 1, translate: "0 0" },
+      ], {
+        duration: 1000 * (index ? motionTokens.spring.smooth : motionTokens.spring.morph).visualDuration,
+        easing: `cubic-bezier(${motionTokens.ease.enter})`,
+      }));
+    return () => slides.forEach((slide) => slide?.cancel());
+  }, [stamp, reduced]);
   const after = addMonths(first, count);
   const inside = (day?: Date) => day && day >= first && day < after;
   const preferred = [cursor, selected?.start, selected?.end, today].find(inside) ?? first;

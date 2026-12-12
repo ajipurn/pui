@@ -1,4 +1,5 @@
 .popup {
+  composes: surface from "../lib/popup-motion.module.css";
   box-sizing: border-box;
   z-index: var(--pui-menu-z-index, 60);
   min-width: min(calc(12rem * var(--pui-scale)), 100vw - 16px);
@@ -14,7 +15,6 @@
   color: var(--pui-foreground);
   font: 450 var(--pui-text-base)/1.38 var(--pui-font-body);
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
-  animation: appear var(--pui-duration-standard) var(--pui-ease-enter);
 }
 .row, .label {
   display: flex;
@@ -25,6 +25,7 @@
   overflow-wrap: anywhere;
 }
 .row {
+  transition: background-color var(--pui-duration-press);
   min-height: var(--pui-control-height-sm);
   cursor: pointer;
   user-select: none;
@@ -42,5 +43,4 @@
 .checked { color: var(--pui-accent); }
 .arrow:dir(rtl) { transform: scaleX(-1); }
 .line { height: 1px; background: var(--pui-border); margin: var(--pui-space-1) 0; }
-@keyframes appear { from { opacity: .15; transform: scale(.985); } }
 @media (forced-colors: active) { .row[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; } }

@@ -3,6 +3,7 @@ import axe from "axe-core";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 import { checkControls } from "./check-controls.mjs";
+import { checkMotion } from "./check-motion.mjs";
 import { checkFilters } from "./check-filters.mjs";
 
 // Run against the working tree. Each run gets a private port and an empty browser profile.
@@ -32,6 +33,11 @@ try {
   };
   async function checkAccessibility(scope) {
     const issues = await page.evaluate(async (scope) => {
+      // Inspect the readable state, after portals have been positioned and faded in.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const effects = document.querySelector(scope).getAnimations({ subtree: true });
+      await Promise.all(effects.filter((effect) => effect.effect.getComputedTiming().endTime <= 500)
+        .map((effect) => effect.finished.catch(() => {})));
       const { violations } = await window.axe.run(scope, {
         runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
       });
@@ -97,6 +103,7 @@ try {
   await report.getByText("1–4 of 30 days").waitFor();
   console.log("ok    usage report region, dates, cross-page sorting and pagination");
   await checkFilters({ page, go, role, checkAccessibility });
+  await checkMotion({ page, go });
   await page.goto(url + "#theme");
   await input.waitFor();
   for (const item of [input, select, review]) assert.equal(await height(item), 40);
@@ -206,10 +213,14 @@ try {
   await decision.waitFor({ state: "detached" });
   console.log("ok    mixed state, loading, form submission inside dialog, rejected confirmation");
   await checkControls({ page, go, role, checkAccessibility });
+  await checkMotion({ page, go, reduced: true });
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(url + "#theme");
   await role("button", "Reset").click();
+  // With the theme back on "system", the OS preference alone must hold every sample still.
+  await checkMotion({ page, go, reduced: true });
+  await page.goto(url + "#theme");
   await scale.press("End");
   for (const width of [320, 375, 768, 920, 1280]) {
     await page.setViewportSize({ width, height: 800 });

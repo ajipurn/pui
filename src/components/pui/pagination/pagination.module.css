@@ -2,5 +2,15 @@
 .nav { max-width: 100%; width: fit-content; }
 .nav:dir(rtl) svg { transform: scaleX(-1); }
 .numbers { padding: 4px; overflow-x: auto; scrollbar-width: thin; }
-.numbers .page { min-width: var(--_pui-height); padding-inline: var(--pui-space-1); font-variant-numeric: tabular-nums; }
+.numbers .page {
+  min-width: var(--_pui-height);
+  padding-inline: var(--pui-space-1);
+  font-variant-numeric: tabular-nums;
+  /* Motion owns transform as the five-page window slides. */
+  transition-property: background-color, border-color, color, box-shadow, scale;
+}
+.numbers .page[aria-current] { z-index: 1; }
+@starting-style {
+  .numbers .page [data-slot="content"] { opacity: 0; }
+}
 @media (forced-colors: active) { .page[aria-current] { outline: 2px solid Highlight; outline-offset: -3px; } }

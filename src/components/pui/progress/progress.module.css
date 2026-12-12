@@ -8,9 +8,12 @@
 .row { display: flex; justify-content: space-between; gap: var(--pui-space-2); overflow-wrap: anywhere; }
 .value { display: inline-flex; align-items: center; gap: var(--pui-space-1); color: var(--pui-text-secondary); font-variant-numeric: tabular-nums; }
 .track { border-radius: var(--pui-radius-pill); background: var(--pui-border); overflow: hidden; height: var(--pui-progress-height, calc(1.5 * var(--pui-unit))); }
-.fill { height: 100%; border-radius: inherit; background: var(--pui-progress-color, var(--pui-accent)); transition: width var(--pui-duration-standard) var(--pui-ease-enter); }
+.fill { height: 100%; border-radius: inherit; background: var(--pui-progress-color, var(--pui-accent)); transition: width var(--pui-duration-considered) var(--pui-ease-spring); }
 .progress:not([aria-valuenow]) .fill { width: 36%; margin-inline: auto; animation: scan 1.2s ease-in-out infinite alternate; }
 @keyframes scan { from { transform: translateX(-89%); } to { transform: translateX(89%); } }
 :global([data-pui-motion="reduced"]) .progress:not([aria-valuenow]) .fill { animation: none; }
 @media (prefers-reduced-motion: reduce) { .progress:not([aria-valuenow]) .fill { animation: none; } }
 @media (forced-colors: active) { .track { outline: 1px solid CanvasText; } .fill { background: Highlight; forced-color-adjust: none; } }
+
+.value svg { animation: complete var(--pui-duration-spring) var(--pui-ease-spring); }
+@keyframes complete { from { opacity: 0; scale: .55; rotate: -12deg; } }

@@ -1,0 +1,151 @@
+import { strict as assert } from "node:assert";
+
+// Sample the rendered frames inside the page so transport latency can't hide a short transition.
+export async function checkMotion({ page, go, reduced = false }) {
+  const stage = page.locator("#preview .stage-frame");
+  const samples = [
+    ["segmented-control", '[aria-pressed="false"]:enabled', '[aria-pressed="true"]', "marker"],
+    ["tabs", '[role="tab"]:enabled[aria-selected="false"]', '[aria-selected="true"]', "marker"],
+    ["calendar", '[aria-label="Next month"]', '[role="grid"]', "month"],
+    ["pagination", '[aria-label="Page 5"]', '[aria-current="page"]', "position"],
+    ["sortable-data-table", 'th:last-child button', 'tbody tr', "position"],
+  ];
+  for (const [key, trigger, target, type] of samples) {
+    await go(key);
+    const frames = await stage.evaluate(async (root, [trigger, target, type]) => {
+      const button = root.querySelector(trigger);
+      if (button.role === "tab") button.focus();
+      else button.click();
+      const frames = [];
+      for (let i = 0; i < 8; i++) {
+        await new Promise(requestAnimationFrame);
+        const nodes = Array.from(root.querySelectorAll(target));
+        frames.push(Math.max(...nodes.map((node) => {
+          if (type === "month") return Math.abs(parseFloat(getComputedStyle(node.parentElement).translate) || 0);
+          const style = getComputedStyle(node, type === "marker" ? "::after" : null);
+          if (style.transform === "none") return 0;
+          const matrix = new DOMMatrix(style.transform);
+          return Math.hypot(matrix.e, matrix.f);
+        })));
+      }
+      return frames;
+    }, [trigger, target, type]);
+    if (reduced) assert.ok(frames.every((n) => n === 0), key + " moved in reduced mode");
+    else {
+      assert.ok(Math.max(...frames) > 1 && frames.some((n) => n > 0 && n < Math.max(...frames)),
+        key + " did not glide between positions: " + frames);
+    }
+    if (type === "marker" && !reduced) {
+      // The glide begins exactly where the previous marker was painted, even when the marker is inset.
+      const gap = await stage.evaluate(async (root, [trigger, target]) => {
+        const painted = (item) => {
+          const style = getComputedStyle(item, "::after");
+          const matrix = style.transform === "none" ? new DOMMatrix() : new DOMMatrix(style.transform);
+          const left = item.getBoundingClientRect().left + parseFloat(style.left) + matrix.e;
+          return [left, parseFloat(style.width) * matrix.a];
+        };
+        const next = root.querySelector(trigger);
+        const before = painted(next.parentElement.querySelector(target));
+        if (next.role === "tab") next.focus();
+        else next.click();
+        for (let i = 0; i < 10; i++) {
+          await new Promise(requestAnimationFrame);
+          const glide = next.getAnimations({ subtree: true }).find((a) => a.effect.pseudoElement === "::after");
+          if (!glide) continue;
+          glide.pause();
+          glide.currentTime = 0;
+          const start = painted(next);
+          glide.finish();
+          return Math.max(...start.map((value, i) => Math.abs(value - before[i])));
+        }
+        return Infinity;
+      }, [trigger, target]);
+      assert.ok(gap < .5, key + " marker jumped " + gap + "px when the glide started");
+    }
+  }
+
+  // Press feedback still works on page buttons that layout animation has moved.
+  await go("pagination");
+  await stage.getByRole("button", { name: "Page 5", exact: true }).first().click();
+  const moved = stage.getByRole("button", { name: "Page 4", exact: true }).first();
+  await page.waitForFunction(() => [...document.querySelectorAll('#preview [aria-label^="Page "]')]
+    .every((button) => ["", "none"].includes(button.style.transform)));
+  const box = await moved.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForFunction(() => document.querySelector('#preview [aria-label="Page 4"]').matches(":active"));
+  await page.waitForTimeout(150);
+  const pressed = (await moved.boundingBox()).width / box.width;
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  assert.ok(reduced ? pressed === 1 : pressed < .99, "page button pressed to " + pressed + " of its width");
+
+  // A narrow screen makes collision handling shift the panel away from the trigger's edge.
+  const size = page.viewportSize();
+  for (const width of reduced ? [size.width] : [size.width, 320])
+  for (const [key, name] of [["date-picker", "Review date"], ["date-range-picker", /^Report period:/]]) {
+    for (const dir of ["ltr", "rtl"]) {
+      await page.setViewportSize({ width, height: width === size.width ? size.height : 720 });
+      await go(key);
+      await page.evaluate((dir) => document.documentElement.setAttribute("dir", dir), dir);
+      const trigger = stage.getByRole("button", { name }).first();
+      const opening = await trigger.evaluate(async (button, [reduced, narrow]) => {
+        // A narrow trigger in the middle of a narrow screen fits neither alignment, so the panel is shifted.
+        if (narrow) Object.assign(button.style, { width: "40%", marginInline: "auto" });
+        button.scrollIntoView({ block: "center" });
+        button.click();
+        let panel;
+        // The popup stays in its starting style, unseen, until it has been positioned.
+        for (let i = 0; i < 20 && !(panel && !panel.hasAttribute("data-starting-style")); i++) {
+          await new Promise(requestAnimationFrame);
+          panel = document.querySelector('[data-slot="date-popup"]');
+        }
+        if (!panel) return "no popup";
+        const style = getComputedStyle(panel);
+        if (reduced) {
+          const still = style.opacity === "1" && style.translate === "none" && !panel.getAnimations().length;
+          return still ? "still" : "moved";
+        }
+        // Freeze the first frame: the panel must show exactly the trigger's footprint.
+        for (const effect of panel.getAnimations()) {
+          effect.pause();
+          effect.currentTime = 0;
+        }
+        // Where the panel is narrower than the trigger, the footprint stops at the panel's edge.
+        const a = button.getBoundingClientRect();
+        const p = panel.getBoundingClientRect();
+        const t = { left: Math.max(a.left, p.left), right: Math.min(a.right, p.right),
+          top: Math.max(a.top, p.top), bottom: Math.min(a.bottom, p.bottom) };
+        const x = (t.left + t.right) / 2;
+        const y = (t.top + t.bottom) / 2;
+        const probes = {
+          inside: [[t.left + 3, y], [t.right - 3, y], [x, t.top + 3], [x, t.bottom - 3]],
+          outside: [[t.left - 3, y], [t.right + 3, y], [x, t.top - 3], [x, t.bottom + 3]],
+        };
+        const hits = (points) => points.map((point) => panel.contains(document.elementFromPoint(...point)));
+        const inside = hits(probes.inside);
+        const outside = hits(probes.outside);
+        for (const effect of panel.getAnimations()) effect.finish();
+        return inside.every(Boolean) && !outside.some(Boolean) ? "unfolds"
+          : JSON.stringify({ inside, outside, side: panel.dataset.side, align: panel.dataset.align });
+      }, [reduced, width !== size.width]);
+      assert.equal(opening, reduced ? "still" : "unfolds", key + " " + dir + " popup opening at " + width + "px");
+      const popup = page.locator('[data-slot="date-popup"]');
+      if (dir === "ltr" && width === size.width) {
+        // At rest the reveal clip must paint exactly like no clip at all.
+        // Freeze the page, since anything animating behind the rounded corners would show through.
+        const resting = await popup.screenshot({ animations: "disabled" });
+        await popup.evaluate((panel) => { panel.style.clipPath = "none"; });
+        const unclipped = await popup.screenshot({ animations: "disabled" });
+        await popup.evaluate((panel) => panel.style.removeProperty("clip-path"));
+        assert.ok(resting.equals(unclipped), key + " popup at rest differs from the unclipped panel");
+      }
+      await page.keyboard.press("Escape");
+      await popup.waitFor({ state: "detached" });
+      await page.evaluate(() => document.documentElement.removeAttribute("dir"));
+    }
+  }
+  await page.setViewportSize(size);
+  console.log("ok    selection, calendar, pagination, sorting, press and date popup frames ("
+    + (reduced ? "reduced" : "full") + " motion)");
+}

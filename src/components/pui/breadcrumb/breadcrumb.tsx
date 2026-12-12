@@ -1,5 +1,8 @@
 "use client";
 
+import { motion } from "motion/react";
+import { motionTokens } from "../lib/motion-tokens";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { ChevronRight } from "lucide-react";
 import type { MouseEvent } from "react";
 import { PuiLink } from "../lib/pui-provider";
@@ -18,6 +21,7 @@ export interface BreadcrumbProps {
 }
 
 export function Breadcrumb({ items, ariaLabel = "Breadcrumb", className }: BreadcrumbProps) {
+  const reduced = useReducedMotion();
   if (items.length === 0) return null;
   return (
     <nav aria-label={ariaLabel} className={[s.nav, className].filter(Boolean).join(" ")} data-slot="breadcrumb">
@@ -25,14 +29,15 @@ export function Breadcrumb({ items, ariaLabel = "Breadcrumb", className }: Bread
         {items.map(({ label, href, onClick }, index) => {
           const current = index === items.length - 1 ? "page" : undefined;
           return (
-            <li key={index} className={s.crumb}>
+            <motion.li key={index} className={s.crumb} layout={reduced ? false : "position"}
+              transition={motionTokens.spring.morph}>
               {index > 0 && <ChevronRight aria-hidden size="1em" className={s.arrow} />}
               {href != null ? (
                 <PuiLink href={href} aria-current={current} onClick={onClick} className={s.link}>{label}</PuiLink>
               ) : onClick ? (
                 <button type="button" aria-current={current} onClick={onClick} className={s.link}>{label}</button>
               ) : <span aria-current={current}>{label}</span>}
-            </li>
+            </motion.li>
           );
         })}
       </ol>

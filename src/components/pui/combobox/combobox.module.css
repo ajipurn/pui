@@ -1,4 +1,7 @@
 .popup {
+  composes: surface from "../lib/popup-motion.module.css";
+  /* A scale would skew the measured height of virtualized options. */
+  --_start-scale: 1;
   pointer-events: auto;
   box-sizing: border-box;
   z-index: var(--pui-combobox-z-index, 65);
@@ -23,7 +26,7 @@
   justify-content: space-between;
   gap: var(--pui-space-2);
 }
-.option { cursor: pointer; border-radius: var(--pui-radius-sm); }
+.option { transition: background-color var(--pui-duration-press); cursor: pointer; border-radius: var(--pui-radius-sm); }
 .option > span { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .option svg { flex: none; }
 .option[aria-selected="true"] { color: var(--pui-accent); font-weight: 600; }

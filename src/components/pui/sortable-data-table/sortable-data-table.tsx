@@ -1,5 +1,8 @@
 "use client";
 
+import { motion } from "motion/react";
+import { motionTokens } from "../lib/motion-tokens";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { useId, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { Button } from "../button/button";
@@ -50,6 +53,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
   rows, columns, rowKey, caption = "Data table", emptyMessage = "No rows to show", defaultSort, onSortChange,
   selectable, selectedKeys, defaultSelectedKeys = [], onSelectionChange, itemName = { one: "row", other: "rows" }, className,
 }: SortableDataTableProps<T>) {
+  const reduced = useReducedMotion();
   const [sort, setSort] = useState(defaultSort);
   const [selected, change] = useControllable(selectedKeys, defaultSelectedKeys, onSelectionChange);
   const anchor = useRef<string | undefined>(undefined);
@@ -87,7 +91,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
 
   return (
     <div className={cx(styles.wrapper, className)} data-slot="sortable-table">
-      <div className={styles.scroller}>
+      <motion.div layoutScroll className={styles.scroller}>
         <table aria-label={caption} className={styles.table} data-selectable={selectable || undefined}>
           <colgroup>
             {selectable && <col className={styles.selectCell} />}
@@ -117,7 +121,8 @@ export function SortableDataTable<T extends Record<string, unknown>>({
           </thead>
           <tbody>
             {shown.map((row, index) => (
-              <tr key={ids[index]} data-selected={selectable && chosen.has(ids[index]) || undefined}
+              <motion.tr layout={reduced ? false : "position"} layoutDependency={index}
+                transition={motionTokens.spring.smooth} key={ids[index]} data-selected={selectable && chosen.has(ids[index]) || undefined}
                 onClick={(e) => {
                   if (selectable && !(e.target as Element).closest(CONTROLS)) select(index, e.shiftKey);
                 }}>
@@ -131,12 +136,12 @@ export function SortableDataTable<T extends Record<string, unknown>>({
                     {render ? render(row[key], row) : String(row[key] ?? "")}
                   </td>
                 ))}
-              </tr>
+              </motion.tr>
             ))}
             {!shown.length && <tr><td colSpan={columns.length + Number(!!selectable)}>{emptyMessage}</td></tr>}
           </tbody>
         </table>
-      </div>
+      </motion.div>
       {selectable && (
         <div className={styles.summary}>
           <span role="status">{count} of {ids.length} {ids.length === 1 ? itemName.one : itemName.other} selected</span>
@@ -295,6 +300,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const [ownSort, setOwnSort] = useState<SortState | null>(defaultSort);
   const [focused, setFocused] = useState<string | null>(null);
 
+  const reduced = useReducedMotion();
   const sort = sortProp !== undefined ? sortProp : ownSort;
   const sortColumn = sort
     ? columns.find((column) => column.key === sort.key)
@@ -523,7 +529,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
       aria-busy={loading || undefined}
       data-busy={(loading && !skeleton) || undefined}
     >
-      <div className={styles.scroller}>
+      <motion.div layoutScroll className={styles.scroller}>
         <table
           ref={tableRef}
           role="grid"
@@ -621,7 +627,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
                   const on = canTick && selection!.keys.has(id);
                   const labelId = `${uid}-${index}`;
                   return (
-                    <tr
+                    <motion.tr
+                      layout={reduced ? false : "position"}
+                      layoutDependency={index}
+                      transition={motionTokens.spring.smooth}
                       key={id}
                       role="row"
                       data-key={id}
@@ -656,12 +665,12 @@ export function DataTable<T>(props: DataTableProps<T>) {
                           {column.cell(row)}
                         </td>
                       ))}
-                    </tr>
+                    </motion.tr>
                   );
                 })}
           </tbody>
         </table>
-      </div>
+      </motion.div>
     </div>
   );
 }

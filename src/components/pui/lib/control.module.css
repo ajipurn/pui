@@ -35,7 +35,7 @@
   font: 450 var(--_pui-type)/1.2 var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   -webkit-tap-highlight-color: transparent;
-  transition-property: background-color, border-color, box-shadow, color, transform;
+  transition-property: background-color, border-color, box-shadow, color, transform, scale;
   transition-timing-function: var(--pui-ease-standard);
   transition-duration: calc(var(--pui-duration-fast) * var(--pui-motion-distance));
 }
@@ -47,7 +47,7 @@
   opacity: .5;
   cursor: not-allowed;
 }
-.control:where(:focus-visible) { transition-duration: 0ms; }
+.control:where(:focus-visible:not(.input)) { transition-duration: 0ms; }
 
 .field {
   display: grid;
@@ -70,9 +70,12 @@
   white-space: nowrap;
 }
 .message { color: var(--pui-text-secondary); overflow-wrap: anywhere; }
-.error { color: var(--pui-danger); }
+.error { color: var(--pui-danger); animation: explain var(--pui-duration-standard) var(--pui-ease-enter); }
+@keyframes explain { from { opacity: .35; translate: 0 calc(-1 * var(--pui-unit)); } }
 .input {
   appearance: none;
+  transition-timing-function: var(--pui-ease-enter);
+  transition-duration: var(--pui-duration-standard);
   width: 100%;
   min-width: 0;
   background: var(--pui-field-background, var(--pui-surface));

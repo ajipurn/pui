@@ -33,8 +33,22 @@
   background: var(--pui-control-on);
   border-color: var(--pui-control-on);
 }
-.box svg { position: absolute; width: 88%; height: 88%; opacity: 0; }
-.box[data-state="checked"] svg:first-child, .box[data-state="indeterminate"] svg:last-child { opacity: 1; }
+.box svg {
+  position: absolute;
+  width: 88%;
+  height: 88%;
+  opacity: 0;
+  scale: .7;
+  transition: opacity var(--pui-duration-press), scale var(--pui-duration-standard) var(--pui-ease-spring);
+}
+.box[data-state="checked"] svg:first-child, .box[data-state="indeterminate"] svg:last-child { opacity: 1; scale: 1; }
+.box[data-state="checked"] svg:first-child path {
+  animation: draw var(--pui-duration-spring) var(--pui-ease-enter);
+}
+@keyframes draw {
+  from { stroke-dasharray: 26; stroke-dashoffset: 26; }
+  to { stroke-dasharray: 26; stroke-dashoffset: 0; }
+}
 .copy { display: grid; }
 .copy label { cursor: pointer; }
 .hint { color: var(--pui-text-secondary); font-size: var(--pui-text-sm); font-weight: 400; }

@@ -35,3 +35,9 @@
 .day:focus-visible { outline: 2px solid var(--pui-focus-outline); outline-offset: 1px; }
 @media (hover: hover) { .month td:not([data-start], [data-end]) .day:not([aria-disabled]):hover { background: var(--pui-accent-subtle); } }
 @media (forced-colors: active) { .month td[aria-selected="true"] { outline: 1px solid Highlight; } }
+
+.day, .month td {
+  transition: background-color var(--pui-duration-exit) var(--pui-ease-enter),
+    color var(--pui-duration-exit);
+}
+.day:not([aria-disabled]):active { scale: calc(1 - .06 * var(--pui-motion-distance)); }

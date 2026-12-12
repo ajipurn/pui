@@ -30,3 +30,10 @@
 .badge[data-tone="violet"] { --_tone: var(--pui-tone-violet); }
 .badge[data-tone="rose"] { --_tone: var(--pui-tone-rose); }
 .badge[data-tone="amber"] { --_tone: var(--pui-tone-amber); }
+
+.badge {
+  transition: color var(--pui-duration-standard), border-color var(--pui-duration-standard),
+    background-color var(--pui-duration-standard);
+}
+.dot, .icon { animation: mark var(--pui-duration-spring) var(--pui-ease-spring); }
+@keyframes mark { from { opacity: 0; scale: .6; } }

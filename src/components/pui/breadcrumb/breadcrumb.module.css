@@ -29,3 +29,10 @@
 .crumb [aria-current] { color: var(--pui-foreground); font-weight: 550; }
 .link:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 @media (hover: hover) and (pointer: fine) { .link:hover { text-decoration: underline; text-underline-offset: .25em; color: var(--pui-accent); } }
+
+.link { transition: color var(--pui-duration-exit), scale var(--pui-duration-standard) var(--pui-ease-enter); }
+.link:active { scale: calc(1 - .035 * var(--pui-motion-distance)); }
+@starting-style {
+  .crumb { opacity: 0; translate: calc(-1 * var(--pui-unit)) 0; }
+}
+.crumb { transition: opacity var(--pui-duration-exit), translate var(--pui-duration-standard) var(--pui-ease-enter); }
