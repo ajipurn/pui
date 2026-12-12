@@ -148,12 +148,12 @@ export function CrmCompany({
   return (
     <PeopleProvider value={people}>
       <div ref={setRoot} className={cx(s.screen, className)}>
-        {/* The column folds to zero width rather than unmounting, so the sheet slides over to fill it. */}
+        {/* The column folds to its gutter rather than unmounting, so the page slides over to fill it. */}
         <div inert={!rail} className={cx(s.rail, !rail && s.railFolded)}>
           <Sidebar {...sidebar} onHide={() => fold(false)} hideButtonRef={hideRef} />
         </div>
 
-        <div className={cx(s.page, !rail && s.pageFolded)}>
+        <div className={s.page}>
           <header className={s.topbar}>
             <button type="button" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => setNav(true)} className={cx(s.iconButton, s.navOpen)}>
               <MenuIcon aria-hidden />
@@ -206,14 +206,14 @@ export function CrmCompany({
               <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
                 {/* The tab bar sticks under the top bar while the timeline scrolls. */}
                 <div className={s.tabBar}>
-                  <TabsList aria-label={`${company.name} record`}>
+                  <TabsList aria-label={`${company.name} record`} className={s.tabList}>
                     {TABS.map((t) => {
                       const count = t.filter ? countOf(activity, kindsOf([t.filter])) : t.id === "team" ? company.team.length : null;
                       return (
                         <TabsTrigger key={t.id} value={t.id} className={s.tab}>
                           <t.icon aria-hidden className={s.tabIcon} />
                           {t.label}
-                          {count !== null ? <span className={s.tabCount}>{count}</span> : null}
+                          {count !== null ? <span className={s.count}>{count}</span> : null}
                         </TabsTrigger>
                       );
                     })}
@@ -232,7 +232,7 @@ export function CrmCompany({
                   return (
                     <TabsContent key={t.id} value={t.id} className={s.panel}>
                       <PanelHead title={t.label}>
-                        <p className={s.panelCount}>{n === 1 ? "1 item" : `${n} items`}</p>
+                        <p className={s.sectionMeta}>{n === 1 ? "1 item" : `${n} items`}</p>
                       </PanelHead>
                       <Timeline groups={cut(activity, kinds)} company={company} onJump={jump} />
                     </TabsContent>
@@ -240,7 +240,7 @@ export function CrmCompany({
                 })}
                 <TabsContent value="team" className={s.panel}>
                   <PanelHead title="Team">
-                    <p className={s.panelCount}>{company.team.length} people</p>
+                    <p className={s.sectionMeta}>{company.team.length} people</p>
                   </PanelHead>
                   <Team team={company.team} />
                 </TabsContent>
@@ -269,8 +269,8 @@ export function CrmCompany({
 
 function PanelHead({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className={s.panelHead}>
-      <h2 className={s.panelTitle}>{title}</h2>
+    <div className={s.sectionHead}>
+      <h2 className={s.sectionTitle}>{title}</h2>
       {children}
     </div>
   );
@@ -296,12 +296,12 @@ function RecordHeader({ titleId, company, onEmails }: { titleId: string; company
       </div>
       <div className={s.recordChips}>
         <Tooltip content={strong.basis}>
-          <button type="button" className={cx(s.chip, s.chipStatic, s.focusRing)}>
+          <button type="button" className={cx(s.chip, s.chipStatic)}>
             <ZapFill aria-hidden className={s.strengthIcon} />
             {strong.level} with {knows}
           </button>
         </Tooltip>
-        <button type="button" onClick={onEmails} className={cx(s.chip, s.chipButton, s.press, s.focusRing)}>
+        <button type="button" onClick={onEmails} className={cx(s.chip, s.chipButton)}>
           <Mail aria-hidden strokeWidth={1.5} />
           <span className={s.srOnly}>Last email from</span>
           {wrote}
@@ -313,8 +313,8 @@ function RecordHeader({ titleId, company, onEmails }: { titleId: string; company
 }
 
 /**
- * Star the record. The outline star and the filled one cross-fade: scale 0.25 → 1, blur 4px → 0, 300ms on
- * cubic-bezier(0.2, 0, 0, 1). Both stay mounted, so the swap can reverse mid-way.
+ * Star the record. The outline star and the filled one cross-fade: scale 0.25 → 1, blur 4px → 0, on pui's spring.
+ * Both stay mounted, so the swap can reverse mid-way.
  */
 function StarToggle({ name, on, onChange }: { name: string; on: boolean; onChange: (on: boolean) => void }) {
   return (

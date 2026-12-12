@@ -33,14 +33,14 @@ export function Tour({ workspace }: { workspace: string }) {
               <path
                 d="M0 30 C10 24 15 32 25 22 S40 26 50 18 S65 24 75 12 S90 16 100 6"
                 fill="none"
-                stroke="var(--tone-orange)"
+                stroke="var(--pui-series-3)"
                 strokeWidth="1.2"
                 vectorEffect="non-scaling-stroke"
               />
               <path
                 d="M0 34 C12 30 18 33 28 28 S44 30 54 24 S70 28 80 20 S92 22 100 16"
                 fill="none"
-                stroke="var(--tone-violet)"
+                stroke="var(--pui-series-4)"
                 strokeWidth="1.2"
                 vectorEffect="non-scaling-stroke"
                 opacity="0.7"

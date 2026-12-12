@@ -130,7 +130,9 @@ function Score({ score, level }: { score: number; level: string }) {
       <span className={styles.meter} aria-hidden="true">
         <span ref={fill} style={{ transform: `scaleX(${score})` }} />
       </span>
-      <Roll value={Math.round(score * 100)} />%
+      <span className={styles.percent}>
+        <Roll value={Math.round(score * 100)} />%
+      </span>
     </span>
   );
 }

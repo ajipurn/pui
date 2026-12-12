@@ -1,0 +1,110 @@
+/* The one nav row every sidebar variant composes: the nav-row spec nav-sidebar, app-sidebar and the screens share.
+   A variant composes `row` and keeps only what is its own (nesting, a rail dot, a drop target). */
+.row {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--pui-space-2);
+  width: 100%;
+  height: var(--pui-control-height-sm);
+  padding-inline: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
+  font-weight: 400;
+  line-height: var(--pui-leading-tight);
+  letter-spacing: var(--pui-tracking-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--pui-duration-fast) var(--pui-ease-standard),
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
+}
+
+/* Rows sit inside scrollers, so the ring draws inside the row and is never clipped. */
+.row:focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
+}
+
+.row:active {
+  scale: 0.98;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
+  }
+}
+
+/* The current row, or a folded group that holds it. Its raised surface is the `current` layer, so the row keeps no fill. */
+.row:is([aria-current="page"], [data-current]) {
+  background: none;
+  color: var(--pui-detail);
+  font-weight: 500;
+}
+
+/* A layer of its own, so a variant can glide it from row to row. */
+.current {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pui-surface);
+  box-shadow: inset 0 0 0 1px var(--pui-line), var(--pui-shadow-resting);
+  pointer-events: none;
+}
+
+.icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--pui-text-muted);
+  transition: color var(--pui-duration-fast) var(--pui-ease-standard);
+}
+
+.icon > svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.row:is([aria-current="page"], [data-current]) .icon {
+  color: currentColor;
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.count {
+  flex: 0 0 auto;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+/* A group's title: aligned with the row content, a 16px step above its rows. */
+.groupLabel {
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  font-weight: 500;
+  line-height: var(--pui-space-4);
+  letter-spacing: var(--pui-tracking-body);
+  white-space: nowrap;
+}

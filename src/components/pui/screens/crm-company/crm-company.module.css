@@ -1,70 +1,8 @@
 /* From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* Surface roles follow PUI. The screen keeps its own category colors. */
+/* pui: drawn on the --pui-* tokens. The page is the panel anatomy every pui screen and billing block shares: a surface with
+   a hairline edge and the resting shadow, a 48px top bar, 20px sections split by subtle rules. Tones are pui's. */
 .screen {
-  --background: var(--pui-background);
-  --foreground: var(--pui-foreground);
-  --card: var(--pui-surface);
-  --popover: var(--pui-surface-raised);
-  --popover-foreground: var(--foreground);
-  --muted: var(--pui-surface-muted);
-  --muted-foreground: var(--pui-text-muted);
-  --border: var(--pui-border);
-  --ring: var(--pui-focus-outline);
-  --scrollbar-thumb: var(--pui-border-strong);
-
-  --success: light-dark(oklch(0.52 0.13 150), oklch(0.78 0.15 152));
-  --success-solid: light-dark(oklch(0.53 0.15 150), oklch(0.53 0.14 152));
-  --success-foreground: oklch(0.985 0 0);
-  --warning: light-dark(oklch(0.55 0.12 75), oklch(0.82 0.14 80));
-  --warning-solid: light-dark(oklch(0.76 0.15 75), oklch(0.75 0.15 78));
-  --warning-foreground: light-dark(oklch(0.25 0.04 75), oklch(0.22 0.04 75));
-  --info: light-dark(oklch(0.52 0.15 245), oklch(0.78 0.11 240));
-  --info-solid: oklch(0.52 0.16 245);
-  --info-foreground: oklch(0.985 0 0);
-  --tone-violet-solid: oklch(0.678 0.183 295.7);
-  --tone-violet-bg: light-dark(oklch(0.959 0.024 304.5), color-mix(in oklab, var(--tone-violet-solid) 14%, transparent));
-  --tone-violet-border: light-dark(oklch(0.916 0.046 300.7), color-mix(in oklab, var(--tone-violet-solid) 28%, transparent));
-  --tone-violet-fg: light-dark(oklch(0.405 0.227 284), oklch(0.86 0.09 295));
-  --tone-green-solid: oklch(0.718 0.165 158.1);
-  --tone-green-bg: light-dark(oklch(0.956 0.04 153.1), color-mix(in oklab, var(--tone-green-solid) 14%, transparent));
-  --tone-green-border: light-dark(oklch(0.927 0.064 153.2), color-mix(in oklab, var(--tone-green-solid) 28%, transparent));
-  --tone-green-fg: light-dark(oklch(0.414 0.092 159.4), oklch(0.86 0.11 158));
-  --tone-blue-solid: oklch(0.616 0.185 261.2);
-  --tone-blue-bg: light-dark(oklch(0.947 0.025 263.3), color-mix(in oklab, var(--tone-blue-solid) 14%, transparent));
-  --tone-blue-border: light-dark(oklch(0.919 0.039 261.5), color-mix(in oklab, var(--tone-blue-solid) 28%, transparent));
-  --tone-blue-fg: light-dark(oklch(0.373 0.124 261.7), oklch(0.84 0.09 262));
-  --tone-cyan-solid: oklch(0.655 0.121 222.8);
-  --tone-cyan-bg: light-dark(oklch(0.951 0.029 218.2), color-mix(in oklab, var(--tone-cyan-solid) 14%, transparent));
-  --tone-cyan-border: light-dark(oklch(0.92 0.046 217), color-mix(in oklab, var(--tone-cyan-solid) 28%, transparent));
-  --tone-cyan-fg: light-dark(oklch(0.435 0.078 222.9), oklch(0.86 0.08 222));
-  --tone-orange-solid: oklch(0.757 0.163 55.1);
-  --tone-orange-bg: light-dark(oklch(0.958 0.025 61.7), color-mix(in oklab, var(--tone-orange-solid) 14%, transparent));
-  --tone-orange-border: light-dark(oklch(0.925 0.046 60.9), color-mix(in oklab, var(--tone-orange-solid) 28%, transparent));
-  --tone-orange-fg: light-dark(oklch(0.408 0.106 50.9), oklch(0.86 0.09 58));
-  --tone-yellow-solid: oklch(0.763 0.157 84.4);
-  --tone-yellow-bg: light-dark(oklch(0.964 0.052 92.9), color-mix(in oklab, var(--tone-yellow-solid) 14%, transparent));
-  --tone-yellow-border: light-dark(oklch(0.942 0.082 92.3), color-mix(in oklab, var(--tone-yellow-solid) 28%, transparent));
-  --tone-yellow-fg: light-dark(oklch(0.465 0.095 87.2), oklch(0.88 0.1 90));
-  --hairline: light-dark(oklch(0.952 0.003 264.5), oklch(1 0 0 / 6%));
-  --ai-from: light-dark(oklch(0.646 0.136 3.5), oklch(0.74 0.13 3.5));
-  --ai-to: light-dark(oklch(0.62 0.171 259.4), oklch(0.72 0.15 259.4));
-
-  --cr-accent: var(--pui-detail);
-  --cr-ink: var(--pui-accent-strong);
-
-  /* Raised things take a shadow as their border: three transparent layers in light, one white ring in dark. */
-  --cr-raise: 0 0 0 1px light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08)), 0 1px 2px -1px light-dark(oklch(0 0 0 / 0.06), transparent), 0 2px 4px 0 light-dark(oklch(0 0 0 / 0.04), transparent);
-  --cr-raise-hover: 0 0 0 1px light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.13)), 0 1px 2px -1px light-dark(oklch(0 0 0 / 0.08), transparent), 0 2px 4px 0 light-dark(oklch(0 0 0 / 0.06), transparent);
-  --cr-shadow-lg: 0 4px 6px -2px light-dark(#0000000d, #0000001a), 0 10px 15px -3px light-dark(#0000001a, #0000002e);
-  --cr-shadow-xs: 0 1px 2px 0 light-dark(#0000000d, #0000002e);
-  --cr-hairline: color-mix(in oklab, var(--border) 70%, transparent);
-  --cr-popup-ring: light-dark(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 15%, transparent));
-  /* Focus: a 2px ring outside a 2px gap of the card, or a 2px ring inside the element. */
-  --cr-focus: 0 0 0 2px var(--card), 0 0 0 4px var(--ring);
-  --cr-focus-inset: inset 0 0 0 2px var(--ring);
-  --cr-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --cr-swap-ease: cubic-bezier(0.2, 0, 0, 1);
-  --cr-fold-ease: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Names a workspace's `tile` style may read (the gallery's data does); the page itself draws on --pui-* alone. */
 
   container: crm / inline-size;
   position: relative;
@@ -72,15 +10,17 @@
   height: 100%;
   /* Clip, not hidden: the sheets sit inside the screen, and focus moving into one mid-slide must not scroll it. */
   overflow: clip;
-  background-color: var(--background);
-  color: var(--foreground);
+  /* The sidebar's ground, so the page floats on one colour. */
+  background-color: var(--pui-surface-muted);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
+  font-size: var(--pui-text-base);
   line-height: 1.5;
+  letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
 }
-
 
 .screen:dir(rtl) {
   --dir: -1;
@@ -95,10 +35,9 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: 0 solid var(--border);
-  outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  border: 0 solid var(--pui-border);
   scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) transparent;
+  scrollbar-color: var(--pui-border-strong) transparent;
 }
 
 :where(.screen) :where(h1, h2, h3) {
@@ -112,12 +51,6 @@
 
 :where(.screen) :where(img, svg) {
   display: block;
-  vertical-align: middle;
-}
-
-:where(.screen) :where(img) {
-  max-width: 100%;
-  height: auto;
 }
 
 :where(.screen) :where(a) {
@@ -127,47 +60,38 @@
 
 :where(.screen) :where(button, input) {
   font: inherit;
-  font-feature-settings: inherit;
-  font-variation-settings: inherit;
   letter-spacing: inherit;
   color: inherit;
-  border-radius: 0;
   background-color: transparent;
-  opacity: 1;
 }
 
-:where(.screen) :where(button) {
-  appearance: button;
-}
-
-:where(.screen) :where(kbd) {
-  font-size: 1em;
-}
-
-:where(.screen) ::placeholder {
-  opacity: 1;
-  color: color-mix(in oklab, currentcolor 50%, transparent);
-}
-
-:where(.screen) ::-webkit-search-decoration {
-  -webkit-appearance: none;
-}
-
-/* ---------- Small helpers ---------- */
+/* ---------- Helpers ---------- */
 
 .srOnly {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-  border-width: 0;
 }
 
-.truncate {
+.truncate,
+.crumbName,
+.recordName,
+.recordMeta,
+.eventTitle,
+.noteTitle,
+.guestName,
+.guestRole,
+.dealName,
+.detailListName,
+.filterLabel,
+.teamName,
+.teamRole,
+.accountName,
+.accountEmail {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -183,7 +107,7 @@
 
 .strong {
   font-weight: 500;
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
 .flipRtl:dir(rtl) {
@@ -196,20 +120,17 @@
 
 /* ---------- The kit ---------- */
 
-.focusRing {
-  outline-style: none;
+/* One focus ring and one press for everything the page draws itself. */
+:is(.iconButton, .outline, .crumb, .token, .chip, .groupHead, .showMoreButton, .guestsTrigger, .domain, .deal, .detailList, .teamEmail):focus-visible {
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
-.focusRing:focus-visible {
-  box-shadow: var(--cr-focus);
+:is(.iconButton, .outline, .chipButton, .showMoreButton):active:not(:disabled) {
+  scale: 0.97;
 }
 
-/* Press feedback is always 0.96. */
-.press:active:not(:disabled) {
-  scale: 0.96;
-}
-
-/* Square icon button for the top bar and panel headers. */
+/* Square ghost button for the top bar and panel headers. */
 .iconButton {
   display: grid;
   width: var(--pui-control-height-sm);
@@ -217,91 +138,60 @@
   flex-shrink: 0;
   cursor: pointer;
   place-items: center;
-  border-radius: var(--pui-radius-sm);
-  color: var(--muted-foreground);
-  outline-style: none;
-  transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1), color 150ms cubic-bezier(0, 0, 0.2, 1), scale 150ms cubic-bezier(0, 0, 0.2, 1);
-}
-
-.iconButton:hover {
-  background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
-  color: var(--foreground);
-}
-
-.iconButton:active:not(:disabled) {
-  scale: 0.96;
-}
-
-.iconButton:focus-visible {
-  box-shadow: var(--cr-focus);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-muted);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
 .iconButton svg {
-  width: 18px;
-  height: 18px;
+  width: 1rem;
+  height: 1rem;
 }
 
-/* Outline button: white, shadow-as-border. The icon side gets 2px less padding so the pair sits optically centred. */
+/* Outline button: a field's edge and shadow. The icon side gets 2px less padding so the pair sits optically centred. */
 .outline {
   display: inline-flex;
   height: var(--pui-control-height-sm);
   flex-shrink: 0;
   cursor: pointer;
   align-items: center;
-  gap: 6px;
-  border-radius: var(--pui-radius-sm);
-  background-color: var(--card);
-  padding-inline: 10px 12px;
-  font-size: 13px;
+  gap: calc(1.5 * var(--pui-unit));
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-md);
+  background-color: var(--pui-surface);
+  padding-inline: calc(2.5 * var(--pui-unit)) var(--pui-space-3);
+  font-size: var(--pui-text-sm);
   font-weight: 500;
   white-space: nowrap;
-  color: color-mix(in oklab, var(--foreground) 85%, transparent);
-  box-shadow: var(--cr-raise);
-  outline-style: none;
-  transition: box-shadow 150ms cubic-bezier(0, 0, 0.2, 1), scale 150ms cubic-bezier(0, 0, 0.2, 1), background-color 150ms cubic-bezier(0, 0, 0.2, 1), color 150ms cubic-bezier(0, 0, 0.2, 1);
-}
-
-.outline:hover {
-  color: var(--foreground);
-  box-shadow: var(--cr-raise-hover);
+  color: var(--pui-foreground);
+  box-shadow: var(--pui-shadow-control);
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
 .outline[data-open] {
-  background-color: color-mix(in oklab, var(--foreground) 3%, transparent);
-}
-
-.outline:active:not(:disabled) {
-  scale: 0.96;
-}
-
-.outline:focus-visible {
-  box-shadow: var(--cr-focus), var(--cr-raise);
-}
-
-.outline:focus-visible:hover {
-  box-shadow: var(--cr-focus), var(--cr-raise-hover);
+  background-color: var(--pui-surface-muted);
 }
 
 .outline svg {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  color: var(--pui-text-muted);
 }
 
-/* A grey fact chip (strength, last email, when). */
+/* A grey fact chip (strength, last email, when, a category). */
 .chip {
   display: inline-flex;
   height: var(--pui-control-height-xs);
   flex-shrink: 0;
   align-items: center;
-  gap: 6px;
-  border-radius: var(--pui-radius-xs);
-  background-color: color-mix(in oklab, var(--foreground) 4.5%, transparent);
-  padding-inline: 6px;
-  font-size: 13px;
+  gap: calc(1.5 * var(--pui-unit));
+  border-radius: var(--pui-radius-sm);
+  background-color: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  padding-inline: calc(1.5 * var(--pui-unit));
+  font-size: var(--pui-text-sm);
   white-space: nowrap;
-  color: color-mix(in oklab, var(--foreground) 75%, transparent);
+  color: var(--pui-text-secondary);
 }
 
 .chip svg {
@@ -310,113 +200,161 @@
   flex-shrink: 0;
 }
 
-/* A record named in a sentence (a file, a list, a company): white with a hairline edge, a link or a button. */
+.chipButton {
+  cursor: pointer;
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), scale var(--pui-duration-press) var(--pui-ease-standard);
+}
+
+.chipFaint {
+  color: var(--pui-text-muted);
+}
+
+/* A status pill: 20px, the tone at 10% behind the tone's own text. */
+.pill {
+  display: inline-flex;
+  height: calc(5 * var(--pui-unit));
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--pui-space-1);
+  border-radius: var(--pui-radius-pill);
+  background-color: color-mix(in oklab, var(--pui-foreground) 6%, transparent);
+  padding-inline: var(--pui-space-2);
+  font-size: var(--pui-text-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--pui-text-secondary);
+}
+
+.pill svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.pillInfo {
+  background-color: color-mix(in oklab, var(--pui-info) 10%, transparent);
+  color: var(--pui-info);
+}
+
+.pillWarning {
+  background-color: color-mix(in oklab, var(--pui-warning) 10%, transparent);
+  color: var(--pui-warning);
+}
+
+/* A count beside a label (tabs, Filters): a pill sized to its digits. */
+.count {
+  display: inline-grid;
+  height: calc(5 * var(--pui-unit));
+  min-width: calc(5 * var(--pui-unit));
+  place-items: center;
+  border-radius: var(--pui-radius-pill);
+  background-color: color-mix(in oklab, var(--pui-foreground) 6%, transparent);
+  padding-inline: calc(1.5 * var(--pui-unit));
+  font-size: var(--pui-text-xs);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--pui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.countOn,
+.tab[aria-selected="true"] .count {
+  background-color: color-mix(in oklab, var(--pui-detail) 10%, transparent);
+  color: var(--pui-detail);
+}
+
+/* A record named in a sentence (a file, a list, a company): the surface with a hairline edge, a link or a button. */
 .token {
   display: inline-flex;
   height: var(--pui-control-height-xs);
   max-width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 6px;
-  border-radius: var(--pui-radius-xs);
-  background-color: var(--card);
-  padding-inline: 6px;
-  font-size: 13px;
-  color: color-mix(in oklab, var(--foreground) 85%, transparent);
-  box-shadow: inset 0 0 0 1px var(--border);
-  outline-style: none;
-  transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1), color 150ms cubic-bezier(0, 0, 0.2, 1);
-}
-
-.token:hover {
-  background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
-  color: var(--foreground);
-}
-
-.token:focus-visible {
-  box-shadow: var(--cr-focus), inset 0 0 0 1px var(--border);
+  gap: calc(1.5 * var(--pui-unit));
+  border-radius: var(--pui-radius-sm);
+  background-color: var(--pui-surface);
+  padding-inline: calc(1.5 * var(--pui-unit));
+  font-size: var(--pui-text-sm);
+  color: var(--pui-text-secondary);
+  box-shadow: inset 0 0 0 1px var(--pui-border);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .token svg {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  color: var(--muted-foreground);
-}
-
-/* A token that is no link: it keeps its white on hover. */
-.tokenStatic:hover {
-  background-color: var(--card);
+  color: var(--pui-text-muted);
 }
 
 .tokenButton {
   cursor: pointer;
 }
 
-/* A raised card in the timeline (an event, an email, a comment). */
+/* A card in the timeline (an event, an email, a comment). */
 .card {
+  margin-top: var(--pui-space-2);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  background-color: var(--card);
-  box-shadow: var(--cr-raise);
+  background-color: var(--pui-surface);
+  padding: var(--pui-space-3) var(--pui-space-4);
+  box-shadow: var(--pui-shadow-resting);
 }
 
 /* Popups grow from their trigger and leave faster than they came; a closed part stays invisible. */
 .popup {
   z-index: 50;
   transform-origin: var(--transform-origin);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-menu);
-  background-color: var(--popover);
-  padding: 4px;
-  color: var(--popover-foreground);
-  box-shadow: 0 0 0 1px var(--cr-popup-ring), var(--cr-shadow-lg);
-  outline-style: none;
-  transition: opacity 150ms var(--cr-ease), scale 150ms var(--cr-ease);
+  background-color: var(--pui-surface-raised);
+  padding: var(--pui-space-1);
+  color: var(--pui-foreground);
+  box-shadow: var(--pui-shadow-floating);
+  outline: none;
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter), scale var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .popup[data-closed] {
   opacity: 0;
 }
 
-.popup[data-starting-style] {
+.popup:is([data-starting-style], [data-ending-style]) {
   scale: 0.96;
   opacity: 0;
 }
 
 .popup[data-ending-style] {
-  scale: 0.96;
-  opacity: 0;
-  transition-duration: 100ms;
+  transition-duration: var(--pui-duration-instant);
 }
 
-/* A folding panel animates its measured height. */
+/* A folding panel: its one row grows from 0fr to 1fr; the inner clips, with 4px above for the focus rings at its top. */
 .fold {
-  height: var(--collapsible-panel-height);
-  overflow: hidden;
-  transition: height 250ms var(--cr-ease);
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  transition: grid-template-rows var(--pui-duration-spring) var(--pui-ease-enter);
 }
 
-.fold[data-starting-style] {
-  height: 0;
+.fold:is([data-starting-style], [data-ending-style]) {
+  grid-template-rows: 0fr;
 }
 
 .fold[data-ending-style] {
-  height: 0;
-  transition-duration: 200ms;
+  transition-duration: var(--pui-duration-standard);
 }
 
-/* Small caps over a group of rows (sidebar groups, details sections). */
-.groupLabel {
-  font-size: 11px;
-  line-height: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--muted-foreground);
-  text-transform: uppercase;
+.foldInner {
+  min-height: 0;
+  overflow: hidden;
+  margin-top: calc(-1 * var(--pui-space-1));
+  padding-top: var(--pui-space-1);
 }
 
-/* The outline and filled icons of a toggle cross-fade: scale 0.25 and 4px blur, 300ms. */
+/* The outline and filled icons of a toggle cross-fade: scale 0.25 and 4px blur. */
 .swap {
-  transition: opacity 300ms var(--cr-swap-ease), filter 300ms var(--cr-swap-ease), scale 300ms var(--cr-swap-ease);
+  transition: opacity var(--pui-duration-spring) var(--pui-ease-spring), filter var(--pui-duration-spring) var(--pui-ease-spring), scale var(--pui-duration-spring) var(--pui-ease-spring);
 }
 
 .swapOver {
@@ -429,10 +367,33 @@
   filter: blur(4px);
 }
 
+/* A section's head: its title, then meta or a control at the end, 16px over the content. */
+.sectionHead {
+  margin-bottom: var(--pui-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pui-space-3);
+}
+
+.sectionTitle {
+  font-size: var(--pui-text-base);
+  line-height: 1.25rem;
+  font-weight: 550;
+  color: var(--pui-foreground);
+}
+
+.sectionMeta {
+  font-size: var(--pui-text-sm);
+  color: var(--pui-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Brand and people ---------- */
 
 /* An app's logo glyph (or its initial) fills its box. */
-.logo {
+.logo,
+.workspaceMark {
   display: grid;
   flex-shrink: 0;
   place-items: center;
@@ -455,19 +416,13 @@
   flex-shrink: 0;
   place-items: center;
   background-color: var(--pui-wash);
-  color: var(--cr-accent);
-  box-shadow: var(--cr-raise);
+  color: var(--pui-detail);
+  box-shadow: inset 0 0 0 1px var(--pui-line);
 }
 
 .companyLogoMark {
   width: 60%;
   height: 60%;
-}
-
-.workspaceMark {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
 }
 
 /* Important, so a menu row's icon colour and size never reach the star. */
@@ -477,20 +432,19 @@
   color: currentColor !important;
 }
 
+/* Initials scale with the face: a step under 2xs at 20px, 2xs at 28, xs from 32. */
 .face {
+  display: grid;
   width: 1.25rem;
   height: 1.25rem; /* size-ok: avatar */
   flex-shrink: 0;
-  border-radius: 9999px;
-}
-
-.faceInitials {
-  display: grid;
   place-items: center;
-  background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
-  font-size: 9px;
+  border-radius: var(--pui-radius-pill);
+  background-color: color-mix(in oklab, var(--pui-foreground) 7%, var(--pui-surface));
+  font-size: calc(0.8 * var(--pui-text-2xs));
   font-weight: 600;
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  letter-spacing: 0;
+  color: var(--pui-text-secondary);
 }
 
 .face16 {
@@ -501,22 +455,24 @@
 .face28 {
   width: 1.75rem;
   height: 1.75rem; /* size-ok: avatar */
-  font-size: 10px;
+  font-size: var(--pui-text-2xs);
 }
 
 .face32 {
   width: 2rem;
   height: 2rem; /* size-ok: avatar */
+  font-size: var(--pui-text-xs);
 }
 
 .face36 {
   width: 2.25rem;
   height: 2.25rem; /* size-ok: avatar */
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
 }
 
-.faceRinged {
-  box-shadow: 0 0 0 2px var(--card);
+.faceRinged,
+.facesRest {
+  box-shadow: 0 0 0 2px var(--pui-surface);
 }
 
 .faces {
@@ -525,7 +481,7 @@
 }
 
 .faces > :not(:last-child) {
-  margin-inline-end: -4px;
+  margin-inline-end: calc(-1 * var(--pui-space-1));
 }
 
 .facesSlot {
@@ -539,17 +495,16 @@
   height: 1.25rem; /* size-ok: avatar-sized count in a stack of faces */
   flex-shrink: 0;
   place-items: center;
-  border-radius: 9999px;
-  background-color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 500;
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  border-radius: var(--pui-radius-pill);
+  background-color: var(--pui-surface-muted);
+  font-size: calc(0.8 * var(--pui-text-2xs));
+  font-weight: 600;
+  color: var(--pui-text-secondary);
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 0 2px var(--card);
 }
 
 .signal {
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .signalBars {
@@ -561,27 +516,36 @@
 
 .signalBar {
   width: 3px;
-  border-radius: 1px;
-  background-color: color-mix(in oklab, var(--foreground) 15%, transparent);
+  border-radius: 1px; /* token-ok: a 3px bar of a drawn signal meter */
+  background-color: var(--pui-border-strong);
 }
 
 .signalBarLit {
-  background-color: var(--tone-green-solid);
+  background-color: var(--pui-success);
 }
 
 /* ---------- Page ---------- */
 
-/* The column folds to zero width rather than unmounting, so the sheet slides over to fill it. */
+/* The column folds rather than unmounting, so the page slides over to fill it; it keeps an 8px gutter as the page's edge,
+   and the sidebar slides out as it goes. */
 .rail {
   display: none;
-  width: 248px;
+  width: var(--nav-sidebar-width, 248px);
   flex-shrink: 0;
-  overflow: hidden;
-  transition: width 300ms var(--cr-fold-ease);
+  overflow: clip;
+  transition: width var(--pui-duration-considered) var(--pui-ease-in-out); /* token-ok: the page beside the column reflows as it folds */
+}
+
+.rail > * {
+  transition: translate var(--pui-duration-considered) var(--pui-ease-in-out);
 }
 
 .railFolded {
-  width: 0;
+  width: var(--pui-space-2);
+}
+
+.railFolded > * {
+  translate: calc(var(--dir, 1) * -100%) 0;
 }
 
 .page {
@@ -590,29 +554,27 @@
   flex: 1;
   flex-direction: column;
   overflow: hidden;
-  background-color: var(--card);
-  transition: margin 300ms var(--cr-fold-ease);
+  background-color: var(--pui-surface);
 }
 
-/* An sm control with 10px above and below, as the sidebar's header. */
+/* The top bar: 48px, its icon buttons' glyphs on the 20px edge every section below starts from. */
 .topbar {
   display: flex;
-  height: calc(var(--pui-control-height-sm) + 20px);
+  min-height: calc(12 * var(--pui-unit));
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  border-bottom-width: 1px;
-  border-color: var(--cr-hairline);
-  padding-inline: 12px;
+  gap: var(--pui-space-2);
+  border-bottom: 1px solid var(--pui-border-subtle);
+  padding-inline: var(--pui-space-5);
 }
 
-.navOpen {
-  margin-inline-start: -4px;
+.navOpen,
+.railShow {
+  margin-inline-start: calc(-1 * var(--pui-space-2));
 }
 
 .railShow {
   display: none;
-  margin-inline-start: -4px;
 }
 
 .crumbs {
@@ -624,37 +586,29 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  line-height: calc(1.25 / 0.875);
+  gap: var(--pui-space-2);
+  font-size: var(--pui-text-sm);
+  line-height: 1.25rem;
 }
 
 .crumb {
-  margin-inline: -4px;
+  margin-inline: calc(-1 * var(--pui-space-1));
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(1.5 * var(--pui-unit));
   border-radius: var(--pui-radius-xs);
-  padding-inline: 4px;
+  padding-inline: var(--pui-space-1);
   white-space: nowrap;
-  color: var(--muted-foreground);
-  outline-style: none;
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--pui-text-muted);
+  transition: color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
-.crumb:hover {
-  color: var(--foreground);
-}
-
-.crumb:focus-visible {
-  box-shadow: var(--cr-focus);
-}
-
-.crumbItem {
+.crumbItem,
+.crumbHere {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .crumbIcon {
@@ -669,54 +623,45 @@
 }
 
 .crumbSlash {
-  color: color-mix(in oklab, var(--foreground) 25%, transparent);
-}
-
-.crumbHere {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
+  color: var(--pui-border-strong);
 }
 
 .crumbMark {
   width: 1rem;
   height: 1rem;
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
+/* The record's name is the bar's title. */
 .crumbName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
+  font-size: var(--pui-text-md);
+  font-weight: 600;
+  color: var(--pui-foreground);
 }
 
+/* The end group carries the 8px pull, so no child sticks out of it. */
 .topbarEnd {
+  margin-inline-end: calc(-1 * var(--pui-space-2));
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
-}
-
-.detailsOpen {
-  margin-inline-end: -4px;
+  gap: var(--pui-space-1);
 }
 
 .star[aria-pressed="true"] {
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
 .starIcons {
   position: relative;
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 1rem;
+  height: 1rem;
   place-items: center;
 }
 
 .starFill {
-  color: var(--tone-yellow-solid);
+  color: var(--pui-series-3);
 }
 
 .body {
@@ -729,17 +674,14 @@
   min-width: 0;
   flex: 1;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .aside {
   display: none;
-  width: 340px;
+  width: calc(85 * var(--pui-unit));
   flex-shrink: 0;
   overflow-y: auto;
-  border-inline-start-width: 1px;
-  border-color: var(--cr-hairline);
-  scrollbar-width: thin;
+  border-inline-start: 1px solid var(--pui-border-subtle);
 }
 
 /* The record's header: mark, name, then the two fact chips. */
@@ -747,22 +689,22 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 20px 16px 16px;
+  gap: var(--pui-space-3) var(--pui-space-4);
+  padding: var(--pui-space-6) var(--pui-space-5) var(--pui-space-5);
 }
 
 .recordId {
-  margin-inline-end: 8px;
+  margin-inline-end: var(--pui-space-2);
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 12px;
+  gap: var(--pui-space-3);
 }
 
 .recordLogo {
   width: 2.5rem;
   height: 2.5rem; /* size-ok: the company's logo tile, an avatar-like mark */
-  border-radius: 10px; /* size-ok: logo tile */
+  border-radius: var(--pui-radius-lg);
 }
 
 .recordText {
@@ -770,29 +712,23 @@
 }
 
 .recordName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 22px;
+  font-size: var(--pui-text-xl);
   line-height: 1.75rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: var(--pui-tracking-display);
 }
 
 .recordMeta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.25rem;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 .recordChips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .chipStatic {
@@ -800,32 +736,22 @@
 }
 
 .strengthIcon {
-  color: var(--tone-green-solid);
+  color: var(--pui-success);
 }
 
-.chipButton {
-  cursor: pointer;
-  transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1), color 150ms cubic-bezier(0, 0, 0.2, 1), scale 150ms cubic-bezier(0, 0, 0.2, 1);
-}
-
-.chipButton:hover {
-  background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
-  color: var(--foreground);
-}
-
-.chipFaint {
-  color: color-mix(in oklab, var(--foreground) 60%, transparent);
-}
-
-/* The tab bar (pui's Tabs) sticks under the top bar while the timeline scrolls. */
+/* The tab bar (pui's Tabs) sticks under the top bar while the timeline scrolls; its one rule is the bar's own border,
+   so the selected tab's indicator sits on it. */
 .tabBar {
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom-width: 1px;
-  border-color: var(--cr-hairline);
-  background-color: var(--card);
-  padding: 8px 16px;
+  border-bottom: 1px solid var(--pui-border-subtle);
+  background-color: var(--pui-surface);
+  padding-inline: var(--pui-space-5);
+}
+
+.tabBar .tabList {
+  box-shadow: none;
 }
 
 .tab {
@@ -838,104 +764,74 @@
   flex-shrink: 0;
 }
 
-.tabCount {
-  display: grid;
-  height: 1.25rem; /* size-ok: a count badge */
-  min-width: 1.25rem;
-  place-items: center;
-  border-radius: 5px; /* size-ok: a count badge */
-  background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
-  padding-inline: 4px;
-  font-size: 12px;
-  color: color-mix(in oklab, var(--foreground) 65%, transparent);
-  font-variant-numeric: tabular-nums;
-}
-
-.tab[data-state="active"] .tabCount {
-  background-color: color-mix(in oklab, var(--cr-accent) 12%, transparent);
-  color: var(--cr-ink);
-}
-
 /* A tab's panel. Two classes, so the page's own type and colour win over the panel defaults of pui's Tabs. */
 .screen .panel {
-  margin-top: 0;
-  padding: 20px 16px 48px;
+  padding: var(--pui-space-5) var(--pui-space-5) var(--pui-space-12);
   color: inherit;
   font-size: inherit;
   line-height: inherit;
 }
 
-/* Tall enough for the Filters button beside the title. */
-.panelHead {
-  margin-bottom: 16px;
-  display: flex;
+/* Every tab's head is as tall as Activity's, which holds the Filters button, so switching tabs never moves the content. */
+.panel .sectionHead {
   min-height: var(--pui-control-height-sm);
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.panelTitle {
-  font-size: 17px;
-  line-height: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.panelCount {
-  font-size: 13px;
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
 }
 
 .detailsSheet {
-  width: 360px;
+  width: calc(90 * var(--pui-unit));
   max-width: 92cqw;
   overflow-y: auto;
-  background-color: var(--card);
+  border-inline-start: 1px solid var(--pui-border);
+  background-color: var(--pui-surface);
 }
 
 /* ---------- Menus and the account (the sidebar itself is pui/nav-sidebar) ---------- */
 
 .menuSeparator {
-  margin: 4px -4px;
+  margin: var(--pui-space-1) calc(-1 * var(--pui-space-1));
   height: 1px;
-  background-color: var(--cr-hairline);
+  background-color: var(--pui-border-subtle);
 }
 
-/* Menu items are sm controls, rounded to the menu's radius less its 4px padding. */
-.menuItem {
+/* Menu rows are sm controls, rounded to the menu's radius less its 4px inset. */
+.menuItem,
+.filterItem,
+.filterReset {
   display: flex;
   height: var(--pui-control-height-sm);
   cursor: default;
   align-items: center;
-  gap: 10px;
-  border-radius: max(2px, calc(var(--pui-radius-menu) - 4px));
-  padding-inline: 8px;
-  font-size: 13.5px;
-  color: color-mix(in oklab, var(--foreground) 85%, transparent);
-  outline-style: none;
+  gap: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  padding-inline: var(--pui-space-2);
+  font-size: var(--pui-text-sm);
+  color: var(--pui-text-secondary);
+  outline: none;
   user-select: none;
 }
 
-.menuItem[data-highlighted] {
-  background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
-  color: var(--foreground);
+:is(.menuItem, .filterItem, .filterReset)[data-highlighted] {
+  background-color: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  color: var(--pui-foreground);
+}
+
+.filterReset[data-disabled] {
+  opacity: 0.5;
 }
 
 .menuItem svg {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 /* You, and the account menu with its dark mode switch. */
 .account {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-inline-start: 6px;
+  gap: var(--pui-space-2);
+  padding-inline-start: calc(1.5 * var(--pui-unit));
 }
 
 .accountText {
@@ -946,86 +842,67 @@
 
 .accountName {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   font-weight: 500;
 }
 
 .accountEmail {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--muted-foreground);
+  font-size: var(--pui-text-xs);
+  color: var(--pui-text-muted);
 }
 
 .accountTrigger[data-open] {
-  background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
-}
-
-.accountTrigger svg {
-  width: 1rem;
-  height: 1rem;
+  background-color: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
 }
 
 .accountMenu {
   width: 14rem;
 }
 
-/* A small switch: the knob slides to the end when on. */
+/* A small switch on pui's switch colours: the knob slides to the end when on. */
 .switchTrack {
   display: flex;
   width: 1.75rem;
   height: 1rem;
   align-items: center;
-  border-radius: 9999px;
-  background-color: color-mix(in oklab, var(--foreground) 15%, transparent);
+  border-radius: var(--pui-radius-pill);
+  background-color: var(--pui-control-track);
   padding: 2px;
-  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .menuItem[data-checked] .switchTrack {
-  background-color: var(--cr-accent);
+  background-color: var(--pui-control-on);
 }
 
 .switchKnob {
   width: 0.75rem;
   height: 0.75rem;
-  border-radius: 9999px;
-  background-color: #fff;
-  box-shadow: var(--cr-shadow-xs);
-  transition: translate 200ms var(--cr-ease);
+  border-radius: var(--pui-radius-pill);
+  background-color: var(--pui-control-thumb);
+  box-shadow: var(--pui-control-thumb-shadow);
+  transition: translate var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .menuItem[data-checked] .switchKnob {
-  background-color: var(--pui-accent-foreground);
+  background-color: var(--pui-control-thumb-on);
   translate: calc(var(--dir, 1) * 12px) 0;
 }
 
 /* ---------- Timeline ---------- */
 
-/* 4px of slack keeps focus rings inside the fold's clip. */
-.foldSlack {
-  margin-inline: -4px;
-  margin-top: -4px;
-  padding-inline: 4px;
-  padding-top: 4px;
-}
-
-/* A row's kind as a 24px tile: the tone's wash and hairline, the glyph a touch deeper than the tone. */
+/* A row's kind as a 24px tile: the tone at 10% with a hairline of it, the glyph in the tone. */
 .tile {
   display: grid;
   width: 1.5rem;
   height: 1.5rem; /* size-ok: the kind's tile on the timeline rail */
   flex-shrink: 0;
   place-items: center;
-  border-radius: 7px; /* size-ok: timeline tile */
-  background-color: var(--t-bg);
-  color: color-mix(in oklab, var(--t-solid) 82%, var(--foreground));
-  box-shadow: inset 0 0 0 1px var(--t-line);
+  border-radius: var(--pui-radius-sm);
+  background-color: color-mix(in oklab, var(--t) 10%, transparent);
+  color: var(--t);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 18%, transparent);
 }
 
 .tile svg {
@@ -1036,56 +913,13 @@
 .actor {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(1.5 * var(--pui-unit));
   font-weight: 500;
-  color: var(--foreground);
-}
-
-.filtersBadge {
-  margin-inline-end: -4px;
-  display: grid;
-  height: 18px;
-  min-width: 18px;
-  place-items: center;
-  border-radius: 5px; /* size-ok: a count badge */
-  background-color: color-mix(in oklab, var(--cr-accent) 12%, transparent);
-  padding-inline: 4px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--cr-ink);
-  font-variant-numeric: tabular-nums;
+  color: var(--pui-foreground);
 }
 
 .filtersMenu {
   width: 15rem;
-}
-
-.filterItem,
-.filterReset {
-  display: flex;
-  height: var(--pui-control-height-sm);
-  cursor: default;
-  align-items: center;
-  border-radius: max(2px, calc(var(--pui-radius-menu) - 4px));
-  padding-inline: 8px;
-  font-size: 13.5px;
-  color: color-mix(in oklab, var(--foreground) 85%, transparent);
-  outline-style: none;
-  user-select: none;
-}
-
-.filterItem {
-  gap: 10px;
-}
-
-.filterReset[data-disabled] {
-  opacity: 0.45;
-}
-
-.filterItem[data-highlighted],
-.filterReset[data-highlighted] {
-  background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
-  color: var(--foreground);
 }
 
 .filterBox {
@@ -1094,22 +928,22 @@
   height: 1rem;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 5px; /* size-ok: checkbox box */
-  box-shadow: inset 0 0 0 1px var(--border);
-  transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0, 0, 0.2, 1);
+  border-radius: var(--pui-radius-xs);
+  box-shadow: inset 0 0 0 1px var(--pui-border-strong);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .filterItem[data-checked] .filterBox {
-  background-color: var(--cr-accent);
+  background-color: var(--pui-control-on);
   box-shadow: none;
 }
 
 .filterCheck {
   width: 0.75rem;
   height: 0.75rem;
-  color: var(--pui-accent-foreground);
+  color: var(--pui-control-glyph);
   opacity: 0;
-  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .filterItem[data-checked] .filterCheck {
@@ -1120,19 +954,16 @@
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 .filterLabel {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .filterCount {
-  font-size: 12px;
-  color: var(--muted-foreground);
+  font-size: var(--pui-text-xs);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1140,73 +971,55 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 24px 64px;
+  padding: var(--pui-space-10) var(--pui-space-6) var(--pui-space-16);
   text-align: center;
 }
 
 .emptyTitle {
-  font-size: 0.875rem;
-  line-height: calc(1.25 / 0.875);
+  font-size: var(--pui-text-base);
+  line-height: 1.25rem;
   font-weight: 500;
 }
 
 .emptyText {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--muted-foreground);
+  margin-top: var(--pui-space-1);
+  font-size: var(--pui-text-sm);
+  color: var(--pui-text-muted);
 }
 
 .emptyButton {
-  margin-top: 16px;
-  padding-inline: 12px;
+  margin-top: var(--pui-space-4);
+  padding-inline: var(--pui-space-3);
 }
 
 .year {
-  padding-top: 4px;
-  padding-bottom: 12px;
-  font-size: 13px;
+  padding-top: var(--pui-space-1);
+  padding-bottom: var(--pui-space-3);
+  font-size: var(--pui-text-sm);
   font-weight: 500;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-/* A group folds under its pill. Folded, the pill's count says what's tucked away. */
+/* A group folds under its pill. Folded, the count says what's tucked away. */
 .groupHead {
-  margin-bottom: 12px;
+  margin-bottom: var(--pui-space-3);
   display: flex;
   width: 100%;
+  min-height: var(--pui-control-height-xs);
   cursor: pointer;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   border-radius: var(--pui-radius-xs);
   text-align: start;
 }
 
-.groupPill {
-  display: inline-flex;
-  height: var(--pui-control-height-xs);
-  flex-shrink: 0;
-  align-items: center;
-  border-radius: var(--pui-radius-xs);
-  padding-inline: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  background-color: color-mix(in oklab, var(--foreground) 4.5%, transparent);
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
-}
-
-.groupPillUpcoming {
-  background-color: var(--tone-orange-bg);
-  color: var(--tone-orange-fg);
-  box-shadow: inset 0 0 0 1px var(--tone-orange-border);
-}
-
 .groupCount {
-  font-size: 12.5px;
-  color: var(--muted-foreground);
+  font-size: var(--pui-text-xs);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
   opacity: 0;
-  transition: opacity 150ms cubic-bezier(0, 0, 0.2, 1);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .groupHead:not([data-panel-open]) .groupCount {
@@ -1216,23 +1029,19 @@
 .groupLine {
   height: 1px;
   flex: 1;
-  background-color: var(--cr-hairline);
+  background-color: var(--pui-border-subtle);
 }
 
 .groupLineUpcoming {
-  background-color: var(--tone-orange-border);
+  background-color: color-mix(in oklab, var(--pui-warning) 28%, transparent);
 }
 
 .groupChevron {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-  color: var(--muted-foreground);
-  transition: rotate 200ms var(--cr-ease), color 200ms var(--cr-ease);
-}
-
-.groupHead:hover .groupChevron {
-  color: var(--foreground);
+  color: var(--pui-text-muted);
+  transition: rotate var(--pui-duration-standard) var(--pui-ease-enter), color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .groupHead:not([data-panel-open]) .groupChevron {
@@ -1242,8 +1051,8 @@
 /* The rest of Upcoming behind one button; both labels share a grid cell so the width never moves. */
 .showMore {
   display: flex;
-  gap: 12px;
-  padding-bottom: 20px;
+  gap: var(--pui-space-3);
+  padding-bottom: var(--pui-space-5);
 }
 
 .showMoreGutter {
@@ -1252,32 +1061,18 @@
 }
 
 .showMoreButton {
-  margin-inline-start: -8px;
+  margin-inline-start: calc(-1 * var(--pui-space-2));
   display: inline-flex;
   height: var(--pui-control-height-sm);
   cursor: pointer;
   align-items: center;
-  gap: 6px;
-  border-radius: var(--pui-radius-sm);
-  padding-inline: 8px;
-  font-size: 13px;
+  gap: calc(1.5 * var(--pui-unit));
+  border-radius: var(--pui-radius-md);
+  padding-inline: var(--pui-space-2);
+  font-size: var(--pui-text-sm);
   font-weight: 500;
-  color: color-mix(in oklab, var(--foreground) 75%, transparent);
-  outline-style: none;
-  transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1), color 150ms cubic-bezier(0, 0, 0.2, 1), scale 150ms cubic-bezier(0, 0, 0.2, 1);
-}
-
-.showMoreButton:hover {
-  background-color: color-mix(in oklab, var(--foreground) 4.5%, transparent);
-  color: var(--foreground);
-}
-
-.showMoreButton:active:not(:disabled) {
-  scale: 0.96;
-}
-
-.showMoreButton:focus-visible {
-  box-shadow: var(--cr-focus);
+  color: var(--pui-text-secondary);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
 .showMoreIcons {
@@ -1298,30 +1093,30 @@
 }
 
 .showMoreLabels > * {
-  grid-column-start: 1;
-  grid-row-start: 1;
+  grid-area: 1 / 1;
 }
 
 .showMoreLabel {
-  transition: opacity 150ms cubic-bezier(0, 0, 0.2, 1);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
-/* One row: the kind's tile on the rail, the sentence with its when, then any card. */
+/* One row: the kind's tile on the rail, the sentence with its when, then any card. The rail is a whole-pixel line that
+   leaves 8px under this tile and 8px over the next. */
 .row {
   position: relative;
   display: flex;
-  gap: 12px;
-  padding-bottom: 20px;
+  gap: var(--pui-space-3);
+  padding-bottom: var(--pui-space-5);
 }
 
 .rowRail::before {
   content: "";
   position: absolute;
-  inset-inline-start: 11.5px;
-  top: 30px;
-  bottom: 6px;
+  inset-inline-start: 11px;
+  top: var(--pui-space-8);
+  bottom: var(--pui-space-2);
   width: 1px;
-  background-color: var(--border);
+  background-color: var(--pui-border);
 }
 
 .rowBody {
@@ -1332,7 +1127,7 @@
 .rowLine {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--pui-space-3);
 }
 
 .sentence {
@@ -1341,32 +1136,32 @@
   flex: 1;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 6px;
-  row-gap: 4px;
-  font-size: 0.875rem;
+  column-gap: calc(1.5 * var(--pui-unit));
+  row-gap: var(--pui-space-1);
+  font-size: var(--pui-text-base);
   line-height: 1.5rem;
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  color: var(--pui-text-secondary);
 }
 
 .when {
-  color: color-mix(in oklab, var(--foreground) 60%, transparent);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .stageDot {
   width: 6px;
   height: 6px;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
 }
 
 .tokenDone {
-  color: color-mix(in oklab, var(--foreground) 60%, transparent);
+  color: var(--pui-text-muted);
   text-decoration-line: line-through;
-  text-decoration-color: color-mix(in oklab, var(--foreground) 30%, transparent);
+  text-decoration-color: var(--pui-border-strong);
 }
 
 .taskDoneIcon {
-  color: var(--tone-green-solid) !important;
+  color: var(--pui-success) !important;
 }
 
 .tokenMark {
@@ -1375,27 +1170,26 @@
 }
 
 .token .tokenMark svg {
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
 .arrow {
   width: 14px;
   height: 14px;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 .eventCard {
-  margin-top: 8px;
-  padding: 12px;
+  padding: var(--pui-space-4);
   background-image: var(--pui-panel-sheen);
 }
 
 .eventInner {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  border-inline-start: 2px solid var(--border);
-  padding-inline-start: 12px;
+  gap: var(--pui-space-3);
+  border-inline-start: 2px solid var(--pui-line);
+  padding-inline-start: var(--pui-space-3);
 }
 
 .eventText {
@@ -1403,102 +1197,72 @@
   flex: 1;
 }
 
-.statusScheduled {
-  background-color: var(--tone-blue-bg);
-  color: var(--tone-blue-fg);
-  box-shadow: inset 0 0 0 1px var(--tone-blue-border);
-}
-
-.statusDone {
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
-}
-
 .eventTitle {
-  margin-top: 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 15px;
-  line-height: 22px;
+  margin-top: var(--pui-space-2);
+  font-size: var(--pui-text-md);
+  line-height: 1.375rem;
   font-weight: 500;
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
 .eventTime {
-  text-align: start;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.25rem;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .commentCard {
-  margin-top: 8px;
-  padding: 10px 14px;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  color: color-mix(in oklab, var(--foreground) 85%, transparent);
   border-inline-start: 3px solid var(--pui-line);
-}
-
-.noteCard {
-  margin-top: 8px;
-  padding: 12px 14px;
+  font-size: var(--pui-text-base);
+  line-height: 1.5rem;
+  color: var(--pui-text-secondary);
 }
 
 .noteTitle {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: var(--pui-text-base);
   line-height: 1.25rem;
   font-weight: 500;
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
 .noteText {
-  margin-top: 4px;
+  margin-top: var(--pui-space-1);
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.25rem;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 .noteReplies {
-  margin-top: 8px;
-  font-size: 12px;
+  margin-top: var(--pui-space-2);
+  font-size: var(--pui-text-xs);
   line-height: 1rem;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 /* The faces and head count open the guest list with each RSVP. */
 .guestsTrigger {
   margin-block: -2px;
-  margin-inline: -4px -6px;
+  margin-inline: calc(-1 * var(--pui-space-1)) calc(-1.5 * var(--pui-unit));
   display: inline-flex;
   cursor: pointer;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   border-radius: var(--pui-radius-xs);
   padding-block: 2px;
-  padding-inline: 4px 6px;
+  padding-inline: var(--pui-space-1) calc(1.5 * var(--pui-unit));
   font-weight: 500;
-  color: var(--foreground);
-  outline-style: none;
-  transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1);
+  color: var(--pui-foreground);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
-.guestsTrigger:hover,
 .guestsTrigger[data-open] {
-  background-color: color-mix(in oklab, var(--foreground) 4.5%, transparent);
-}
-
-.guestsTrigger:focus-visible {
-  box-shadow: var(--cr-focus);
+  background-color: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
 }
 
 .guests {
@@ -1506,30 +1270,30 @@
 }
 
 .guestsHead {
-  padding: 8px 10px 6px;
+  padding: var(--pui-space-2) var(--pui-space-2) calc(1.5 * var(--pui-unit));
 }
 
 .guestsTitle {
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.25rem;
   font-weight: 500;
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
 .guestsTally {
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   line-height: 1rem;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-/* A row of the guest list, rounded to the popup's radius less its 4px padding. */
+/* A row of the guest list, on the menu rows' inset and radius. */
 .guest {
   display: flex;
   align-items: center;
-  gap: 10px;
-  border-radius: max(2px, calc(var(--pui-radius-menu) - 4px));
-  padding: 6px 10px;
+  gap: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  padding: calc(1.5 * var(--pui-unit)) var(--pui-space-2);
 }
 
 .guestText {
@@ -1538,31 +1302,25 @@
 }
 
 .guestName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--pui-text-sm);
+  line-height: 1.125rem;
   font-weight: 500;
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
 .guestRole {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   line-height: 1rem;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 .rsvp {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  gap: var(--pui-space-1);
+  font-size: var(--pui-text-xs);
+  color: var(--pui-text-secondary);
 }
 
 .rsvpIcon {
@@ -1571,53 +1329,53 @@
 }
 
 .rsvpYes {
-  color: var(--tone-green-solid);
+  color: var(--pui-success);
 }
 
 .rsvpMaybe {
-  color: var(--tone-orange-solid);
+  color: var(--pui-warning);
 }
 
 .rsvpPending {
-  color: color-mix(in oklab, var(--foreground) 30%, transparent);
+  color: var(--pui-text-muted);
 }
 
 /* ---------- Details ---------- */
 
 .details {
-  padding-bottom: 24px;
+  padding-bottom: var(--pui-space-6);
 }
 
+/* The column's head, on the top bar's anatomy: 48px, the title in 15px semibold. */
 .detailsHead {
   display: flex;
-  height: calc(var(--pui-control-height-sm) + 20px);
+  min-height: calc(12 * var(--pui-unit));
   align-items: center;
   justify-content: space-between;
-  padding-inline: 20px;
+  border-bottom: 1px solid var(--pui-border-subtle);
+  padding-inline: var(--pui-space-5);
 }
 
 .detailsTitle {
-  font-size: 15px;
+  font-size: var(--pui-text-md);
   line-height: 1.25rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 .detailsClose {
-  margin-inline-end: -6px;
+  margin-inline-end: calc(-1 * var(--pui-space-2));
 }
 
 .facts {
-  padding-inline: 20px;
-  padding-bottom: 12px;
+  padding: var(--pui-space-4) var(--pui-space-5);
 }
 
 .fact {
   display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
+  grid-template-columns: calc(29 * var(--pui-unit)) minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
-  padding-block: 6px;
+  gap: var(--pui-space-3);
+  padding-block: var(--pui-space-1);
 }
 
 /* Labels and values line up with the xs chips some values hold. */
@@ -1625,9 +1383,9 @@
   display: flex;
   height: var(--pui-control-height-xs);
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted-foreground);
+  gap: var(--pui-space-2);
+  font-size: var(--pui-text-sm);
+  color: var(--pui-text-muted);
 }
 
 .factIcon {
@@ -1642,76 +1400,56 @@
   min-width: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  color: color-mix(in oklab, var(--foreground) 90%, transparent);
+  gap: var(--pui-space-1);
+  font-size: var(--pui-text-sm);
+  color: var(--pui-foreground);
+}
+
+.domain,
+.teamEmail {
+  border-radius: var(--pui-radius-xs);
+  text-underline-offset: 2px;
+  transition: color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .domain {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border-radius: 4px; /* size-ok: a text link; the radius only rounds its focus ring */
-  color: color-mix(in oklab, var(--foreground) 90%, transparent);
-  text-underline-offset: 2px;
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.domain:hover {
-  color: var(--foreground);
-  text-decoration-line: underline;
+  gap: var(--pui-space-1);
 }
 
 .owner {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(1.5 * var(--pui-unit));
 }
 
 .detailsSection {
-  border-top-width: 1px;
-  border-color: var(--cr-hairline);
-  padding: 16px 20px;
-}
-
-.detailsSectionHead {
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  border-top: 1px solid var(--pui-border-subtle);
+  padding: var(--pui-space-5);
 }
 
 .about {
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.25rem;
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  color: var(--pui-text-secondary);
 }
 
-.dealClosed {
-  font-size: 12px;
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-}
-
+/* The deal and list rows are links that reach 8px past the column's edge, so their text lines up with the facts. */
 .deal,
 .detailList {
-  margin-inline: -8px;
+  margin-inline: calc(-1 * var(--pui-space-2));
   display: flex;
   align-items: center;
-  padding-inline: 8px;
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  padding-inline: var(--pui-space-2);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
-/* 8px around an sm icon tile: an lg row. */
+/* 8px around a 32px tile; the row's corner is the tile's plus that inset. */
 .deal {
-  gap: 12px;
-  padding-block: 8px;
-  border-radius: var(--pui-radius-lg);
-}
-
-.deal:hover,
-.detailList:hover {
-  background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
+  gap: var(--pui-space-3);
+  padding-block: var(--pui-space-2);
+  border-radius: var(--pui-radius-panel);
 }
 
 .dealIcon {
@@ -1720,10 +1458,10 @@
   height: 2rem; /* size-ok: the deal's icon tile, a fixed mark */
   flex-shrink: 0;
   place-items: center;
-  border-radius: 10px; /* size-ok: icon tile */
-  background-color: var(--tone-green-bg);
-  color: color-mix(in oklab, var(--tone-green-solid) 80%, var(--foreground));
-  box-shadow: inset 0 0 0 1px var(--tone-green-border);
+  border-radius: var(--pui-radius-sm);
+  background-color: color-mix(in oklab, var(--pui-success) 10%, transparent);
+  color: var(--pui-success);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pui-success) 18%, transparent);
 }
 
 .dealIcon svg {
@@ -1738,61 +1476,55 @@
 
 .dealName {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13.5px;
+  font-size: var(--pui-text-sm);
   line-height: 1.25rem;
   font-weight: 500;
-  color: var(--foreground);
+  color: var(--pui-foreground);
 }
 
 .dealSub {
   display: block;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   line-height: 1rem;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .detailLists {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .detailList {
   height: var(--pui-control-height-sm);
-  gap: 10px;
-  border-radius: var(--pui-radius-sm);
-  font-size: 13px;
-  color: color-mix(in oklab, var(--foreground) 90%, transparent);
+  gap: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  font-size: var(--pui-text-sm);
+  color: var(--pui-foreground);
 }
 
 .detailListIcon {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 .detailListName {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* The Team tab. */
+/* The Team tab: table rows, 12px above and below, a subtle rule between. */
 .team > :not(:last-child) {
-  border-bottom-width: 1px;
-  border-color: var(--cr-hairline);
+  border-bottom: 1px solid var(--pui-border-subtle);
 }
 
 .teamRow {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-block: 12px;
+  gap: var(--pui-space-3);
+  padding-block: var(--pui-space-3);
 }
 
 .teamText {
@@ -1801,42 +1533,52 @@
 }
 
 .teamName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: var(--pui-text-base);
   line-height: 1.25rem;
   font-weight: 500;
 }
 
 .teamRole {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--pui-text-sm);
   line-height: 1.25rem;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 .teamEmail {
   display: none;
-  border-radius: 4px; /* size-ok: a text link; the radius only rounds its focus ring */
-  font-size: 13px;
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
-  text-underline-offset: 2px;
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.teamEmail:hover {
-  color: var(--foreground);
-  text-decoration-line: underline;
+  font-size: var(--pui-text-sm);
+  color: var(--pui-text-secondary);
 }
 
 /* A fixed column, so the emails end on one line and the chips start on one. */
 .teamSignal {
   display: flex;
-  width: 108px;
+  width: calc(28 * var(--pui-unit));
   flex-shrink: 0;
+}
+
+/* ---------- Hover, where a pointer can hover ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.iconButton, .chipButton, .showMoreButton, .guestsTrigger, .deal, .detailList, .token:is(a, button)):hover {
+    background-color: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
+  }
+
+  .outline:hover {
+    border-color: var(--pui-border-strong);
+  }
+
+  .crumb:hover,
+  .groupHead:hover .groupChevron {
+    color: var(--pui-foreground);
+  }
+
+  .domain:hover,
+  .teamEmail:hover {
+    color: var(--pui-foreground);
+    text-decoration-line: underline;
+  }
 }
 
 /* ---------- Breakpoints: the screen's own width (Panelo's sm 640, md 768, lg 1024 and xl 1280px viewports) ---------- */
@@ -1854,42 +1596,24 @@
   }
 }
 
-@container crm (width >= 40rem) {
-  .topbar {
-    padding-inline: 16px;
-  }
-
-  .tabBar,
-  .screen .panel {
-    padding-inline: 24px;
-  }
-
-  .record {
-    padding-inline: 24px;
-    padding-top: 24px;
-  }
-}
-
 @container crm (width >= 48rem) {
   .teamEmail {
     display: inline;
   }
 }
 
+/* From 1024px the page is a panel inset 8px from the ground, the sidebar's column beside it. */
 @container crm (width >= 64rem) {
   .rail {
     display: flex;
   }
 
   .page {
-    margin-block: 6px;
-    margin-inline-end: 6px;
-    border-radius: var(--pui-radius-panel);
-    box-shadow: 0 0 0 1px var(--cr-hairline);
-  }
-
-  .pageFolded {
-    margin-inline-start: 6px;
+    margin: var(--pui-space-2);
+    margin-inline-start: 0;
+    border: 1px solid var(--pui-border);
+    border-radius: var(--pui-radius-surface);
+    box-shadow: var(--pui-shadow-resting);
   }
 
   .navOpen {
@@ -1908,23 +1632,5 @@
 
   .aside {
     display: block;
-  }
-}
-
-/* ---------- Reduced motion ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .rail,
-  .page,
-  .press,
-  .iconButton,
-  .outline,
-  .popup,
-  .fold,
-  .swap,
-  .groupChevron,
-  .switchKnob,
-  .showMoreButton {
-    transition-property: none;
   }
 }

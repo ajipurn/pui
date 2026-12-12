@@ -109,7 +109,7 @@ export function TeamMembers({
     const from = lastUsed.current;
     lastUsed.current = used;
     if (from === used || reduced) return;
-    fill.current?.animate([{ width: `${(from / seats) * 100}%` }, { width: `${(used / seats) * 100}%` }], SPRING);
+    fill.current?.animate([{ transform: `scaleX(${Math.min(1, from / seats)})` }, { transform: `scaleX(${Math.min(1, used / seats)})` }], SPRING);
   }, [used, seats, reduced]);
 
   // Runs after every row's own entrance has started, so each flight measures where its row really stands. A flight
@@ -197,7 +197,7 @@ export function TeamMembers({
 
   const appear = mounted.current;
   return (
-    <section ref={root} className={[styles.tokens, styles.block, className].filter(Boolean).join(" ")} aria-labelledby={`${id}-title`}>
+    <section ref={root} className={[styles.block, className].filter(Boolean).join(" ")} aria-labelledby={`${id}-title`}>
       <header className={styles.header}>
         <div className={styles.heading}>
           <h2 id={`${id}-title`}>Members</h2>
@@ -219,7 +219,7 @@ export function TeamMembers({
             aria-valuenow={used}
             aria-valuetext={`${used} of ${seats} seats used`}
           >
-            <span ref={fill} className={styles.seatFill} style={{ width: `${Math.min(1, used / seats) * 100}%` }} />
+            <span ref={fill} className={styles.seatFill} style={{ transform: `scaleX(${Math.min(1, used / seats)})` }} />
           </div>
         </div>
       </header>

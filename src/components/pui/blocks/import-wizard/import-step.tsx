@@ -118,7 +118,7 @@ function Summary({ result, noun, onDownload, onRestart }: { result: ImportResult
   const tick = useRef<SVGPathElement>(null);
   const [saved, setSaved] = useState(false);
   useLayoutEffect(() => {
-    enter(view.current, { opacity: 0, filter: "blur(4px)", transform: "translateY(8px)" }, { duration: 520, easing: EASE });
+    enter(view.current, { opacity: 0, filter: "blur(4px)", transform: "translateY(8px)" }, { duration: 450, easing: EASE });
     enter(tick.current, { strokeDashoffset: 1 }, { duration: 500, delay: 120, easing: EASE });
   }, []);
   const imported = result.created + result.updated;

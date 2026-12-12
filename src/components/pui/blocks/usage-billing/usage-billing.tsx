@@ -146,12 +146,10 @@ export function UsageBilling({
   return (
     <div ref={root} className={[styles.root, className].filter(Boolean).join(" ")}>
       <header className={styles.header}>
-        <div>
-          <h2>Usage and billing</h2>
-          <p>
-            {periodDate(period, 1)} to {periodDate(period, period.days)} · day {period.today} of {period.days}
-          </p>
-        </div>
+        <h2>Usage and billing</h2>
+        <p>
+          {periodDate(period, 1)} to {periodDate(period, period.days)} · day {period.today} of {period.days}
+        </p>
       </header>
 
       <div className={styles.grid}>

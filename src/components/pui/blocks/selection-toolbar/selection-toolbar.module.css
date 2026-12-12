@@ -1,24 +1,26 @@
+/* A floating menu surface: 12px corners hold the 8px-cornered buttons concentrically at a 4px inset. */
 .bar {
+  --pui-button-radius: var(--pui-radius-md);
   display: inline-flex;
   max-width: 100%;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-panel);
-  padding: 5px 5px 5px 14px;
+  border-radius: var(--pui-radius-menu);
+  padding: var(--pui-space-1) var(--pui-space-1) var(--pui-space-1) var(--pui-space-3);
   background: var(--pui-panel-sheen) var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
   color: var(--pui-foreground);
+  font: 400 var(--pui-text-sm) / var(--pui-leading-tight) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
   transform-origin: 50% 100%;
 }
 
 .count {
   position: relative;
   flex: 0 0 auto;
-  color: var(--pui-detail);
-  font-size: var(--pui-text-xs);
+  color: var(--pui-text-secondary);
   white-space: nowrap;
-  font-weight: 580;
 }
 
 .countSlot {
@@ -38,8 +40,8 @@
   position: relative;
   display: inline-flex;
   min-width: 1ch;
-  color: var(--pui-accent);
-  font-weight: 500;
+  color: var(--pui-detail);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -56,7 +58,7 @@
 
 .divider {
   width: 1px;
-  height: 20px;
+  height: calc(5 * var(--pui-unit));
   flex: 0 0 auto;
   background: var(--pui-border);
 }
@@ -89,14 +91,17 @@
 
 /* Narrow: full width, with the actions wrapping onto a second row under the count. */
 @media (max-width: 520px) {
+  /* Even padding on both sides, so the actions row's hairline is centred; the count keeps its 12px inset. */
   .bar {
     flex-wrap: wrap;
     width: 100%;
+    padding-left: var(--pui-space-1);
   }
 
   .count {
     flex: 1 1 auto;
     min-width: 0;
+    padding-left: var(--pui-space-2);
   }
 
   .divider {
@@ -108,12 +113,12 @@
     flex: 1 0 100%;
     flex-wrap: wrap;
     border-top: 1px solid var(--pui-border-subtle);
-    padding-top: 4px;
+    padding-top: var(--pui-space-1);
   }
 
   .actions > * {
     flex: 1 1 auto;
-    padding-inline: 6px;
+    padding-inline: calc(1.5 * var(--pui-unit));
   }
 
   .clear {

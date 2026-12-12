@@ -43,8 +43,8 @@ const acme = (
 
 /** The workspaces you can switch between; each is the Acme mark on its own tile. */
 export const WORKSPACES: CrmWorkspace[] = [
-  { id: "acme-hq", name: "Acme HQ", members: "12 members", logo: acme, tile: { background: "var(--foreground)", color: "var(--background)" } },
-  { id: "acme-eu", name: "Acme EU", members: "5 members", logo: acme, tile: { background: "var(--tone-violet-solid)", color: "#fff" } },
+  { id: "acme-hq", name: "Acme HQ", members: "12 members", logo: acme, tile: { background: "var(--pui-foreground)", color: "var(--pui-background)" } },
+  { id: "acme-eu", name: "Acme EU", members: "5 members", logo: acme, tile: { background: "oklch(0.678 0.183 295.7)", color: "#fff" } /* a brand tile: one colour in both themes */ },
   { id: "sandbox", name: "Sandbox", members: "Just you", logo: acme, tile: { background: "oklch(0.55 0.01 260)", color: "#fff" } },
 ];
 

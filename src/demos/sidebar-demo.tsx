@@ -1,5 +1,6 @@
 import { useEffect, useState, type JSX } from "react";
 import { Badge } from "@/components/pui/badge/badge";
+import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
 import {
   DocsSidebar,
   InboxSidebar,
@@ -31,13 +32,13 @@ import { report } from "./sidebar-report";
 import styles from "./sidebar-demo.module.css";
 
 const SIDEBAR_VARIANTS = [
-  { id: "sidebar-rail", label: "App rail" },
-  { id: "workspace-sidebar", label: "Workspace" },
-  { id: "inbox-sidebar", label: "Inbox" },
-  { id: "docs-sidebar", label: "Docs" },
+  { value: "sidebar-rail", label: "App rail" },
+  { value: "workspace-sidebar", label: "Workspace" },
+  { value: "inbox-sidebar", label: "Inbox" },
+  { value: "docs-sidebar", label: "Docs" },
 ] as const;
 
-type VariantId = (typeof SIDEBAR_VARIANTS)[number]["id"];
+type VariantId = (typeof SIDEBAR_VARIANTS)[number]["value"];
 
 // ---------- App rail ----------
 
@@ -243,7 +244,7 @@ const VARIANTS: Record<VariantId, () => JSX.Element> = {
 
 function readVariant(): VariantId {
   const v = new URLSearchParams(location.search).get("variant");
-  return SIDEBAR_VARIANTS.some((x) => x.id === v) ? (v as VariantId) : "sidebar-rail";
+  return SIDEBAR_VARIANTS.some((x) => x.value === v) ? (v as VariantId) : "sidebar-rail";
 }
 
 /** The docs page shows one variant at a time behind a segmented switch; the preview is 864px at its widest. */
@@ -256,14 +257,8 @@ export function SidebarDemo() {
   }, [variant]);
   const Variant = VARIANTS[variant];
   return (
-    <div style={{ display: "grid", gap: 16, width: "min(864px, 100%)" }}>
-      <div className="periods" role="group" aria-label="Variant" style={{ justifySelf: "start" }}>
-        {SIDEBAR_VARIANTS.map((v) => (
-          <button key={v.id} type="button" className="period" aria-pressed={variant === v.id} onClick={() => setVariant(v.id)}>
-            {v.label}
-          </button>
-        ))}
-      </div>
+    <div className={styles.demo}>
+      <SegmentedControl label="Variant" size="sm" className={styles.variants} options={SIDEBAR_VARIANTS} value={variant} onValueChange={setVariant} />
       <div data-variant-layer={variant}>
         <Variant key={variant} />
       </div>

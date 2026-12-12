@@ -8,9 +8,8 @@ import s from "./crm-company.module.css";
 
 /* -------------------------------------------------------------------------- */
 /*  The page kit: one class or part per job, so buttons, chips and faces read  */
-/*  the same in the sidebar, the record and the details panel. Raised things   */
-/*  take a shadow as their border (three transparent layers, one white ring    */
-/*  in dark); dividers stay hairlines.                                         */
+/*  the same in the sidebar, the record and the details panel, all on the     */
+/*  --pui-* tokens.                                                            */
 /* -------------------------------------------------------------------------- */
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -30,7 +29,7 @@ const FACE: Record<16 | 20 | 28 | 32 | 36, string | undefined> = { 16: s.face16,
 /** A face: initials on a neutral tint (`one` letter where faces overlap). 20px unless `size` says otherwise. */
 export function CrmFace({ name, size = 20, one, className }: { name: string; size?: 16 | 20 | 28 | 32 | 36; one?: boolean; className?: string }) {
   return (
-    <span aria-hidden className={cx(s.face, s.faceInitials, FACE[size], className)}>
+    <span aria-hidden className={cx(s.face, FACE[size], className)}>
       {one ? name[0] : initials(name)}
     </span>
   );
@@ -70,7 +69,7 @@ export function Logo({ logo, name, className }: { logo?: ReactNode; name: string
   );
 }
 
-/** The company's logo as an app tile: its glyph on white, lifted by the shadow-as-border. */
+/** The company's logo as an app tile: its glyph on the detail wash, edged by a tinted hairline. */
 export function CompanyLogo({ logo, name, className }: { logo?: ReactNode; name: string; className?: string }) {
   return (
     <span aria-hidden className={cx(s.companyLogo, className)}>

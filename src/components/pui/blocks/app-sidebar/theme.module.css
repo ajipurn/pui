@@ -1,31 +1,10 @@
-/* Bind the sidebar's internal roles to the active PUI theme. */
+/* The sidebar's type and element reset. Its portalled popups carry this class too, since they render outside it. */
 :where(.theme) {
-  --background: var(--pui-background);
-  --foreground: var(--pui-foreground);
-  --card: var(--pui-surface);
-  --popover: var(--pui-surface-raised);
-  --muted: var(--pui-surface-muted);
-  --muted-foreground: var(--pui-text-secondary);
-  --border: var(--pui-border);
-  --accent: var(--pui-accent-subtle);
-  --accent-foreground: var(--pui-foreground);
-  --ring: var(--pui-focus-outline);
-  --tone-blue: var(--pui-tone-sky);
-  --tone-violet: var(--pui-tone-violet);
-  --tone-purple: var(--pui-tone-orchid);
-  --tone-pink: var(--pui-tone-rose);
-  --tone-green: var(--pui-tone-green);
-  --tone-orange: var(--pui-tone-amber);
-  --tone-cyan: var(--pui-tone-teal);
-  --shadow-xs: var(--pui-shadow-resting);
-  --shadow-md: var(--pui-shadow-raised);
-  --brand: var(--pui-detail);
-  color: var(--foreground);
-  font: 400 var(--pui-text-lg)/var(--pui-leading-body) var(--pui-font-body);
+  color: var(--pui-foreground);
+  font: 400 var(--pui-text-sm)/var(--pui-leading-body) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
 }
 
-/* Keep the rail and its portalled menus independent of the host reset. */
 :where(.theme) :where(button, input) {
   border: 0;
   padding: 0;

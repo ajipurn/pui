@@ -148,7 +148,7 @@ export function GoalsTable({ data, openKey, onOpen }: { data: MetricsData; openK
   const goals = data.goals;
   const visitors = data.metrics.visitors.total;
   return (
-    <section className={`${styles.tablePage} ${styles.goalsPage}`} aria-label="Goals">
+    <section className={styles.tablePage} aria-label="Goals">
       <div className={styles.tableTools}>
         <span className={styles.tableCount}>{`${goals.length} goals, counted once per visitor`}</span>
       </div>

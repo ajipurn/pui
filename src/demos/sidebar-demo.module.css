@@ -1,6 +1,18 @@
+/* The docs preview: the variant switch over one variant at a time, 864px at its widest. */
+.demo {
+  display: grid;
+  gap: var(--pui-space-4);
+  width: min(864px, 100%);
+}
+
+.variants {
+  justify-self: start;
+  max-width: 100%;
+}
+
 /* The sample page the gallery shows inside SidebarRail. App content, not part of the block. */
 .page {
-  animation: pageIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pageIn var(--pui-duration-considered) var(--pui-ease-enter);
 }
 
 @keyframes pageIn {
@@ -19,35 +31,36 @@
 
 .title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-xl);
+  font-weight: 600;
+  line-height: var(--pui-leading-display);
+  letter-spacing: var(--pui-tracking-display);
 }
 
 .summary {
   max-width: 60ch;
-  margin: 4px 0 0;
+  margin: var(--pui-space-1) 0 0;
   color: var(--pui-text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-body);
 }
 
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 20px;
+  margin-top: var(--pui-space-5);
   border: 1px solid var(--pui-border);
-  border-radius: 12px;
+  border-radius: var(--pui-radius-panel);
+  box-shadow: var(--pui-shadow-resting);
 }
 
 .stat {
   display: flex;
-  padding: 14px 16px;
+  padding: var(--pui-space-4) var(--pui-space-5);
 }
 
 .stat + .stat {
-  border-left: 1px solid var(--pui-border);
+  border-left: 1px solid var(--pui-border-subtle);
 }
 
 .counter {
@@ -59,47 +72,48 @@
 }
 
 .statLabel {
-  position: relative;
   display: block;
-  margin-bottom: 8px;
-  color: var(--pui-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.statLabel > span {
-  display: inline-block;
+  margin-bottom: var(--pui-space-2);
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-tight);
 }
 
 .statValue {
   display: flex;
   font-family: var(--pui-font-display);
-  font-size: 20px;
-  font-weight: 500;
+  font-size: var(--pui-text-xl);
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--pui-tracking-display);
   font-variant-numeric: tabular-nums;
 }
 
 .listBlock {
-  padding-top: 24px;
+  padding-top: var(--pui-space-6);
 }
 
 .listTitle {
-  margin: 0 0 8px;
+  margin: 0 0 var(--pui-space-2);
   font-family: var(--pui-font-display);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-base);
+  font-weight: 550;
+  line-height: var(--pui-leading-tight);
+  letter-spacing: var(--pui-tracking-body);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .row {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) auto 76px;
   align-items: center;
-  gap: 12px;
-  min-height: 52px;
+  gap: var(--pui-space-3);
+  padding-block: var(--pui-space-3);
   border-top: 1px solid var(--pui-border-subtle);
 }
 
@@ -109,15 +123,13 @@
 
 .rowText {
   display: grid;
-  gap: 2px;
   min-width: 0;
 }
 
 .rowText strong,
 .rowText span {
   overflow: hidden;
-  font-size: 12px;
-  line-height: 1.35;
+  line-height: var(--pui-space-5);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -128,18 +140,26 @@
 
 .rowText span {
   color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 .when {
   color: var(--pui-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
 }
 
 @container (width < 420px) {
+  .stat {
+    padding: var(--pui-space-3) var(--pui-space-4);
+  }
+
+  .statLabel {
+    font-size: var(--pui-text-xs);
+  }
+
   .row {
     grid-template-columns: 28px minmax(0, 1fr) auto;
   }
@@ -149,19 +169,12 @@
   }
 }
 
-
-.rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .face {
   box-sizing: border-box;
   width: 28px;
   height: 28px;
   border: 1px solid var(--pui-border);
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: var(--pui-surface-muted);
   object-fit: cover;
 }
@@ -170,6 +183,6 @@
 .note {
   margin: 0;
   color: var(--pui-text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-body);
 }

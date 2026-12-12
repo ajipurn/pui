@@ -1,19 +1,4 @@
 .sidebar {
-  /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
-  --ws-fg: var(--pui-foreground);
-  --ws-secondary: var(--pui-text-secondary);
-  --ws-muted: var(--pui-text-muted);
-  --ws-surface: var(--pui-surface);
-  --ws-side: var(--pui-background);
-  --ws-edge: var(--pui-border);
-  --ws-fill: var(--pui-surface-muted);
-  --ws-hover: light-dark(oklab(0.15 0 0 / 0.045), oklab(0.96 0 0 / 0.05));
-  --ws-active: var(--pui-focus-ring);
-  --ws-ink: var(--pui-accent);
-  --ws-bad: var(--pui-danger);
-  --ws-ring: var(--pui-focus-outline);
-  --ws-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ws-out: cubic-bezier(0.16, 1, 0.3, 1);
   /* The open width; --open springs from 0 (rail) to 1 (full). */
   --full: 272px;
   --open: 1;
@@ -22,18 +7,18 @@
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
-  width: calc(64px + (var(--full) - 64px) * var(--open));
+  width: calc(64px + (var(--full) - 64px) * var(--open)); /* token-ok: the column width springs because the page beside it reflows */
   max-width: 100%;
   height: 100%;
   overflow: hidden;
-  border: 1px solid var(--ws-edge);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--ws-side);
-  color: var(--ws-fg);
+  background: var(--pui-background);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 13px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-body);
+  letter-spacing: var(--pui-tracking-body);
   text-align: left;
   -webkit-tap-highlight-color: transparent;
 }
@@ -61,8 +46,8 @@
 }
 
 :where(.sidebar) button:focus-visible {
-  outline: 2px solid var(--ws-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .sidebar :where(ul) {
@@ -100,16 +85,16 @@
 .userHint,
 .chevron {
   transition:
-    opacity 0.2s var(--ws-out) 0.1s,
-    translate 0.2s var(--ws-out) 0.1s;
+    opacity var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-instant),
+    translate var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-instant);
 }
 
 .sidebar[data-rail] :is(.switcherText, .searchClip, .sectionText, .name, .trail, .composerField, .composerNote, .storage, .userText, .userHint, .chevron) {
   opacity: 0;
   translate: -6px 0;
   transition:
-    opacity 0.15s var(--ws-ease),
-    translate 0.15s var(--ws-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    translate var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 /* ---------- Header ---------- */
@@ -117,28 +102,31 @@
 .header {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  padding: 8px 12px 4px;
+  gap: var(--pui-space-2);
+  padding: var(--pui-space-2) var(--pui-space-3) var(--pui-space-1);
 }
 
+/* The 4px start puts the 32px mark on the rail's centre line. */
 .switcher {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) 16px;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-3);
   min-width: 0;
-  min-height: 44px;
-  padding: 6px 10px 6px 4px;
-  border-radius: 10px;
-  transition: background-color 0.15s var(--ws-ease);
+  min-height: calc(11 * var(--pui-unit));
+  padding: 6px var(--pui-space-3) 6px var(--pui-space-1);
+  border-radius: var(--pui-radius-lg);
+  transition:
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-.switcher:hover {
-  background: var(--ws-hover);
+.switcher:active {
+  scale: 0.98;
 }
 
 .switcher[data-state="open"] {
-  background: var(--ws-active);
+  background: color-mix(in oklab, var(--pui-foreground) 7%, transparent);
 }
 
 .markSwap {
@@ -159,11 +147,9 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 9px;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.14),
-    inset 0 -8px 12px -8px rgb(0 0 0 / 0.25);
-  color: rgb(255, 255, 255);
+  border-radius: var(--pui-radius-md);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 -8px 12px -8px rgb(0 0 0 / 0.25); /* token-ok: brand tile, a glassy edge on the workspace's own colour */
+  color: white; /* token-ok: brand tile, a white glyph on the workspace's own colour */
 }
 
 .markFace svg {
@@ -184,10 +170,6 @@
   height: 28px;
 }
 
-.markSmall .markFace {
-  border-radius: 8px;
-}
-
 .switcherText {
   display: grid;
   min-width: 0;
@@ -196,15 +178,15 @@
 .workspaceName {
   overflow: hidden;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: var(--pui-space-5);
 }
 
 .workspaceMeta {
   position: relative;
   display: block;
-  color: var(--ws-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  line-height: var(--pui-space-4);
 }
 
 .workspaceMeta > span {
@@ -215,7 +197,7 @@
 }
 
 .chevron {
-  color: var(--ws-muted);
+  color: var(--pui-text-muted);
 }
 
 .searchRow {
@@ -223,37 +205,38 @@
 }
 
 .searchClip {
-  margin-right: 44px;
+  margin-right: calc(11 * var(--pui-unit));
   overflow: hidden;
 }
 
 .toggle {
   position: absolute;
   top: 0;
-  right: 3px;
+  right: var(--pui-space-1);
   display: grid;
   place-items: center;
   width: var(--pui-control-height-sm);
   height: var(--pui-control-height-sm);
-  border-radius: calc(var(--pui-radius-control) - 2px);
-  color: var(--ws-secondary);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-secondary);
   transition:
-    background-color 0.15s var(--ws-ease),
-    color 0.15s var(--ws-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-.toggle:hover {
-  background: var(--ws-fill);
-  color: var(--ws-fg);
+.toggle:active {
+  scale: 0.97;
 }
 
 /* ---------- Lists ---------- */
 
+/* 16px from the edge: the rows' 8px padding then puts every icon on the rail's centre line. */
 .scroll {
   position: relative;
   flex: 1 1 0%;
   min-height: 0;
-  padding: 0 12px 12px;
+  padding: 0 var(--pui-space-4) var(--pui-space-3);
   overflow: hidden auto;
   scrollbar-width: none;
 }
@@ -266,7 +249,8 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.stack {
+.stack,
+.section {
   display: grid;
 }
 
@@ -275,64 +259,54 @@
   display: grid;
 }
 
-.section {
-  display: grid;
-}
-
+/* A heading is a 16px step that holds the rail's rule, then the label; on the rail the label's track folds to 0fr. */
 .sectionTitle {
   position: relative;
-  height: 32px;
-  overflow: hidden;
-  color: var(--ws-muted);
-  font-family: var(--pui-font-display);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  transition: height 0.36s var(--ws-ease);
+  display: grid;
+  grid-template-rows: var(--pui-space-4) 1fr;
+  transition: grid-template-rows var(--pui-duration-slow) var(--pui-ease-enter);
 }
 
 .sectionText {
-  position: absolute;
-  top: 13px;
-  left: 12px;
-  line-height: 12px;
-  white-space: nowrap;
+  composes: groupLabel from "./nav-row.module.css";
+  grid-row: 2;
+  min-height: 0;
+  padding: 0 var(--pui-space-2) var(--pui-space-1);
+  overflow: hidden;
 }
 
 .divider {
   position: absolute;
-  inset: 8px 8px auto;
+  inset: var(--pui-space-2) var(--pui-space-1) auto;
   height: 1px;
-  background: var(--ws-edge);
+  background: var(--pui-border);
   opacity: 0;
   scale: 0.3 1;
   transition:
-    opacity 0.1s var(--ws-ease),
-    scale 0.1s var(--ws-ease);
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    scale var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .sidebar[data-rail] .sectionTitle {
-  height: 17px;
+  grid-template-rows: var(--pui-space-4) 0fr;
 }
 
 .sidebar[data-rail] .divider {
   opacity: 1;
   scale: 1;
   transition:
-    opacity 0.2s var(--ws-out) 0.15s,
-    scale 0.36s var(--ws-ease) 0.1s;
+    opacity var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-fast),
+    scale var(--pui-duration-slow) var(--pui-ease-enter) var(--pui-duration-instant);
 }
 
 .list {
+  composes: list from "./nav-row.module.css";
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .item {
   position: relative;
-  border-radius: 8px;
+  border-radius: var(--pui-radius-md);
   user-select: none;
 }
 
@@ -341,142 +315,90 @@
 }
 
 .item[data-dragging] .row {
-  background: var(--ws-surface);
-  box-shadow:
-    0 6px 18px oklch(0 0 0 / 0.08),
-    0 0 0 1px var(--ws-edge);
-  color: var(--ws-fg);
+  background: var(--pui-surface);
+  box-shadow: 0 0 0 1px var(--pui-border), var(--pui-shadow-raised);
+  color: var(--pui-foreground);
   cursor: grabbing;
 }
 
 .row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 32px;
-  padding: 0 10px 0 12px;
-  border-radius: 8px;
-  color: var(--ws-secondary);
-  transition:
-    color 0.15s var(--ws-ease),
-    background-color 0.15s var(--ws-ease);
-}
-
-.row:hover {
-  background: var(--ws-hover);
-  color: var(--ws-fg);
-}
-
-.row[aria-current="page"] {
-  color: var(--pui-detail);
-}
-
-.row[aria-current="page"]:hover {
-  background: none;
+  composes: row from "./nav-row.module.css";
 }
 
 .highlight {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: 8px;
-  background: var(--ws-active);
+  composes: current from "./nav-row.module.css";
 }
 
 .lead {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  color: var(--ws-muted);
-  transition: color 0.15s var(--ws-ease);
-}
-
-.lead > svg {
-  display: block;
-  width: 16px;
-  height: 16px;
-}
-
-.row:hover .lead {
-  color: var(--ws-secondary);
+  composes: icon from "./nav-row.module.css";
 }
 
 .name {
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  composes: label from "./nav-row.module.css";
   transition:
-    color 0.15s var(--ws-ease),
-    opacity 0.2s var(--ws-out) 0.1s,
-    translate 0.2s var(--ws-out) 0.1s;
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    opacity var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-instant),
+    translate var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-instant);
 }
 
 .name[data-unread] {
-  color: var(--ws-fg);
+  color: var(--pui-foreground);
 }
 
 .match {
   background: none;
-  color: var(--ws-fg);
+  color: var(--pui-foreground);
   font-weight: 500;
 }
 
 .trail {
-  position: relative;
-  z-index: 1;
   display: grid;
+  flex: 0 0 auto;
 }
 
 .unread {
   display: block;
   width: 6px;
   height: 6px;
-  margin-right: 2px;
-  border-radius: 9999px;
-  background: var(--ws-ink);
+  margin-right: var(--pui-space-1);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-detail);
 }
 
+/* On the rail an unread project marks its dot's corner instead. */
 .railDot {
   position: absolute;
   top: 6px;
-  left: 25px;
-  z-index: 2;
+  left: 20px;
   width: 6px;
   height: 6px;
-  border-radius: 9999px;
-  background: var(--ws-ink);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-detail);
+  box-shadow: 0 0 0 1.5px var(--pui-background);
   opacity: 0;
   scale: 0.3;
   pointer-events: none;
   transition:
-    opacity 0.1s var(--ws-ease),
-    scale 0.1s var(--ws-ease);
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    scale var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .sidebar[data-rail] .railDot[data-on] {
   opacity: 1;
   scale: 1;
   transition:
-    opacity 0.2s var(--ws-out) 0.15s,
-    scale 0.36s var(--ws-ease) 0.15s;
+    opacity var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-fast),
+    scale var(--pui-duration-slow) var(--pui-ease-enter) var(--pui-duration-fast);
 }
 
 .dot {
   display: block;
   width: 8px;
   height: 8px;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: var(--tone);
   box-shadow: inset 0 0 0 1.5px var(--tone);
-  transition: background-color 0.2s var(--ws-ease);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .dot[data-hollow] {
@@ -484,27 +406,27 @@
 }
 
 .dot[data-tone="blue"] {
-  --tone: light-dark(oklch(0.6 0.13 252), oklch(0.72 0.12 252));
+  --tone: var(--pui-tone-sky);
 }
 
 .dot[data-tone="green"] {
-  --tone: light-dark(oklch(0.63 0.13 155), oklch(0.74 0.13 155));
+  --tone: var(--pui-tone-green);
 }
 
 .dot[data-tone="violet"] {
-  --tone: light-dark(oklch(0.57 0.15 295), oklch(0.71 0.13 295));
+  --tone: var(--pui-tone-violet);
 }
 
 .dot[data-tone="amber"] {
-  --tone: light-dark(oklch(0.73 0.14 75), oklch(0.81 0.13 80));
+  --tone: var(--pui-tone-amber);
 }
 
 .dot[data-tone="coral"] {
-  --tone: light-dark(oklch(0.64 0.15 32), oklch(0.74 0.13 32));
+  --tone: var(--pui-tone-rose);
 }
 
 .dot[data-tone="slate"] {
-  --tone: light-dark(oklch(0.62 0.025 250), oklch(0.7 0.02 250));
+  --tone: var(--pui-text-muted);
 }
 
 /* ---------- New project ---------- */
@@ -513,45 +435,42 @@
   padding-top: 2px;
 }
 
+/* A row with a hairline, so its padding gives up the border's pixel. */
 .composer {
   position: relative;
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  height: 32px;
+  gap: var(--pui-space-2);
+  height: var(--pui-control-height-sm);
   margin: 0;
-  padding: 0 9px 0 11px;
+  padding-inline: calc(var(--pui-space-2) - 1px);
   border: 1px solid transparent;
-  border-radius: 8px;
-  color: var(--ws-muted);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-muted);
   transition:
-    border-color 0.15s var(--ws-ease),
-    background-color 0.15s var(--ws-ease),
-    box-shadow 0.2s var(--ws-ease),
-    color 0.15s var(--ws-ease);
-}
-
-.composer[data-state="idle"]:hover {
-  background: var(--ws-hover);
-  color: var(--ws-secondary);
+    border-color var(--pui-duration-fast) var(--pui-ease-enter),
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    box-shadow var(--pui-duration-standard) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .composer[data-state="open"] {
-  border-color: var(--ws-muted);
-  background: var(--ws-surface);
-  color: var(--ws-fg);
+  border-color: var(--pui-border-strong);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-control);
+  color: var(--pui-foreground);
 }
 
 .composer[data-state="open"]:has([aria-invalid]) {
-  border-color: var(--ws-bad);
+  border-color: var(--pui-danger);
 }
 
 .plus {
   display: grid;
   place-items: center;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 
 .composerField {
@@ -577,17 +496,18 @@
   background: none;
   color: inherit;
   font: inherit;
+  letter-spacing: inherit;
 }
 
 .composerInput::placeholder {
-  color: var(--ws-muted);
+  color: var(--pui-text-muted);
 }
 
 .composerNote {
   position: relative;
   display: grid;
-  color: var(--ws-bad);
-  font-size: 12px;
+  color: var(--pui-danger);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
 }
 
@@ -595,16 +515,20 @@
   position: absolute;
   inset: -1px;
   z-index: 1;
-  border-radius: 8px;
+  border-radius: var(--pui-radius-md);
   color: transparent;
+}
+
+.composerTrigger:focus-visible {
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 /* ---------- Empty search ---------- */
 
 .empty {
   display: grid;
-  gap: 4px;
-  padding: 20px 12px 8px;
+  gap: var(--pui-space-1);
+  padding: var(--pui-space-5) var(--pui-space-2) var(--pui-space-2);
 }
 
 .empty p {
@@ -612,29 +536,29 @@
 }
 
 .empty span {
-  color: var(--ws-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 .showAll {
   justify-self: start;
-  margin-top: 10px;
+  margin-top: var(--pui-space-3);
 }
 
 /* ---------- Footer ---------- */
 
 .footer {
   display: grid;
-  gap: 4px;
-  padding: 12px 12px 8px;
-  border-top: 1px solid var(--ws-edge);
+  gap: var(--pui-space-1);
+  padding: var(--pui-space-3) var(--pui-space-3) var(--pui-space-2);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .storageFold {
   display: grid;
   grid-template-rows: 1fr;
   overflow: hidden;
-  transition: grid-template-rows 0.36s var(--ws-ease);
+  transition: grid-template-rows var(--pui-duration-slow) var(--pui-ease-enter);
 }
 
 .sidebar[data-rail] .storageFold {
@@ -643,35 +567,34 @@
 
 .storage {
   display: grid;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 0;
-  padding: 0 12px 8px;
+  padding: 0 var(--pui-space-3) var(--pui-space-2);
 }
 
 .storageHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
 }
 
 .storageLabel {
   position: relative;
-  color: var(--ws-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
   white-space: nowrap;
 }
 
 .storageLabel[data-full] {
-  color: var(--ws-fg);
+  color: var(--pui-foreground);
 }
 
 .percent {
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   font-weight: 500;
-  letter-spacing: normal;
   font-variant-numeric: tabular-nums;
 }
 
@@ -679,19 +602,19 @@
   position: relative;
   height: 4px;
   overflow: hidden;
-  border-radius: 9999px;
-  background: var(--ws-edge);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-border);
 }
 
 .fill {
   position: absolute;
   inset: 0;
-  border-radius: 9999px;
-  background: var(--ws-ink);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-accent);
   transform-origin: left;
   transition:
-    transform 0.6s var(--ws-ease),
-    background-color 0.2s var(--ws-ease);
+    transform 0.6s var(--pui-ease-enter),
+    background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .fill[data-full] {
@@ -700,25 +623,28 @@
 
 .storageDetail {
   position: relative;
-  color: var(--ws-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+/* The 2px start centres the avatar on the rail. */
 .user {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 4px 8px 4px 2px;
-  border-radius: 10px;
-  transition: background-color 0.15s var(--ws-ease);
+  gap: var(--pui-space-3);
+  min-height: calc(11 * var(--pui-unit));
+  padding: var(--pui-space-1) var(--pui-space-2) var(--pui-space-1) 2px;
+  border-radius: var(--pui-radius-lg);
+  transition:
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-.user:hover {
-  background: var(--ws-hover);
+.user:active {
+  scale: 0.98;
 }
 
 .userText {
@@ -729,31 +655,53 @@
 .userName {
   overflow: hidden;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: var(--pui-space-5);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .userStatus {
   overflow: hidden;
-  color: var(--ws-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  line-height: var(--pui-space-4);
 }
 
 .userHint {
   position: relative;
-  color: var(--ws-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.15s var(--ws-ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-.user:is(:hover, :focus-visible) .userHint {
+.user:focus-visible .userHint {
   opacity: 1;
 }
 
-.sidebar[data-rail] .user:is(:hover, :focus-visible) .userHint {
+@media (hover: hover) and (pointer: fine) {
+  .switcher:hover,
+  .composer[data-state="idle"]:hover,
+  .user:hover {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  }
+
+  .composer[data-state="idle"]:hover {
+    color: var(--pui-text-secondary);
+  }
+
+  .toggle:hover {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
+  }
+
+  .user:hover .userHint {
+    opacity: 1;
+  }
+}
+
+.sidebar[data-rail] .user .userHint {
   opacity: 0;
 }
 

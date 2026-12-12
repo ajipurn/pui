@@ -1,55 +1,16 @@
-/* Colour tokens, shared by the block and its portalled role menu. Light and dark values match the original. */
-.tokens {
-  --tm-surface: var(--pui-surface);
-  --tm-fill: var(--pui-surface-muted);
-  --tm-hover: light-dark(oklab(0.9879 0 0), oklab(0.23975 0 0));
-  --tm-border: var(--pui-border);
-  --tm-border-strong: var(--pui-border-strong);
-  --tm-divider: var(--pui-border-subtle);
-  --tm-fg: var(--pui-foreground);
-  --tm-fg-2: var(--pui-text-secondary);
-  --tm-muted: var(--pui-text-muted);
-  --tm-on-accent: var(--pui-accent-foreground);
-  --tm-seat: var(--pui-accent);
-  --tm-danger: var(--pui-danger);
-  --tm-warning: var(--pui-warning);
-  --tm-online: var(--pui-success);
-  --tm-ring: var(--pui-focus-outline);
-  --tm-shadow: light-dark(oklch(0 0 0 / 0.035), oklch(0 0 0 / 0.18));
-  --tm-status-ring: light-dark(oklab(0.935 0 0 / 0.7), oklab(0.29 0 0 / 0.7));
-  --tm-menu: var(--pui-surface-raised);
-  --tm-menu-shadow: 0 20px 48px oklch(0 0 0 / 0.105), 0 3px 10px oklch(0 0 0 / 0.045);
-}
-
-/* light-dark() takes colours only, so the menu's differently shaped dark shadow switches on the theme. */
-:global(:is(.dark, [data-theme="dark"])) .tokens {
-  color-scheme: dark;
-  --tm-menu-shadow: 0 22px 55px oklch(0 0 0 / 0.34);
-}
-
-:global(:is(.light, [data-theme="light"])) .tokens {
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :global(:root:not(.light, [data-theme="light"])) .tokens {
-    --tm-menu-shadow: 0 22px 55px oklch(0 0 0 / 0.34);
-  }
-}
-
+/* The panel anatomy shared with the billing blocks: a 48px-min header, 20px sections split by subtle hairlines. */
 .block {
   container-type: inline-size;
   box-sizing: border-box;
   max-width: 100%;
   overflow: hidden;
-  border: 1px solid var(--tm-border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--tm-surface);
-  color: var(--tm-fg);
-  font-family: var(--pui-font-body);
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-resting);
+  color: var(--pui-foreground);
+  font: 400 var(--pui-text-sm) / var(--pui-leading-body) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -69,131 +30,147 @@
   border: 0;
 }
 
-/* Header: title on the left, seats used on the right. */
+/* Header: title and description on the left, seats used on the right. */
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 16px 20px;
-  background-image: var(--pui-panel-sheen);
+  gap: var(--pui-space-5);
+  min-height: calc(12 * var(--pui-unit));
+  padding: var(--pui-space-4) var(--pui-space-5);
+  border-bottom: 1px solid var(--pui-border-subtle);
 }
 
 .heading {
+  display: grid;
+  gap: var(--pui-space-1);
   min-width: 0;
 }
 
 .heading h2 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 580;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-md);
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
 }
 
 .heading p {
-  margin: 2px 0 0;
-  color: var(--tm-fg-2);
+  margin: 0;
+  color: var(--pui-text-secondary);
 }
 
 .seats {
   display: grid;
   flex: 0 0 auto;
-  gap: 6px;
-  width: 180px;
+  gap: var(--pui-space-2);
+  width: calc(45 * var(--pui-unit));
 }
 
 .seatText {
   margin: 0;
-  color: var(--tm-fg-2);
+  color: var(--pui-text-muted);
+  line-height: var(--pui-leading-tight);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .number {
   display: inline-flex;
-  color: var(--tm-fg);
+  color: var(--pui-foreground);
   font-weight: 500;
 }
 
+/* The same track as usage-billing's meters. */
 .seatTrack {
   position: relative;
-  height: 4px;
+  height: calc(1.5 * var(--pui-unit));
   overflow: hidden;
-  border-radius: 9999px;
-  background: var(--tm-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-muted);
 }
 
 .seatFill {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, var(--pui-detail), var(--pui-tone-violet));
-  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  inset: 0;
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-detail);
+  transform-origin: left center;
 }
 
 /* Invite form. */
 .invite {
   margin: 0;
-  padding: 16px 20px;
-  border-top: 1px solid var(--tm-border);
+  padding: var(--pui-space-5);
+  border-bottom: 1px solid var(--pui-border-subtle);
 }
 
 .inviteLabel {
   display: block;
-  margin: 0 0 6px;
-  font-weight: 500;
+  margin: 0 0 var(--pui-space-3);
+  font-size: var(--pui-text-base);
+  font-weight: 550;
+  line-height: var(--pui-leading-tight);
   cursor: default;
 }
 
 .inviteRow {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
+/* A chip field drawn like pui's sm inputs beside it: same height, corner, edge and focus ring. */
 .field {
   position: relative;
   flex: 1 1 0%;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--tm-border);
-  /* Sized and rounded like pui's sm controls beside it, so the row lines up. */
-  border-radius: calc(var(--pui-radius-control) - 2px);
-  background: var(--tm-surface);
+  border: 1px solid var(--pui-border-strong);
+  border-radius: var(--pui-radius-sm);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-control);
   cursor: text;
   transition:
-    border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color var(--pui-duration-standard) var(--pui-ease-enter),
+    box-shadow var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
-.field:hover,
+@media (hover: hover) and (pointer: fine) {
+  .field:hover {
+    border-color: color-mix(in oklab, var(--pui-text-muted) 55%, var(--pui-border));
+  }
+}
+
 .field:focus-within {
-  border-color: var(--tm-border-strong);
+  border-color: var(--pui-detail);
+  box-shadow: 0 0 0 3px var(--pui-focus-ring), var(--pui-shadow-resting);
 }
 
 .field[data-invalid] {
-  border-color: var(--tm-danger);
+  border-color: var(--pui-danger);
+}
+
+.field[data-invalid]:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--pui-danger) 12%, transparent), var(--pui-shadow-resting);
 }
 
 .fieldInner {
   position: relative;
+  box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: var(--pui-space-1);
   min-height: calc(var(--pui-control-height-sm) - 2px);
-  padding: 2px 4px;
+  padding: 2px 3px;
 }
 
 .draft {
-  flex: 1 0 150px;
+  flex: 1 0 calc(38 * var(--pui-unit));
   min-width: 0;
-  height: 26px;
+  height: calc(6 * var(--pui-unit));
   margin: 0;
-  padding: 0 6px;
+  padding: 0 calc(2.5 * var(--pui-unit) - 3px);
   border: 0;
   outline: 0;
   background: transparent;
@@ -203,7 +180,7 @@
 }
 
 .draft::placeholder {
-  color: var(--tm-muted);
+  color: var(--pui-text-muted);
   opacity: 1;
 }
 
@@ -212,16 +189,19 @@
 }
 
 .chip {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 2px;
   max-width: 100%;
-  height: 26px;
-  padding: 0 3px 0 9px;
+  height: calc(6 * var(--pui-unit));
+  padding: 0 2px 0 var(--pui-space-2);
   border: 1px solid var(--pui-line);
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: var(--pui-wash);
-  line-height: 18px;
+  font-size: var(--pui-text-xs);
+  font-weight: 500;
+  line-height: 1;
   cursor: default;
 }
 
@@ -236,36 +216,41 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: calc(5 * var(--pui-unit));
+  height: calc(5 * var(--pui-unit));
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: transparent;
-  color: var(--tm-muted);
+  color: var(--pui-text-muted);
   font: inherit;
   letter-spacing: inherit;
   cursor: pointer;
   transition:
-    background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color var(--pui-duration-fast) var(--pui-ease-enter),
+    color var(--pui-duration-fast) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
 .chipRemove svg {
   display: block;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .chipRemove:hover:not(:disabled) {
-    background: var(--tm-border);
-    color: var(--tm-fg);
+    background: color-mix(in oklab, var(--pui-foreground) 8%, transparent);
+    color: var(--pui-foreground);
   }
 }
 
+.chipRemove:active:not(:disabled) {
+  scale: 0.9;
+}
+
 .chipRemove:focus-visible {
-  outline: 2px solid var(--tm-ring);
-  outline-offset: 1px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: 0;
 }
 
 .chipRemove:disabled {
@@ -282,12 +267,12 @@
 .inviteActions {
   display: flex;
   flex: 0 0 auto;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 /* The invite row's role: pui's Select, at a width that fits the longest role. */
 .inviteRole {
-  width: 128px;
+  width: calc(32 * var(--pui-unit));
 }
 
 .messageSlot {
@@ -296,16 +281,17 @@
 
 .messageInner {
   position: relative;
-  padding-top: 8px;
+  padding-top: var(--pui-space-2);
 }
 
 .message {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: calc(1.5 * var(--pui-unit));
   margin: 0;
-  color: var(--tm-muted);
-  line-height: 18px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  line-height: calc(4.5 * var(--pui-unit));
 }
 
 .message svg {
@@ -315,51 +301,50 @@
 }
 
 .message[data-tone="error"] {
-  color: var(--tm-danger);
+  color: var(--pui-danger);
 }
 
 .message[data-tone="warning"] {
-  color: var(--tm-fg-2);
+  color: var(--pui-text-secondary);
 }
 
 .message[data-tone="warning"] svg {
-  color: var(--tm-warning);
+  color: var(--pui-warning);
 }
 
-/* Lists. */
+/* Lists: each section head sits at the 20px inset; 4px under it plus a row's 12px makes the anatomy's 16px. */
 .lists {
-  padding: 0 0 8px;
-  border-top: 1px solid var(--tm-border);
+  padding-bottom: var(--pui-space-2);
 }
 
 .sectionHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
-  min-height: 32px;
-  padding: 12px 20px 4px;
+  gap: var(--pui-space-3) var(--pui-space-4);
+  min-height: var(--pui-control-height-sm);
+  padding: var(--pui-space-4) var(--pui-space-5) var(--pui-space-1);
 }
 
-.sectionHead + .list + .sectionHead {
-  padding-top: 16px;
+.list + .sectionHead {
+  margin-top: var(--pui-space-2);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .sectionTitle {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--pui-space-2);
   margin: 0;
-  font-family: var(--pui-font-display);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: var(--pui-text-base);
+  font-weight: 550;
+  line-height: var(--pui-leading-tight);
 }
 
 .count {
   display: flex;
-  color: var(--tm-muted);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -367,7 +352,7 @@
 .search {
   position: relative;
   flex: 0 0 auto;
-  width: 240px;
+  width: calc(60 * var(--pui-unit));
 }
 
 .list {
@@ -383,27 +368,28 @@
 }
 
 .row {
-  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .row[data-flying] {
   overflow: visible;
 }
 
+/* Dividers start at the text, past the avatar. */
 .row + .row::before {
   content: "";
   position: absolute;
   top: 0;
-  right: 20px;
-  left: 68px;
+  right: var(--pui-space-5);
+  left: calc(var(--pui-space-5) + 9 * var(--pui-unit) + var(--pui-space-3));
   height: 1px;
-  background: var(--tm-divider);
-  transition: opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--pui-border-subtle);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .row:hover {
-    background: var(--tm-hover);
+    background: color-mix(in oklab, var(--pui-foreground) 3%, transparent);
   }
 
   .row:hover::before,
@@ -413,7 +399,7 @@
 }
 
 .row[data-confirming] {
-  background: color-mix(in oklab, var(--tm-danger) 6%, var(--tm-surface));
+  background: color-mix(in oklab, var(--pui-danger) 6%, var(--pui-surface));
 }
 
 .row[data-confirming]::before,
@@ -423,10 +409,10 @@
 
 .rowInner {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: calc(9 * var(--pui-unit)) minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 8px 20px;
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-3) var(--pui-space-5);
 }
 
 .rowBody {
@@ -436,15 +422,20 @@
 
 .view {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 128px 112px 32px;
+  grid-template-columns: minmax(0, 1fr) calc(32 * var(--pui-unit)) calc(28 * var(--pui-unit)) var(--pui-control-height-sm);
   align-items: center;
-  gap: 12px;
-  min-height: 36px;
+  gap: var(--pui-space-3);
+  min-height: calc(9 * var(--pui-unit));
+}
+
+/* pui's field roots align to their start; in a row everything centers. */
+.role {
+  align-self: center;
 }
 
 .identity {
   display: grid;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -452,20 +443,23 @@
   min-width: 0;
   overflow: hidden;
   font-weight: 500;
+  line-height: var(--pui-leading-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .you {
-  margin-left: 8px;
-  color: var(--tm-muted);
+  margin-left: var(--pui-space-2);
+  color: var(--pui-text-muted);
   font-weight: 400;
 }
 
 .detail {
   min-width: 0;
   overflow: hidden;
-  color: var(--tm-muted);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  line-height: var(--pui-leading-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -475,14 +469,14 @@
 }
 
 .active {
-  color: var(--tm-fg-2);
+  color: var(--pui-text-secondary);
   white-space: nowrap;
 }
 
+/* Starts where the role selects' values start, so the column reads as one. */
 .owner {
-  justify-self: end;
-  padding-right: 25px;
-  color: var(--tm-fg-2);
+  padding-inline-start: calc(2.5 * var(--pui-unit));
+  color: var(--pui-text-secondary);
 }
 
 .spacer {
@@ -493,23 +487,25 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  min-height: 36px;
+  gap: var(--pui-space-3);
+  min-height: calc(9 * var(--pui-unit));
 }
 
 .confirmActions {
   display: flex;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .pendingAvatar {
+  box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px dashed var(--tm-border-strong);
-  border-radius: 9999px;
-  color: var(--tm-muted);
+  width: calc(9 * var(--pui-unit));
+  height: calc(9 * var(--pui-unit));
+  border: 1px dashed var(--pui-border-strong);
+  border-radius: var(--pui-radius-pill);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
 }
 
@@ -518,25 +514,27 @@
   min-width: 0;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  min-height: 36px;
+  gap: var(--pui-space-3);
+  min-height: calc(9 * var(--pui-unit));
 }
 
+/* Padded out to the chip's shell so the flight lands without a jump; the negative margin keeps the text in line. */
 .inviteEmail {
   width: fit-content;
-  max-width: calc(100% + 20px);
-  margin: -5px -10px;
-  padding: 5px 10px;
+  max-width: calc(100% + 2 * var(--pui-space-2));
+  margin: -5px calc(-1 * var(--pui-space-2));
+  padding: 5px var(--pui-space-2);
   overflow: hidden;
-  border-radius: 9999px;
-  line-height: 18px;
+  border-radius: var(--pui-radius-pill);
+  font-weight: 500;
+  line-height: var(--pui-leading-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .pendingActions {
   display: flex;
-  gap: 4px;
+  gap: var(--pui-space-1);
 }
 
 .empty {
@@ -544,34 +542,34 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 40px;
-  padding: 8px 20px;
+  gap: var(--pui-space-3);
+  min-height: calc(10 * var(--pui-unit));
+  padding: var(--pui-space-2) var(--pui-space-5);
 }
 
 .empty p,
 .emptyLine {
   margin: 0;
-  color: var(--tm-muted);
+  color: var(--pui-text-muted);
 }
 
 .emptyLine {
-  padding: 8px 20px;
+  padding: var(--pui-space-3) var(--pui-space-5);
 }
 
 .footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 44px;
-  padding: 10px 20px;
-  border-top: 1px solid var(--tm-border);
+  gap: var(--pui-space-4);
+  min-height: calc(12 * var(--pui-unit));
+  padding: var(--pui-space-3) var(--pui-space-5);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .status {
   min-width: 0;
-  color: var(--tm-fg-2);
+  color: var(--pui-text-muted);
 }
 
 .swap {
@@ -590,18 +588,9 @@
 }
 
 /* Responsive: the block reads its own width. */
-@container (max-width: 760px) {
-  .footer {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2px;
-  }
-}
-
 @container (max-width: 640px) {
   .view {
-    grid-template-columns: minmax(0, 1fr) 104px 32px;
+    grid-template-columns: minmax(0, 1fr) calc(26 * var(--pui-unit)) var(--pui-control-height-sm);
   }
 
   .view .active {
@@ -617,8 +606,8 @@
   .header {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--pui-space-3);
+    padding: var(--pui-space-4);
   }
 
   .seats {
@@ -626,7 +615,7 @@
   }
 
   .invite {
-    padding: 14px 16px;
+    padding: var(--pui-space-4);
   }
 
   .inviteRow {
@@ -642,13 +631,13 @@
     justify-content: space-between;
   }
 
-  .sectionHead {
-    flex-wrap: wrap;
-    padding: 12px 16px 4px;
+  .inviteRole {
+    flex: 1 1 auto;
   }
 
-  .sectionHead + .list + .sectionHead {
-    padding-top: 16px;
+  .sectionHead {
+    flex-wrap: wrap;
+    padding-inline: var(--pui-space-4);
   }
 
   .search {
@@ -656,33 +645,31 @@
   }
 
   .rowInner {
-    padding: 8px 16px;
+    padding-inline: var(--pui-space-4);
   }
 
   .row + .row::before {
-    right: 16px;
-    left: 64px;
+    right: var(--pui-space-4);
+    left: calc(var(--pui-space-4) + 9 * var(--pui-unit) + var(--pui-space-3));
   }
 
   .empty,
-  .emptyLine {
-    padding: 8px 16px;
-  }
-
+  .emptyLine,
   .footer {
-    padding: 10px 16px;
+    padding-inline: var(--pui-space-4);
   }
 }
 
 @container (max-width: 480px) {
   .pendingBody {
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    gap: var(--pui-space-1);
     padding: 2px 0;
   }
 
+  /* Pulls the ghost buttons' padding back so their labels line up with the address above. */
   .pendingActions {
-    margin-left: -12px;
+    margin-left: calc(-2.5 * var(--pui-unit));
   }
 }
 
@@ -692,15 +679,15 @@
   }
 
   .rowInner > :first-child {
-    margin-top: 4px;
+    margin-top: var(--pui-space-1);
   }
 
   .view {
     grid-template-areas:
       "identity identity identity"
       "active role remove";
-    grid-template-columns: minmax(0, 1fr) 104px 32px;
-    gap: 0 8px;
+    grid-template-columns: minmax(0, 1fr) calc(26 * var(--pui-unit)) var(--pui-control-height-sm);
+    gap: 0 var(--pui-space-2);
   }
 
   .view .identity {
@@ -710,6 +697,7 @@
   .view .active {
     display: block;
     grid-area: active;
+    font-size: var(--pui-text-xs);
   }
 
   .activeInline {
@@ -726,17 +714,7 @@
 
   .confirm {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding: 4px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .row,
-  .seatFill,
-  .field,
-  .chipRemove,
-  .row + .row::before {
-    transition: none;
+    gap: var(--pui-space-2);
+    padding: var(--pui-space-1) 0;
   }
 }

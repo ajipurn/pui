@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Spring, Ticker } from "../../lib/spring";
 import { addDays, dayLabel, fmtMetric, fmtTick, isCount, METRICS, monotonePath, weekdayLabel, xTicks, yTicks, type Metric, type MetricsData } from "./model";
-import { OMEGA } from "./motion";
 import styles from "./metrics-dashboard.module.css";
 
 const VW = 1000;
 const VH = 240;
+/** One critically damped spring for the y-domain: ω = 17.5 rad/s settles in about 0.6 s without overshoot. */
+const OMEGA = 17.5;
 
 interface Props {
   id: string;
@@ -34,7 +35,8 @@ export function MainChart({ id, data, metric, compare, dataKey, reduced, onZoom 
 
   const areaRef = useRef<HTMLDivElement>(null);
   const svgRefs = useRef<{ area: SVGPathElement | null; line: SVGPathElement | null; prev: SVGPathElement | null }>({ area: null, line: null, prev: null });
-  const [width, setWidth] = useState(0);
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  const { width } = box;
   const [hover, setHover] = useState<number | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<number | null>(null);
@@ -92,9 +94,10 @@ export function MainChart({ id, data, metric, compare, dataKey, reduced, onZoom 
 
   useLayoutEffect(() => {
     const el = areaRef.current!;
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    const measure = () => setBox({ width: el.clientWidth, height: el.clientHeight });
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    setWidth(el.clientWidth);
+    measure();
     return () => ro.disconnect();
   }, []);
 
@@ -175,7 +178,7 @@ export function MainChart({ id, data, metric, compare, dataKey, reduced, onZoom 
   const shown = at !== null && at >= 0 && at < n ? at : null;
   const d = domain.current!;
   const pxX = (i: number) => (n > 1 ? (i / (n - 1)) * width : width / 2);
-  const pxY = (v: number) => (yOf(v, d.lo.target, d.hi.target) / VH) * 232;
+  const pxY = (v: number) => (yOf(v, d.lo.target, d.hi.target) / VH) * box.height;
   const band = anchor !== null && cursor !== null && Math.max(anchor, cursor) < n ? [Math.min(anchor, cursor), Math.max(anchor, cursor)] : null;
   const tipLeft = shown === null ? 0 : pxX(shown) + 12 + 168 > width ? pxX(shown) - 12 - 168 : pxX(shown) + 12;
   const delta = shown !== null && compare && isCount(metric) && prev[shown] ? cur[shown] / prev[shown] - 1 : null;

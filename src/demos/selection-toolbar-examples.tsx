@@ -6,8 +6,8 @@ import { FILES } from "./data/selection-toolbar";
 
 const root: CSSProperties = { display: "grid", gap: 16, width: "min(520px, 100%)", lineHeight: 1.4 };
 const list: CSSProperties = { display: "grid", gap: 4, margin: 0, padding: 0, listStyle: "none" };
-const slot: CSSProperties = { display: "flex", minHeight: "calc(var(--pui-control-height-sm) + 12px)", justifyContent: "center" };
-const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 13 };
+const slot: CSSProperties = { display: "flex", minHeight: "calc(var(--pui-control-height-sm) + 2 * var(--pui-space-1) + 2px)", justifyContent: "center" };
+const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 /** A file list that starts with nothing selected (the bar stays away), then a bar with a large count and long action labels. */
 export function Examples() {

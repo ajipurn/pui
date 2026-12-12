@@ -31,8 +31,8 @@ function Fact({ icon: Glyph, label, children }: { icon: Icon; label: string; chi
 function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
     <section aria-label={title} className={s.detailsSection}>
-      <div className={s.detailsSectionHead}>
-        <h3 className={s.groupLabel}>{title}</h3>
+      <div className={s.sectionHead}>
+        <h3 className={s.sectionTitle}>{title}</h3>
         {aside}
       </div>
       {children}
@@ -56,7 +56,7 @@ export function Details({ company, onClose }: { company: CrmCompanyRecord; onClo
 
       <dl className={s.facts}>
         <Fact icon={Globe} label="Domain">
-          <a href={`https://${company.domain}`} target="_blank" rel="noreferrer" className={cx(s.domain, s.focusRing)}>
+          <a href={`https://${company.domain}`} target="_blank" rel="noreferrer" className={s.domain}>
             {company.domain}
             <ArrowUpRight aria-hidden className={cx(s.arrow, s.flipRtl)} />
           </a>
@@ -97,8 +97,8 @@ export function Details({ company, onClose }: { company: CrmCompanyRecord; onClo
         </p>
       </Section>
 
-      <Section title="Deal" aside={<span className={s.dealClosed}>Closed {company.deal.closed}</span>}>
-        <a href={company.deal.href} className={cx(s.deal, s.focusRing)}>
+      <Section title="Deal" aside={<span className={s.sectionMeta}>Closed {company.deal.closed}</span>}>
+        <a href={company.deal.href} className={s.deal}>
           <span aria-hidden className={s.dealIcon}>
             <CircleDollarSign />
           </span>
@@ -116,7 +116,7 @@ export function Details({ company, onClose }: { company: CrmCompanyRecord; onClo
         <ul className={s.detailLists}>
           {company.lists.map((l) => (
             <li key={l.name}>
-              <a href={l.href} className={cx(s.detailList, s.focusRing)}>
+              <a href={l.href} className={s.detailList}>
                 <List aria-hidden className={s.detailListIcon} />
                 <span className={s.detailListName}>{l.name}</span>
                 <span className={s.chip}>{l.status}</span>
@@ -149,7 +149,7 @@ function Member({ id, strength }: { id: PersonId; strength: Strength }) {
         <p className={s.teamName}>{p.name}</p>
         <p className={s.teamRole}>{p.role}</p>
       </div>
-      <a href={`mailto:${p.email}`} className={cx(s.teamEmail, s.focusRing)}>
+      <a href={`mailto:${p.email}`} className={s.teamEmail}>
         {p.email}
       </a>
       {/* A fixed column, so the emails end on one line and the chips start on one. */}

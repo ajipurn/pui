@@ -149,7 +149,7 @@ export function Fill({ percent, index }: { percent: number; index: number }) {
     const spring = new Spring(0, { ...GLIDE, eps: 0.005 });
     const ticker = new Ticker((dt) => {
       spring.step(dt);
-      if (el.current) el.current.style.width = `${spring.x}%`;
+      if (el.current) el.current.style.translate = `${spring.x - 100}% 0`;
       return !spring.resting;
     });
     anim.current = { spring, ticker, timer: 0 };
@@ -176,7 +176,7 @@ export function Fill({ percent, index }: { percent: number; index: number }) {
     if (reduced || !el.current) {
       a.ticker.stop();
       a.spring.snap(target);
-      if (el.current) el.current.style.width = `${target}%`;
+      if (el.current) el.current.style.translate = `${target - 100}% 0`;
       return;
     }
     const first = a.spring.x === 0 && a.spring.target === 0 && target > 0;

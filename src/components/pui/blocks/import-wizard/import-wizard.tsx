@@ -20,7 +20,6 @@ import { Stepper } from "./stepper";
 import { READ_MS, UploadStep, type Upload } from "./upload-step";
 import { StepViewport } from "./viewport";
 import styles from "./import-wizard.module.css";
-import tokens from "./tokens.module.css";
 
 export type { ImportBatchResult, ImportRecord, ImportResult, ImportTarget, SkippedRows } from "./model";
 
@@ -250,7 +249,7 @@ export function ImportWizard({
   })();
 
   return (
-    <div className={`${tokens.tokens} ${styles.frame} ${className ?? ""}`} data-iw-root="">
+    <div className={`${styles.frame} ${className ?? ""}`} data-iw-root="">
       <Stepper current={current} locked={state.step === "import"} onGo={(i) => dispatch({ type: "go", step: STEPS[i] })} />
       <StepViewport stepKey={state.step} dir={state.dir}>
         {step}

@@ -1,61 +1,62 @@
-/* Colours mix the theme tokens (theme.module.css) with transparency, so one set of rules serves light and dark. */
+/* The rail sits on the muted surface and the panel on the surface. Rows follow the sidebar row spec every pui sidebar shares. */
 .root {
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --line: color-mix(in oklab, var(--border) 70%, transparent);
-  --focus: 0 0 0 1px var(--background), 0 0 0 3px var(--ring);
   display: flex;
   height: 100%;
   overflow: hidden;
   border-radius: var(--pui-radius-panel);
-  background: var(--card);
-  box-shadow:
-    0 0 0 1px var(--line),
-    var(--shadow-xs);
+  background: var(--pui-surface);
+  box-shadow: 0 0 0 1px var(--pui-border), var(--pui-shadow-resting);
 }
 
 .root :is(button, a, input):focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
+}
+
+/* The scroller clips anything outside a row, so its rings draw on the row's edge. */
+.viewport :is(button, input):focus-visible {
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 /* Rail */
 
 .rail {
   display: flex;
-  width: 52px;
+  width: 53px; /* 52 inside its 1px edge, so the 40px buttons sit on whole pixels */
   flex-shrink: 0;
   flex-direction: column;
   align-items: center;
-  border-inline-end: 1px solid var(--line);
-  background: color-mix(in oklab, var(--muted) 40%, transparent);
+  border-inline-end: 1px solid var(--pui-border-subtle);
+  background: var(--pui-surface-muted);
 }
 
+/* The rail's top cell is square: 52 by 52 inside its 1px edges. */
 .railTop,
 .panelHead {
   display: flex;
-  height: calc(var(--pui-control-height-sm) + 20px);
+  height: calc(var(--pui-control-height-sm) + var(--pui-space-5) + 1px);
   width: 100%;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--pui-border-subtle);
+}
+
+.railList,
+.railFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pui-space-1);
 }
 
 .railList {
-  display: flex;
-  margin-top: 8px;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  margin-top: var(--pui-space-2);
 }
 
 .railFoot {
-  display: flex;
   margin-top: auto;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding-bottom: 12px;
+  padding-bottom: var(--pui-space-3);
 }
 
 .railButton {
@@ -65,8 +66,7 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: var(--pui-radius-md);
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
-  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+  color: var(--pui-text-muted);
 }
 
 .railButton svg {
@@ -74,25 +74,20 @@
   height: 18px;
 }
 
-.railTop .railButton,
-.railButton[aria-current="page"] {
-  color: var(--foreground);
+.railTop .railButton {
+  color: var(--pui-foreground);
 }
 
 .railTop svg {
   stroke-width: 2.2;
 }
 
-.railButton[aria-current="page"] {
-  background: color-mix(in oklab, var(--foreground) 8%, transparent);
-}
-
 .railAvatar {
   width: 28px;
   height: 28px; /* size-ok: the brand's avatar tile, a mark */
-  margin-top: 8px;
-  border-radius: 8px; /* size-ok: avatar tile */
-  background: var(--brand);
+  margin-top: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  background: var(--pui-detail);
 }
 
 /* Panel: one element for both widths, so collapsing animates its width while the content swaps at once. */
@@ -102,7 +97,7 @@
   width: 220px;
   flex-shrink: 0;
   flex-direction: column;
-  transition: width 200ms cubic-bezier(0, 0, 0.2, 1);
+  transition: width var(--pui-duration-standard) var(--pui-ease-enter); /* token-ok: the panel is the page's column, so whatever sits beside it reflows as it folds */
 }
 
 .panel[data-collapsed] {
@@ -111,7 +106,7 @@
 
 .panel:not([data-collapsed]) .panelHead {
   justify-content: space-between;
-  padding: 0 8px 0 12px;
+  padding-inline: var(--pui-space-3) var(--pui-space-2);
 }
 
 .workspace {
@@ -119,31 +114,28 @@
   height: var(--pui-control-height-sm);
   min-width: 0;
   align-items: center;
-  gap: 8px;
-  border-radius: var(--pui-radius-sm);
-  padding: 0 4px;
+  gap: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  padding-inline: var(--pui-space-1) var(--pui-space-2);
   cursor: default;
-  font-size: 14px;
+  font-size: var(--pui-text-base);
   font-weight: 600;
-}
-
-.workspace[aria-expanded="true"] {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  letter-spacing: var(--pui-tracking-body);
 }
 
 .workspace > svg {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  color: var(--muted-foreground);
+  color: var(--pui-text-muted);
 }
 
 .avatar {
-  width: 22px;
-  height: 22px; /* size-ok: the workspace's avatar tile, a mark */
+  width: 24px;
+  height: 24px; /* size-ok: the workspace's avatar tile, a mark */
   flex-shrink: 0;
-  border-radius: 6px; /* size-ok: avatar tile */
-  background: var(--brand);
+  border-radius: var(--pui-radius-sm);
+  background: var(--pui-detail);
 }
 
 .label {
@@ -157,13 +149,8 @@
   width: var(--pui-control-height-sm);
   height: var(--pui-control-height-sm);
   place-items: center;
-  border-radius: var(--pui-radius-sm);
-  color: var(--muted-foreground);
-}
-
-.panel[data-collapsed] .toggle {
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-  color: var(--foreground);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-muted);
 }
 
 .toggle svg {
@@ -173,33 +160,32 @@
 
 .commandRow {
   flex-shrink: 0;
-  padding: 12px 12px 0;
+  padding: var(--pui-space-3) var(--pui-space-2) 0;
 }
 
 .panel[data-collapsed] .commandRow {
   display: flex;
   justify-content: center;
-  padding: 12px 0 0;
+  padding-inline: 0;
 }
 
+/* A field-like button: its icon and label line up with the rows' icons and labels below. */
 .command {
   display: flex;
   height: var(--pui-control-height-sm);
   width: 100%;
   align-items: center;
-  gap: 8px;
-  border-radius: var(--pui-radius-sm);
-  padding: 0 10px;
-  background: color-mix(in oklab, var(--foreground) 3%, transparent);
-  box-shadow: 0 0 0 1px var(--line);
-  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
-  font-size: 13.5px;
-  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+  gap: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  padding-inline: var(--pui-space-2);
+  background: var(--pui-surface);
+  box-shadow: inset 0 0 0 1px var(--pui-border), var(--pui-shadow-control);
+  color: var(--pui-text-muted);
 }
 
 .command > svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .command > span {
@@ -208,7 +194,7 @@
 }
 
 .command kbd {
-  font-size: 12px;
+  font: 500 var(--pui-text-xs) var(--pui-font-mono);
 }
 
 /* Scroll area */
@@ -261,7 +247,7 @@
 
 .fade > :nth-child(3) {
   bottom: 0;
-  background: linear-gradient(to bottom, var(--card), transparent);
+  background: linear-gradient(to bottom, var(--pui-surface), transparent);
 }
 
 .scrollbar {
@@ -272,7 +258,7 @@
   opacity: 0;
   touch-action: none;
   user-select: none;
-  transition: opacity 150ms var(--ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .scrollbar[data-hovering],
@@ -281,30 +267,41 @@
 }
 
 .thumb {
-  border-radius: 9999px;
-  background: var(--border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-border-strong);
 }
 
-/* Lists */
+/* Lists sit 8px inside the panel; rows stack 2px apart. */
 
 .content {
   display: flex;
   flex-direction: column;
-  padding-bottom: 12px;
+  padding-bottom: var(--pui-space-3);
+}
+
+.topList,
+.sectionList,
+.subList,
+.iconList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .topList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 12px 0;
+  padding: var(--pui-space-2) var(--pui-space-2) 0;
 }
 
+.subList {
+  margin-top: 2px;
+}
+
+/* Only the folded panel separates its icon groups with a rule; the full panel's groups have titles. */
 .divider {
-  width: 100%;
+  width: 32px;
   height: 1px;
-  margin: 12px 0;
-  background: var(--line);
+  margin: var(--pui-space-3) 0;
+  background: var(--pui-border-subtle);
 }
 
 .panel[data-collapsed] :is(.content, .topList, .iconList) {
@@ -315,63 +312,48 @@
   padding-inline: 0;
 }
 
-.panel[data-collapsed] .divider {
-  width: 32px;
-}
-
-.iconList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 .section {
-  padding: 0 12px;
+  margin-top: var(--pui-space-4);
+  padding-inline: var(--pui-space-2);
 }
 
-/* A strip around the section's xs buttons. */
+/* The title's chevron sits in the rows' icon column and its text in their label column. */
 .sectionHead {
   display: flex;
-  height: calc(var(--pui-control-height-xs) + 4px);
+  height: calc(var(--pui-control-height-xs) + var(--pui-space-1));
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px;
+  padding-inline-end: var(--pui-space-1);
 }
 
 .sectionTitle {
   display: flex;
+  height: var(--pui-control-height-xs);
   align-items: center;
-  gap: 6px;
-  border-radius: var(--pui-radius-xs);
+  gap: var(--pui-space-2);
+  border-radius: var(--pui-radius-sm);
+  padding-inline: var(--pui-space-2);
   cursor: default;
-  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
-  font-size: 11px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .sectionTitle > svg {
   width: 12px;
   height: 12px;
-  transition: transform 200ms var(--ease);
+  margin-inline: 2px;
+  transition: rotate var(--pui-duration-spring) var(--pui-ease-spring);
 }
 
 .sectionTitle[aria-expanded="false"] > svg {
-  transform: rotate(-90deg);
+  rotate: -90deg;
 }
 
 .sectionActions {
   display: flex;
   align-items: center;
   gap: 2px;
-}
-
-.sectionList {
-  display: flex;
-  margin-top: 4px;
-  flex-direction: column;
-  gap: 4px;
 }
 
 .row {
@@ -384,104 +366,34 @@
 .subButton {
   display: flex;
   width: 100%;
+  height: var(--pui-control-height-sm);
   min-width: 0;
   align-items: center;
-  gap: 10px;
-  border-radius: var(--pui-radius-sm);
-  font-size: 13.5px;
-  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+  gap: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-secondary);
 }
 
-/* The end padding leaves room for the trailing xs buttons. */
+/* The end padding leaves room for the trailing xs button. */
 .rowButton {
-  height: var(--pui-control-height-sm);
-  padding: 0 calc(var(--pui-control-height-xs) + 12px) 0 8px;
-  color: color-mix(in oklab, var(--foreground) 75%, transparent);
+  padding-inline: var(--pui-space-2) calc(var(--pui-control-height-xs) + var(--pui-space-2));
 }
 
 .rowButton > svg {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  opacity: 0.8;
+  color: var(--pui-text-muted);
 }
 
-.project {
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
-  font-weight: 500;
+/* A project's 20px swatch takes the 16px icon column, so its label lines up with every other row's. */
+.rowButton > .swatch {
+  margin-inline: -2px;
 }
 
-/* The chosen row: Panelo styles every button directly in the row, so a project's fold button takes the tint too. */
-.current > button,
-.subButton[aria-current="page"] {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  color: var(--foreground);
-  font-weight: 500;
-}
-
-.trail {
-  position: absolute;
-  inset-inline-end: 8px;
-  display: flex;
-  align-items: center;
-}
-
-.count {
-  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-}
-
-.mini {
-  display: grid;
-  width: var(--pui-control-height-xs);
-  height: var(--pui-control-height-xs);
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: var(--pui-radius-xs);
-  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
-}
-
-.mini > svg {
-  width: 14px;
-  height: 14px;
-}
-
-.mini[aria-haspopup][aria-expanded="true"] {
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-}
-
-.chevron {
-  transition: transform 200ms var(--ease);
-}
-
-[aria-expanded="true"] > .chevron {
-  transform: rotate(180deg);
-}
-
-.fold {
-  position: absolute;
-  inset-inline-end: 8px;
-}
-
-.fold[aria-expanded="true"] {
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
-}
-
-.subList {
-  display: flex;
-  margin-top: 2px;
-  flex-direction: column;
-  gap: 2px;
-}
-
+/* Subpages start at the rows' label column. */
 .subButton {
-  height: var(--pui-control-height-sm);
-  padding: 0 8px 0 34px;
-  color: color-mix(in oklab, var(--foreground) 60%, transparent);
+  padding-inline: var(--pui-space-8) var(--pui-space-2);
 }
 
 .subButton > .label {
@@ -489,14 +401,69 @@
   text-align: start;
 }
 
+.trail {
+  position: absolute;
+  inset-inline-end: var(--pui-space-1);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.trail > * {
+  pointer-events: auto;
+}
+
+/* The trail sits 4px in for its buttons; a count takes 4px more, to the row's 8px padding. */
+.trail > .count {
+  margin-inline-end: var(--pui-space-1);
+}
+
+.count {
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rows are 8px round and the xs buttons sit 4px inside them: 4px corners. */
+.mini {
+  display: grid;
+  width: var(--pui-control-height-xs);
+  height: var(--pui-control-height-xs);
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--pui-radius-xs);
+  color: var(--pui-text-muted);
+}
+
+.mini > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chevron {
+  transition: rotate var(--pui-duration-spring) var(--pui-ease-spring);
+}
+
+[aria-expanded="true"] > .chevron {
+  rotate: 180deg;
+}
+
+.fold {
+  position: absolute;
+  inset-inline-end: var(--pui-space-1);
+}
+
+/* Tinted from the project's tone, set inline as --tone, so the glyph keeps its contrast in both themes. */
 .swatch {
   display: grid;
   width: 20px;
   height: 20px; /* size-ok: the project's colour swatch, a mark */
   flex-shrink: 0;
   place-items: center;
-  border-radius: 5px; /* size-ok: colour swatch */
-  color: white;
+  border-radius: var(--pui-radius-sm);
+  background: color-mix(in oklab, var(--tone) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 18%, transparent);
+  color: var(--tone);
 }
 
 .swatch > svg {
@@ -508,26 +475,15 @@
 .newProject {
   width: 100%;
   height: var(--pui-control-height-sm);
-  border-radius: var(--pui-radius-sm);
-  padding: 0 8px;
-  background: color-mix(in oklab, var(--foreground) 3%, transparent);
-  box-shadow: 0 0 0 1px var(--border);
-  outline: none;
-  font-size: 16px;
-}
-
-@media (min-width: 768px) {
-  .newProject {
-    font-size: 13.5px;
-  }
+  border-radius: var(--pui-radius-md);
+  padding-inline: var(--pui-space-2);
+  background: var(--pui-surface);
+  box-shadow: inset 0 0 0 1px var(--pui-border), var(--pui-shadow-control);
+  font-size: max(var(--pui-text-field-floor), var(--pui-text-sm));
 }
 
 .newProject::placeholder {
-  color: color-mix(in oklab, currentColor 50%, transparent);
-}
-
-.root .newProject:focus-visible {
-  box-shadow: 0 0 0 2px var(--ring);
+  color: var(--pui-text-muted);
 }
 
 .iconItem {
@@ -536,9 +492,8 @@
   height: var(--pui-control-height-sm);
   flex-shrink: 0;
   place-items: center;
-  border-radius: var(--pui-radius-sm);
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
-  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-muted);
 }
 
 .iconItem > svg {
@@ -546,36 +501,28 @@
   height: 16px;
 }
 
-.iconItem[aria-current="page"] {
-  background: color-mix(in oklab, var(--foreground) 7%, transparent);
-  color: var(--foreground);
-}
-
-.commandIcon {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-}
-
 /* Footer */
 
 .footer {
   flex-shrink: 0;
-  border-top: 1px solid var(--line);
-  padding: 12px;
+  border-top: 1px solid var(--pui-border-subtle);
+  padding: var(--pui-space-3) var(--pui-space-2);
 }
 
 .upgrade {
   display: flex;
   height: var(--pui-control-height-md);
   width: 100%;
-  margin-top: 10px;
+  margin-top: var(--pui-space-2);
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   border-radius: var(--pui-radius-md);
-  background: var(--foreground);
-  color: var(--background);
-  font-size: 13.5px;
+  background: var(--pui-glaze), var(--pui-accent);
+  box-shadow: var(--pui-bevel), var(--pui-shadow-resting);
+  color: var(--pui-accent-foreground);
   font-weight: 500;
+  text-decoration: none;
 }
 
 .upgrade > svg {
@@ -583,57 +530,82 @@
   height: 16px;
 }
 
-/* Hover rules come after the resting and chosen states so they win, as Tailwind's hover variants do in the original. */
-@media (hover: hover) {
+/* States: one transition, one ghost hover, one press, one current page, for every control in the sidebar. */
+
+.railButton,
+.workspace,
+.toggle,
+.command,
+.sectionTitle,
+.rowButton,
+.subButton,
+.mini,
+.iconItem,
+.upgrade {
+  transition:
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
+}
+
+.rowButton:active,
+.subButton:active,
+.command:active,
+.upgrade:active {
+  scale: 0.98;
+}
+
+.railButton:active,
+.workspace:active,
+.toggle:active,
+.mini:active,
+.iconItem:active {
+  scale: 0.97;
+}
+
+/* Open menus and a folded panel keep their button lit. */
+.workspace[aria-expanded="true"],
+.railButton[aria-haspopup][aria-expanded="true"],
+.mini[aria-haspopup][aria-expanded="true"],
+.panel[data-collapsed] .toggle,
+.commandIcon {
+  background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+  color: var(--pui-foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
   .railButton:hover,
-  .iconItem:hover {
-    background: color-mix(in oklab, var(--foreground) 6%, transparent);
-    color: var(--foreground);
-  }
-
   .workspace:hover,
-  .toggle:hover {
-    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  .toggle:hover,
+  .rowButton:hover,
+  .subButton:hover,
+  .mini:hover,
+  .iconItem:hover {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
   }
 
-  .toggle:hover,
-  .sectionTitle:hover {
-    color: var(--foreground);
+  .sectionTitle:hover,
+  .command:hover {
+    color: var(--pui-text-secondary);
   }
 
   .command:hover {
-    background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  }
-
-  .rowButton:hover,
-  .subButton:hover {
-    background: color-mix(in oklab, var(--foreground) 4%, transparent);
-    color: var(--foreground);
-  }
-
-  .mini:hover {
-    background: color-mix(in oklab, var(--foreground) 6%, transparent);
-    color: var(--foreground);
+    background: var(--pui-surface-muted);
   }
 
   .upgrade:hover {
-    background: color-mix(in oklab, var(--foreground) 90%, transparent);
+    background-color: var(--pui-accent-strong);
   }
 }
 
-.railButton[aria-haspopup][aria-expanded="true"] {
-  background: color-mix(in oklab, var(--foreground) 8%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panel,
-  .chevron,
-  .sectionTitle > svg {
-    transition: none;
-  }
-}
 .root [aria-current="page"] {
-  background: var(--pui-wash);
+  background: var(--pui-surface);
+  box-shadow: inset 0 0 0 1px var(--pui-line), var(--pui-shadow-resting);
   color: var(--pui-detail);
-  box-shadow: inset 0 0 0 1px var(--pui-line);
+  font-weight: 500;
+}
+
+.root [aria-current="page"] > svg {
+  color: currentColor;
 }

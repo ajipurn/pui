@@ -19,7 +19,7 @@ export function Hint({ label, children }: { label: string; children: ReactElemen
         {label}
       </span>
       <Tooltip.Portal {...portal}>
-        <Tooltip.Positioner side="right" sideOffset={4} className={p.positioner}>
+        <Tooltip.Positioner side="right" sideOffset={8} className={p.positioner}>
           <Tooltip.Popup role="tooltip" className={`${theme.theme} ${p.tooltip}`}>
             {label}
           </Tooltip.Popup>

@@ -1,34 +1,14 @@
 .root {
-  /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
-  --ib-fg: var(--pui-foreground);
-  --ib-secondary: var(--pui-text-secondary);
-  --ib-muted: var(--pui-text-muted);
-  --ib-surface: var(--pui-surface);
-  --ib-raised: var(--pui-surface-raised);
-  --ib-side: var(--pui-background);
-  --ib-edge: var(--pui-border);
-  --ib-rule: var(--pui-border-subtle);
-  --ib-fill: var(--pui-surface-muted);
-  --ib-hover: light-dark(oklab(0.15 0 0 / 0.045), oklab(0.96 0 0 / 0.05));
-  --ib-active: light-dark(oklab(0.15 0 0 / 0.07), oklab(0.96 0 0 / 0.08));
-  --ib-row-hover: light-dark(oklab(0.9868 0 0), oklab(0.2265 0 0));
-  --ib-ink: var(--pui-accent);
-  --ib-star: var(--pui-warning);
-  --ib-ring: var(--pui-focus-outline);
-  --ib-shadow:
-    0 20px 48px light-dark(oklch(0 0 0 / 0.105), transparent),
-    0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent),
-    0 22px 55px light-dark(transparent, oklch(0 0 0 / 0.34));
-  --ib-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ib-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* A hovered message row; the row's actions sit on the same fill so they cover the text under them. */
+  --ib-row-hover: color-mix(in oklab, var(--pui-foreground) 3%, var(--pui-surface));
 
   max-width: 100%;
   container-type: inline-size;
-  color: var(--ib-fg);
+  color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  font-size: 15px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-body);
+  letter-spacing: var(--pui-tracking-body);
   text-align: left;
   -webkit-tap-highlight-color: transparent;
 }
@@ -56,8 +36,8 @@
 }
 
 .root :where(button):focus-visible {
-  outline: 2px solid var(--ib-ring);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .root :where(ul) {
@@ -92,13 +72,14 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   height: 660px;
-  border: 1px solid var(--ib-edge);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--ib-surface);
+  background: var(--pui-surface);
 }
 
 /* ---------- Sidebar ---------- */
 
+/* 16px from the edge: the rows' 8px padding then puts every icon on the rail's centre line. */
 .sidebar {
   --full: 240px;
   --open: 1;
@@ -106,13 +87,13 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: calc(64px + (var(--full) - 64px) * var(--open));
+  gap: var(--pui-space-3);
+  width: calc(64px + (var(--full) - 64px) * var(--open)); /* token-ok: the column width springs because the message pane beside it reflows */
   min-height: 0;
-  padding: 12px;
+  padding: var(--pui-space-3) var(--pui-space-4);
   overflow: hidden;
-  border-radius: 15px 0 0 15px;
-  background: var(--ib-side);
+  border-radius: calc(var(--pui-radius-surface) - 1px) 0 0 calc(var(--pui-radius-surface) - 1px);
+  background: var(--pui-background);
 }
 
 .sidebar::after {
@@ -120,7 +101,7 @@
   position: absolute;
   inset: 0 0 0 auto;
   width: 1px;
-  background: var(--ib-edge);
+  background: var(--pui-border);
 }
 
 /* Labels that fold away in the rail fade and slip left; they return a beat after the width. */
@@ -131,46 +112,48 @@
 .chevron,
 .accountText {
   transition:
-    opacity 0.2s var(--ib-out) 0.1s,
-    translate 0.2s var(--ib-out) 0.1s;
+    opacity var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-instant),
+    translate var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-instant);
 }
 
 .sidebar[data-rail] :is(.composeText, .navLabel, .navTrail, .sectionTitle, .chevron, .accountText) {
   opacity: 0;
   translate: -6px 0;
   transition:
-    opacity 0.15s var(--ib-ease),
-    translate 0.15s var(--ib-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    translate var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .composeSlot {
   flex: 0 0 auto;
 }
 
+/* A row with a hairline, so its padding gives up the border's pixel and the icon stays on the rows' line. */
 .compose {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 36px;
-  padding: 0 11px;
+  height: var(--pui-control-height-sm);
+  padding-inline: calc(var(--pui-space-2) - 1px);
   overflow: hidden;
-  border: 1px solid var(--ib-edge);
-  border-radius: 10px;
-  background: var(--ib-raised);
-  font-size: 12px;
-  font-weight: 500;
-  transition: background-color 0.15s var(--ib-ease);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-md);
+  background: var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-control);
+  font-weight: 500;
+  transition:
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-.compose:hover {
-  background: var(--ib-fill);
+.compose:active {
+  scale: 0.98;
 }
 
 .composeInner {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2);
   white-space: nowrap;
 }
 
@@ -181,103 +164,58 @@
 .nav {
   flex: 1 1 0%;
   min-height: 0;
-  margin: 0 -4px;
-  padding: 0 4px 4px;
+  padding-bottom: var(--pui-space-1);
   overflow: hidden auto;
   scrollbar-width: none;
 }
 
 .navList {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1px;
+  composes: list from "./nav-row.module.css";
 }
 
 .navItem {
-  position: relative;
-  z-index: 0;
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 32px;
-  padding: 0 10px 0 12px;
-  border-radius: 8px;
-  color: var(--ib-secondary);
-  font-size: 12px;
-  transition:
-    color 0.15s var(--ib-ease),
-    background-color 0.15s var(--ib-ease),
-    box-shadow 0.15s var(--ib-ease);
-}
-
-.navItem:hover {
-  background: var(--ib-hover);
-  color: var(--ib-fg);
-}
-
-.navItem[aria-current="page"] {
-  color: var(--ib-fg);
-}
-
-.navItem[aria-current="page"]:hover {
-  background: none;
+  composes: row from "./nav-row.module.css";
 }
 
 /* A folder under a dragged message. */
 .navItem[data-over] {
-  background: var(--ib-active);
-  box-shadow: inset 0 0 0 1px var(--ib-edge);
-  color: var(--ib-fg);
+  background: color-mix(in oklab, var(--pui-foreground) 8%, transparent);
+  box-shadow: inset 0 0 0 1px var(--pui-border);
+  color: var(--pui-foreground);
 }
 
 .navActive {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 8px;
-  background: var(--pui-wash);
-  box-shadow: inset 0 0 0 1px var(--pui-line);
+  composes: current from "./nav-row.module.css";
 }
 
 .navIcon {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  color: var(--ib-muted);
-}
-
-.navItem[aria-current="page"] .navIcon {
-  color: var(--ib-ink);
+  composes: icon from "./nav-row.module.css";
 }
 
 .navLabel {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  composes: label from "./nav-row.module.css";
 }
 
 .navTrail {
   display: grid;
+  flex: 0 0 auto;
 }
 
 .navCount {
+  composes: count from "./nav-row.module.css";
   display: flex;
-  color: var(--ib-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .navCount[data-strong] {
-  color: var(--ib-fg);
+  color: var(--pui-foreground);
   font-weight: 500;
 }
 
+/* On the rail an unread count becomes a dot on the icon's corner. */
 .navDot {
   position: absolute;
   top: 6px;
-  left: 25px;
+  left: 20px;
   display: grid;
   width: 6px;
   height: 6px;
@@ -285,102 +223,105 @@
   scale: 0.3;
   pointer-events: none;
   transition:
-    opacity 0.1s var(--ib-ease),
-    scale 0.1s var(--ib-ease);
+    opacity var(--pui-duration-instant) var(--pui-ease-enter),
+    scale var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
 .navDotFace {
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: var(--pui-detail);
+  box-shadow: 0 0 0 1.5px var(--pui-background);
 }
 
 .sidebar[data-rail] .navDot[data-on] {
   opacity: 1;
   scale: 1;
   transition:
-    opacity 0.2s var(--ib-out) 0.15s,
-    scale 0.36s var(--ib-ease) 0.15s;
+    opacity var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-fast),
+    scale var(--pui-duration-slow) var(--pui-ease-enter) var(--pui-duration-fast);
 }
 
+/* A label's square swatch, drawn, so its 2px corner stays put whatever the theme's rounding. */
 .swatch {
   display: block;
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--tone);
 }
 
 .swatch[data-tone="violet"] {
-  --tone: light-dark(oklch(0.58 0.17 292), oklch(0.73 0.14 292));
+  --tone: var(--pui-tone-violet);
 }
 
 .swatch[data-tone="green"] {
-  --tone: light-dark(oklch(0.6 0.14 158), oklch(0.74 0.12 158));
+  --tone: var(--pui-tone-green);
 }
 
 .swatch[data-tone="blue"] {
-  --tone: light-dark(oklch(0.6 0.14 245), oklch(0.74 0.12 245));
+  --tone: var(--pui-tone-sky);
 }
 
 .swatch[data-tone="amber"] {
-  --tone: light-dark(oklch(0.72 0.15 68), oklch(0.8 0.13 72));
+  --tone: var(--pui-tone-amber);
 }
 
 .swatch[data-tone="coral"] {
-  --tone: light-dark(oklch(0.64 0.15 32), oklch(0.74 0.13 32));
+  --tone: var(--pui-tone-rose);
 }
 
 .swatch[data-tone="slate"] {
-  --tone: light-dark(oklch(0.62 0.025 250), oklch(0.7 0.02 250));
+  --tone: var(--pui-text-muted);
 }
 
 .section {
   position: relative;
-  margin-top: 14px;
+  margin-top: var(--pui-space-4);
 }
 
 .sectionRule {
   position: absolute;
-  inset: -8px 8px auto;
+  inset: calc(-1 * var(--pui-space-2)) var(--pui-space-1) auto;
   height: 1px;
-  background: var(--ib-edge);
+  background: var(--pui-border);
   opacity: 0;
-  transition: opacity 0.15s var(--ib-ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
+/* A group's title, and the button that folds it. */
 .sectionToggle {
+  composes: groupLabel from "./nav-row.module.css";
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1);
   width: 100%;
-  height: 28px;
-  padding: 0 10px 0 12px;
-  border-radius: 8px;
-  color: var(--ib-muted);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
+  height: var(--pui-control-height-xs);
+  margin-bottom: 2px;
+  padding-inline: var(--pui-space-2);
+  border-radius: var(--pui-radius-md);
   transition:
-    color 0.15s var(--ib-ease),
-    background-color 0.15s var(--ib-ease);
+    color var(--pui-duration-fast) var(--pui-ease-standard),
+    background-color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
-.sectionToggle:hover {
-  color: var(--ib-secondary);
+.sectionToggle:focus-visible {
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 .sectionIcon {
   position: absolute;
-  top: 6px;
-  left: 12px;
+  top: 50%;
+  left: var(--pui-space-2);
+  margin-top: -8px;
   opacity: 0;
-  transition: opacity 0.15s var(--ib-ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .chevron {
   flex: 0 0 auto;
+  transition: rotate var(--pui-duration-considered) var(--pui-ease-enter);
 }
 
 .sectionToggle[aria-expanded="true"] .chevron {
@@ -390,35 +331,27 @@
 .sidebar[data-rail] .sectionRule,
 .sidebar[data-rail] .sectionIcon {
   opacity: 1;
-  transition: opacity 0.2s var(--ib-out) 0.15s;
+  transition: opacity var(--pui-duration-standard) var(--pui-ease-spring) var(--pui-duration-fast);
 }
 
-.sidebar[data-rail] .sectionToggle:hover {
-  background: var(--ib-hover);
-}
-
-.sectionBody {
-  overflow: hidden;
-}
-
+/* The 2px start centres the avatar on the rail. */
 .account {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
-  padding: 12px 4px 0 6px;
-  border-top: 1px solid var(--ib-edge);
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-3) var(--pui-space-1) 0 2px;
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .accountText {
   display: grid;
   min-width: 0;
-  line-height: 1.35;
+  line-height: var(--pui-space-4);
 }
 
 .accountText span {
   overflow: hidden;
-  font-size: 12px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -428,7 +361,8 @@
 }
 
 .accountText span + span {
-  color: var(--ib-muted);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 /* ---------- Message pane ---------- */
@@ -446,15 +380,16 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 20px 12px 12px;
-  border-bottom: 1px solid var(--ib-edge);
+  gap: var(--pui-space-4);
+  min-height: calc(12 * var(--pui-unit));
+  padding: 0 var(--pui-space-5) 0 var(--pui-space-3);
+  border-bottom: 1px solid var(--pui-border-subtle);
 }
 
 .paneTitle {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1);
   min-width: 0;
 }
 
@@ -462,18 +397,18 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  color: var(--ib-secondary);
+  width: var(--pui-control-height-sm);
+  height: var(--pui-control-height-sm);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-secondary);
   transition:
-    background-color 0.15s var(--ib-ease),
-    color 0.15s var(--ib-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-.paneToggle:hover:not(:disabled) {
-  background: var(--ib-fill);
-  color: var(--ib-fg);
+.paneToggle:active:not(:disabled) {
+  scale: 0.97;
 }
 
 .paneToggle:disabled {
@@ -483,11 +418,9 @@
 
 .title {
   position: relative;
-  padding: 0 0 6.3px;
-  font-size: 17px;
-  font-weight: 580;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-md);
+  font-weight: 600;
+  line-height: var(--pui-space-6);
   outline: none;
 }
 
@@ -497,8 +430,7 @@
 }
 
 .summary {
-  color: var(--ib-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -527,14 +459,12 @@
 .row {
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--ib-rule);
-  background: var(--ib-surface);
-  transition: background-color 0.15s var(--ib-ease);
+  border-bottom: 1px solid var(--pui-border-subtle);
+  background: var(--pui-surface);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
-.row:hover,
 .row:focus-within {
-  --ib-row: var(--ib-row-hover);
   background: var(--ib-row-hover);
 }
 
@@ -547,25 +477,25 @@
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: var(--pui-space-3);
   width: 100%;
-  padding: 10px 20px;
+  padding: var(--pui-space-3) var(--pui-space-5);
   user-select: none;
 }
 
 .rowMain:focus-visible {
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--pui-focus-outline-width));
 }
 
 .dot {
   position: absolute;
-  top: 30px;
-  left: 9px;
+  top: 50%;
+  left: 7px;
   width: 6px;
   height: 6px;
   margin-top: -3px;
-  border-radius: 50%;
-  background: var(--ib-ink);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-detail);
 }
 
 .rowText {
@@ -577,10 +507,9 @@
 .rowTop {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
-  font-size: 12px;
-  line-height: 20px;
+  line-height: var(--pui-space-5);
 }
 
 .sender {
@@ -596,33 +525,33 @@
 .rowLabels {
   display: flex;
   flex: 0 0 auto;
-  gap: 4px;
+  gap: var(--pui-space-1);
 }
 
 .rowLabels .swatch {
   width: 7px;
   height: 7px;
-  border-radius: 2px;
 }
 
 .meta {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-2);
   margin-left: auto;
-  color: var(--ib-muted);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
-  transition: opacity 0.15s var(--ib-ease);
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-.row:is(:hover, :focus-within) .meta {
+.row:focus-within .meta {
   opacity: 0;
 }
 
 .starMark {
   display: flex;
-  color: var(--ib-star);
+  color: var(--pui-warning);
 }
 
 .starMark svg {
@@ -631,36 +560,35 @@
 
 .line {
   overflow: hidden;
-  font-size: 12px;
-  line-height: 18px;
+  line-height: var(--pui-space-5);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .preview {
-  margin-left: 6px;
-  color: var(--ib-muted);
+  margin-left: var(--pui-space-2);
+  color: var(--pui-text-muted);
 }
 
 .actions {
   position: absolute;
-  top: 30px;
-  right: 12px;
+  top: 50%;
+  right: var(--pui-space-3);
   display: flex;
   gap: 2px;
-  padding-left: 8px;
+  padding-left: var(--pui-space-2);
   background: var(--ib-row-hover);
   opacity: 0;
-  translate: 4px -14px;
+  translate: 4px -50%;
   pointer-events: none;
   transition:
-    opacity 0.15s var(--ib-ease),
-    translate 0.15s var(--ib-ease);
+    opacity var(--pui-duration-fast) var(--pui-ease-enter),
+    translate var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-.row:is(:hover, :focus-within) .actions {
+.row:focus-within .actions {
   opacity: 1;
-  translate: 0 -14px;
+  translate: 0 -50%;
   pointer-events: auto;
 }
 
@@ -670,41 +598,71 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  color: var(--ib-secondary);
+  border-radius: var(--pui-radius-md);
+  color: var(--pui-text-secondary);
   transition:
-    background-color 0.15s var(--ib-ease),
-    color 0.15s var(--ib-ease);
+    background-color var(--pui-duration-fast) var(--pui-ease-standard),
+    color var(--pui-duration-fast) var(--pui-ease-standard),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-.action:hover {
-  background: var(--ib-hover);
-  color: var(--ib-fg);
+.action:active {
+  scale: 0.97;
 }
 
 .action[aria-pressed="true"] {
-  color: var(--ib-star);
+  color: var(--pui-warning);
 }
 
 .action[aria-pressed="true"] svg {
   fill: currentColor;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .compose:hover {
+    background: var(--pui-surface-muted);
+  }
+
+  .sectionToggle:hover {
+    color: var(--pui-text-secondary);
+  }
+
+  .sidebar[data-rail] .sectionToggle:hover,
+  .action:hover,
+  .paneToggle:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
+    color: var(--pui-foreground);
+  }
+
+  .row:hover {
+    background: var(--ib-row-hover);
+  }
+
+  .row:hover .meta {
+    opacity: 0;
+  }
+
+  .row:hover .actions {
+    opacity: 1;
+    translate: 0 -50%;
+    pointer-events: auto;
+  }
+}
+
 .empty {
   display: grid;
-  gap: 4px;
-  padding: 48px 20px;
+  gap: var(--pui-space-1);
+  padding: var(--pui-space-12) var(--pui-space-5);
   text-align: center;
 }
 
 .empty p {
-  font-size: 13px;
   font-weight: 500;
 }
 
 .empty span {
-  color: var(--ib-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 .statusBar {
@@ -712,18 +670,17 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  padding: 6px 12px 6px 20px;
-  border-top: 1px solid var(--ib-edge);
+  gap: var(--pui-space-3);
+  min-height: calc(12 * var(--pui-unit));
+  padding: var(--pui-space-2) var(--pui-space-3) var(--pui-space-2) var(--pui-space-5);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .statusText {
   position: relative;
   flex: 1 1 0%;
   min-width: 0;
-  color: var(--ib-secondary);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
 }
 
 .statusText > span {
@@ -741,15 +698,15 @@
 
 .composer {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: var(--pui-space-3);
+  left: var(--pui-space-3);
   z-index: 20;
-  width: min(420px, calc(100% - 24px));
+  width: min(420px, calc(100% - var(--pui-space-6)));
   overflow: hidden;
-  border: 1px solid var(--ib-edge);
-  border-radius: var(--pui-radius-surface);
-  background: var(--ib-raised);
-  box-shadow: var(--ib-shadow);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  background: var(--pui-surface-raised);
+  box-shadow: var(--pui-shadow-floating);
   transform-origin: top left;
 }
 
@@ -762,36 +719,34 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 42px;
-  padding: 10px 8px 4px 18px;
+  height: calc(11 * var(--pui-unit));
+  padding: var(--pui-space-2) var(--pui-space-2) 0 var(--pui-space-4);
 }
 
 .composerHeader h3 {
-  font-family: var(--pui-font-display);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: var(--pui-text-sm);
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
 }
 
 .field {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  height: 44px;
-  margin: 0 18px;
-  border-bottom: 1px solid var(--ib-edge);
-  transition: border-color 0.15s var(--ib-ease);
+  gap: var(--pui-space-2);
+  height: calc(11 * var(--pui-unit));
+  margin: 0 var(--pui-space-4);
+  border-bottom: 1px solid var(--pui-border-subtle);
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .field:focus-within {
-  border-color: var(--ib-fg);
+  border-color: var(--pui-foreground);
 }
 
 .field label {
-  color: var(--ib-muted);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 .field input,
@@ -803,7 +758,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  letter-spacing: inherit;
 }
 
 .field input {
@@ -813,12 +768,12 @@
 
 .field input::placeholder,
 .body::placeholder {
-  color: var(--ib-muted);
+  color: var(--pui-text-muted);
 }
 
 .body {
   height: 149px;
-  padding: 14px 18px;
+  padding: var(--pui-space-3) var(--pui-space-4);
   line-height: 1.55;
   resize: none;
 }
@@ -827,8 +782,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 12px 12px;
-  border-top: 1px solid var(--ib-rule);
+  padding: var(--pui-space-3);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 /* ---------- Drag ghost ---------- */
@@ -840,16 +795,17 @@
   z-index: 60;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   max-width: 260px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  padding: 6px var(--pui-space-3);
+  border-radius: var(--pui-radius-lg);
   background: var(--pui-foreground);
-  box-shadow: 0 8px 22px oklch(0 0 0 / 0.18);
-  color: var(--pui-accent-foreground);
+  box-shadow: var(--pui-shadow-floating);
+  color: var(--pui-background);
   font-family: var(--pui-font-body);
-  font-size: 12px;
+  font-size: var(--pui-text-xs);
   font-weight: 500;
+  letter-spacing: var(--pui-tracking-body);
   white-space: nowrap;
   pointer-events: none;
 }

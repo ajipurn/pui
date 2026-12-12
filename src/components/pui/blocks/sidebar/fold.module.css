@@ -1,0 +1,25 @@
+/* A block that opens and closes by its row track (0fr to 1fr), fading as it goes. */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: minmax(0, 1fr);
+  opacity: 0;
+  transition:
+    grid-template-rows var(--pui-duration-slow) var(--pui-ease-enter),
+    opacity var(--pui-duration-considered) var(--pui-ease-enter);
+}
+
+.fold[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.fold > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Once fully open nothing clips, so a highlight gliding in from another row stays whole. */
+.fold[data-shown] > * {
+  overflow: visible;
+}

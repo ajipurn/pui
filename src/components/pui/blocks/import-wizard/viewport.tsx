@@ -3,7 +3,7 @@ import { prefersReducedMotion } from "../../lib/use-reduced-motion";
 import { EASE, SPRING, SPRING_MS, enter } from "./motion";
 import styles from "./import-wizard.module.css";
 
-const STEP = { duration: 520, easing: EASE };
+const STEP = { duration: 450, easing: EASE };
 const SHIFT = 28;
 
 interface Leaving {

@@ -105,6 +105,7 @@ export function MemberRow({ member, role, roles, workspace, confirming, removing
                 ) : (
                   <>
                     <Select
+                      rootClassName={styles.role}
                       label={`Role for ${member.name}`}
                       hideLabel
                       size="sm"
@@ -165,7 +166,7 @@ export function launchFlight(li: HTMLElement, flight: Flight) {
   );
   email.animate(
     [
-      { backgroundColor: "var(--tm-fill)", boxShadow: "inset 0 0 0 1px var(--tm-border)" },
+      { backgroundColor: "var(--pui-wash)", boxShadow: "inset 0 0 0 1px var(--pui-line)" },
       { backgroundColor: "transparent", boxShadow: "inset 0 0 0 1px transparent" },
     ],
     { duration: 400, delay: 250, easing: EASE_OUT, fill: "backwards" },

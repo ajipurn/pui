@@ -7,7 +7,8 @@ import { Avatar } from "./avatar";
 import { Icon, PanelIcon } from "./icons";
 import type { SidebarPerson, SidebarUser } from "./model";
 import { TextSwap } from "./swap";
-import { useFoldShortcut, useHeightToggle } from "./shared";
+import { Fold } from "./fold";
+import { useFoldShortcut } from "./shared";
 import { OMEGA } from "./motion";
 import s from "./sidebar-rail.module.css";
 
@@ -358,7 +359,6 @@ function Nav({ where, ids, label, sections, footer, activeId, rail, shut, reduce
       {sections.map((section) => (
         <div
           key={section.id}
-          className={s.section}
           role={section.heading ? "group" : undefined}
           aria-labelledby={section.heading ? `${prefix}-${section.id}` : undefined}
         >
@@ -414,8 +414,6 @@ interface GroupProps {
 }
 
 function Group({ group, listId, activeId, open, rail, where, reduced, onOpen, onToggle }: GroupProps) {
-  const list = useRef<HTMLUListElement>(null);
-  useHeightToggle(list, open, reduced);
   const holdsCurrent = group.items.some((item) => item.id === activeId);
   return (
     <li>
@@ -429,13 +427,15 @@ function Group({ group, listId, activeId, open, rail, where, reduced, onOpen, on
         controls={listId}
         onClick={onToggle}
       />
-      <ul ref={list} className={s.children} id={listId} role="list">
-        {group.items.map((item) => (
-          <li key={item.id}>
-            <NavButton label={item.label} nested current={activeId === item.id} rail={rail} where={where} onClick={() => onOpen(item)} />
-          </li>
-        ))}
-      </ul>
+      <Fold open={open} reduced={reduced}>
+        <ul className={s.children} id={listId} role="list">
+          {group.items.map((item) => (
+            <li key={item.id}>
+              <NavButton label={item.label} nested current={activeId === item.id} rail={rail} where={where} onClick={() => onOpen(item)} />
+            </li>
+          ))}
+        </ul>
+      </Fold>
     </li>
   );
 }
@@ -461,8 +461,9 @@ function NavButton({ label, icon, count, current, lit, nested, rail, where, expa
     <Tooltip content={label} disabled={!rail} side="right">
       <button
         type="button"
-        className={`${s.item}${nested ? ` ${s.nested}` : ""}${highlighted ? ` ${s.lit}` : ""}`}
+        className={nested ? `${s.item} ${s.nested}` : s.item}
         aria-current={current ? "page" : undefined}
+        data-current={lit || undefined}
         aria-expanded={expanded}
         aria-controls={controls}
         onClick={onClick}

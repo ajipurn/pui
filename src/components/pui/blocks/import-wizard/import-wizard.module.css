@@ -1,16 +1,16 @@
+/* The panel anatomy shared with the billing blocks: the stepper is the 48px top bar, each step a 20px section. */
 .frame {
   overflow: hidden;
   width: 100%;
   min-width: 0;
   max-width: 760px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
-  background: var(--surface);
-  color: var(--fg);
-  font-family: var(--pui-font-body);
-  font-size: 13px;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-resting);
+  color: var(--pui-foreground);
+  font: 400 var(--pui-text-sm) / var(--pui-leading-body) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
   text-align: left;
 }
 
@@ -42,8 +42,8 @@
 }
 
 :where(.frame) :is(button, input, [tabindex]):focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--strong) 72%, transparent);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
 .srOnly {
@@ -77,7 +77,7 @@
 .rollStrip {
   display: flex;
   flex-direction: column;
-  transition: transform 0.44s var(--spring);
+  transition: transform var(--pui-duration-slow) var(--pui-ease-smooth);
 }
 
 .rollStrip > span {
@@ -90,18 +90,20 @@
 .progress {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 20px 20px 0;
+  gap: var(--pui-space-4);
+  min-height: calc(12 * var(--pui-unit));
+  padding: var(--pui-space-2) var(--pui-space-5);
+  border-bottom: 1px solid var(--pui-border-subtle);
 }
 
 .stepCount {
   display: none;
   align-items: center;
   gap: 0.3em;
-  color: var(--muted);
+  color: var(--pui-text-secondary);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: var(--pui-leading-tight);
   white-space: nowrap;
 }
 
@@ -130,32 +132,33 @@
   position: relative;
   flex: 1;
   height: 2px;
-  min-width: 16px;
-  margin: 0 12px;
+  min-width: var(--pui-space-4);
+  margin: 0 var(--pui-space-3);
   overflow: hidden;
-  border-radius: 9999px;
-  background: var(--border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-border);
 }
 
 .connector > span {
   position: absolute;
   inset: 0;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: var(--pui-detail);
   transform-origin: left center;
-  transition: transform 0.52s var(--ease);
+  transition: transform var(--pui-duration-slow) var(--pui-ease-enter);
 }
 
 .stepButton {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  height: 32px;
-  color: var(--faint);
+  gap: var(--pui-space-2);
+  height: var(--pui-control-height-sm);
+  border-radius: var(--pui-radius-sm);
+  color: var(--pui-text-muted);
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s var(--ease);
+  transition: color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .stepButton:disabled {
@@ -163,11 +166,12 @@
 }
 
 .stepItem[data-state="current"] .stepButton {
-  color: var(--fg);
+  color: var(--pui-foreground);
+  font-weight: 500;
 }
 
 .stepItem[data-state="done"] .stepButton {
-  color: var(--muted);
+  color: var(--pui-text-secondary);
 }
 
 .stepMark {
@@ -175,47 +179,54 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--edge);
-  border-radius: 9999px;
-  color: var(--faint);
-  font-size: 12px;
+  width: calc(6 * var(--pui-unit));
+  height: calc(6 * var(--pui-unit));
+  border: 1px solid var(--pui-border-strong);
+  border-radius: var(--pui-radius-pill);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   transition:
-    background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease),
-    color 0.2s var(--ease);
+    background-color var(--pui-duration-standard) var(--pui-ease-enter),
+    border-color var(--pui-duration-standard) var(--pui-ease-enter),
+    color var(--pui-duration-standard) var(--pui-ease-enter),
+    scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-.stepItem:is([data-state="current"], [data-state="done"]) .stepMark {
-  border-color: var(--accent);
-}
-
+/* Done marks take the same cobalt as the filled connectors and the current mark, one step quieter. */
 .stepItem[data-state="current"] .stepMark {
-  color: var(--on-accent);
+  border-color: var(--pui-detail);
+  color: var(--pui-accent-foreground);
 }
 
 .stepItem[data-state="done"] .stepMark {
-  color: var(--accent);
+  border-color: var(--pui-line);
+  background: var(--pui-wash);
+  color: var(--pui-detail);
 }
 
-@media (hover: hover) {
-  .stepItem[data-state="done"] .stepButton:hover {
-    color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  .stepItem[data-state="done"] .stepButton:hover:enabled {
+    color: var(--pui-foreground);
   }
 
-  .stepItem[data-state="done"] .stepButton:hover .stepMark {
-    background: var(--accent-soft);
+  .stepItem[data-state="done"] .stepButton:hover:enabled .stepMark {
+    border-color: var(--pui-detail);
+    background: color-mix(in oklab, var(--pui-detail) 12%, var(--pui-surface));
   }
+}
+
+.stepItem[data-state="done"] .stepButton:active:enabled .stepMark {
+  scale: 0.94;
 }
 
 .stepFill {
   position: absolute;
   inset: -1px;
-  border-radius: 9999px;
+  border-radius: var(--pui-radius-pill);
   background: var(--pui-glaze) var(--pui-detail);
-  box-shadow: 0 0 0 3px var(--pui-focus-ring);
+  box-shadow: var(--pui-bevel), 0 0 0 3px var(--pui-focus-ring);
 }
 
 .stepGlyph {
@@ -225,8 +236,8 @@
 }
 
 .stepGlyph svg {
-  width: 13px;
-  height: 13px;
+  width: calc(3 * var(--pui-unit));
+  height: calc(3 * var(--pui-unit));
 }
 
 .stepLabel {
@@ -250,24 +261,25 @@
   pointer-events: none;
 }
 
+/* --_inset is the section padding; the footer bleeds back out by it to span the card. */
 .step {
+  --_inset: var(--pui-space-5);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  padding: 20px;
+  gap: var(--pui-space-5);
+  padding: var(--pui-space-5) var(--_inset) var(--_inset);
 }
 
 .stepHead {
   display: grid;
-  gap: 4px;
+  gap: var(--pui-space-1);
 }
 
 .stepHead h2 {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-md);
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
 }
 
 .stepHead p {
@@ -275,15 +287,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 0.3em;
-  color: var(--muted);
+  color: var(--pui-text-secondary);
 }
 
+/* A footer bar: a hairline across the card and 16px around the 32px buttons. */
 .foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 8px;
+  gap: var(--pui-space-3);
+  margin: 0 calc(-1 * var(--_inset)) calc(-1 * var(--_inset));
+  padding: var(--pui-space-4) var(--_inset);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 /* Buttons are pui's; the forward button fills the footer's row on phones. */
@@ -301,85 +316,94 @@
 .drop {
   display: grid;
   justify-items: center;
-  gap: 6px;
-  padding: 40px 20px;
+  gap: var(--pui-space-1);
+  padding: var(--pui-space-10) var(--pui-space-5);
   border: 1px dashed var(--pui-line);
-  border-radius: 22px;
+  border-radius: var(--pui-radius-panel);
   background: var(--pui-panel-sheen) var(--pui-wash);
   text-align: center;
   cursor: pointer;
   transition:
-    border-color 0.15s var(--ease),
-    background-color 0.15s var(--ease);
+    border-color var(--pui-duration-fast) var(--pui-ease-enter),
+    background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .drop:hover {
-    border-color: var(--faint);
+    border-color: color-mix(in oklab, var(--pui-detail) 55%, var(--pui-border));
   }
 }
 
 .drop[data-dragging="true"] {
   border-style: solid;
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--pui-detail);
+  background: color-mix(in oklab, var(--pui-detail) 10%, var(--pui-surface));
 }
 
 .drop:has(input:focus-visible) {
-  outline: 2px solid color-mix(in oklab, var(--strong) 72%, transparent);
-  outline-offset: 2px;
+  outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
+  outline-offset: var(--pui-focus-outline-offset);
 }
 
+/* The icon sits on a raised tile, like a file waiting to be dropped. */
 .dropIcon {
   display: grid;
-  margin-bottom: 8px;
-  color: var(--muted);
-  transition: color 0.15s var(--ease);
+  place-items: center;
+  width: calc(10 * var(--pui-unit));
+  height: calc(10 * var(--pui-unit));
+  margin-bottom: var(--pui-space-2);
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-lg);
+  background: var(--pui-surface);
+  box-shadow: var(--pui-shadow-control);
+  color: var(--pui-text-secondary);
+  transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
 .drop[data-dragging="true"] .dropIcon {
-  color: var(--accent);
+  color: var(--pui-detail);
 }
 
 .dropTitle {
-  font-size: 15px;
-  font-weight: 580;
-  line-height: 1.4;
+  font-size: var(--pui-text-base);
+  font-weight: 550;
+  line-height: var(--pui-leading-body);
 }
 
 .dropText {
-  color: var(--muted);
+  color: var(--pui-text-secondary);
 }
 
 .link {
-  color: var(--fg);
+  color: var(--pui-foreground);
   text-decoration: underline;
-  text-decoration-color: var(--edge);
+  text-decoration-color: var(--pui-border-strong);
   text-underline-offset: 3px;
 }
 
 .error {
   overflow: hidden;
-  color: var(--danger);
+  color: var(--pui-danger);
 }
 
 .fileCard {
   display: grid;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 22px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  box-shadow: var(--pui-shadow-resting);
 }
 
 .fileRow {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 16px;
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-3) var(--pui-space-3) var(--pui-space-3) var(--pui-space-4);
 }
 
 .fileIcon {
   flex: 0 0 auto;
-  color: var(--success);
+  color: var(--pui-success);
 }
 
 .fileText {
@@ -396,28 +420,28 @@
 }
 
 .fileText small {
-  color: var(--faint);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .reading {
-  height: 3px;
+  height: 2px;
   overflow: hidden;
-  background: var(--subtle);
+  background: var(--pui-surface-muted);
 }
 
 .reading > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--pui-detail);
   transform-origin: left center;
 }
 
 .previewWrap {
   overflow: hidden;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--pui-border-subtle);
 }
 
 .tableScroll {
@@ -434,20 +458,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Header cells and rows from the panel anatomy; the outer columns sit at the card's 16px inset. */
 .table th {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--faint);
-  font-size: 12px;
+  padding: var(--pui-space-2) var(--pui-space-3);
+  border-bottom: 1px solid var(--pui-border);
+  background: color-mix(in oklab, var(--pui-surface-muted) 50%, transparent);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
   text-align: left;
   white-space: nowrap;
 }
 
 .table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--hairline);
+  padding: var(--pui-space-3);
+  border-bottom: 1px solid var(--pui-border-subtle);
   white-space: nowrap;
+}
+
+.table :is(th, td):first-child {
+  padding-inline-start: var(--pui-space-4);
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: var(--pui-space-4);
 }
 
 .table tbody tr:last-child td {
@@ -455,14 +489,14 @@
 }
 
 .empty {
-  color: var(--faint);
+  color: var(--pui-text-muted);
 }
 
 .more {
-  padding: 8px 16px;
-  border-top: 1px solid var(--hairline);
-  color: var(--faint);
-  font-size: 12px;
+  padding: var(--pui-space-3) var(--pui-space-4);
+  border-top: 1px solid var(--pui-border-subtle);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
 }
 
 /* Map columns */
@@ -472,19 +506,20 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 22px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  box-shadow: var(--pui-shadow-resting);
   list-style: none;
 }
 
 .mapRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 1fr) var(--pui-space-4) minmax(0, 1.25fr);
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 16px;
-  border-bottom: 1px solid var(--hairline);
-  transition: background-color 0.2s var(--ease);
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-3) var(--pui-space-4);
+  border-bottom: 1px solid var(--pui-border-subtle);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .mapRow:last-child {
@@ -501,26 +536,26 @@
 }
 
 .mapRow[data-skip="true"] .sourceName {
-  color: var(--faint);
+  color: var(--pui-text-muted);
 }
 
 .source small {
   overflow: hidden;
-  color: var(--faint);
-  font-size: 12px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .mapArrow {
-  color: var(--faint);
+  color: var(--pui-text-muted);
 }
 
 .targetCell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 92px;
+  grid-template-columns: minmax(0, 1fr) calc(20 * var(--pui-unit));
   align-items: center;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-width: 0;
 }
 
@@ -545,31 +580,41 @@
 .matching {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12px;
+  gap: var(--pui-space-2);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
 }
 
+/* Exact in green, Likely in the detail cobalt, Check in amber. */
 .score {
   font-weight: 500;
-  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  color: var(--pui-detail);
+}
+
+.percent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 4ch;
+  line-height: 1.2;
 }
 
 .score[data-level="Exact"] {
-  color: var(--success);
+  color: var(--pui-success);
 }
 
 .score[data-level="Check"] {
-  color: var(--warning);
+  color: var(--pui-warning);
 }
 
 .meter {
   display: block;
-  width: 28px;
-  height: 4px;
+  width: calc(7 * var(--pui-unit));
+  height: var(--pui-space-1);
   overflow: hidden;
-  border-radius: 9999px;
-  background: var(--subtle);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-muted);
 }
 
 .meter > span {
@@ -582,16 +627,16 @@
 .skipLabel,
 .manual,
 .matching {
-  color: var(--faint);
+  color: var(--pui-text-muted);
 }
 
 .warn {
-  color: var(--danger);
+  color: var(--pui-danger);
   font-weight: 500;
 }
 
 .matching {
-  animation: pulse 1.2s ease-in-out infinite;
+  animation: pulse 1.2s var(--pui-ease-in-out) infinite;
 }
 
 @keyframes pulse {
@@ -607,25 +652,26 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
 }
 
 .step > .tableScroll {
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  box-shadow: var(--pui-shadow-resting);
 }
 
 .okIcon {
-  color: var(--success);
+  color: var(--pui-success);
 }
 
 .clean {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 20px 16px;
-  color: var(--success);
+  gap: var(--pui-space-2);
+  padding: var(--pui-space-5) var(--pui-space-4);
+  color: var(--pui-success);
   font-weight: 500;
 }
 
@@ -638,34 +684,35 @@
 }
 
 .reviewTable .rowNum {
-  padding: 8px 12px;
-  color: var(--faint);
-  font-size: 12px;
+  padding-block: var(--pui-space-3);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .cell {
   position: relative;
   max-width: 220px;
-  transition: background-color 0.2s var(--ease);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
 .cell[data-issue] {
-  background: color-mix(in oklab, var(--danger) 7%, transparent);
+  background: color-mix(in oklab, var(--pui-danger) 7%, transparent);
 }
 
 .cell[data-fixed="true"] {
-  background: color-mix(in oklab, var(--success) 10%, transparent);
+  background: color-mix(in oklab, var(--pui-success) 10%, transparent);
 }
 
 .cellButton {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: 6px;
+  column-gap: calc(1.5 * var(--pui-unit));
   width: 100%;
-  min-height: 40px;
-  padding: 6px 12px;
+  min-height: calc(11 * var(--pui-unit));
+  padding: var(--pui-space-2) var(--pui-space-3);
   text-align: left;
   white-space: nowrap;
   cursor: text;
@@ -683,33 +730,40 @@
 }
 
 .cellIcon {
-  color: var(--danger);
+  color: var(--pui-danger);
 }
 
 .cellOk {
-  color: var(--success);
+  color: var(--pui-success);
 }
 
 .cellMessage {
   grid-column: 2;
   overflow: hidden;
-  color: var(--danger);
-  font-size: 12px;
+  color: var(--pui-danger);
+  font-size: var(--pui-text-xs);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
+/* The editor sits over its cell like pui's focused field, so editing never reflows the columns: the button stays
+   under it, hidden, holding the cell's size. */
+.cell[data-editing] .cellButton {
+  visibility: hidden;
+}
+
 .cellInput {
-  display: inline-block;
-  width: 100%;
-  min-width: 140px;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
+  position: absolute;
+  z-index: 1;
+  inset: var(--pui-space-1);
+  width: calc(100% - var(--pui-space-2));
+  padding: 0 calc(var(--pui-space-2) - 1px);
+  border: 1px solid var(--pui-detail);
+  border-radius: var(--pui-radius-sm);
   outline: none;
-  background: var(--raised);
-  color: var(--fg);
+  background: var(--pui-surface);
+  box-shadow: 0 0 0 3px var(--pui-focus-ring), var(--pui-shadow-raised);
+  color: var(--pui-foreground);
   font: inherit;
   letter-spacing: inherit;
 }
@@ -718,9 +772,9 @@
   outline: none;
 }
 
-.rowActions {
-  width: 40px;
-  padding: 0 6px 0 4px;
+.reviewTable .rowActions {
+  width: calc(10 * var(--pui-unit));
+  padding: 0 var(--pui-space-2);
   text-align: right;
 }
 
@@ -730,129 +784,136 @@
 .doneView {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  padding: 32px 0 16px;
+  gap: var(--pui-space-2);
+  padding: var(--pui-space-8) 0 var(--pui-space-4);
   text-align: center;
 }
 
+/* The one hero figure of the flow: centred alone on the step, so it runs larger than a panel's 24px amount. */
 .bigCount {
   display: flex;
   align-items: baseline;
   font-family: var(--pui-font-display);
-  font-size: 34px;
-  font-weight: 500;
+  font-size: var(--pui-text-4xl);
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--pui-tracking-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .of {
-  color: var(--faint);
-  font-size: 20px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xl);
+  font-weight: 500;
   white-space: pre;
 }
 
 .progressText {
-  color: var(--muted);
+  color: var(--pui-text-secondary);
 }
 
 .bar {
-  width: min(360px, 100%);
-  height: 6px;
-  margin: 16px 0 8px;
+  width: min(calc(90 * var(--pui-unit)), 100%);
+  height: calc(1.5 * var(--pui-unit));
+  margin: var(--pui-space-4) 0 var(--pui-space-2);
   overflow: hidden;
-  border-radius: 9999px;
-  background: var(--subtle);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface-muted);
 }
 
 .bar > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--pui-detail);
   transform-origin: left center;
-  transition: transform 0.44s var(--spring);
+  transition: transform var(--pui-duration-slow) var(--pui-ease-smooth);
 }
 
 .batch,
 .batchError {
-  max-width: 360px;
-  margin-bottom: 16px;
-  color: var(--faint);
-  font-size: 12px;
+  max-width: calc(90 * var(--pui-unit));
+  margin-bottom: var(--pui-space-4);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .batchError {
-  color: var(--danger);
+  color: var(--pui-danger);
 }
 
 .bar[data-failed] > span {
-  background: var(--danger);
+  background: var(--pui-danger);
 }
 
 .progressActions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .doneMark {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 8px;
-  border-radius: 9999px;
-  background: color-mix(in oklab, var(--success) 12%, transparent);
-  color: var(--success);
+  width: calc(12 * var(--pui-unit));
+  height: calc(12 * var(--pui-unit));
+  margin-bottom: var(--pui-space-2);
+  border-radius: var(--pui-radius-pill);
+  background: color-mix(in oklab, var(--pui-success) 12%, transparent);
+  color: var(--pui-success);
 }
 
 .doneTitle {
   display: flex;
   align-items: baseline;
   gap: 0.3em;
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: var(--pui-text-xl);
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
+  letter-spacing: var(--pui-tracking-display);
 }
 
+/* A KPI card: labels above figures, split by subtle hairlines. */
 .summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(420px, 100%);
-  margin: 18px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--pui-radius-surface);
+  width: min(calc(105 * var(--pui-unit)), 100%);
+  margin: var(--pui-space-4) 0;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  box-shadow: var(--pui-shadow-resting);
 }
 
 .summary > div {
   display: grid;
-  gap: 2px;
-  padding: 12px;
+  gap: var(--pui-space-1);
+  padding: var(--pui-space-3) var(--pui-space-4);
 }
 
 .summary > div + div {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--pui-border-subtle);
 }
 
 .summary dt {
-  color: var(--faint);
-  font-size: 12px;
+  color: var(--pui-text-secondary);
+  font-size: var(--pui-text-sm);
 }
 
 .summary dd {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: var(--pui-text-xl);
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
+  letter-spacing: var(--pui-tracking-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .doneActions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 /* Phones */
@@ -860,7 +921,7 @@
 @media (max-width: 560px) {
   .progress {
     justify-content: space-between;
-    padding: 16px 16px 0;
+    padding-inline: var(--pui-space-4);
   }
 
   .stepCount {
@@ -881,17 +942,17 @@
 
   .connector {
     flex: 0 0 auto;
-    width: 16px;
-    margin: 0 6px;
+    width: var(--pui-space-4);
+    margin: 0 calc(1.5 * var(--pui-unit));
   }
 
   .step {
-    padding: 16px;
+    --_inset: var(--pui-space-4);
   }
 
   .mapRow {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    gap: calc(1.5 * var(--pui-unit));
   }
 
   .mapArrow {
@@ -899,7 +960,7 @@
   }
 
   .targetCell {
-    grid-template-columns: minmax(0, 1fr) 84px;
+    grid-template-columns: minmax(0, 1fr) calc(20 * var(--pui-unit));
   }
 
   .foot {
@@ -911,12 +972,13 @@
   }
 }
 
+/* Durations already fall to zero under reduced motion; the endless pulse has to be stopped by name. */
 @media (prefers-reduced-motion: reduce) {
-  .rollStrip {
-    transition: none;
-  }
-
   .matching {
     animation: none;
   }
+}
+
+:global([data-pui-motion="reduced"]) .matching {
+  animation: none;
 }

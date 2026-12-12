@@ -6,7 +6,7 @@ import styles from "./import-wizard.module.css";
 
 const STEP_LABELS = ["Upload", "Map columns", "Review", "Import"] as const;
 
-const TRAVEL = { duration: 520, easing: EASE };
+const TRAVEL = { duration: 450, easing: EASE };
 
 interface StepperProps {
   /** Index of the current step; 4 once every step is done. */

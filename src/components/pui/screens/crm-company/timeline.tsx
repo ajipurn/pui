@@ -34,24 +34,24 @@ import s from "./crm-company.module.css";
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 export type Jump = (to: "files" | "emails") => void;
 
-type Tone = "orange" | "blue" | "green" | "violet" | "cyan";
+type Tone = "amber" | "sky" | "green" | "violet" | "teal";
 const KIND: Record<Kind, { icon: Icon; tone: Tone }> = {
-  event: { icon: CalendarFill, tone: "orange" },
+  event: { icon: CalendarFill, tone: "amber" },
   task: { icon: SquareCheckFill, tone: "green" },
   email: { icon: MailFill, tone: "violet" },
-  note: { icon: StickyNoteFill, tone: "cyan" },
-  comment: { icon: MessageFill, tone: "blue" },
-  file: { icon: FolderFill, tone: "blue" },
-  list: { icon: ListPlusFill, tone: "blue" },
-  stage: { icon: FlagFill, tone: "blue" },
+  note: { icon: StickyNoteFill, tone: "teal" },
+  comment: { icon: MessageFill, tone: "sky" },
+  file: { icon: FolderFill, tone: "sky" },
+  list: { icon: ListPlusFill, tone: "sky" },
+  stage: { icon: FlagFill, tone: "sky" },
 };
 const FILTER_ICON: Record<Filter, Icon> = { events: CalendarFill, emails: MailFill, notes: StickyNoteFill, files: FolderFill, tasks: SquareCheckFill, changes: FlagFill };
 
-/** A row's kind as a 24px tile: the tone's wash and hairline, the glyph a touch deeper than the tone. */
+/** A row's kind as a 24px tile in its pui tone. */
 function Tile({ kind }: { kind: Kind }) {
   const { icon: Glyph, tone } = KIND[kind];
   return (
-    <span aria-hidden className={s.tile} style={{ "--t-bg": `var(--tone-${tone}-bg)`, "--t-line": `var(--tone-${tone}-border)`, "--t-solid": `var(--tone-${tone}-solid)` } as CSSProperties}>
+    <span aria-hidden className={s.tile} style={{ "--t": `var(--pui-tone-${tone})` } as CSSProperties}>
       <Glyph />
     </span>
   );
@@ -73,7 +73,7 @@ function Token({ href, children }: { href?: string; children: ReactNode }) {
       {children}
     </a>
   ) : (
-    <span className={cx(s.token, s.tokenStatic)}>{children}</span>
+    <span className={s.token}>{children}</span>
   );
 }
 
@@ -89,7 +89,7 @@ export function Filters({ groups, shown, onShown }: { groups: CrmActivityGroup[]
       <MenuTrigger aria-label={narrowed ? `Filters, ${shown.length} of ${ALL.length} types shown` : "Filters"} className={s.outline}>
         <SlidersHorizontal aria-hidden />
         Filters
-        {narrowed ? <span className={s.filtersBadge}>{shown.length}</span> : null}
+        {narrowed ? <span className={cx(s.count, s.countOn)}>{shown.length}</span> : null}
       </MenuTrigger>
       <MenuContent align="end" sideOffset={6} className={cx(s.popup, s.filtersMenu)}>
         {FILTERS.map((f) => {
@@ -157,21 +157,23 @@ function GroupFold({ group, company, onJump }: { group: CrmActivityGroup; compan
   const more = group.upcoming ? rest : [];
   return (
     <Collapsible.Root defaultOpen>
-      <Collapsible.Trigger className={cx(s.groupHead, s.focusRing)}>
-        <span className={cx(s.groupPill, group.upcoming && s.groupPillUpcoming)}>{group.label}</span>
+      <Collapsible.Trigger className={s.groupHead}>
+        <span className={cx(s.pill, group.upcoming && s.pillWarning)}>{group.label}</span>
         <span aria-hidden className={s.groupCount}>
           {group.items.length}
         </span>
         <span aria-hidden className={cx(s.groupLine, group.upcoming && s.groupLineUpcoming)} />
         <ChevronDown aria-hidden className={s.groupChevron} />
       </Collapsible.Trigger>
-      <Collapsible.Panel className={cx(s.fold, s.foldSlack)}>
-        <ol>
-          {head.map((item, i) => (
-            <Row key={item.id} item={item} rail={i < head.length - 1 || more.length > 0} company={company} onJump={onJump} />
-          ))}
-        </ol>
-        {more.length > 0 ? <ShowMore items={more} company={company} onJump={onJump} /> : null}
+      <Collapsible.Panel className={s.fold}>
+        <div className={s.foldInner}>
+          <ol>
+            {head.map((item, i) => (
+              <Row key={item.id} item={item} rail={i < head.length - 1 || more.length > 0} company={company} onJump={onJump} />
+            ))}
+          </ol>
+          {more.length > 0 ? <ShowMore items={more} company={company} onJump={onJump} /> : null}
+        </div>
       </Collapsible.Panel>
     </Collapsible.Root>
   );
@@ -186,8 +188,8 @@ function ShowMore({ items, company, onJump }: { items: CrmActivityItem[]; compan
   const label = `${items.length} upcoming ${items.length === 1 ? "activity" : "activities"}`;
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen}>
-      <Collapsible.Panel className={cx(s.fold, s.foldSlack)}>
-        <ol>
+      <Collapsible.Panel className={s.fold}>
+        <ol className={s.foldInner}>
           {items.map((item) => (
             <Row key={item.id} item={item} rail company={company} onJump={onJump} />
           ))}
@@ -238,12 +240,12 @@ function Row({ item, rail, company, onJump }: { item: CrmActivityItem; rail: boo
   );
 }
 
-const STAGE_TONE: Record<Stage, Tone> = { Proposal: "violet", Negotiation: "orange", Won: "green" };
+const STAGE_TONE: Record<Stage, Tone> = { Proposal: "violet", Negotiation: "amber", Won: "green" };
 
 export function StageToken({ stage }: { stage: Stage }) {
   return (
-    <span className={cx(s.token, s.tokenStatic)}>
-      <span aria-hidden className={s.stageDot} style={{ background: `var(--tone-${STAGE_TONE[stage]}-solid)` }} />
+    <span className={s.token}>
+      <span aria-hidden className={s.stageDot} style={{ background: `var(--pui-tone-${STAGE_TONE[stage]})` }} />
       {stage}
     </span>
   );
@@ -265,7 +267,7 @@ function Sentence({ item, company, onJump }: { item: CrmActivityItem; company: C
         <>
           <Actor id={item.actor} />
           {item.done ? "completed a task" : "has a task"}
-          <span className={cx(s.token, s.tokenStatic, item.done && s.tokenDone)}>
+          <span className={cx(s.token, item.done && s.tokenDone)}>
             {item.done ? <SquareCheck aria-hidden className={s.taskDoneIcon} /> : <Square aria-hidden />}
             <span className={s.truncate}>{item.title}</span>
           </span>
@@ -346,7 +348,7 @@ function Attachment({ item }: { item: CrmActivityItem }) {
       <div className={cx(s.card, s.eventCard)}>
         <div className={s.eventInner}>
           <div className={s.eventText}>
-            <span className={cx(s.chip, item.status === "Scheduled" ? s.statusScheduled : s.statusDone)}>
+            <span className={cx(s.pill, item.status === "Scheduled" && s.pillInfo)}>
               <CalendarCheck aria-hidden strokeWidth={1.5} />
               {item.status}
             </span>
@@ -371,7 +373,7 @@ function Attachment({ item }: { item: CrmActivityItem }) {
     );
   if (item.kind === "note" || item.kind === "email")
     return (
-      <div className={cx(s.card, s.noteCard)}>
+      <div className={s.card}>
         <p dir="auto" className={s.noteTitle}>
           {item.kind === "note" ? item.title : item.subject}
         </p>
