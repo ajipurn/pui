@@ -19,7 +19,7 @@ const items: DropdownEntry[] = [
 
 Supply `label` with an optional `icon`, or supply a custom `trigger`. A custom trigger must forward its ref and DOM props to a focusable element. A [Tooltip](tooltip.md) around the trigger can receive `disabled={open}` to stay out of the way while the menu is open.
 
-Use `defaultOpen` for local state or `open` and `onOpenChange` together. `modal` defaults to true. Pass `false` for interaction outside the menu. `side` defaults to `bottom` and `align` to `end`. The popup can flip to stay on screen. `dir` sets reading direction. `contentClassName` targets the main popup. Both menu and submenu inherit the [PUI theme](../theme.md#portals).
+Use `defaultOpen` for local state or `open` and `onOpenChange` together. `modal` defaults to true. Pass `false` for interaction outside the menu. `side` defaults to `bottom` and `align` to `end`. The popup can flip to stay on screen. `dir` sets reading direction. `contentClassName` targets the main popup. A menu taller than the screen scrolls under an OverlayScrollbars overlay scrollbar. Set padding on the popup, which passes it to the scrolling area. Both menu and submenu inherit the [PUI theme](../theme.md#portals).
 
 ## Entry types
 

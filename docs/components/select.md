@@ -16,4 +16,4 @@ Use `value` with `onValueChange`, or `defaultValue`. The Radix root also accepts
 
 The field uses the same `label`, `hideLabel`, `error`, `description` and `size` contract as [Input](input.md). Choose `variant="quiet"` for a toolbar. The default is `default`.
 
-Use `rootClassName` for the field, `className` for the trigger and `contentClassName` for the portalled list. The ref and `id` target the trigger. Slots include `trigger`, `select-popup` and `option`. The list carries the nearest PUI theme and uses `--pui-select-z-index`.
+Use `rootClassName` for the field, `className` for the trigger and `contentClassName` for the portalled list. The ref and `id` target the trigger. Slots include `trigger`, `select-popup` and `option`. The list carries the nearest PUI theme and uses `--pui-select-z-index`. A long list scrolls under an OverlayScrollbars overlay scrollbar. The popup's padding becomes the scrolling list's padding.

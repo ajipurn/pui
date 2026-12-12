@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState,
-  type ComponentPropsWithRef, type KeyboardEvent, type ReactNode } from "react";
+  type ComponentPropsWithRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { DismissableLayer } from "@radix-ui/react-dismissable-layer";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
+import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { createPortal } from "react-dom";
 import { autoUpdate, flip, offset, shift, size as fit, useFloating } from "@floating-ui/react-dom";
@@ -43,15 +44,19 @@ export interface ComboboxProps<T extends ComboboxOption = ComboboxOption>
   renderOption?: (option: T, state: ComboboxOptionState) => ReactNode;
 }
 
-function OptionsPanel({ children, ...props }: ComponentPropsWithRef<typeof DismissableLayer>) {
+function OptionsPanel({ children, viewport, onScroll, ...props }: ComponentPropsWithRef<typeof DismissableLayer> & {
+  viewport: RefObject<HTMLDivElement | null>;
+}) {
   const present = useIsPresent();
   const reduced = useReducedMotion();
+  // The viewport keeps native scrolling, which the virtual list reads.
+  useEffect(() => overlayScrollbars(viewport.current), [viewport]);
   // Keep the outgoing results still and inaccessible while the field resets.
   return (
     <DismissableLayer {...props} asChild inert={!present}>
       <motion.div initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : motionTokens.duration.exit, ease: motionTokens.ease.exit }}>
-        {children}
+        <div ref={viewport} className={s.viewport} onScroll={onScroll} data-slot="combobox-viewport">{children}</div>
       </motion.div>
     </DismissableLayer>
   );
@@ -77,6 +82,7 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
   const [height, setHeight] = useState(36);
   const [viewport, setViewport] = useState(280);
   const input = useRef<HTMLInputElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
   const uid = useId();
   const open = search !== null && !disabled && !readOnly;
@@ -103,30 +109,32 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
     refs.setReference(input.current);
   }, [refs]);
   useLayoutEffect(() => {
-    if (!open || !list) return;
-    const row = list.querySelector<HTMLElement>('[role="option"]');
+    const view = scroller.current;
+    if (!open || !list || !view) return;
+    const row = view.querySelector<HTMLElement>('[role="option"]');
     const measure = () => {
       if (row?.offsetHeight) setHeight(row.getBoundingClientRect().height);
-      if (list.clientHeight) setViewport(list.clientHeight);
+      if (view.clientHeight) setViewport(view.clientHeight);
     };
     const observer = new ResizeObserver(measure);
     if (row) observer.observe(row);
-    observer.observe(list);
+    observer.observe(view);
     measure();
     return () => observer.disconnect();
   }, [open, list, start, matches]);
 
   // Center a previous choice on open. Keep the active option mounted for aria-activedescendant.
   useLayoutEffect(() => {
-    if (!open || !list) return;
+    const view = scroller.current;
+    if (!open || !list || !view) return;
     if (active === -1) {
-      list.scrollTop = !query && selected >= 0 ? Math.max(0, selected - Math.floor(viewport / height / 2)) * height : 0;
+      view.scrollTop = !query && selected >= 0 ? Math.max(0, selected - Math.floor(viewport / height / 2)) * height : 0;
     } else {
       const top = active * height;
-      if (top < list.scrollTop) list.scrollTop = top;
-      if (top + height > list.scrollTop + viewport - 8) list.scrollTop = top + height - viewport + 8;
+      if (top < view.scrollTop) view.scrollTop = top;
+      if (top + height > view.scrollTop + viewport - 8) view.scrollTop = top + height - viewport + 8;
     }
-    setScroll(list.scrollTop);
+    setScroll(view.scrollTop);
   }, [open, active, height, list, query, selected, viewport]);
 
   useEffect(() => {
@@ -206,7 +214,7 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
       {name && <input type="hidden" name={name} form={props.form} value={choice} disabled={disabled} />}
       {elements.reference && createPortal(
         <AnimatePresence>
-          {open && <OptionsPanel {...portal} ref={refs.setFloating} style={{ ...floatingStyles, ...portal.style }}
+          {open && <OptionsPanel {...portal} ref={refs.setFloating} viewport={scroller} style={{ ...floatingStyles, ...portal.style }}
             data-slot="combobox-popup" data-side={placement.split("-")[0]} className={[s.popup, contentClassName].filter(Boolean).join(" ")}
             onScroll={(event) => setScroll(event.currentTarget.scrollTop)}
             onMouseDown={(event) => event.preventDefault()}>

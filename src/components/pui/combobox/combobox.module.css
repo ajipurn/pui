@@ -5,10 +5,9 @@
   pointer-events: auto;
   box-sizing: border-box;
   z-index: var(--pui-combobox-z-index, 65);
+  display: flex;
+  flex-direction: column;
   max-height: min(var(--_max-height, 50vh), calc(17rem * var(--pui-scale)));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  overflow-anchor: none;
   padding: 3px;
   border-radius: var(--pui-radius-menu);
   border: 1px solid var(--pui-border);
@@ -16,6 +15,13 @@
   color: var(--pui-foreground);
   font: 450 var(--pui-text-sm)/1.5 var(--pui-font-body);
   box-shadow: var(--pui-shadow-floating);
+}
+.viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
 }
 /* While the list is open it shows the field's state, as an open Select does. The outline would crowd the list. */
 .field[aria-expanded="true"]:focus-visible { outline: none; }

@@ -2,8 +2,9 @@
 
 import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import * as List from "@radix-ui/react-select";
-import { Check, ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { useField, type FieldProps } from "../lib/field";
+import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useControllable } from "../lib/use-controllable";
 import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
@@ -66,11 +67,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       <List.Portal>
         <List.Content {...portal} position="popper" align="start" sideOffset={5} collisionPadding={8}
           className={[styles.popup, contentClassName].filter(Boolean).join(" ")} data-slot="select-popup">
-          <List.ScrollUpButton className={styles.scroll}><ChevronUp size={14} aria-hidden /></List.ScrollUpButton>
-          <List.Viewport className={styles.list}>
+          <List.Viewport ref={overlayScrollbars} className={styles.list}>
             {options.map((item) => <Option key={item.value} {...item} value={encode(item.value)} />)}
           </List.Viewport>
-          <List.ScrollDownButton className={styles.scroll}><ChevronDown size={14} aria-hidden /></List.ScrollDownButton>
         </List.Content>
       </List.Portal>
     </List.Root>,

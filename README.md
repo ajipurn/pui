@@ -83,7 +83,7 @@ The theme API and rebuilt controls on this branch are unreleased. Use a [local b
 
 ## Installation
 
-The application supplies React 19, React DOM 19 and Motion 14 or 15 as peer dependencies. The package declares its own primitive and icon dependencies.
+The application supplies React 19, React DOM 19 and Motion 14 or 15 as peer dependencies. The package declares its own primitive, icon and scrollbar dependencies. Combobox, Select and DropdownMenu draw their list scrollbars with OverlayScrollbars.
 
 ### From a GitHub release
 

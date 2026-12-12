@@ -4,6 +4,7 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import { Fragment, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Button } from "../button/button";
+import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
 import s from "./dropdown-menu.module.css";
@@ -93,7 +94,7 @@ function Branch({ entry, defer }: { entry: DropdownSubmenu; defer: Defer }) {
       <Menu.Portal>
         <Menu.SubContent {...portal} data-slot="submenu" className={s.popup} sideOffset={offset}
           alignOffset={-4} collisionPadding={8} loop>
-          <Entries items={entry.items} defer={defer} />
+          <div ref={overlayScrollbars} className={s.viewport}><Entries items={entry.items} defer={defer} /></div>
         </Menu.SubContent>
       </Menu.Portal>
     </Menu.Sub>
@@ -163,7 +164,9 @@ export function DropdownMenu({
             pending.current = null;
             if (action) queueMicrotask(action);
           }}>
-          <Entries items={items} defer={(action) => { pending.current = action; }} />
+          <div ref={overlayScrollbars} className={s.viewport}>
+            <Entries items={items} defer={(action) => { pending.current = action; }} />
+          </div>
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>

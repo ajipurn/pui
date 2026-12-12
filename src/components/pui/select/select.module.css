@@ -29,8 +29,10 @@
   box-shadow: var(--pui-shadow-floating);
   transform-origin: var(--radix-select-content-transform-origin);
   overflow: hidden;
+  /* OverlayScrollbars moves this padding onto the scrolling list. */
+  padding: var(--pui-space-1);
 }
-.list { padding: var(--pui-space-1); }
+.list { overscroll-behavior: contain; }
 .option {
   transition: background-color var(--pui-duration-press);
   display: flex;
@@ -50,5 +52,4 @@
 .copy { display: grid; overflow-wrap: anywhere; }
 .detail { font-size: var(--pui-text-xs); color: var(--pui-text-secondary); }
 .check { display: flex; color: var(--pui-accent); }
-.scroll { display: grid; place-items: center; height: var(--pui-control-height-xs); }
 @media (forced-colors: active) { .option[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; } }

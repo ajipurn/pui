@@ -76,6 +76,11 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   await checkAccessibility('[data-slot="combobox-popup"]');
   // The open list stands in for the outline, which returns once the list closes.
   assert.equal(await office.evaluate((field) => getComputedStyle(field).outlineStyle), "none");
+  assert.ok(await page.locator('[data-slot="combobox-popup"]').evaluate((host) => {
+    const box = host.getBoundingClientRect();
+    const option = host.querySelector('[role="option"]').getBoundingClientRect();
+    return Math.min(option.left - box.left, box.right - option.right, option.top - box.top) >= 4;
+  }), "combobox options touch the popup edge");
   await office.press("ArrowDown");
   await office.press("ArrowDown");
   await office.press("Enter");
@@ -94,6 +99,18 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   await options.first().waitFor();
   assert.ok(await options.count() < 50);
   assert.equal(await options.first().getAttribute("aria-setsize"), "5000");
+  // An overlay scrollbar replaces the native one, and the virtual list still follows the viewport.
+  const scroll = await page.evaluate(async () => {
+    // The Office list may still be fading out, so start from the Model list.
+    const view = document.querySelector('[aria-label="Model options"]').closest('[data-slot="combobox-viewport"]');
+    const first = () => view.querySelector('[role="option"]').getAttribute("aria-posinset");
+    const before = first();
+    view.scrollTop += 2000;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return { native: view.offsetWidth - view.clientWidth, overlay: view.parentElement.querySelectorAll(".os-scrollbar-vertical").length,
+      moved: first() !== before };
+  });
+  assert.deepEqual(scroll, { native: 0, overlay: 1, moved: true });
   await model.press("PageDown");
   await page.waitForFunction(() => document.getElementById(document.activeElement.getAttribute("aria-activedescendant")));
   await model.fill("anthropic/lyra-5-pro");
@@ -101,6 +118,34 @@ export async function checkFilters({ page, go, role, checkAccessibility }) {
   await model.press("Enter");
   assert.match(await model.inputValue(), /Lyra/i);
   console.log("ok    keyword search, skip disabled, rollback and virtual options");
+
+  // Select and DropdownMenu lists scroll under the same overlay scrollbar, inset by the popup's padding.
+  const short = await page.addStyleTag({ content: '[data-slot="select-popup"], [data-slot="menu"] { max-height: 96px !important; }' });
+  for (const [key, trigger, popup, last] of [
+    ["select", preview.getByRole("combobox").first(), '[data-slot="select-popup"]', "End"],
+    ["dropdown-menu", preview.getByRole("button").first(), '[data-slot="menu"]', "ArrowUp"],
+  ]) {
+    await open(key);
+    await trigger.click();
+    await page.locator(popup).waitFor();
+    await page.keyboard.press(last);
+    const state = await page.locator(popup).evaluate(async (host) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const view = host.querySelector("[data-overlayscrollbars-viewport]");
+      const box = host.getBoundingClientRect();
+      const item = view.querySelector('[role="option"], [role^="menuitem"]').getBoundingClientRect();
+      const frame = view.getBoundingClientRect();
+      const focus = document.activeElement.getBoundingClientRect();
+      return { overlay: host.querySelectorAll(".os-scrollbar-vertical").length, native: view.offsetWidth - view.clientWidth,
+        scrolls: view.scrollHeight > view.clientHeight, inset: Math.min(item.left - box.left, box.right - item.right) >= 4,
+        focusShown: focus.top >= frame.top - 1 && focus.bottom <= frame.bottom + 1 };
+    });
+    assert.deepEqual(state, { overlay: 1, native: 0, scrolls: true, inset: true, focusShown: true }, key + " scrolling list");
+    await page.keyboard.press("Escape");
+    await page.locator(popup).waitFor({ state: "detached" });
+  }
+  await short.evaluate((style) => style.remove());
+  console.log("ok    overlay scrollbars and list insets in Combobox, Select and DropdownMenu");
 
   await open("pagination");
   assert.ok(await find("button", "Previous page").isDisabled());
