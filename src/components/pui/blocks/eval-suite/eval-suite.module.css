@@ -4,6 +4,7 @@
   --es-error-bg: color-mix(in oklab, var(--pui-warning) 20%, var(--pui-surface));
   --es-ghost: color-mix(in oklab, var(--pui-foreground) 55%, var(--pui-surface));
   --es-claude: rgb(217, 119, 87); /* token-ok: Claude brand mark */
+  --es-radius: calc(6 * var(--pui-unit) * var(--pui-rounding));
 
   display: grid;
   max-width: 100%;
@@ -42,9 +43,8 @@
   max-width: 760px;
   container-type: inline-size;
   border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-surface);
+  border-radius: var(--es-radius);
   background: var(--pui-surface);
-  box-shadow: var(--pui-shadow-resting);
 }
 
 .card :focus-visible {
@@ -91,8 +91,7 @@
     "meta meta";
   align-items: center;
   column-gap: 16px;
-  padding: var(--pui-space-4) var(--pui-space-5);
-  background-image: var(--pui-panel-sheen);
+  padding: 18px 20px 16px 22px;
 }
 
 .title {
@@ -101,8 +100,9 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--pui-text-md);
-  font-weight: 600;
-  line-height: 20px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--pui-tracking-display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -126,6 +126,17 @@
 /* Run is a pui Button; the block places it and keeps its 13px icons. */
 .run {
   grid-area: run;
+}
+
+/* Run is a flat dark pill. */
+.header .run {
+  --pui-button-radius: var(--pui-radius-pill);
+  height: calc(9 * var(--pui-unit));
+  padding: 0 15px 0 13px;
+  gap: 7px;
+  background-image: none;
+  box-shadow: none;
+  font-weight: 500;
 }
 
 .run svg {
@@ -211,13 +222,22 @@
   white-space: nowrap;
 }
 
+/* A small dot sets the judge apart from the two models it compares. */
+.metaDivider {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--pui-border-strong);
+}
+
 /* Summary: score, run history, cost and time */
 
 .summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 32px;
-  padding: var(--pui-space-5);
+  padding: 18px 20px 20px 22px;
 }
 
 .summary > .spark {
@@ -399,7 +419,7 @@
 
 .sparkLine {
   fill: none;
-  stroke: var(--pui-detail);
+  stroke: var(--pui-border-strong);
   stroke-width: 1.5;
 }
 
@@ -771,7 +791,38 @@
 /* Case list */
 
 .cases {
-  padding: var(--pui-space-4) var(--pui-space-5) var(--pui-space-3);
+  padding: 14px 20px 10px;
+}
+
+/* The filters are pills on a hairline track, with a grey highlight under the chosen one. */
+.cases [data-slot="segments"] {
+  height: calc(9 * var(--pui-unit));
+  padding: 2px;
+  border-color: var(--pui-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface);
+  box-shadow: none;
+}
+
+.cases [data-slot="segment"] {
+  padding: 0 var(--pui-space-3);
+  border-radius: var(--pui-radius-pill);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
+  font-weight: 400;
+}
+
+.cases [data-slot="segment"][aria-pressed="true"] {
+  color: var(--pui-foreground);
+}
+
+.cases [data-slot="segment"]::after,
+.cases [data-slot="segment"][aria-pressed="true"]::after {
+  box-shadow: none;
+}
+
+.cases [data-slot="segment"][aria-pressed="true"]::after {
+  background: var(--pui-surface-muted);
 }
 
 .casesBar {
@@ -847,7 +898,7 @@
   padding: 6px 8px;
   border: 0;
   /* Concentric with the card: rows sit 12px inside its edge. */
-  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-3));
+  border-radius: calc(var(--es-radius) - var(--pui-space-3));
   background: none;
   color: inherit;
   font: inherit;
@@ -944,7 +995,7 @@
   padding: 0;
   border: 0;
   /* Concentric with the card: rows sit 12px inside its edge. */
-  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-3));
+  border-radius: calc(var(--es-radius) - var(--pui-space-3));
   background: none;
   color: var(--pui-text-secondary);
   font: inherit;
@@ -1412,7 +1463,8 @@
   }
 
   .chipVersion,
-  .metaAgainst {
+  .metaAgainst,
+  .metaDivider {
     display: none;
   }
 
