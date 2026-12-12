@@ -109,6 +109,14 @@ export async function checkBlocks({ page, go }) {
   assert.equal(corners[2], corners[3], "menu row corner " + corners);
   await page.keyboard.press("Escape");
 
+  // A small TagInput stands as tall as the small Input beside it, with its tags still on one row.
+  await go("tag-input");
+  const examples = page.locator("#examples");
+  const [inputHeight, tagHeight] = await Promise.all(["Deployment", "Model names"].map((name) =>
+    examples.getByRole("textbox", { name, exact: true }).evaluate((field) =>
+      (field.closest('[class*="_control_"]') ?? field).getBoundingClientRect().height)));
+  assert.ok(Math.abs(inputHeight - tagHeight) < .5, `small TagInput is ${tagHeight}px beside a ${inputHeight}px Input`);
+
   // The colour chip sits as far from the pill's rounded end as from its top and bottom, at any scale.
   await go("color-picker");
   for (const scale of [".8", "1", "1.2"]) {
@@ -122,5 +130,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners and colour chip");
+  console.log("ok    table checkbox, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
 }

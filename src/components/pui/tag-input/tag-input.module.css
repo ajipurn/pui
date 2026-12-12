@@ -3,31 +3,35 @@
 /* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
 /* The field fills its column, so a new tag never widens it or re-centers it inside a centered layout. */
 /* pui: the rows keep their own height when a form grid stretches the field. */
-.field { display: grid; align-content: start; width: 100%; min-width: 0; }
+.field { --_tag: var(--pui-control-height-xs); display: grid; align-content: start; width: 100%; min-width: 0; }
+/* The control size (see control.module.css) sets the shell's height, corner and text inset, as on Input. Tags stay xs,
+   and an xs field gets smaller ones so a row still fits with an inset on every side. */
+.field[data-size="xs"] { --_tag: calc(var(--pui-control-height-xs) - 6px); }
+.field[data-size="xs"] .tag { padding-left: var(--pui-space-1); font-size: var(--pui-text-xs); }
 .field label { margin-bottom: calc(1.5 * var(--pui-unit)); font-size: var(--pui-text-sm); font-weight: 600; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
 /* The shell animates its height to .content, which carries the wrapping rows. */
 .control {
   box-sizing: content-box;
   overflow: hidden;
   border: 1px solid var(--pui-border-strong);
-  border-radius: var(--pui-radius-md);
+  border-radius: var(--_pui-corner);
   background: var(--pui-surface);
   box-shadow: var(--pui-shadow-control);
   transition: border-color var(--pui-duration-standard) var(--pui-ease-enter), box-shadow var(--pui-duration-standard) var(--pui-ease-enter);
 }
 @media (hover: hover) and (pointer: fine) { .control:hover:not(:focus-within) { border-color: color-mix(in oklab, var(--pui-text-muted) 55%, var(--pui-border)); } }
 .control:focus-within { border-color: var(--pui-detail); box-shadow: 0 0 0 3px var(--pui-focus-ring), var(--pui-shadow-resting); }
-/* An xs tag row centred in the md field: the same inset on every side makes one row fill the minimum height exactly,
-   so existing tags hold their line when a second row opens. Typed text and the placeholder start at the field's 12px inset. */
+/* A tag row centred in the field: the same inset on every side makes one row fill the minimum height exactly, so
+   existing tags hold their line when a second row opens. Typed text and the placeholder start at the field's text inset. */
 .content {
-  --inset: calc((var(--pui-control-height-md) - 2px - var(--pui-control-height-xs)) / 2);
+  --inset: calc((var(--_pui-height) - 2px - var(--_tag)) / 2);
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   align-content: flex-start;
   gap: calc(1.5 * var(--pui-unit));
-  min-height: calc(var(--pui-control-height-md) - 2px);
+  min-height: calc(var(--_pui-height) - 2px);
   box-sizing: border-box;
   padding: var(--inset);
   cursor: text;
@@ -38,7 +42,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  min-height: var(--pui-control-height-xs);
+  min-height: var(--_tag);
   box-sizing: border-box;
   border: 1px solid var(--pui-line);
   border-radius: var(--pui-radius-pill);
@@ -52,8 +56,8 @@
 }
 .tag button {
   display: grid;
-  width: calc(var(--pui-control-height-xs) - 6px);
-  height: calc(var(--pui-control-height-xs) - 6px);
+  width: calc(var(--_tag) - 6px);
+  height: calc(var(--_tag) - 6px);
   place-items: center;
   padding: 0;
   border: 0;
@@ -70,11 +74,11 @@
 .tag button:focus-visible { opacity: 1; outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 /* Quick press, spring release. */
 .tag button:active { scale: calc(1 - .03 * var(--pui-motion-distance)); transition-duration: var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-press); }
-.content input { flex: 1 1 100px; min-width: 80px; min-height: var(--pui-control-height-xs); box-sizing: border-box; border: 0; padding: 0 calc(var(--pui-space-3) - var(--inset)); background: transparent; color: var(--pui-foreground); caret-color: var(--pui-detail); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); }
+.content input { flex: 1 1 100px; min-width: 80px; min-height: var(--_tag); box-sizing: border-box; border: 0; padding: 0 calc(var(--_pui-inset) - var(--inset)); background: transparent; color: var(--pui-foreground); caret-color: var(--pui-detail); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); }
 .content input:focus, .content input:focus-visible { outline: none; }
 .content input::placeholder { color: transparent; }
 /* The visible placeholder is drawn here so it can rise in when the last tag leaves. The native one stays for assistive tech. */
-.placeholder { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; padding: 0 var(--pui-space-3); color: var(--pui-text-muted); font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); white-space: nowrap; pointer-events: none; }
+.placeholder { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; padding: 0 var(--_pui-inset); color: var(--pui-text-muted); font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); white-space: nowrap; pointer-events: none; }
 /* The pick ring rides above the pills and sizes itself to the picked tag, so it can glide between tags without scaling its border. */
 .ring { position: absolute; top: 0; left: 0; z-index: 1; box-sizing: border-box; border: 1px solid var(--pui-detail); border-radius: var(--pui-radius-pill); background: color-mix(in oklab, var(--pui-detail) 10%, transparent); opacity: 0; pointer-events: none; }
 /* A resting tag is not a stacking context (its filter ends at none), so its label and button sit above the ring while its fill stays below. */

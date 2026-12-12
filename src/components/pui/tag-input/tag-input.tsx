@@ -15,6 +15,8 @@ import { X as Xmark } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./tag-input.module.css";
+import control from "../lib/control.module.css";
+import type { ControlSize } from "../lib/field";
 
 export interface TagInputProps {
   label: string;
@@ -24,6 +26,8 @@ export interface TagInputProps {
   placeholder?: string;
   description?: string;
   id?: string;
+  /** The field's height, corner and text inset, on the control ramp like Input. Tags shrink to fit an xs field. */
+  size?: ControlSize;
 }
 
 /** Changed words rise in and unblur while unchanged words hold still. Assistive tech reads the plain copy. */
@@ -180,6 +184,7 @@ export function TagInput({
   placeholder = "Add a tag",
   description,
   id,
+  size = "md",
 }: TagInputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -343,7 +348,7 @@ export function TagInput({
   const move = reduced ? { duration: 0 } : motionTokens.spring.morph;
   const glide = reduced ? { duration: 0 } : motionTokens.spring.smooth;
   return (
-    <div className={styles.field}>
+    <div className={`${styles.field} ${control[size]}`} data-size={size}>
       <label htmlFor={inputId}>{label}</label>
       <motion.div
         ref={scope}
