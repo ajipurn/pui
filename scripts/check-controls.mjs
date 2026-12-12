@@ -37,7 +37,9 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
   console.log("ok    search, password, textarea validation and radio navigation");
 
   await open("badge");
-  await preview.getByText("Private").waitFor();
+  await find("button", "Approve review").click();
+  await preview.getByText("Approved", { exact: true }).waitFor();
+  await find("button", "Reopen review").waitFor();
 
   await open("progress");
   const checklist = find("progressbar", "Review checklist");

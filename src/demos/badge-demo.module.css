@@ -1,0 +1,5 @@
+.demo { display: grid; justify-items: center; gap: var(--pui-space-5); max-width: 100%; }
+.rows { display: grid; justify-items: center; gap: calc(3.5 * var(--pui-unit)); }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pui-space-2); }
+/* HTTP methods read as code: monospaced, slightly tracked. */
+.method[data-slot="badge"] { font-family: var(--pui-font-mono); letter-spacing: .04em; }
