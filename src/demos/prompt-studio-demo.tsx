@@ -6,6 +6,7 @@ import { DropdownMenu } from "@/components/pui/dropdown-menu/dropdown-menu";
 import { EFFORTS, SAMPLE_CASES, SAMPLE_MODELS, SAMPLE_NAME, SAMPLE_NOW, SAMPLE_VARIABLES, SAMPLE_VERSIONS, type SampleModel } from "./data/prompt-studio";
 import { ModelMark } from "./prompt-studio-marks";
 import { createSimulatedRun, estimateTokens, useSimulatedAutosave } from "./prompt-studio-simulation";
+import s from "./prompt-studio-demo.module.css";
 
 /** The gallery's model picker: pui's DropdownMenu behind a chip that shows the model and its effort. */
 export function SampleModelPicker({ model, onModelChange }: { model: SampleModel; onModelChange: (model: SampleModel) => void }) {
@@ -14,10 +15,10 @@ export function SampleModelPicker({ model, onModelChange }: { model: SampleModel
     <DropdownMenu
       align="end"
       trigger={
-        <Button variant="secondary" size="sm" aria-label={`Model ${model.name}, ${effort} effort. Change model`}>
+        <Button variant="secondary" size="sm" className={s.model} aria-label={`Model ${model.name}, ${effort} effort. Change model`}>
           <ModelMark mark={model.mark} className="ps-demo-mark" />
           {model.short}
-          <span style={{ color: "var(--pui-text-muted)" }}>{effort}</span>
+          <span className={s.effort}>{effort}</span>
           <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" />
         </Button>
       }

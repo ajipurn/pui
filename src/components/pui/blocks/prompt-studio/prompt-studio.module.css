@@ -4,9 +4,14 @@
   --ps-fill-soft: color-mix(in oklab, var(--pui-surface-muted) 60%, transparent);
   --ps-claude: rgb(217 119 87); /* token-ok: Claude brand mark */
   --ps-series-1: var(--series-1, var(--pui-series-1));
-  --ps-series-2: var(--series-2, var(--pui-series-2));
+  /* The second variable takes the violet series and the fourth the teal, so the first three read blue, violet, amber. */
+  --ps-series-2: var(--series-2, var(--pui-series-4));
   --ps-series-3: var(--series-3, var(--pui-series-3));
-  --ps-series-4: var(--series-4, var(--pui-series-4));
+  --ps-series-4: var(--series-4, var(--pui-series-2));
+  --ps-radius: calc(6 * var(--pui-unit) * var(--pui-rounding));
+  --ps-menu-radius: calc(5 * var(--pui-unit) * var(--pui-rounding));
+  /* Rows sit 6px inside the menu's 1px border, so their corner is the menu's less 7px. */
+  --ps-row-radius: calc(var(--ps-menu-radius) - 7px);
 
   color: var(--pui-foreground);
   letter-spacing: var(--pui-tracking-body);
@@ -55,9 +60,8 @@
   max-width: 760px;
   justify-self: center;
   border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-surface);
+  border-radius: var(--ps-radius);
   background: var(--pui-surface);
-  box-shadow: var(--pui-shadow-resting);
 }
 
 .srOnly {
@@ -79,9 +83,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding: var(--pui-space-4) var(--pui-space-5);
-  border-bottom: 1px solid var(--pui-border-subtle);
-  background-image: var(--pui-panel-sheen);
+  padding: 14px var(--pui-space-4) 14px 28px;
+  border-bottom: 1px solid var(--pui-border);
 }
 
 .titleGroup {
@@ -95,8 +98,9 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--pui-text-md);
-  font-weight: 600;
-  line-height: 20px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--pui-tracking-display);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -104,6 +108,16 @@
 .chip {
   flex: none;
   gap: 6px;
+}
+
+/* The version chip is a quiet pill: a hairline, no bevel, the label at body weight. */
+.header .chip {
+  --pui-button-radius: var(--pui-radius-pill);
+  padding: 0 9px 0 11px;
+  border-color: var(--pui-border);
+  background-image: none;
+  box-shadow: none;
+  font-weight: 400;
 }
 
 .chipVersion {
@@ -204,8 +218,36 @@
 /* Editor */
 
 .editor {
-  padding: var(--pui-space-2) var(--pui-space-5) var(--pui-space-3);
-  border-bottom: 1px solid var(--pui-border-subtle);
+  padding: 10px var(--pui-space-4) var(--pui-space-3);
+  border-bottom: 1px solid var(--pui-border);
+}
+
+/* System and User are pills over one grey highlight, which glides between them on the tabs' own indicator. */
+.editorBar [data-slot="tabs-list"] {
+  gap: 2px;
+  box-shadow: none;
+}
+
+.editorBar [data-slot="tab"] {
+  isolation: isolate;
+  height: 30px;
+  padding: 0 var(--pui-space-3);
+  border-radius: var(--pui-radius-pill);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
+  font-weight: 400;
+}
+
+.editorBar [data-slot="tab"][aria-selected="true"] {
+  color: var(--pui-foreground);
+}
+
+.editorBar [data-slot="tab"]::after {
+  inset: 0;
+  z-index: -1;
+  height: auto;
+  border-radius: inherit;
+  background: var(--pui-surface-muted);
 }
 
 .editorBar {
@@ -312,6 +354,11 @@
   transition:
     opacity var(--pui-duration-fast) var(--pui-ease-spring),
     visibility var(--pui-duration-fast);
+}
+
+/* The editor sits right under the tabs: the shared tab panel's top padding is not wanted here. */
+.editorStack .pane {
+  padding-block-start: 0;
 }
 
 .pane[data-hidden] {
@@ -467,7 +514,7 @@
 /* Variables and the run row */
 
 .vars {
-  padding: var(--pui-space-4) var(--pui-space-5);
+  padding: 14px var(--pui-space-4) var(--pui-space-4);
 }
 
 .fields {
@@ -511,6 +558,61 @@
   text-overflow: ellipsis;
 }
 
+.field .input {
+  height: calc(9 * var(--pui-unit));
+  padding: 0 var(--pui-space-3);
+  border-color: var(--pui-border);
+  border-radius: var(--pui-radius-panel);
+  background: var(--pui-surface);
+  box-shadow: none;
+}
+
+.field [data-slot="field"] {
+  gap: 5px;
+}
+
+.field [data-slot="label"] {
+  font-weight: 400;
+}
+
+/* Buttons inside the block's notes share the quiet pill of the version chip. */
+.hint button {
+  --pui-button-radius: var(--pui-radius-pill);
+  background-image: none;
+  box-shadow: none;
+}
+
+/* The test cases share the pill language: a hairline track, a grey highlight under the chosen case. */
+.runRow .cases {
+  height: calc(9 * var(--pui-unit));
+  padding: 2px;
+  border-color: var(--pui-border);
+  border-radius: var(--pui-radius-pill);
+  background: var(--pui-surface);
+  box-shadow: none;
+}
+
+.runRow .cases [data-slot="segment"] {
+  padding: 0 var(--pui-space-3);
+  border-radius: var(--pui-radius-pill);
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
+  font-weight: 400;
+}
+
+.runRow .cases [data-slot="segment"][aria-pressed="true"] {
+  color: var(--pui-foreground);
+}
+
+.runRow .cases [data-slot="segment"]::after {
+  box-shadow: none;
+}
+
+.runRow .cases [data-slot="segment"][aria-pressed="true"]::after {
+  background: var(--pui-surface-muted);
+  box-shadow: none;
+}
+
 .runRow {
   display: flex;
   flex-wrap: wrap;
@@ -523,6 +625,16 @@
 .run {
   flex: none;
   gap: 8px;
+}
+
+/* Run is a flat dark pill, as tall as the cases beside it. */
+.runRow .run {
+  --pui-button-radius: var(--pui-radius-pill);
+  height: calc(9 * var(--pui-unit));
+  padding: 0 14px 0 13px;
+  background-image: none;
+  box-shadow: none;
+  font-weight: 500;
 }
 
 .runIcon,
@@ -567,13 +679,13 @@
 /* Output */
 
 .outputFrame {
-  border-top: 1px solid var(--pui-border-subtle);
-  border-radius: 0 0 calc(var(--pui-radius-surface) - 1px) calc(var(--pui-radius-surface) - 1px);
+  border-top: 1px solid var(--pui-border);
+  border-radius: 0 0 calc(var(--ps-radius) - 1px) calc(var(--ps-radius) - 1px);
   background: var(--pui-surface-muted);
 }
 
 .output {
-  padding: var(--pui-space-3) var(--pui-space-5);
+  padding: var(--pui-space-3) var(--pui-space-4);
 }
 
 .output:not([data-state="idle"]) {
@@ -752,9 +864,9 @@
   box-sizing: border-box;
   min-width: 192px;
   max-width: 352px;
-  padding: var(--pui-space-1);
+  padding: 6px;
   border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-menu);
+  border-radius: var(--ps-menu-radius);
   outline: none;
   background: var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
@@ -851,7 +963,7 @@
   align-items: start;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: var(--pui-radius-md);
+  border-radius: var(--ps-row-radius);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -962,7 +1074,16 @@
   width: 100%;
 }
 
-.menuAction > svg {
+.menuActions .menuAction {
+  --pui-button-radius: var(--ps-row-radius);
+  height: calc(9 * var(--pui-unit));
+  padding-inline: 10px;
+  gap: var(--pui-space-2);
+  font-weight: 400;
+}
+
+/* The button wraps its children in a content span, so the icon is a descendant, not a child. */
+.menuAction svg {
   flex: none;
   width: 16px;
   height: 16px;
