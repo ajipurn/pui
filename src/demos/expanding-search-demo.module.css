@@ -1,5 +1,5 @@
 /* The uiarc preview's stage for this demo, measured from its rendered DOM: the field sits in a 360px lane near the top, with room below for results. */
-.stage { display: grid; width: 100%; min-height: 440px; gap: 16px; padding: 72px 16px 20px; align-content: start; justify-items: center; }
+.stage { display: grid; width: 100%; min-height: calc(110 * var(--pui-unit)); gap: var(--pui-space-4); padding: calc(18 * var(--pui-unit)) var(--pui-space-4) var(--pui-space-5); align-content: start; justify-items: center; font-size: var(--pui-text-md); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
 .lane { width: min(100%, 360px); }
 /* The status line keeps one line of height while empty, so choosing a result never moves the stage. */
-.status { display: grid; min-height: 1.4em; margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-sm); text-align: center; }
+.status { display: grid; min-height: 1lh; margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-sm); text-align: center; }

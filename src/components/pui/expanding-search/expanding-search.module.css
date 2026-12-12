@@ -1,7 +1,11 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
-/* pui: tokens carry the --pui- prefix; the pui rule at the end gives the trigger and clear buttons their surroundings' type. */
+/* pui: tokens carry the --pui- prefix. Closed it is a secondary button; open it wears the pui field treatment, and its list is a pui menu. */
 /* The root is the lane the field may grow into. Only the shell and the panel take pointer events, so an idle lane never blocks what sits under it. */
-.root { position: relative; width: 100%; min-width: var(--pui-control-height-md); height: var(--pui-control-height-md); pointer-events: none; }
+.root {
+  /* The clear button sits as far from the end edge as from the top and bottom, as in an Input end slot. */
+  --es-inset: calc((var(--pui-control-height-md) - 2px - var(--pui-control-height-xs)) / 2);
+  position: relative; width: 100%; min-width: var(--pui-control-height-md); height: var(--pui-control-height-md); pointer-events: none;
+}
 /* One shell is both the button and the field. Its width rides a spring and its radius follows the width, from a circle to the control radius. */
 .shell {
   position: absolute;
@@ -14,44 +18,46 @@
   background: var(--pui-panel-sheen) var(--pui-surface);
   color: var(--pui-detail);
   pointer-events: auto;
-  transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-standard) var(--pui-ease-standard), transform var(--pui-duration-spring) var(--pui-ease-spring);
+  transition: border-color var(--pui-duration-standard) var(--pui-ease-enter), background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-standard) var(--pui-ease-enter), scale var(--pui-duration-spring) var(--pui-ease-spring);
   box-shadow: var(--pui-shadow-control);
 }
 .root[data-anchor="start"] .shell { right: auto; left: 0; }
 /* Centered, both edges are pinned and auto margins split the spare width, so the one width spring grows the field evenly. No second motion moves it. */
 .root[data-anchor="center"] .shell, .root[data-anchor="center"] .panel { left: 0; right: 0; margin-inline: auto; }
-.shell[data-expanded] { border-color: var(--pui-border-strong); color: var(--pui-foreground); }
-.shell:has(> .trigger:focus-visible), .shell:has(> .input:focus) { border-color: var(--pui-foreground); box-shadow: 0 0 0 3px var(--pui-focus-ring); color: var(--pui-foreground); }
+/* Open, the glass rests quiet and takes the detail color with the caret, as in an Input's leading slot. */
+.shell[data-expanded] { border-color: var(--pui-border-strong); color: var(--pui-text-muted); }
+.shell:has(> .trigger:focus-visible), .shell:has(> .input:focus) { border-color: var(--pui-detail); box-shadow: 0 0 0 3px var(--pui-focus-ring), var(--pui-shadow-resting); color: var(--pui-detail); }
 @media (hover: hover) and (pointer: fine) {
   .shell:not([data-expanded]):hover { background: var(--pui-surface-muted); color: var(--pui-foreground); }
-  .shell[data-expanded]:not(:has(> .input:focus)):hover { border-color: var(--pui-foreground); }
-  .clear:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); }
+  .shell[data-expanded]:not(:has(> .input:focus)):hover { border-color: color-mix(in oklab, var(--pui-text-muted) 55%, var(--pui-border)); }
+  .clear:hover { background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); color: var(--pui-foreground); }
 }
 /* A compact press while it is still a button; the morph takes over on release. */
-.shell:not([data-expanded]):has(> .trigger:active) { transform: scale(.97); transition-duration: var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-standard), var(--pui-duration-instant); }
-.trigger { position: absolute; z-index: 1; inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.shell:not([data-expanded]):has(> .trigger:active) { scale: calc(1 - .03 * var(--pui-motion-distance)); transition-duration: var(--pui-duration-standard), var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-standard), var(--pui-duration-press); }
+.trigger { position: absolute; z-index: 1; inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .trigger:focus-visible { outline: none; }
-/* The glass sits at the leading edge, so it is centered in the circle and rides that edge to its place in the open field. */
+/* The 18px glass sits at the leading edge, so it is centered in the circle and rides that edge to its place in the open field. */
 .icon { position: absolute; top: calc(50% - 9px); left: calc(var(--pui-control-height-md) / 2 - 10px); pointer-events: none; }
 /* Typed text uses the field size, 16px on phones, so focusing never zooms iOS Safari mid-morph. */
-.input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 40px 0 38px; border: 0; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); text-overflow: ellipsis; outline: none; }
+.input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 calc(var(--es-inset) + var(--pui-control-height-xs) + var(--pui-space-2)) 0 calc(var(--pui-control-height-md) / 2 + 18px); border: 0; background: transparent; color: var(--pui-foreground); caret-color: var(--pui-detail); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); text-overflow: ellipsis; outline: none; }
 .input:focus-visible { outline: none; }
 .input::placeholder { color: var(--pui-text-muted); opacity: 1; }
 .input[inert] { pointer-events: none; }
-.clear { position: absolute; z-index: 1; top: calc(50% - var(--pui-control-height-xs) / 2); right: 8px; display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: transparent; color: var(--pui-text-muted); cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); -webkit-tap-highlight-color: transparent; }
+.clear { position: absolute; z-index: 1; top: calc(50% - var(--pui-control-height-xs) / 2); right: var(--es-inset); display: grid; width: var(--pui-control-height-xs); height: var(--pui-control-height-xs); place-items: center; margin: 0; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: transparent; color: var(--pui-text-muted); font: inherit; letter-spacing: inherit; cursor: pointer; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), scale var(--pui-duration-fast) var(--pui-ease-standard); -webkit-tap-highlight-color: transparent; }
+.clear:active { scale: calc(1 - .03 * var(--pui-motion-distance)); transition-duration: var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-press); }
 
 /* A floating layer: its width is the field's, so it unfolds from the field on first open; its content keeps the final width and rides the leading edge. */
-.panel { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); pointer-events: auto; }
+.panel { position: absolute; z-index: 40; top: calc(100% + var(--pui-space-2)); right: 0; overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); pointer-events: auto; }
 .root[data-anchor="start"] .panel { right: auto; left: 0; }
-.body { position: relative; width: calc(var(--es-width, 360px) - 2px); max-height: min(22rem, 60vh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 4px; scrollbar-width: thin; } /* size-ok: max-height is the list's scroll cap, not a control height. */
+.body { position: relative; width: calc(var(--es-width, 360px) - 2px); max-height: min(22rem, 60vh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: var(--pui-space-1); scrollbar-width: thin; } /* size-ok: max-height is the list's scroll cap, not a control height. */
 .view { position: relative; }
 /* A flex gap, not margins: a group popping out while it leaves never lets the next one's margin collapse through the list. */
-.listbox { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 4px; }
+.listbox { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: var(--pui-space-1); }
 .group { position: relative; }
-.groupLabel { padding: 8px 12px 4px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-weight: 500; line-height: var(--pui-leading-body); }
+.groupLabel { padding: var(--pui-space-2) var(--pui-space-2) var(--pui-space-1); color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
 /* Nested corners step down from the panel by its inset. The highlight paints under every row's content, so text never hides while it travels.
-   pui: a one-line row is a menu row (--pui-control-height-sm); a row with a meta line takes the lg height. */
-.option { position: relative; display: flex; min-height: var(--pui-control-height-sm); align-items: center; gap: 12px; padding: 4px 12px; border-radius: var(--pui-radius-sm); color: var(--pui-foreground); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+   pui: a one-line row is a menu row (--pui-control-height-sm, as in Select and DropdownMenu); a row with a meta line takes the lg height. */
+.option { position: relative; display: flex; min-height: var(--pui-control-height-sm); align-items: center; gap: var(--pui-space-3); padding: var(--pui-space-1) var(--pui-space-2); border-radius: var(--pui-radius-menu-item); color: var(--pui-foreground); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .highlight {
   position: absolute;
   z-index: -1;
@@ -60,23 +66,15 @@
   background: var(--pui-wash);
   pointer-events: none;
 }
-.optionIcon { display: grid; flex: none; width: 18px; place-items: center; color: var(--pui-text-muted); transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.optionIcon { display: grid; flex: none; width: var(--pui-space-4); place-items: center; color: var(--pui-text-muted); transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 .option[data-active] .optionIcon { color: var(--pui-foreground); }
 .option:has(.optionMeta) { min-height: var(--pui-control-height-lg); }
 .optionText { display: grid; min-width: 0; }
 .optionTitle, .optionMeta { overflow: hidden; line-height: var(--pui-leading-body); text-overflow: ellipsis; white-space: nowrap; }
-.optionTitle { color: var(--pui-foreground); font-size: var(--pui-text-sm); }
+.optionTitle { color: var(--pui-foreground); font-size: var(--pui-text-sm); letter-spacing: var(--pui-tracking-body); }
 .optionMeta { color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
 .mark { background: none; color: var(--pui-foreground); font-weight: 500; }
-.empty { display: grid; gap: 2px; padding: 12px 12px 14px; }
+.empty { display: grid; gap: 2px; padding: var(--pui-space-3) var(--pui-space-2); }
 .emptyTitle { margin: 0; overflow-wrap: anywhere; color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); }
 .emptyHint { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) {
-  .shell, .clear, .optionIcon { transition: none; }
-  .shell:not([data-expanded]):has(> .trigger:active) { transform: none; }
-}
-/* pui: browsers give buttons their own font, letter-spacing and colour; Arc's pages reset them globally, so the trigger and clear buttons do it themselves.
-   Neither needs a focus outline: the shell draws the trigger's focus, and the clear button stays out of the tab order. */
-.trigger, .clear { font: inherit; letter-spacing: inherit; }
-.trigger { color: inherit; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

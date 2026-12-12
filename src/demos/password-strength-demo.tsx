@@ -1,12 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Transition, type Variants } from "motion/react";
 import { ArrowRight, WandSparkles } from "lucide-react";
+import { Button, buttonClass } from "@/components/pui/button/button";
 import { PasswordStrength, estimateStrength } from "@/components/pui/password-strength/password-strength";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import styles from "./password-strength-demo.module.css";
-
-// uiarc's page typography, which its preview inherits.
-const type: CSSProperties = { fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
 
 /** The passphrases uiarc's "Suggest one" cycles through, in order, typed one character every 40ms. */
 const SUGGESTIONS = ["Juniper-Harbor-48", "Copper-Lantern-73", "Meadow-Signal-26"];
@@ -61,8 +59,7 @@ function SaveButton({ state }: { state: SaveState }) {
 
   const pending = state === "pending";
   return (
-    <motion.button type="submit" tabIndex={0} className={styles.button} aria-busy={pending} data-state={state} aria-disabled={pending || undefined}
-      whileTap={reduced || pending ? undefined : { scale: .97, transition: { duration: motionTokens.duration.instant, ease: standard } }} transition={motionTokens.spring.snappy}
+    <motion.button type="submit" className={buttonClass({ className: styles.button })} aria-busy={pending} data-state={state} aria-disabled={pending || undefined}
       onClick={pending ? event => event.preventDefault() : undefined}>
       <span className={styles.content} aria-hidden="true">
         <motion.span ref={morph} className={styles.morph} aria-hidden="true" style={{ width }}>
@@ -74,8 +71,8 @@ function SaveButton({ state }: { state: SaveState }) {
         <span className={styles.iconSlot}>
           <AnimatePresence initial={false}>
             <motion.span key={state} className={styles.phase} variants={reduced ? fade : phase[state === "idle" ? "arrow" : "grow"]} initial="enter" animate="center" exit="exit">
-              {state === "idle" ? <ArrowRight size={17} strokeWidth={2} aria-hidden="true" /> : state === "pending" ? <span className={styles.spinner} /> : (
-                <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              {state === "idle" ? <ArrowRight size={16} strokeWidth={2} aria-hidden="true" /> : state === "pending" ? <span className={styles.spinner} /> : (
+                <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                   <motion.path d="M4 12l5 5L20 6" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={reduced ? { duration: 0 } : { pathLength: { duration: motionTokens.duration.standard, ease: enter, delay: .05 }, opacity: { duration: .05, delay: .05 } }} />
                 </svg>
               )}
@@ -131,15 +128,15 @@ export function PasswordStrengthDemo() {
   }
 
   return (
-    <div className={styles.canvas} style={type}>
+    <div className={styles.canvas}>
       <form className={styles.card} aria-label="Set a new password" onSubmit={submit}>
         <PasswordStrength label="New password" name="new-password" value={value} revealed={revealed} onRevealedChange={setRevealed} error={error}
           onValueChange={text => { clearInterval(typing.current); setValue(text); setError(undefined); }} />
         <div className={styles.actions}>
-          <button type="button" className={styles.suggest} onClick={suggest}>
+          <Button variant="secondary" className={styles.suggest} onClick={suggest}>
             <WandSparkles size={16} strokeWidth={1.75} className={styles.suggestIcon} aria-hidden="true" />
             <span className={styles.suggestLabel}>Suggest one</span>
-          </button>
+          </Button>
           <div className={styles.save}><SaveButton state={save} /></div>
         </div>
       </form>

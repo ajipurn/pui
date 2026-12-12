@@ -2,12 +2,13 @@
 /* The box sits a border and padding outside the text, so the text lines up with the content around it and the hover surface reaches past it. */
 .root { --pad-x: 8px; --pad-y: 3px; position: relative; display: grid; min-width: 0; margin-inline-start: calc(-1 * (var(--pad-x) + 1px)); font-family: var(--pui-font-body); letter-spacing: var(--pui-tracking-body); }
 /* Whole-pixel line heights: an input centres its text by rounding, so a fractional line would sit the field a pixel below the display. */
-.root[data-variant="title"] { --size: var(--pui-text-xl); --leading: round(var(--size) * 1.3, 2px); --weight: 500; --ink: var(--pui-foreground); }
+/* Titles take the display tracking, as all pui type from 20px up does. */
+.root[data-variant="title"] { --size: var(--pui-text-xl); --leading: round(var(--size) * 1.3, 2px); --weight: 550; --ink: var(--pui-foreground); letter-spacing: var(--pui-tracking-display); }
 .root[data-variant="body"] { --pad-y: 5px; --size: var(--pui-text-sm); --leading: round(var(--size) * 1.5, 1px); --weight: 400; --ink: var(--pui-text-secondary); }
 /* Room for the actions is reserved in every state, so the text never rewraps when editing starts.
    pui: the actions are sm buttons (--pui-control-height-sm), about the box's own height: 6px gap + 32 + 4 + 32 beside one line, 8px gap + 32 beside several. */
 /* Inter at every size here: a heading host keeps its semantics but not the display face. */
-.line { display: block; min-width: 0; margin: 0; padding-inline-end: 74px; color: var(--ink); font-family: var(--pui-font-body); font-size: var(--size); font-weight: var(--weight); line-height: var(--leading); letter-spacing: var(--pui-tracking-body); }
+.line { display: block; min-width: 0; margin: 0; padding-inline-end: 74px; color: var(--ink); font-family: var(--pui-font-body); font-size: var(--size); font-weight: var(--weight); line-height: var(--leading); letter-spacing: inherit; }
 .root[data-multiline] .line { padding-inline-end: 42px; }
 .box { position: relative; display: inline-block; max-width: 100%; vertical-align: top; }
 .root[data-multiline] .box { display: block; }
@@ -40,45 +41,41 @@ textarea.control { white-space: pre-wrap; overflow-wrap: break-word; }
   .pencil { opacity: 0; transition: opacity var(--pui-duration-fast) var(--pui-ease-standard); }
   .display:hover ~ .frame .pencil, .display:focus-visible ~ .frame .pencil, .pencil:hover { opacity: 1; }
 }
-.root[data-editing] .frame { border-color: var(--pui-detail); background: var(--pui-surface); box-shadow: 0 0 0 3px var(--pui-focus-ring); }
-.root[data-invalid] .frame { border-color: var(--pui-danger); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pui-danger) 24%, transparent); }
+/* Editing, the frame wears the pui field focus: the detail border, its ring and a resting shadow. */
+.root[data-editing] .frame { border-color: var(--pui-detail); background: var(--pui-surface); box-shadow: 0 0 0 3px var(--pui-focus-ring), var(--pui-shadow-resting); }
+.root[data-invalid] .frame { border-color: var(--pui-danger); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pui-danger) 12%, transparent), var(--pui-shadow-resting); }
 .root[data-flash="on"] .frame { border-color: color-mix(in oklab, var(--pui-danger) 30%, transparent); background: color-mix(in oklab, var(--pui-danger) 9%, transparent); }
 /* The wash leaves slowly, without any movement, once the message has been read. */
 .root[data-flash="off"] .frame { transition-duration: var(--pui-duration-considered); }
 
 /* The slot rides on the frame's edge, so it follows the width morph instead of jumping to the new width. */
-.slot { position: absolute; top: 50%; left: calc(100% + 6px); display: grid; min-height: var(--pui-control-height-sm); margin-top: calc(var(--pui-control-height-sm) / -2); pointer-events: auto; }
-.root[data-multiline] .slot { top: 0; left: calc(100% + 8px); margin-top: calc(var(--pad-y) + 1px + var(--leading) / 2 - var(--pui-control-height-sm) / 2); }
+.slot { position: absolute; top: 50%; left: calc(100% + calc(1.5 * var(--pui-unit))); display: grid; min-height: var(--pui-control-height-sm); margin-top: calc(var(--pui-control-height-sm) / -2); pointer-events: auto; }
+.root[data-multiline] .slot { top: 0; left: calc(100% + var(--pui-space-2)); margin-top: calc(var(--pad-y) + 1px + var(--leading) / 2 - var(--pui-control-height-sm) / 2); }
 .slotItem { display: grid; grid-area: 1 / 1; min-height: var(--pui-control-height-sm); place-items: center start; }
-.actions { display: flex; gap: 4px; }
+.actions { display: flex; gap: var(--pui-space-1); }
+/* Save and Cancel are pui primary and secondary icon buttons, round to match the pencil's quiet circle. */
+.action { --pui-button-radius: var(--pui-radius-pill); }
 .root[data-multiline] .actions { flex-direction: column; }
-.save, .cancel { display: grid; width: var(--pui-control-height-sm); height: var(--pui-control-height-sm); flex: none; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--pui-radius-pill); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), border-color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard); }
-.save { background: var(--pui-foreground); color: var(--pui-background); }
-.cancel { border-color: var(--pui-border); background: var(--pui-surface); color: var(--pui-text-secondary); }
-.save:active, .cancel:active { transform: scale(.96); }
-@media (hover: hover) and (pointer: fine) { .save:hover { background: color-mix(in oklab, var(--pui-foreground) 86%, var(--pui-background)); } .cancel:hover { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); color: var(--pui-foreground); } }
 .pencil {
   margin-left: 2px;
   color: var(--pui-detail);
   cursor: pointer;
 }
-.spinner { display: block; width: 14px; height: 14px; margin-left: 2px; border: 1.5px solid var(--pui-text-muted); border-right-color: transparent; border-radius: var(--pui-radius-pill); animation: spin .7s linear infinite; } /* motion: continuous spinner loop. */
+.spinner { display: block; box-sizing: border-box; width: 14px; height: 14px; margin-left: 2px; border: 1.5px solid var(--pui-text-muted); border-right-color: transparent; border-radius: var(--pui-radius-pill); animation: spin .7s linear infinite; } /* motion: continuous spinner loop. */
 .saved { display: grid; margin-left: 1px; place-items: center; color: var(--pui-success); }
 .failedIcon { margin-left: 1px; color: var(--pui-danger); }
 
 /* The message row opens from a true zero; its spacing lives inside the clipped slot. */
 .reveal { display: block; overflow: hidden; }
 .revealInner { position: relative; display: block; }
-.message { display: flex; align-items: flex-start; gap: 6px; padding: 6px var(--pad-x) 4px calc(var(--pad-x) + 1px); color: var(--pui-text-secondary); font-size: var(--pui-text-xs); font-weight: 400; line-height: var(--pui-leading-body); }
+.message { display: flex; align-items: flex-start; gap: calc(1.5 * var(--pui-unit)); padding: calc(1.5 * var(--pui-unit)) var(--pad-x) var(--pui-space-1) calc(var(--pad-x) + 1px); color: var(--pui-text-secondary); font-size: var(--pui-text-xs); font-weight: 400; line-height: var(--pui-leading-body); }
 .message[data-tone="error"] { color: var(--pui-danger); }
 .messageIcon { flex: none; margin-top: 2px; color: var(--pui-danger); }
-.retry { margin: 0 0 0 2px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--pui-foreground); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--pui-border-strong); text-underline-offset: 3px; cursor: pointer; } /* size-ok: an inline text link; the radius only rounds its focus outline. */
+.retry { margin: 0 0 0 2px; padding: 0; border: 0; border-radius: var(--pui-radius-xs); background: none; color: var(--pui-foreground); font: inherit; font-weight: 500; letter-spacing: inherit; text-decoration: underline; text-decoration-color: var(--pui-border-strong); text-underline-offset: 3px; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .retry:hover { text-decoration-color: currentColor; } }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-right-color: var(--pui-text-muted); border-top-color: transparent; } .layer, .save, .cancel, .pencil { transition: none; } }
-/* pui: browsers reset font and letter-spacing on buttons; Arc's pages restore them globally, so these buttons take their surroundings' type themselves. */
-.save, .cancel { font: inherit; }
-.save, .cancel, .retry { letter-spacing: inherit; }
-/* pui: Arc's pages draw a global keyboard focus outline that pui's foundation leaves out, so the text and its buttons draw their own. */
-.display:focus-visible, .save:focus-visible, .cancel:focus-visible, .retry:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-right-color: var(--pui-text-muted); border-top-color: transparent; } }
+:global([data-pui-motion="reduced"]) .spinner { animation: none; border-right-color: var(--pui-text-muted); border-top-color: transparent; }
+/* pui: the text and the retry link draw pui's keyboard focus outline. */
+.display:focus-visible, .retry:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }

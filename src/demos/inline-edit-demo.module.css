@@ -1,28 +1,25 @@
 /* The layout of the Inline edit preview on uiarc.dev: a project settings card with two editable fields, a switch that fails the next save, and an activity line. */
-.canvas { display: grid; width: 100%; min-width: 0; max-width: 760px; margin-inline: auto; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 8px; color: var(--pui-foreground); }
+.canvas { display: grid; width: 100%; min-width: 0; max-width: 760px; margin-inline: auto; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--pui-space-2); color: var(--pui-foreground); font-size: var(--pui-text-md); line-height: var(--pui-leading-body); }
 .canvas > * { width: 100%; min-width: 0; }
-.panel { container-type: inline-size; display: grid; width: min(100%, 440px); grid-template-columns: minmax(0, 1fr); gap: var(--pui-space-5); padding: var(--pui-space-6); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-surface); background: var(--pui-surface); font-family: var(--pui-font-body); letter-spacing: var(--pui-tracking-body); }
-.field { display: grid; min-width: 0; gap: 2px; }
-/* uiarc's pages set every heading to line-height 1.1, and the preview's title heading inherits that. */
-.field h3 { line-height: 1.1; }
-.label { color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
+.panel { container-type: inline-size; display: grid; width: min(100%, 440px); grid-template-columns: minmax(0, 1fr); gap: var(--pui-space-5); padding: var(--pui-space-6); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-surface); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); font-family: var(--pui-font-body); letter-spacing: var(--pui-tracking-body); }
+.field { display: grid; min-width: 0; gap: var(--pui-space-1); }
+.label { color: var(--pui-text-muted); font-size: var(--pui-text-xs); font-weight: 500; line-height: var(--pui-leading-body); }
 .footer { display: grid; gap: var(--pui-space-1); padding-top: var(--pui-space-4); border-top: 1px solid var(--pui-border-subtle); }
-.activity { min-height: 1.4em; margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
+.activity { min-height: 1lh; margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); line-height: var(--pui-leading-body); }
 /* The outgoing line leaves out of flow (popLayout), so the incoming one rises into its place. */
 .rise { position: relative; display: block; }
 .riseLine { display: block; }
-@container (max-width: 400px) { .activity { min-height: 2.8em; } }
+@container (max-width: 400px) { .activity { min-height: 2lh; } }
 @media (max-width: 360px) { .panel { padding: var(--pui-space-5); } }
 
 /* Arc's Switch: the thumb travels inside a fixed track while the track crossfades to the on fill. */
 .switch { display: inline-flex; min-height: var(--pui-control-height-md); align-items: center; gap: var(--pui-space-3); padding: 0; border: 0; color: var(--pui-foreground); background: transparent; font: inherit; font-size: var(--pui-text-sm); letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* uiarc's pages give every keyboard-focused control this outline, the switch included. */
-.switch:focus-visible { outline: var(--pui-focus-outline-width, 2px) solid var(--pui-focus-outline, color-mix(in oklab, var(--pui-accent-strong) 72%, transparent)); outline-offset: var(--pui-focus-outline-offset, 2px); }
+.switch:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 .track { position: relative; box-sizing: border-box; display: flex; flex: 0 0 auto; width: 42px; height: 24px; align-items: center; padding: 3px; border-radius: var(--pui-radius-pill); background: var(--pui-control-track); isolation: isolate; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); }
 .track::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--pui-control-on); opacity: 0; transition: opacity var(--pui-duration-standard) var(--pui-ease-standard); }
 .switch[data-state="checked"] .track::before { opacity: 1; }
-.thumb { flex: 0 0 auto; width: 18px; height: 18px; border-radius: var(--pui-radius-pill); background: var(--pui-control-thumb); box-shadow: var(--pui-control-thumb-shadow); will-change: transform; transition: background-color var(--pui-duration-standard) var(--pui-ease-standard); }
+.thumb { flex: 0 0 auto; width: 18px; height: 18px; border-radius: var(--pui-radius-pill); background: var(--pui-control-thumb); box-shadow: var(--pui-control-thumb-shadow); transition: background-color var(--pui-duration-standard) var(--pui-ease-standard); }
 .switch[data-state="checked"] .thumb { background: var(--pui-control-thumb-on); }
 @media (hover: hover) and (pointer: fine) { .switch[data-state="unchecked"]:hover .track { background: var(--pui-control-track-hover); } }
 .switchLabel { line-height: var(--pui-leading-body); }
-@media (prefers-reduced-motion: reduce) { .track, .track::before, .thumb { transition: none; } }

@@ -1,19 +1,16 @@
 /* The Rich text editor preview on uiarc.dev: one card with a history bar and word count over the editor and its live output. */
 /* 744px is the width uiarc's preview canvas gives the demo (760px less 8px padding on each side). */
 .demo { width: min(100%, 744px); margin-inline: auto; container-type: inline-size; color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
-/* uiarc's docs page styles these elements everywhere, the preview included: controls inherit the text style, code is monospace,
-   and headings take the display face at a 1.1 line height. */
+/* Plain controls take the demo's type; output code uses the pui mono face at the text's own size. */
 :where(.demo) button { font: inherit; letter-spacing: inherit; }
-:where(.demo) :is(code, pre) { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 1em; }
-.demo [contenteditable] :is(h1, h2, h3) { font-family: var(--pui-font-display); line-height: 1.1; }
+:where(.demo) :is(code, pre) { font-family: var(--pui-font-mono); font-size: 1em; }
 .card { display: flex; height: min(436px, 82vh); flex-direction: column; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-surface); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
-.header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 10px 12px; border-bottom: 1px solid var(--pui-border-subtle); }
+/* One 20px gutter: the history glyphs (12px padding + 8px inside each 32px button), the word count, and the writer's text all sit on it. */
+.header { display: flex; align-items: center; justify-content: space-between; gap: var(--pui-space-3); padding: var(--pui-space-2) var(--pui-space-5) var(--pui-space-2) var(--pui-space-3); border-bottom: 1px solid var(--pui-border-subtle); }
 .history { display: flex; gap: 2px; }
-.icon { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: none; color: var(--pui-text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), opacity var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard); }
-.icon:disabled { cursor: default; opacity: .35; }
-.icon:not(:disabled):active { transform: scale(.92); }
-@media (hover: hover) and (pointer: fine) { .icon:not(:disabled):hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } }
-.count { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+.icon { --pui-button-radius: var(--pui-radius-pill); --pui-button-color: var(--pui-text-secondary); }
+@media (hover: hover) and (pointer: fine) { .icon:enabled:hover { --pui-button-color: var(--pui-foreground); } }
+.count { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); letter-spacing: var(--pui-tracking-body); }
 .number { font-variant-numeric: tabular-nums; }
 .body { display: grid; min-height: 0; flex: 1; grid-template-rows: minmax(0, 1fr) minmax(0, .8fr); }
 @container (min-width: 700px) { .body { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } }
@@ -21,22 +18,27 @@
   .card { height: min(680px, 86vh); }
   .body { grid-template-rows: minmax(0, 1.2fr) minmax(0, .8fr); }
 }
-.writer { min-height: 0; overflow-y: auto; padding: 22px 24px 28px; scrollbar-width: thin; }
-.output { display: flex; min-height: 0; min-width: 0; flex-direction: column; border-top: 1px solid var(--pui-border-subtle); background: color-mix(in oklab, var(--pui-surface-muted) 55%, var(--pui-surface)); border-radius: 0 0 var(--pui-radius-surface) var(--pui-radius-surface); }
-@container (min-width: 700px) { .output { border-top: 0; border-left: 1px solid var(--pui-border-subtle); border-radius: 0 0 var(--pui-radius-surface) 0; } }
-.outputBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 6px; }
-.segments { display: inline-flex; padding: 3px; border-radius: var(--pui-radius-pill); background: var(--pui-surface-muted); }
-.segment { position: relative; height: 26px; padding: 0 12px; border: 0; border-radius: var(--pui-radius-pill); background: none; color: var(--pui-text-secondary); cursor: pointer; font: inherit; font-size: var(--pui-text-xs); font-weight: 500; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.writer { min-height: 0; overflow-y: auto; padding: var(--pui-space-5) var(--pui-space-5) var(--pui-space-6); scrollbar-width: thin; }
+/* The pane's corner sits inside the card's 1px border, so it is the card's corner less that hairline. */
+.output { --corner: calc(var(--pui-radius-surface) - 1px); display: flex; min-height: 0; min-width: 0; flex-direction: column; border-top: 1px solid var(--pui-border-subtle); background: color-mix(in oklab, var(--pui-surface-muted) 55%, var(--pui-surface)); border-radius: 0 0 var(--corner) var(--corner); }
+@container (min-width: 700px) { .output { border-top: 0; border-left: 1px solid var(--pui-border-subtle); border-radius: 0 0 var(--corner) 0; } }
+.outputBar { display: flex; align-items: center; justify-content: space-between; gap: var(--pui-space-2); padding: var(--pui-space-3) var(--pui-space-4) var(--pui-space-1); }
+/* xs segments 4px inside an sm track, concentric pills. */
+.segments { display: inline-flex; padding: var(--pui-space-1); border-radius: var(--pui-radius-pill); background: var(--pui-surface-muted); }
+.segment { position: relative; height: var(--pui-control-height-xs); padding: 0 var(--pui-space-3); border: 0; border-radius: var(--pui-radius-pill); background: none; color: var(--pui-text-secondary); cursor: pointer; font: inherit; font-size: var(--pui-text-xs); font-weight: 500; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+@media (hover: hover) and (pointer: fine) { .segment[aria-checked="false"]:hover { color: var(--pui-foreground); } }
 .segment[aria-checked="true"] { color: var(--pui-foreground); }
 .segmentHighlight { position: absolute; inset: 0; border-radius: inherit; background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-resting); }
 .segmentLabel { position: relative; }
-.copy { display: inline-grid; width: 84px; height: 32px; place-items: center; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: none; color: var(--pui-text-secondary); cursor: pointer; font: inherit; font-size: var(--pui-text-xs); font-weight: 500; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard); }
+.copy { display: inline-grid; width: calc(21 * var(--pui-unit)); height: var(--pui-control-height-sm); place-items: center; padding: 0; border: 0; border-radius: var(--pui-radius-pill); background: none; color: var(--pui-text-secondary); cursor: pointer; font: inherit; font-size: var(--pui-text-xs); font-weight: 500; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), scale var(--pui-duration-fast) var(--pui-ease-standard); }
+.copy:active { scale: calc(1 - .03 * var(--pui-motion-distance)); transition-duration: var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-press); }
+.segment:focus-visible, .copy:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 .copy[data-state="done"] { color: var(--pui-success); }
 .copy[data-state="failed"] { color: var(--pui-danger); }
-@media (hover: hover) and (pointer: fine) { .copy:hover { background: var(--pui-surface-muted); } }
-.copyFace { display: inline-flex; grid-area: 1 / 1; align-items: center; gap: 6px; }
-.source { min-height: 0; flex: 1; margin: 0; padding: 6px 18px 18px; overflow: auto; color: var(--pui-text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--pui-text-xs); line-height: 1.65; white-space: pre-wrap; word-break: break-word; scrollbar-width: thin; }
+@media (hover: hover) and (pointer: fine) { .copy:hover { background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); } }
+.copyFace { display: inline-flex; grid-area: 1 / 1; align-items: center; gap: calc(1.5 * var(--pui-unit)); }
+.source { min-height: 0; flex: 1; margin: 0; padding: var(--pui-space-2) var(--pui-space-4) var(--pui-space-5); overflow: auto; color: var(--pui-text-secondary); font-family: var(--pui-font-mono); font-size: var(--pui-text-xs); line-height: 1.65; white-space: pre-wrap; word-break: break-word; scrollbar-width: thin; }
 @media (max-width: 420px) {
-  .writer { padding: 18px 16px 24px; }
-  .source { padding-inline: 14px; }
+  .writer { padding: var(--pui-space-4) var(--pui-space-4) var(--pui-space-6); }
+  .header { padding-inline: var(--pui-space-2) var(--pui-space-4); }
 }

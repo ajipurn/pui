@@ -2,8 +2,8 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Textarea } from "@/components/pui/textarea/textarea";
 
-const root: CSSProperties = { display: "grid", gap: 32, width: "min(420px, 100%)", fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
-const section: CSSProperties = { display: "grid", gap: 12 };
+const root: CSSProperties = { display: "grid", gap: "var(--pui-space-8)", width: "min(420px, 100%)", fontSize: "var(--pui-text-md)", letterSpacing: "var(--pui-tracking-body)", lineHeight: "var(--pui-leading-body)" };
+const section: CSSProperties = { display: "grid", gap: "var(--pui-space-3)" };
 const caption: CSSProperties = { margin: 0, color: "var(--pui-text-muted)", fontSize: "var(--pui-text-xs)" };
 const LIMIT = 120;
 

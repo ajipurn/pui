@@ -1,11 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Variants } from "motion/react";
 import { InlineEdit } from "@/components/pui/inline-edit/inline-edit";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import styles from "./inline-edit-demo.module.css";
-
-// uiarc's page typography, which its preview inherits. The card's tracking is em-based, so the base size matters here too.
-const type: CSSProperties = { fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
 
 // Stands in for a network call.
 const SAVE_MS = 900;
@@ -40,7 +37,7 @@ export function InlineEditDemo() {
   }
 
   return (
-    <div className={styles.canvas} style={type}>
+    <div className={styles.canvas}>
       <section className={styles.panel} aria-label="Project settings">
         <div className={styles.field}>
           <span className={styles.label} aria-hidden="true">

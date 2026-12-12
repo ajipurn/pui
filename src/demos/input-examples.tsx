@@ -3,8 +3,8 @@ import type { CSSProperties, FormEvent } from "react";
 import { Button } from "@/components/pui/button/button";
 import { Input } from "@/components/pui/input/input";
 
-const root: CSSProperties = { display: "grid", gap: 32, width: "min(420px, 100%)", fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
-const section: CSSProperties = { display: "grid", gap: 12 };
+const root: CSSProperties = { display: "grid", gap: "var(--pui-space-8)", width: "min(420px, 100%)", fontSize: "var(--pui-text-md)", letterSpacing: "var(--pui-tracking-body)", lineHeight: "var(--pui-leading-body)" };
+const section: CSSProperties = { display: "grid", gap: "var(--pui-space-3)" };
 const caption: CSSProperties = { margin: 0, color: "var(--pui-text-muted)", fontSize: "var(--pui-text-xs)" };
 const SIZES = ["xs", "sm", "md", "lg"] as const;
 
@@ -61,7 +61,7 @@ function SignIn() {
         onChange={() => setError(undefined)}
       />
       <Input label="Access key" name="key" type="password" autoComplete="current-password" defaultValue="secret" />
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "var(--pui-space-3)" }}>
         <Button type="submit" size="sm">
           Sign in
         </Button>

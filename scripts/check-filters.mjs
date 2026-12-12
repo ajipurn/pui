@@ -92,7 +92,8 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   await page.getByText("No matches found", { exact: true }).waitFor();
   await office.press("Escape");
   assert.equal(await office.inputValue(), "Tokyo");
-  assert.equal(await office.evaluate((field) => getComputedStyle(field).outlineStyle), "solid");
+  // Closed again, the field shows focus with its detail border and ring.
+  assert.notEqual(await office.evaluate((field) => getComputedStyle(field).boxShadow), "none");
   const model = role("combobox", "Model");
   await model.click();
   const options = role("listbox", "Model options").getByRole("option");

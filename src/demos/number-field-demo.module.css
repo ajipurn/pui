@@ -1,6 +1,6 @@
 /* The layout of the Number field preview on uiarc.dev, read from its computed styles: a 620px column in the page's 15px body type,
    the two fields stacked 20px apart in a centred 232px column (each field fills it through --number-field-width), then a status row. */
-.demo { display: grid; gap: 16px; width: min(620px, 100%); color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: -0.15px; line-height: 1.4; }
-.surface { display: grid; gap: 8px; justify-items: center; }
-.fields { --number-field-width: 100%; display: grid; gap: 20px; width: 232px; max-width: 100%; }
-.status { min-height: 18px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
+.demo { display: grid; gap: var(--pui-space-4); width: min(620px, 100%); color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
+.surface { display: grid; gap: var(--pui-space-2); justify-items: center; }
+.fields { --number-field-width: 100%; display: grid; gap: var(--pui-space-5); width: calc(58 * var(--pui-unit)); max-width: 100%; }
+.status { min-height: var(--pui-space-5); color: var(--pui-text-muted); font-size: var(--pui-text-xs); }

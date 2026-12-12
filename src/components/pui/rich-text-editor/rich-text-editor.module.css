@@ -19,18 +19,18 @@
   overflow-wrap: break-word;
   white-space: pre-wrap;
   word-break: break-word;
-  caret-color: var(--pui-accent);
+  caret-color: var(--pui-detail);
 }
 .editor[contenteditable="false"] { caret-color: transparent; }
 .editor::selection,
-.editor *::selection { background: color-mix(in oklab, var(--pui-accent) 22%, transparent); }
+.editor *::selection { background: color-mix(in oklab, var(--pui-detail) 23%, transparent); }
 
 .editor > * { margin: 0; }
 .editor > * + * { margin-top: .6em; }
 .editor p { margin: 0; }
 .editor h1,
 .editor h2,
-.editor h3 { font-weight: 620; letter-spacing: -.03em; line-height: 1.25; }
+.editor h3 { font-family: var(--pui-font-display); font-weight: 600; letter-spacing: var(--pui-tracking-display); line-height: var(--pui-leading-tight); }
 .editor h1 { font-size: var(--pui-text-2xl); }
 .editor h2 { font-size: var(--pui-text-xl); }
 .editor h3 { font-size: var(--pui-text-lg); }
@@ -40,12 +40,12 @@
 
 .editor strong { font-weight: 600; }
 .editor s { color: var(--pui-text-secondary); text-decoration-thickness: 1px; }
-.editor a { color: var(--pui-accent-strong); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--pui-accent) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: text; }
+.editor a { color: var(--pui-detail); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--pui-detail) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: text; }
 .editor code {
   padding: .12em .38em;
-  border-radius: 6px; /* size-ok: inline code is part of the document's type, sized in em with its text. */
+  border-radius: var(--pui-radius-sm);
   background: var(--pui-surface-muted);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: var(--pui-font-mono);
   font-size: .86em;
 }
 
@@ -70,12 +70,12 @@
 .editor ol > li::marker { font-variant-numeric: tabular-nums; }
 
 .editor pre {
-  padding: 12px 14px;
+  padding: var(--pui-space-3) var(--pui-space-4);
   overflow-x: auto;
   border: 1px solid var(--pui-border-subtle);
-  border-radius: 14px; /* size-ok: a code block is document content, styled with the prose rather than the UI scale. */
+  border-radius: var(--pui-radius-md);
   background: var(--pui-surface-muted);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: var(--pui-font-mono);
   font-size: var(--pui-text-sm);
   line-height: 1.6;
   tab-size: 2;
@@ -96,7 +96,7 @@
 .editor:focus:not([data-empty]) [data-hint]::before { content: var(--hint); }
 
 /* Floating toolbar. One surface whose size springs between its two faces.
-   pui: it follows the menu rule: --pui-radius-menu around a 4px inset, its buttons and link field --pui-control-height-sm with --pui-radius-sm. */
+   pui: it follows the menu rule: --pui-radius-menu around a 4px inset, its buttons and link field --pui-control-height-sm with the menu corner less that inset. */
 .toolbar {
   position: absolute;
   z-index: 40;
@@ -112,11 +112,11 @@
 .face[inert] { pointer-events: none; }
 
 .row,
-.linkRow { display: flex; align-items: center; gap: 2px; padding: 4px; }
+.linkRow { display: flex; align-items: center; gap: 2px; padding: var(--pui-space-1); }
 .blockTools { display: flex; align-items: center; gap: 2px; }
 /* Narrow editors keep the inline marks; block types stay one slash away. */
 @container (max-width: 330px) { .blockTools { display: none; } }
-.divider { width: 1px; height: 18px; margin: 0 4px; background: var(--pui-border); }
+.divider { width: 1px; height: var(--pui-space-4); margin: 0 var(--pui-space-1); background: var(--pui-border); }
 
 .tool {
   display: grid;
@@ -126,31 +126,35 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: var(--pui-radius-sm);
+  border-radius: var(--pui-radius-menu-item);
   background: transparent;
   color: var(--pui-text-secondary);
+  font: inherit;
+  letter-spacing: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), scale var(--pui-duration-fast) var(--pui-ease-standard);
 }
-.tool:active { transform: scale(.96); }
+.tool:active, .apply:active { scale: calc(1 - .03 * var(--pui-motion-distance)); transition-duration: var(--pui-duration-fast), var(--pui-duration-fast), var(--pui-duration-press); }
 .tool[aria-pressed="true"] { background: var(--pui-wash); color: var(--pui-detail); }
-.tool:focus-visible { background: var(--pui-surface-muted); color: var(--pui-foreground); }
-@media (hover: hover) and (pointer: fine) { .tool:hover { background: var(--pui-surface-muted); color: var(--pui-foreground); } .tool[aria-pressed="true"]:hover { background: var(--pui-wash); color: var(--pui-detail); } }
+.tool:focus-visible, .apply:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: 0; }
+@media (hover: hover) and (pointer: fine) { .tool:not([aria-pressed="true"]):hover { background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); color: var(--pui-foreground); } }
 
 .linkInput {
   width: min(15rem, 60vw);
   height: var(--pui-control-height-sm);
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 var(--pui-space-2);
   border: 0;
   background: transparent;
   color: var(--pui-foreground);
+  caret-color: var(--pui-detail);
   font: inherit;
   font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   outline: none;
 }
-.linkInput::placeholder { color: var(--pui-text-muted); }
+.linkInput::placeholder { color: var(--pui-text-muted); opacity: 1; }
 .apply {
   display: grid;
   width: var(--pui-control-height-sm);
@@ -159,16 +163,17 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: var(--pui-radius-sm);
+  border-radius: var(--pui-radius-menu-item);
   background: var(--pui-surface-muted);
   color: var(--pui-text-muted);
+  font: inherit;
   cursor: pointer;
-  transition: background-color var(--pui-duration-standard) var(--pui-ease-standard), color var(--pui-duration-standard) var(--pui-ease-standard), transform var(--pui-duration-instant) var(--pui-ease-standard);
+  transition: background-color var(--pui-duration-standard) var(--pui-ease-standard), color var(--pui-duration-standard) var(--pui-ease-standard), scale var(--pui-duration-fast) var(--pui-ease-standard);
 }
-.apply[data-ready] { background: var(--pui-accent); color: var(--pui-accent-foreground); }
-.apply:active { transform: scale(.96); }
+.apply[data-ready] { background: var(--pui-accent) var(--pui-glaze); color: var(--pui-accent-foreground); box-shadow: var(--pui-bevel); }
 
-/* Slash menu. pui: the menu rule: --pui-radius-menu around a 4px inset, rows --pui-control-height-sm with --pui-radius-sm (the script scrolls by the same 4px). */
+/* Slash menu. pui: the menu rule, as in Select and DropdownMenu: --pui-radius-menu around a 4px inset, --pui-control-height-sm rows with the menu corner
+   less that inset, the wash under the active row (the script scrolls by the same 4px). */
 .slash {
   position: absolute;
   z-index: 40;
@@ -184,26 +189,27 @@
   box-shadow: var(--pui-shadow-floating);
 }
 .slash[data-above] { translate: 0 -100%; }
-.slashBody { padding: 4px; }
+.slashBody { padding: var(--pui-space-1); }
 .slashList { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
-.slashHighlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--pui-radius-sm); background: color-mix(in oklab, var(--pui-foreground) 6.5%, transparent); pointer-events: none; }
+.slashHighlight { position: absolute; top: 0; right: 0; left: 0; border-radius: var(--pui-radius-menu-item); background: var(--pui-wash); pointer-events: none; }
 .slashOption {
   position: relative;
   display: flex;
   height: var(--pui-control-height-sm);
   align-items: center;
-  gap: 10px;
-  padding: 0 10px;
-  border-radius: var(--pui-radius-sm);
+  gap: var(--pui-space-2);
+  padding: 0 var(--pui-space-2);
+  border-radius: var(--pui-radius-menu-item);
   color: var(--pui-text-secondary);
   cursor: pointer;
   font-size: var(--pui-text-sm);
+  letter-spacing: var(--pui-tracking-body);
   -webkit-tap-highlight-color: transparent;
   transition: color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 .slashOption[aria-selected="true"] { color: var(--pui-foreground); }
-.slashIcon { display: grid; width: 20px; flex: none; place-items: center; }
+.slashIcon { display: grid; width: var(--pui-space-5); flex: none; place-items: center; }
 .slashLabel { min-width: 0; flex: 1; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.slashHint { flex: none; color: var(--pui-text-muted); font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: var(--pui-text-xs); }
+.slashHint { flex: none; color: var(--pui-text-muted); font-family: var(--pui-font-mono); font-size: var(--pui-text-xs); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

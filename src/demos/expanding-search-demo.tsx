@@ -1,12 +1,8 @@
 import { useState } from "react";
-import type { CSSProperties } from "react";
 import { FileText, FolderKanban } from "lucide-react";
 import { ExpandingSearch } from "@/components/pui/expanding-search/expanding-search";
 import type { ExpandingSearchItem } from "@/components/pui/expanding-search/expanding-search";
 import styles from "./expanding-search-demo.module.css";
-
-// uiarc's page typography, which its preview inherits.
-const type: CSSProperties = { fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
 
 const project = <FolderKanban width={16} height={16} strokeWidth={1.75} />;
 const doc = <FileText width={16} height={16} strokeWidth={1.75} />;
@@ -31,7 +27,7 @@ const suggestions = ["release-checklist", "billing-migration", "pricing-copy"].m
 export function ExpandingSearchDemo() {
   const [opened, setOpened] = useState("");
   return (
-    <div className={styles.stage} style={type}>
+    <div className={styles.stage}>
       <div className={styles.lane}>
         <ExpandingSearch label="Search projects and docs" items={items} suggestions={suggestions} maxResults={5} anchor="center"
           emptyHint="Try a project or doc title, like billing or checklist." onSelect={(item) => setOpened(item.title)} />

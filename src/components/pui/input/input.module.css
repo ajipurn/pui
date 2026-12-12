@@ -6,6 +6,8 @@
 .input::selection { background: color-mix(in oklab, var(--pui-detail) 23%, transparent); }
 .group {
   --_adornment: min(var(--_pui-height), calc(9 * var(--pui-unit)));
+  /* One glyph size per field size, resolved here so a button in the end slot keeps the field's, not its own: 14, 15, 16, 18. */
+  --_glyph: round(calc(var(--_pui-type) * 1.15), 1px);
   display: grid;
   position: relative;
   min-width: 0;
@@ -20,15 +22,26 @@
   width: var(--_adornment);
   z-index: 1;
 }
+/* The leading glyph rests quiet and takes the detail color with the caret. */
 .start {
   inset-inline-start: 0;
-  color: var(--pui-detail);
+  color: var(--pui-text-muted);
   pointer-events: none;
+  transition: color var(--pui-duration-fast) var(--pui-ease-standard);
 }
-/* A square slot, so a button in it sits as far from the end edge as from the top and bottom. */
-.end { inset-inline-end: 0; width: var(--_pui-height); }
+.start > svg, .end :where(button) svg { width: var(--_glyph); height: var(--_glyph); }
+/* A square slot, so a button in it sits as far from the end edge as from the top and bottom. Buttons in it are quiet round actions. */
+.end {
+  inset-inline-end: 0;
+  width: var(--_pui-height);
+  --pui-button-radius: var(--pui-radius-pill);
+  --pui-button-color: var(--pui-text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .end :where(button:enabled:hover) { --pui-button-color: var(--pui-foreground); }
+}
 .start + .input { padding-inline-start: var(--_adornment); }
 .input:has(+ .end) { padding-inline-end: var(--_pui-height); }
 
-.group:focus-within .start { animation: focusIcon var(--pui-duration-spring) var(--pui-ease-enter); }
+.group:focus-within .start { color: var(--pui-detail); animation: focusIcon var(--pui-duration-spring) var(--pui-ease-enter); }
 @keyframes focusIcon { from { scale: .9; } }

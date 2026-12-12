@@ -1,6 +1,6 @@
 /* The Tag input preview on uiarc.dev, rebuilt from its computed styles (.re/tag-input/orig-explore.json): a 620px preview with a
    192px surface that centres a 420px field at its top, and a status line below. */
-.preview { display: grid; width: min(100%, 620px); justify-self: center; gap: 16px; color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: 15px; letter-spacing: -0.15px; line-height: 1.4; }
-.surface { display: grid; justify-items: center; gap: 8px; }
-.field { display: grid; width: min(100%, 420px); min-height: 192px; align-content: start; }
-.status { min-height: 18px; color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-align: center; }
+.preview { display: grid; width: min(100%, 620px); justify-self: center; gap: var(--pui-space-4); color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-md); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); }
+.surface { display: grid; justify-items: center; gap: var(--pui-space-2); }
+.field { display: grid; width: min(100%, 420px); min-height: calc(48 * var(--pui-unit)); align-content: start; }
+.status { min-height: var(--pui-space-5); color: var(--pui-text-muted); font-size: var(--pui-text-xs); text-align: center; }

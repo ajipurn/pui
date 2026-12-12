@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, Redo2, RotateCcw, Undo2, X } from "lucide-react";
+import { IconButton } from "@/components/pui/button/button";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import { RichTextEditor, type RichTextEditorHandle, type RichTextValue } from "@/components/pui/rich-text-editor/rich-text-editor";
 import styles from "./rich-text-editor-demo.module.css";
@@ -68,15 +69,15 @@ export function RichTextEditorDemo() {
       <div className={styles.card}>
         <header className={styles.header}>
           <div className={styles.history}>
-            <button type="button" className={styles.icon} aria-label="Undo" title="Undo (⌘Z)" disabled={!history.canUndo} onClick={() => editor.current?.undo()}>
+            <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Undo" title="Undo (⌘Z)" disabled={!history.canUndo} onClick={() => editor.current?.undo()}>
               <Undo2 size={16} strokeWidth={1.75} aria-hidden />
-            </button>
-            <button type="button" className={styles.icon} aria-label="Redo" title="Redo (⌘⇧Z)" disabled={!history.canRedo} onClick={() => editor.current?.redo()}>
+            </IconButton>
+            <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Redo" title="Redo (⌘⇧Z)" disabled={!history.canRedo} onClick={() => editor.current?.redo()}>
               <Redo2 size={16} strokeWidth={1.75} aria-hidden />
-            </button>
-            <button type="button" className={styles.icon} aria-label="Reset sample" title="Reset sample" onClick={reset}>
+            </IconButton>
+            <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Reset sample" title="Reset sample" onClick={reset}>
               <RotateCcw size={16} strokeWidth={1.75} aria-hidden />
-            </button>
+            </IconButton>
           </div>
           <p className={styles.count} aria-live="polite">
             <span className={styles.number}>{words}</span> {words === 1 ? "word" : "words"}
