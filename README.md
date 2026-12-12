@@ -47,7 +47,7 @@ PUI is an independent React design system in private development. Components shi
 1. Install a release from GitHub. The machine needs SSH access to the repo:
 
    ```sh
-   bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.4.2"
+   bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.4.3"
    ```
 
 2. Import the base styles once, in your app's entry file:
@@ -85,10 +85,10 @@ The application supplies React 19, React DOM 19 and Motion 14 or 15 as peer depe
 
 ### From a GitHub release
 
-pui lives in the private repo `ajipurn/pui`. Each release is a tag such as `v0.4.2`, whose commit holds the built `dist`. Install a release over SSH:
+pui lives in the private repo `ajipurn/pui`. Each release is a tag such as `v0.4.3`, whose commit holds the built `dist`. Install a release over SSH:
 
 ```sh
-bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.4.2"
+bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.4.3"
 ```
 
 The machine needs an SSH key that can read the repo. `ssh -T git@github.com` should greet you. An `https://` or `github:` URL does not work for a private repo, because Bun fetches those through GitHub's tarball API without credentials and gets a 404.
