@@ -222,37 +222,50 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   console.log("ok    overlay scrollbars and list insets in Combobox, Select, DropdownMenu and MultiSelect");
 
   await open("pagination");
+  const focusedLabel = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
   assert.ok(await find("button", "Previous page").isDisabled());
   await find("button", "Page 5").click();
   await find("button", "Page 7").click();
   await find("button", "Next page").click();
   assert.ok(await find("button", "Next page").isDisabled());
   assert.equal(await find("button", "Page 8").getAttribute("aria-current"), "page");
-  assert.ok(await find("button", "Forward 5 pages").isDisabled());
-  await find("button", "Back 5 pages").click();
+  await preview.getByText("141–156 of 156", { exact: true }).waitFor();
+  // A gap opens a page field: Enter goes there and focuses it, Escape puts the gap back.
+  await find("button", "Go to page").click();
+  assert.equal(await focusedLabel(), "Go to page");
+  await page.keyboard.type("3");
+  await page.keyboard.press("Enter");
   assert.equal(await find("button", "Page 3").getAttribute("aria-current"), "page");
+  assert.equal(await focusedLabel(), "Page 3");
   // Rows 41–60 stay in view at 10 per page: page 5 of 16, with a gap on both sides.
   await find("combobox", "Rows per page").click();
   await role("option", "10 per page").click();
-  await preview.getByText("Files 41–50 of 156").waitFor();
+  await preview.getByText("41–50 of 156", { exact: true }).waitFor();
   assert.equal(await find("button", "Page 5").getAttribute("aria-current"), "page");
-  assert.deepEqual(await preview.locator('nav [aria-label^="Page "], nav [aria-hidden="true"]:not(svg)')
+  assert.deepEqual(await preview.locator('nav [aria-label^="Page "], nav [aria-label="Go to page"]')
     .evaluateAll((items) => items.map((item) => item.textContent)), ["1", "…", "4", "5", "6", "…", "16"]);
-  await find("button", "Forward 5 pages").click();
-  await find("button", "Forward 5 pages").click();
-  assert.equal(await find("button", "Page 15").getAttribute("aria-current"), "page");
-  await find("button", "Forward 5 pages").click();
+  await preview.getByRole("button", { name: "Go to page", exact: true }).last().click();
+  await page.keyboard.type("99");
+  await page.keyboard.press("Enter");
   assert.equal(await find("button", "Page 16").getAttribute("aria-current"), "page");
-  // A phone drops the jumps, and every window of numbers fits without scrolling.
+  await find("button", "Go to page").click();
+  await page.keyboard.type("2");
+  await page.keyboard.press("Escape");
+  assert.equal(await focusedLabel(), "Go to page");
+  assert.equal(await find("button", "Page 16").getAttribute("aria-current"), "page");
+  // The marker settles on the current page.
+  await page.waitForTimeout(400);
+  assert.deepEqual(...await preview.locator("nav").evaluate((nav) => [nav.querySelector("[aria-current]"),
+    nav.querySelector('[class*="marker"]')].map((node) => Object.values(node.getBoundingClientRect().toJSON()).map(Math.round))));
+  // On a phone every window of numbers fits without scrolling.
   await page.setViewportSize({ width: 375, height: 812 });
-  assert.ok(await preview.locator('[aria-label="Forward 5 pages"]').isHidden());
   for (const number of [1, 5, 16]) {
     await find("button", "Page " + number).click();
     assert.equal(await preview.locator("nav [aria-current]").evaluate((item) =>
       item.parentElement.scrollWidth - item.parentElement.clientWidth), 0, "pagination strip scrolls at page " + number);
   }
   await page.setViewportSize({ width: 1366, height: 940 });
-  console.log("ok    pagination steps, five-page jumps, gaps, rows per page and phone layout");
+  console.log("ok    pagination steps, range, page field, gaps, rows per page, marker and phone layout");
 
   await open("sortable-data-table");
   const table = find("table", "Storage by folder");
