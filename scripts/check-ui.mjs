@@ -50,9 +50,16 @@ try {
   async function checkAccessibility(scope) {
     await settle(scope);
     const issues = await page.evaluate(async (scope) => {
+      // Earlier steps can leave the page scrolled so the scope sits under the sticky top bar, where axe would judge
+      // hidden targets. Bring an in-page scope's top just below the bar first; portals and dialogs stay where they are.
+      const node = document.querySelector(scope);
+      const before = scrollY;
+      const under = node && document.querySelector(".shell")?.contains(node) ? node.getBoundingClientRect().top - 80 : 0;
+      if (under < 0) scrollBy(0, under);
       const { violations } = await window.axe.run(scope, {
         runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
       });
+      if (under < 0) scrollTo(scrollX, before);
       return violations.map(({ id, nodes }) => [id, nodes.length, nodes[0].target, nodes[0].failureSummary]);
     }, scope);
     assert.deepEqual(issues, [], "Accessibility check failed for " + scope + ": " + JSON.stringify(issues));
