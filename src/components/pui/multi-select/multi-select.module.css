@@ -41,6 +41,8 @@
 .option:disabled { opacity: .42; cursor: not-allowed; }
 .check { flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) { .trigger, .chevron, .option, .clear, .chip, .more { transition: none; } }
+/* pui: a theme that asks for reduced motion stills the same transitions as the OS setting. */
+:global([data-pui-motion="reduced"]) :is(.trigger, .chevron, .option, .clear, .chip, .more) { transition: none; }
 /* pui: browsers give buttons their own font, letter-spacing and padding; Arc's pages reset them globally, so these buttons do it themselves. */
 .clear { padding: 0; font: inherit; }
 .trigger, .clear, .option { letter-spacing: inherit; }

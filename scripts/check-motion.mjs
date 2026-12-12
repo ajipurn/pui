@@ -91,6 +91,52 @@ export async function checkMotion({ page, go, reduced = false }) {
   if (reduced) assert.ok(drawn.every((length) => length === 1), "checkbox mark drew in reduced mode: " + drawn);
   else assert.ok(drawn.some((length) => length > 0 && length < 1), "checkbox mark did not draw: " + drawn);
 
+  // MultiSelect: the menu, chips, clear button, checks and overflow count move in full motion and jump straight
+  // to their final state when the theme or the OS asks for reduced motion.
+  await go("multi-select");
+  const changes = await stage.evaluate(async (root) => {
+    const trigger = root.querySelector('button[aria-haspopup="listbox"]');
+    const field = trigger.parentElement.parentElement;
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
+    // Everything that can move, keyed by element: transform, blur, opacity, size, position and stroke.
+    const snapshot = () => new Map([...field.querySelectorAll("*")].map((node) => {
+      const style = getComputedStyle(node);
+      const box = node.getBoundingClientRect();
+      return [node, [style.transform, style.filter, style.opacity, node.getAttribute("stroke-dasharray"),
+        Math.round(box.left * 10), Math.round(box.top * 10), Math.round(box.width * 10), Math.round(box.height * 10)].join(" ")];
+    }));
+    // Count the frames after the first that still differ, ignoring elements that arrive or leave.
+    const watch = async (act) => {
+      act();
+      let previous;
+      let changed = 0;
+      for (let i = 0; i < 12; i++) {
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+        const frame = snapshot();
+        if (previous) for (const [node, value] of frame) if (previous.has(node) && previous.get(node) !== value) { changed++; break; }
+        previous = frame;
+      }
+      await settle();
+      return changed;
+    };
+    root.querySelector('[aria-label="Clear selections"]')?.click();
+    await settle();
+    const option = (i) => field.querySelectorAll('[role="option"]:not(:disabled)')[i];
+    const steps = {};
+    steps.open = await watch(() => trigger.click());
+    steps.pick = await watch(() => option(0).click());
+    option(1).click();
+    await settle();
+    steps.overflow = await watch(() => option(2).click());
+    steps.count = await watch(() => option(3).click());
+    steps.close = await watch(() => trigger.click());
+    return steps;
+  });
+  for (const [step, count] of Object.entries(changes)) {
+    if (reduced) assert.equal(count, 0, "multi-select " + step + " moved in reduced mode");
+    else assert.ok(count > 0, "multi-select " + step + " did not animate");
+  }
+
   // Press feedback still works on page buttons that layout animation has moved.
   await go("pagination");
   await stage.getByRole("button", { name: "Page 5", exact: true }).first().click();
@@ -173,6 +219,6 @@ export async function checkMotion({ page, go, reduced = false }) {
     }
   }
   await page.setViewportSize(size);
-  console.log("ok    selection, calendar, pagination, sorting, checkbox, press and date popup frames ("
+  console.log("ok    selection, calendar, pagination, sorting, checkbox, multi-select, press and date popup frames ("
     + (reduced ? "reduced" : "full") + " motion)");
 }

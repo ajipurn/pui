@@ -2,12 +2,13 @@
 // pui: tokens carry the --pui- prefix, and the stylesheet gives the buttons their surroundings' type and a keyboard focus outline.
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { Variants } from "motion/react";
 import { ChevronDown, X } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motionTokens } from "../lib/motion-tokens";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import "../lib/pui-foundation.css";
 import styles from "./multi-select.module.css";
 
@@ -69,7 +70,7 @@ const chip: Variants = {
     transition: { duration: motionTokens.duration.instant, ease: standard },
   },
 };
-/** Reduced motion keeps short crossfades; resting states match the moving variants so server and client markup agree. */
+/** The placeholder crossfades. */
 const fade: Variants = {
   hidden: { opacity: 0 },
   shown: {
@@ -80,14 +81,18 @@ const fade: Variants = {
   },
   gone: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
 };
-const slotFade: Variants = {
+/** Reduced motion, from the PUI theme or the OS: every state is reached at once, as elsewhere in PUI.
+ *  Resting states match the moving variants so server and client markup agree. */
+const now = { duration: 0 };
+const fadeStill: Variants = {
   hidden: { opacity: 0 },
-  shown: {
-    width: "auto",
-    opacity: 1,
-    transition: { duration: motionTokens.duration.instant },
-  },
-  gone: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
+  shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: now },
+  gone: { opacity: 0, transition: now },
+};
+const slotStill: Variants = {
+  hidden: { opacity: 0 },
+  shown: { width: "auto", opacity: 1, transition: now },
+  gone: { opacity: 0, transition: now },
 };
 const chipStill: Variants = {
   hidden: { scale: 1, filter: "blur(0px)" },
@@ -116,7 +121,7 @@ const roll: Variants = {
 };
 
 /** A check that draws itself when an option is picked and retracts when it is removed. */
-function CheckMark({ reduce }: { reduce: boolean | null }) {
+function CheckMark({ reduce }: { reduce: boolean }) {
   return (
     <svg
       className={styles.check}
@@ -132,12 +137,12 @@ function CheckMark({ reduce }: { reduce: boolean | null }) {
     >
       <motion.path
         d="M4 12.5 9 17.5 20 6.5"
-        initial={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }}
+        initial={reduce ? false : { pathLength: 0, opacity: 0 }}
         animate={{ pathLength: 1, opacity: 1 }}
         exit={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }}
         transition={
           reduce
-            ? { duration: motionTokens.duration.instant }
+            ? now
             : {
                 pathLength: {
                   duration: motionTokens.duration.standard,
@@ -303,7 +308,7 @@ export function MultiSelect({
                 <motion.span
                   key={`chip-${item.value}`}
                   className={styles.slot}
-                  variants={reduce ? slotFade : slot}
+                  variants={reduce ? slotStill : slot}
                   initial="hidden"
                   animate="shown"
                   exit="gone"
@@ -320,7 +325,7 @@ export function MultiSelect({
                 <motion.span
                   key="more"
                   className={styles.slot}
-                  variants={reduce ? slotFade : slot}
+                  variants={reduce ? slotStill : slot}
                   initial="hidden"
                   animate="shown"
                   exit="gone"
@@ -335,7 +340,7 @@ export function MultiSelect({
                         <motion.span
                           key={remaining}
                           custom={countDirection}
-                          variants={reduce ? fade : roll}
+                          variants={reduce ? fadeStill : roll}
                           initial="hidden"
                           animate="shown"
                           exit="gone"
@@ -351,7 +356,7 @@ export function MultiSelect({
                 <motion.span
                   key="placeholder"
                   className={styles.placeholder}
-                  variants={fade}
+                  variants={reduce ? fadeStill : fade}
                   initial="hidden"
                   animate="shown"
                   exit="gone"
@@ -376,7 +381,7 @@ export function MultiSelect({
               onClick={clear}
               initial={
                 reduce
-                  ? { opacity: 0 }
+                  ? false
                   : {
                       opacity: 0,
                       scale: 0.7,
@@ -388,7 +393,7 @@ export function MultiSelect({
                 scale: 1,
                 filter: "blur(0px)",
                 transition: reduce
-                  ? { duration: motionTokens.duration.instant }
+                  ? now
                   : {
                       ...motionTokens.spring.snappy,
                       opacity: { duration: motionTokens.duration.fast },
@@ -402,10 +407,9 @@ export function MultiSelect({
                       scale: 0.7,
                       filter: `blur(${motionTokens.blur.subtle}px)`,
                     }),
-                transition: {
-                  duration: motionTokens.duration.instant,
-                  ease: standard,
-                },
+                transition: reduce
+                  ? now
+                  : { duration: motionTokens.duration.instant, ease: standard },
               }}
               whileTap={{
                 scale: reduce ? 1 : 0.96,
@@ -427,15 +431,13 @@ export function MultiSelect({
               role="listbox"
               aria-label={label}
               aria-multiselectable="true"
-              initial={
-                reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }
-              }
+              initial={reduce ? false : { opacity: 0, y: -6, scale: 0.97 }}
               animate={{
                 opacity: 1,
                 y: 0,
                 scale: 1,
                 transition: reduce
-                  ? { duration: motionTokens.duration.instant }
+                  ? now
                   : {
                       ...motionTokens.spring.snappy,
                       opacity: {
@@ -447,10 +449,9 @@ export function MultiSelect({
               exit={{
                 opacity: 0,
                 ...(reduce ? {} : { y: -4, scale: 0.98 }),
-                transition: {
-                  duration: motionTokens.duration.instant,
-                  ease: standard,
-                },
+                transition: reduce
+                  ? now
+                  : { duration: motionTokens.duration.instant, ease: standard },
               }}
             >
               <div ref={attachViewport} className={styles.viewport} data-slot="multi-select-viewport">
