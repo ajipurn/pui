@@ -1,17 +1,17 @@
 .root {
   /* Colours follow the inherited color-scheme. */
-  --dg-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --dg-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --dg-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --dg-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --dg-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --dg-line: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --dg-field: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --dg-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --dg-box: light-dark(oklch(0.82 0 0), oklch(0.4 0 0));
-  --dg-check: light-dark(oklch(0.23 0 0), oklch(0.93 0 0));
-  --dg-check-ink: light-dark(oklch(1 0 0), oklch(0.19 0 0));
-  --dg-danger: light-dark(oklch(0.53 0.18 10), oklch(0.71 0.155 8));
+  --dg-surface: var(--pui-surface);
+  --dg-fg: var(--pui-foreground);
+  --dg-secondary: var(--pui-text-secondary);
+  --dg-muted: var(--pui-text-muted);
+  --dg-border: var(--pui-border);
+  --dg-line: var(--pui-border-subtle);
+  --dg-field: var(--pui-surface-muted);
+  --dg-accent: var(--pui-detail);
+  --dg-box: var(--pui-border-strong);
+  --dg-check: var(--pui-accent);
+  --dg-check-ink: var(--pui-accent-foreground);
+  --dg-danger: var(--pui-danger);
   --dg-band: color-mix(in oklab, var(--dg-field) 70%, var(--dg-surface));
   --dg-checked: color-mix(in oklab, var(--dg-accent) 5%, var(--dg-surface));
   --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -71,6 +71,7 @@
   padding: 0 8px 0 10px;
   overflow: hidden;
   border-bottom: 1px solid var(--dg-border);
+  background-image: var(--pui-panel-sheen);
 }
 
 .toolbarRow {
@@ -1020,12 +1021,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 20px;
-  min-height: 40px; /* size-ok: status bar row, not a control */
+  min-height: 40px;
+  /* size-ok: status bar row, not a control */
   padding: 8px 16px;
   border-top: 1px solid var(--dg-border);
   color: var(--dg-secondary);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+  background: var(--pui-wash);
 }
 
 .address {
@@ -1129,16 +1132,16 @@
 
 /* Popovers: menus, option checklists, the calendar */
 .popover {
-  --dg-surface: light-dark(oklch(1 0 0), oklch(0.215 0 0));
-  --dg-fg: light-dark(oklch(0.15 0 0), oklch(0.96 0 0));
-  --dg-secondary: light-dark(oklch(0.46 0 0), oklch(0.77 0 0));
-  --dg-muted: light-dark(oklch(0.59 0 0), oklch(0.64 0 0));
-  --dg-border: light-dark(oklch(0.935 0 0), oklch(0.29 0 0));
-  --dg-line: light-dark(oklch(0.965 0 0), oklch(0.25 0 0));
-  --dg-field: light-dark(oklch(0.978 0 0), oklch(0.26 0 0));
-  --dg-accent: light-dark(oklch(0.33 0 0), oklch(0.8 0 0));
-  --dg-check: light-dark(oklch(0.23 0 0), oklch(0.93 0 0));
-  --dg-check-ink: light-dark(oklch(1 0 0), oklch(0.19 0 0));
+  --dg-surface: var(--pui-surface);
+  --dg-fg: var(--pui-foreground);
+  --dg-secondary: var(--pui-text-secondary);
+  --dg-muted: var(--pui-text-muted);
+  --dg-border: var(--pui-border);
+  --dg-line: var(--pui-border-subtle);
+  --dg-field: var(--pui-surface-muted);
+  --dg-accent: var(--pui-detail);
+  --dg-check: var(--pui-accent);
+  --dg-check-ink: var(--pui-accent-foreground);
   --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dg-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -1162,11 +1165,11 @@
 
 .root,
 .popover {
-  --dg-popover: light-dark(oklch(1 0 0), oklch(0.24 0 0));
+  --dg-popover: var(--pui-surface-raised);
   --dg-shadow:
     0 20px 48px light-dark(oklch(0 0 0 / 0.105), oklch(0 0 0 / 0.34)),
     0 3px 10px light-dark(oklch(0 0 0 / 0.045), transparent);
-  --dg-spring: linear(0, 0.0213 2.78%, 0.0739 5.56%, 0.1443 8.33%, 0.2235 11.11%, 0.305 13.89%, 0.3849 16.67%, 0.4606 19.44%, 0.5305 22.22%, 0.594 25%, 0.6508 27.78%, 0.7011 30.56%, 0.7452 33.33%, 0.7836 36.11%, 0.8168 38.89%, 0.8454 41.67%, 0.8699 44.44%, 0.8907 47.22%, 0.9084 50%, 0.9361 55.56%, 0.9557 61.11%, 0.9694 66.67%, 0.979 72.22%, 0.9857 77.78%, 0.9902 83.33%, 0.9934 88.89%, 0.9963 97.22%, 1);
+  --dg-spring: var(--pui-ease-smooth);
 }
 
 /* Dark surfaces cast one deeper, softer shadow instead of two. */
@@ -1239,7 +1242,7 @@
   width: 16px;
   height: 16px;
   border-radius: 5px; /* size-ok: checkbox mark */
-  box-shadow: inset 0 0 0 1px var(--dg-box, light-dark(oklch(0.82 0 0), oklch(0.4 0 0)));
+  box-shadow: inset 0 0 0 1px var(--dg-box, var(--pui-border-strong));
   color: var(--dg-check-ink);
   transition: background-color 150ms var(--dg-ease);
 }
@@ -1322,7 +1325,7 @@
 .calendarTitle {
   margin: 0;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 580;
   line-height: 21px;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -1418,7 +1421,7 @@
 }
 
 .calendarDay:focus-visible {
-  outline: 2px solid light-dark(oklab(0.24 0 0 / 0.72), oklab(0.91 0 0 / 0.72));
+  outline: 2px solid var(--pui-focus-outline);
   outline-offset: 2px;
 }
 

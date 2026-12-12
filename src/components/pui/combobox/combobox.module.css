@@ -37,8 +37,13 @@
 .option { transition: background-color var(--pui-duration-press); cursor: pointer; border-radius: var(--pui-radius-sm); }
 .option > span { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .option svg { flex: none; }
-.option[aria-selected="true"] { color: var(--pui-accent); font-weight: 600; }
-.option[data-active] { background: var(--pui-accent-subtle); }
+.option[aria-selected="true"] {
+  color: var(--pui-detail);
+  font-weight: 600;
+}
+.option[data-active] {
+  background: var(--pui-wash);
+}
 .option[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .empty { color: var(--pui-text-secondary); }
 @media (forced-colors: active) { .option[data-active] { outline: 2px solid Highlight; outline-offset: -2px; } }

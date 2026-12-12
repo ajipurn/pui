@@ -13,6 +13,7 @@ import { Check, ChevronsUpDown, Search, X } from "lucide-react";
 import { IconButton } from "../button/button";
 import { Input } from "../input/input";
 import type { ControlSize } from "../lib/field";
+import { nextOption, useOptionWindow } from "../lib/use-option-window";
 import { useControllable } from "../lib/use-controllable";
 import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
@@ -44,7 +45,7 @@ export interface ComboboxProps<T extends ComboboxOption = ComboboxOption>
   renderOption?: (option: T, state: ComboboxOptionState) => ReactNode;
 }
 
-function OptionsPanel({ children, viewport, onScroll, ...props }: ComponentPropsWithRef<typeof DismissableLayer> & {
+function OptionsPanel({ children, viewport, ...props }: ComponentPropsWithRef<typeof DismissableLayer> & {
   viewport: RefObject<HTMLDivElement | null>;
 }) {
   const present = useIsPresent();
@@ -56,7 +57,7 @@ function OptionsPanel({ children, viewport, onScroll, ...props }: ComponentProps
     <DismissableLayer {...props} asChild inert={!present}>
       <motion.div initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : motionTokens.duration.exit, ease: motionTokens.ease.exit }}>
-        <div ref={viewport} className={s.viewport} onScroll={onScroll} data-slot="combobox-viewport">{children}</div>
+        <div ref={viewport} className={s.viewport} data-slot="combobox-viewport">{children}</div>
       </motion.div>
     </DismissableLayer>
   );
@@ -78,9 +79,6 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
   const [choice, select] = useControllable(value, defaultValue, onValueChange);
   const [search, setSearch] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
-  const [scroll, setScroll] = useState(0);
-  const [height, setHeight] = useState(36);
-  const [viewport, setViewport] = useState(280);
   const input = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
@@ -90,7 +88,6 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
   const { refs, elements, floatingStyles, placement } = useFloating({
     open, strategy: "fixed", placement: "bottom-start", middleware, whileElementsMounted: autoUpdate,
   });
-  const list = elements.floating;
   const host = elements.reference && elements.reference instanceof Element
     ? elements.reference.closest('[role="dialog"], [role="alertdialog"]') : null;
   const index = useMemo(() => options.map((option) =>
@@ -98,44 +95,15 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
   const query = search?.trim().toLowerCase();
   const matches = useMemo(() => query ? options.filter((_, i) => index[i].includes(query)) : options,
     [index, options, query]);
-  const selected = options.findIndex((option) => option.value === choice);
+  const selected = useMemo(() => options.findIndex((option) => option.value === choice), [options, choice]);
   const current = options[selected];
-  const windowed = matches.length > 60;
-  const start = windowed ? Math.max(0, Math.floor(scroll / height) - 5) : 0;
-  const end = windowed ? Math.min(matches.length, Math.ceil((scroll + viewport) / height) + 5) : matches.length;
+  const { mapOptions, listStyle, pageSize } = useOptionWindow(scroller, open ? matches.length : 0, active, selected, query);
+  const hasActive = active >= 0 && active < matches.length;
   const optionId = (i: number) => uid + "-option-" + i;
 
   useLayoutEffect(() => {
     refs.setReference(input.current);
   }, [refs]);
-  useLayoutEffect(() => {
-    const view = scroller.current;
-    if (!open || !list || !view) return;
-    const row = view.querySelector<HTMLElement>('[role="option"]');
-    const measure = () => {
-      if (row?.offsetHeight) setHeight(row.getBoundingClientRect().height);
-      if (view.clientHeight) setViewport(view.clientHeight);
-    };
-    const observer = new ResizeObserver(measure);
-    if (row) observer.observe(row);
-    observer.observe(view);
-    measure();
-    return () => observer.disconnect();
-  }, [open, list, start, matches]);
-
-  // Center a previous choice on open. Keep the active option mounted for aria-activedescendant.
-  useLayoutEffect(() => {
-    const view = scroller.current;
-    if (!open || !list || !view) return;
-    if (active === -1) {
-      view.scrollTop = !query && selected >= 0 ? Math.max(0, selected - Math.floor(viewport / height / 2)) * height : 0;
-    } else {
-      const top = active * height;
-      if (top < view.scrollTop) view.scrollTop = top;
-      if (top + height > view.scrollTop + viewport - 8) view.scrollTop = top + height - viewport + 8;
-    }
-    setScroll(view.scrollTop);
-  }, [open, active, height, list, query, selected, viewport]);
 
   useEffect(() => {
     if (disabled || readOnly) setSearch(null);
@@ -155,7 +123,6 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
   function edit(text: string) {
     if (readOnly || disabled) return;
     setActive(-1);
-    setScroll(0);
     setSearch(text);
   }
   function choose(option: T) {
@@ -172,7 +139,7 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
       setSearch(null);
       return;
     }
-    if (open && event.key === "Enter" && active >= start && active < end && matches[active]) {
+    if (open && event.key === "Enter" && hasActive) {
       event.preventDefault();
       choose(matches[active]);
       return;
@@ -181,24 +148,36 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
     if (!paging && event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
     if (!open) { edit(""); return; }
-    const sign = event.key.endsWith("Down") ? 1 : -1;
-    const enabled = matches.flatMap((option, i) => option.disabled ? [] : [i]);
-    if (!enabled.length) return;
-    const at = enabled.indexOf(active);
-    if (paging) {
-      const step = Math.max(1, Math.floor(viewport / height) - 1);
-      setActive(enabled[Math.max(0, Math.min(enabled.length - 1, at + sign * step))]);
-    } else if (at === -1) {
-      setActive(!query && current && !current.disabled ? selected : enabled[sign === 1 ? 0 : enabled.length - 1]);
-    } else setActive(enabled[(at + sign + enabled.length) % enabled.length]);
+    if (!paging && !hasActive && !query && current && !current.disabled) {
+      setActive(selected);
+      return;
+    }
+    setActive(nextOption(matches, active, event.key, pageSize));
   }
+  function renderRow(option: T, i: number, style?: React.CSSProperties) {
+    const state = { active: active === i, selected: choice === option.value };
+    return (
+      <div role="option" key={option.value} id={optionId(i)} data-slot="option"
+        style={style}
+        aria-selected={state.selected} aria-disabled={option.disabled || undefined} data-active={state.active || undefined}
+        aria-setsize={matches.length} aria-posinset={i + 1} className={s.option}
+        onPointerMove={(event) => {
+          if (!option.disabled && event.pointerType !== "touch") setActive(i);
+        }}
+        onClick={() => choose(option)}>
+        <span>{renderOption ? renderOption(option, state) : option.label}</span>
+        {state.selected && <Check size="1.1em" aria-hidden />}
+      </div>
+    );
+  }
+
   return (
     <>
       <Input {...props} ref={input} size={size} label={label} role="combobox" type="text" disabled={disabled}
         className={[s.field, props.className].filter(Boolean).join(" ")}
         readOnly={readOnly} value={open ? search : current?.label ?? ""} placeholder={current?.label ?? placeholder}
         aria-autocomplete="list" aria-expanded={open} aria-controls={open ? uid : undefined}
-        aria-activedescendant={open && active >= start && active < end ? optionId(active) : undefined}
+        aria-activedescendant={open && hasActive ? optionId(active) : undefined}
         onFocus={(event) => { onFocus?.(event); if (!event.defaultPrevented) edit(""); }}
         onClick={(event) => { onClick?.(event); if (!event.defaultPrevented && !open) edit(""); }}
         onBlur={(event) => { onBlur?.(event); setSearch(null); }}
@@ -216,26 +195,9 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
         <AnimatePresence>
           {open && <OptionsPanel {...portal} ref={refs.setFloating} viewport={scroller} style={{ ...floatingStyles, ...portal.style }}
             data-slot="combobox-popup" data-side={placement.split("-")[0]} className={[s.popup, contentClassName].filter(Boolean).join(" ")}
-            onScroll={(event) => setScroll(event.currentTarget.scrollTop)}
             onMouseDown={(event) => event.preventDefault()}>
-            <div id={uid} role="listbox" aria-label={label + " options"}
-              style={{ paddingBlockStart: start * height, paddingBlockEnd: (matches.length - end) * height }}>
-              {matches.slice(start, end).map((option, offset) => {
-                const i = start + offset;
-                const state = { active: active === i, selected: choice === option.value };
-                return (
-                  <div role="option" key={option.value} id={optionId(i)} data-slot="option"
-                    aria-selected={state.selected} aria-disabled={option.disabled || undefined} data-active={state.active || undefined}
-                    aria-setsize={matches.length} aria-posinset={i + 1} className={s.option}
-                    onPointerMove={(event) => {
-                      if (!option.disabled && event.pointerType !== "touch") setActive(i);
-                    }}
-                    onClick={() => choose(option)}>
-                    <span>{renderOption ? renderOption(option, state) : option.label}</span>
-                    {state.selected && <Check size="1.1em" aria-hidden />}
-                  </div>
-                );
-              })}
+            <div id={uid} role="listbox" aria-label={label + " options"} style={listStyle}>
+              {mapOptions(matches, renderRow)}
             </div>
             {!matches.length && <div className={s.empty} role="status">{emptyMessage}</div>}
           </OptionsPanel>}

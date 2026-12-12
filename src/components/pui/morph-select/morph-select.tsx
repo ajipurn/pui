@@ -10,7 +10,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import type {
   CSSProperties,
@@ -23,10 +22,12 @@ import {
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
 } from "motion/react";
 import type { MotionStyle, Transition, Variants } from "motion/react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
+import { useOptionLayout } from "../lib/use-option-window";
+import { useReducedMotion } from "../lib/use-reduced-motion";
+import { indexMenu, sectionsOf, visibleGroups } from "./menu";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./morph-select.module.css";
@@ -55,7 +56,7 @@ export type MorphSelectItem = MorphSelectOption | MorphSelectGroup;
  * A select whose trigger is the list. Opening grows the trigger itself into the options surface, a highlight glides between options,
  * and the chosen option's label lifts out of the list and settles into the trigger while the trigger springs to its new width.
  * Supports groups, type-ahead, search for long lists, and the full listbox keyboard model.
- * Use it for compact property pickers and form fields with up to a few hundred options. Prefer a combobox when people mostly type free text.
+ * Long lists render a window of options, including group headings. Prefer a combobox when people mostly type free text.
  */
 export interface MorphSelectProps {
   /** Visible label, also the accessible name of the trigger and the list. */
@@ -82,7 +83,6 @@ export interface MorphSelectProps {
   className?: string;
 }
 
-type Section = { key: string; label?: string; options: MorphSelectOption[] };
 type Change = {
   key: number;
   value: string | null;
@@ -116,44 +116,6 @@ const NARROW = physical(0.26, 0);
 const FLY = physical(0.22, 0);
 const TYPEAHEAD_RESET = 600,
   PAGE = 8;
-
-const subscribe = () => () => {};
-function useReducedFlag() {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  return !!useReducedMotion() && hydrated;
-}
-
-const isGroup = (item: MorphSelectItem): item is MorphSelectGroup =>
-  "options" in item;
-
-/** Loose options between groups gather into unlabelled sections, so the list keeps the order it was given. */
-function normalize(items: MorphSelectItem[]): Section[] {
-  const out: Section[] = [];
-  items.forEach((item, index) => {
-    if (isGroup(item)) {
-      out.push({
-        key: `group-${index}`,
-        label: item.label,
-        options: item.options,
-      });
-      return;
-    }
-    const last = out[out.length - 1];
-    if (last && !last.label) last.options.push(item);
-    else out.push({ key: `loose-${index}`, options: [item] });
-  });
-  return out;
-}
-
-function matches(option: MorphSelectOption, needle: string) {
-  return `${option.label} ${option.meta ?? ""} ${option.keywords ?? ""}`
-    .toLowerCase()
-    .includes(needle);
-}
 
 /** Lid values roll with the list: a later option rises from below, an earlier one drops from above. */
 const valueVariants: Variants = {
@@ -208,7 +170,7 @@ export function MorphSelect({
   disabled = false,
   className,
 }: MorphSelectProps) {
-  const reduced = useReducedFlag();
+  const reduced = useReducedMotion();
   const uid = useId();
   const labelId = `${uid}-label`,
     listId = `${uid}-list`,
@@ -223,25 +185,18 @@ export function MorphSelect({
   const slotRef = useRef<HTMLSpanElement>(null);
   const optionRefs = useRef(new Map<string, HTMLElement>());
 
-  const sections = useMemo(() => normalize(items), [items]);
-  const all = useMemo(
-    () => sections.flatMap((section) => section.options),
-    [sections],
-  );
-  const indexOf = useMemo(
-    () => new Map(all.map((option, index) => [option.value, index])),
-    [all],
-  );
-  const canSearch = searchable === "auto" ? all.length > 8 : searchable;
+  const sections = useMemo(() => sectionsOf(items), [items]);
+  const full = useMemo(() => indexMenu(sections), [sections]);
+  const canSearch = searchable === "auto" ? full.byValue.size > 8 : searchable;
 
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = value !== undefined ? value : inner;
-  const selectedOption =
-    selected === null
-      ? undefined
-      : all.find((option) => option.value === selected);
+  const selectedOption = selected === null ? undefined : full.byValue.get(selected)?.option;
 
   const [open, setOpen] = useState(false);
+  // Keep the list alive through the closing animation, then release the rows and scroll subscription.
+  const [exiting, setExiting] = useState(false);
+  const present = open || exiting;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string | null>(null);
   const [change, setChange] = useState<Change>({
@@ -251,36 +206,19 @@ export function MorphSelect({
     fly: null,
   });
 
-  const needle = query.trim().toLowerCase();
-  const visibleSections = useMemo(
-    () =>
-      needle
-        ? sections
-            .map((section) => ({
-              ...section,
-              options: section.options.filter((option) =>
-                matches(option, needle),
-              ),
-            }))
-            .filter((section) => section.options.length)
-        : sections,
-    [needle, sections],
-  );
-  const enabled = useMemo(
-    () =>
-      visibleSections
-        .flatMap((section) => section.options)
-        .filter((option) => !option.disabled),
-    [visibleSections],
-  );
-  const current =
-    active !== null && enabled.some((option) => option.value === active)
-      ? active
-      : (enabled[0]?.value ?? null);
-  const resultCount = visibleSections.reduce(
-    (sum, section) => sum + section.options.length,
-    0,
-  );
+  const needle = present ? query.trim().toLowerCase() : "";
+  const menu = useMemo(() => needle ? indexMenu(sections, needle) : full, [sections, needle, full]);
+  const { enabled, byValue } = menu;
+  const resultCount = byValue.size;
+  const at = Math.max(0, active === null ? 0 : byValue.get(active)?.at ?? 0);
+  const current = enabled[at]?.value ?? null;
+  const activeRow = current === null ? -1 : byValue.get(current)!.row;
+  const { virtual, indices, height: rowHeight, listStyle, styleAt } =
+    useOptionLayout(scrollRef, present ? menu.rows.length : 0, activeRow, needle, 2);
+  const visibleSections = !present ? [] : virtual ? visibleGroups(menu.rows, indices) : menu.groups;
+  const announcement = open && needle
+    ? resultCount ? `${resultCount} ${resultCount === 1 ? "option" : "options"}` : "No matches"
+    : "";
 
   /* The shape: one surface whose width, height, and corners spring between the trigger and the open list. The corners spring as
      --ms-open (0 closed, 1 open); the stylesheet turns that into a radius between the pill and --pui-radius-menu. */
@@ -387,6 +325,15 @@ export function MorphSelect({
     hh = useMotionValue(0),
     ho = useMotionValue(0);
   const scrollIntent = useRef(false);
+  const reveal = useCallback((node: HTMLElement) => {
+    const view = scrollRef.current;
+    if (!view) return;
+    const top = node.offsetTop;
+    const bottom = top + node.offsetHeight + 4; // .scroll has a 4px top inset
+    if (top < view.scrollTop) view.scrollTop = top;
+    else if (bottom > view.scrollTop + view.clientHeight) view.scrollTop = bottom - view.clientHeight;
+  }, []);
+  const lastHeight = useRef(rowHeight);
   /** Keyboard moves are frequent and repeat fast, so the highlight lands at once; only a pointer gets the glide. */
   const jumpHighlight = useRef(false);
   useLayoutEffect(() => {
@@ -401,7 +348,9 @@ export function MorphSelect({
     }
     const top = node.offsetTop,
       height = node.offsetHeight;
-    const jump = jumpHighlight.current;
+    const resized = rowHeight !== lastHeight.current;
+    lastHeight.current = rowHeight;
+    const jump = jumpHighlight.current || resized;
     jumpHighlight.current = false;
     if (ho.get() < 0.05 || reduced || jump) {
       hy.jump(top);
@@ -414,15 +363,9 @@ export function MorphSelect({
       duration: reduced ? 0 : motionTokens.duration.instant,
       ease: enter,
     });
-    const scroller = scrollRef.current;
-    if (scroller && scrollIntent.current) {
-      scrollIntent.current = false;
-      const pad = 4; // the list's inset (`.scroll` padding-top)
-      if (top < scroller.scrollTop + pad) scroller.scrollTop = top - pad;
-      else if (top + height > scroller.scrollTop + scroller.clientHeight - pad)
-        scroller.scrollTop = top + height - scroller.clientHeight + pad;
-    }
-  }, [current, hh, ho, hy, open, reduced, visibleSections]);
+    if (scrollIntent.current || resized) reveal(node);
+    scrollIntent.current = false;
+  }, [current, hh, ho, hy, open, reduced, menu, rowHeight, reveal]);
 
   /* Focus lands in the lid: the search field when there is one, otherwise the trigger that keeps the active option. */
   const pendingFocus = useRef<"trigger" | "input" | null>(null);
@@ -437,7 +380,6 @@ export function MorphSelect({
   const typeahead = useRef({ buffer: "", at: 0 });
   /** Space opens and picks on keydown; the click a button fires on the matching keyup must not undo it. */
   const suppressClick = useRef(false);
-  const [announcement, setAnnouncement] = useState("");
 
   const openList = (focus?: string | null, seed = "") => {
     if (disabled || open) return;
@@ -445,13 +387,14 @@ export function MorphSelect({
     setActive(focus !== undefined ? focus : selected);
     scrollIntent.current = true;
     pendingFocus.current = canSearch ? "input" : "trigger";
-    setAnnouncement("");
+    setExiting(false);
     setOpen(true);
   };
 
   const close = useCallback((restoreFocus: boolean) => {
     typeahead.current.buffer = "";
     if (restoreFocus) pendingFocus.current = "trigger";
+    setExiting(true);
     setOpen(false);
   }, []);
 
@@ -472,8 +415,8 @@ export function MorphSelect({
           y: from.top + from.height / 2 - (to.top + to.height / 2),
         };
       }
-      const from = selected === null ? -1 : (indexOf.get(selected) ?? -1),
-        to = indexOf.get(option.value) ?? 0;
+      const from = selected === null ? -1 : (full.byValue.get(selected)?.row ?? -1),
+        to = full.byValue.get(option.value)?.row ?? 0;
       setChange((last) => ({
         key: last.key + 1,
         value: option.value,
@@ -495,20 +438,26 @@ export function MorphSelect({
     const buffer = state.buffer.toLowerCase();
     const repeated = buffer.split("").every((letter) => letter === buffer[0]);
     const search = repeated ? buffer[0]! : buffer;
-    const pool = all.filter((option) => !option.disabled);
+    const pool = full.enabled;
     const from = open ? current : selected;
-    const at = pool.findIndex((option) => option.value === from);
-    const offset = repeated || buffer.length === 1 ? 1 : 0;
-    const ordered = [...pool.slice(at + offset), ...pool.slice(0, at + offset)];
-    return ordered.find((option) =>
-      option.label.toLowerCase().startsWith(search),
-    );
+    const start = from === null ? -1 : full.byValue.get(from)?.at ?? -1;
+    const offset = start < 0 ? 0 : start + (repeated ? 1 : 0);
+    for (let i = 0; i < pool.length; i++) {
+      const option = pool[(offset + i) % pool.length];
+      if (option.label.toLowerCase().startsWith(search)) return option;
+    }
   };
 
   const move = (to: string | null | undefined) => {
     if (to === undefined || to === null) return;
+    if (to === current) {
+      const node = optionRefs.current.get(to);
+      if (node) reveal(node);
+      scrollIntent.current = false;
+      return;
+    }
     scrollIntent.current = true;
-    if (to !== current) jumpHighlight.current = true;
+    jumpHighlight.current = true;
     setActive(to);
   };
 
@@ -537,7 +486,7 @@ export function MorphSelect({
       }
       if (key === "Home" || key === "End") {
         event.preventDefault();
-        const pool = all.filter((option) => !option.disabled);
+        const pool = full.enabled;
         openList(
           (key === "Home" ? pool[0] : pool[pool.length - 1])?.value ?? null,
         );
@@ -554,7 +503,6 @@ export function MorphSelect({
       return;
     }
 
-    const at = enabled.findIndex((option) => option.value === current);
     const caretKeys = fromInput && query.length > 0;
     switch (key) {
       case "ArrowDown":
@@ -633,17 +581,6 @@ export function MorphSelect({
     setActive(null);
     scrollIntent.current = true;
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
-    const text = next.trim().toLowerCase();
-    const count = text
-      ? all.filter((option) => matches(option, text)).length
-      : all.length;
-    setAnnouncement(
-      text
-        ? count
-          ? `${count} ${count === 1 ? "option" : "options"}`
-          : "No matches"
-        : "",
-    );
   };
 
   const renderValue = (option: MorphSelectOption | undefined) =>
@@ -711,7 +648,7 @@ export function MorphSelect({
               aria-controls={listId}
               aria-activedescendant={
                 open && !canSearch && current !== null
-                  ? optionId(indexOf.get(current) ?? 0)
+                  ? optionId(activeRow)
                   : undefined
               }
               disabled={disabled}
@@ -816,7 +753,7 @@ export function MorphSelect({
                   aria-autocomplete="list"
                   aria-activedescendant={
                     open && current !== null
-                      ? optionId(indexOf.get(current) ?? 0)
+                      ? optionId(activeRow)
                       : undefined
                   }
                   placeholder={
@@ -875,6 +812,7 @@ export function MorphSelect({
 
           <motion.div
             ref={listFaceRef}
+            onAnimationComplete={() => { if (!open) setExiting(false); }}
             className={styles.listFace}
             inert={!open || undefined}
             aria-hidden={!open || undefined}
@@ -906,12 +844,12 @@ export function MorphSelect({
                 : { duration: motionTokens.duration.instant, ease: standard }
             }
           >
-            <div ref={scrollRef} className={styles.scroll}>
+            <div ref={scrollRef} className={styles.scroll} data-slot="morph-select-viewport"
+              id={listId} role="listbox" aria-labelledby={labelId}>
               <div
-                id={listId}
                 className={styles.options}
-                role="listbox"
-                aria-labelledby={labelId}
+                style={listStyle}
+                data-virtual={virtual ? "" : undefined}
               >
                 <motion.span
                   className={styles.highlight}
@@ -920,13 +858,16 @@ export function MorphSelect({
                 />
                 {visibleSections.map((section) => {
                   const rows = section.options.map((option) => {
-                    const index = indexOf.get(option.value) ?? 0;
+                    const index = byValue.get(option.value)!.row;
                     const isSelected = option.value === selected,
                       isActive = option.value === current;
                     return (
                       <div
                         key={option.value}
                         id={optionId(index)}
+                        style={styleAt(index)}
+                        aria-posinset={index - section.start + 1}
+                        aria-setsize={section.size}
                         role="option"
                         aria-selected={isSelected}
                         aria-disabled={option.disabled || undefined}
@@ -980,6 +921,7 @@ export function MorphSelect({
                       <div
                         id={`${uid}-${section.key}`}
                         className={styles.groupLabel}
+                        style={styleAt(section.start - 1)}
                         role="presentation"
                       >
                         {section.label}
@@ -996,7 +938,7 @@ export function MorphSelect({
                     </div>
                   );
                 })}
-                {resultCount === 0 && (
+                {present && resultCount === 0 && (
                   <p className={styles.empty}>
                     No matches for “{query.trim()}”
                   </p>

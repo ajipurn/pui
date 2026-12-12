@@ -5,7 +5,25 @@
 .control { position: relative; min-width: 0; }
 .label { font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); }
 /* The trigger anchors the menu, so press feedback stays in color; it never scales. */
-.trigger { position: relative; display: flex; width: 100%; min-height: var(--pui-control-height-md); align-items: center; gap: 8px; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-control); padding: 5px 11px 5px 12px; background: var(--pui-surface); color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); text-align: left; cursor: pointer; transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-fast) var(--pui-ease-standard); }
+.trigger {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: var(--pui-control-height-md);
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-control);
+  padding: 5px 11px 5px 12px;
+  background: var(--pui-surface);
+  color: var(--pui-foreground);
+  font: inherit;
+  font-size: var(--pui-text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard), box-shadow var(--pui-duration-fast) var(--pui-ease-standard);
+  box-shadow: var(--pui-shadow-control);
+}
 @media (hover: hover) and (pointer: fine) { .trigger:hover:not(:disabled) { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); } }
 .trigger:active:not(:disabled), .trigger[aria-expanded="true"] { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); }
 .trigger:disabled { opacity: .5; cursor: not-allowed; }
@@ -18,7 +36,24 @@
 /* The slot clips while its width springs open or closed; the chip keeps its natural width so the label never re-truncates mid-flight. */
 .slot { display: flex; flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .slot:has(.more) { flex-shrink: 0; }
-.chip, .more { box-sizing: border-box; flex: 0 0 auto; max-width: 9rem; height: var(--pui-control-height-xs); overflow: hidden; margin-right: 5px; border-radius: var(--pui-radius-pill); padding: 0 8px; line-height: var(--pui-control-height-xs); background: var(--pui-surface-muted); box-shadow: inset 0 0 0 1px var(--pui-border-subtle); color: var(--pui-foreground); text-overflow: ellipsis; white-space: nowrap; font-size: var(--pui-text-xs); transition: background-color var(--pui-duration-fast) var(--pui-ease-standard); }
+.chip, .more {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  max-width: 9rem;
+  height: var(--pui-control-height-xs);
+  overflow: hidden;
+  margin-right: 5px;
+  border-radius: var(--pui-radius-pill);
+  padding: 0 8px;
+  line-height: var(--pui-control-height-xs);
+  background: var(--pui-wash);
+  box-shadow: inset 0 0 0 1px var(--pui-line);
+  color: var(--pui-detail);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--pui-text-xs);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-standard);
+}
 .trigger[aria-expanded="true"] .chip, .trigger[aria-expanded="true"] .more { background: var(--pui-surface); }
 @media (hover: hover) and (pointer: fine) { .trigger:hover:not(:disabled) .chip, .trigger:hover:not(:disabled) .more { background: var(--pui-surface); } }
 .more { display: inline-flex; align-items: center; color: var(--pui-text-secondary); font-variant-numeric: tabular-nums; }
@@ -33,11 +68,13 @@
 .menu { position: absolute; z-index: 80; top: calc(100% + 8px); right: 0; left: 0; display: flex; flex-direction: column; max-height: min(calc(18rem * var(--pui-scale)), 60vh); overflow: hidden; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); padding: 4px; background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); transform-origin: top center; will-change: transform, opacity; }
 /* A long list scrolls under the overlay scrollbar. OverlayScrollbars moves the menu's padding onto this viewport
    and turns scrolling on only when the list overflows, so a short list renders as a plain one. */
-.viewport { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+.viewport { overflow-anchor: none; flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
 /* Arrow keys move the highlight often, so it changes almost instantly. Selection is shown by the check, not by weight, so labels never reflow. */
-.option { display: flex; width: 100%; min-height: var(--pui-control-height-sm); align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--pui-radius-sm); padding: 0 11px; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); text-align: left; cursor: pointer; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard), color var(--pui-duration-instant) var(--pui-ease-standard); }
+.option { box-sizing: border-box; display: flex; width: 100%; min-height: var(--pui-control-height-sm); align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--pui-radius-sm); padding: 0 11px; background: transparent; color: var(--pui-foreground); font: inherit; font-size: var(--pui-text-sm); text-align: left; cursor: pointer; transition: background-color var(--pui-duration-instant) var(--pui-ease-standard), color var(--pui-duration-instant) var(--pui-ease-standard); }
 .option > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.option[data-active="true"] { background: var(--pui-surface-muted); }
+.option[data-active="true"] {
+  background: var(--pui-wash);
+}
 .option:disabled { opacity: .42; cursor: not-allowed; }
 .check { flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) { .trigger, .chevron, .option, .clear, .chip, .more { transition: none; } }

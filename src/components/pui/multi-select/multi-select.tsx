@@ -5,9 +5,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { Variants } from "motion/react";
 import { ChevronDown, X } from "lucide-react";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { motionTokens } from "../lib/motion-tokens";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
+import { nextOption, useOptionWindow } from "../lib/use-option-window";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import "../lib/pui-foundation.css";
 import styles from "./multi-select.module.css";
@@ -174,11 +175,13 @@ export function MultiSelect({
   const rootRef = useRef<HTMLDivElement>(null);
   const [internal, setInternal] = useState(defaultValue);
   const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [highlight, setActiveIndex] = useState(-1);
+  const activeIndex = options[highlight] && !options[highlight].disabled ? highlight : -1;
+  const optionId = (index: number) => id + "-option-" + index;
   const selected = value ?? internal;
   const selectedSet = useMemo(() => new Set(selected), [selected]);
-  const labelFor = (item: string) =>
-    options.find((option) => option.value === item)?.label ?? item;
+  const labels = useMemo(() => new Map(options.map(option => [option.value, option.label])), [options]);
+  const labelFor = (item: string) => labels.get(item) ?? item;
   const visible = selected
     .slice(0, maxVisible)
     .map((item) => ({ value: item, label: labelFor(item) }));
@@ -197,12 +200,14 @@ export function MultiSelect({
   }
 
   useEffect(() => {
+    if (!open) return;
+    if (disabled) { setOpen(false); return; }
     const close = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
-  }, []);
+  }, [open, disabled]);
 
   const update = (next: string[]) => {
     if (value === undefined) setInternal(next);
@@ -220,9 +225,17 @@ export function MultiSelect({
     update([]);
     setOpen(false);
   };
-  const enabled = options
-    .map((option, index) => (option.disabled ? -1 : index))
-    .filter((index) => index >= 0);
+  const reduce = useReducedMotion();
+  const viewport = useRef<HTMLDivElement>(null);
+  const attachViewport = useCallback((node: HTMLDivElement | null) => {
+    viewport.current = node;
+    const detach = overlayScrollbars(node);
+    return () => {
+      detach?.();
+      viewport.current = null;
+    };
+  }, []);
+  const { mapOptions, listStyle, pageSize } = useOptionWindow(viewport, open ? options.length : 0, activeIndex);
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
     if (event.key === "Enter" && open && activeIndex >= 0) {
@@ -239,45 +252,15 @@ export function MultiSelect({
       setOpen(false);
       return;
     }
-    if (
-      (event.key === "ArrowDown" || event.key === "ArrowUp") &&
-      enabled.length
-    ) {
+    if (event.key === "Tab") setOpen(false);
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(event.key)) {
+      const next = nextOption(options, activeIndex, event.key, pageSize);
+      if (next < 0) return;
       event.preventDefault();
       setOpen(true);
-      const current = enabled.indexOf(activeIndex);
-      const next =
-        current < 0
-          ? event.key === "ArrowDown"
-            ? 0
-            : enabled.length - 1
-          : event.key === "ArrowDown"
-            ? (current + 1) % enabled.length
-            : (current - 1 + enabled.length) % enabled.length;
-      setActiveIndex(enabled[next]!);
+      setActiveIndex(next);
     }
   };
-  const reduce = useReducedMotion();
-  const viewport = useRef<HTMLDivElement>(null);
-  const attachViewport = useCallback((node: HTMLDivElement | null) => {
-    viewport.current = node;
-    const detach = overlayScrollbars(node);
-    return () => {
-      detach?.();
-      viewport.current = null;
-    };
-  }, []);
-  // Keep the keyboard highlight in view. Only the list scrolls, never the page around it.
-  useLayoutEffect(() => {
-    const view = viewport.current;
-    const option = view?.querySelectorAll<HTMLElement>('[role="option"]')[activeIndex];
-    if (!view || !option) return;
-    const frame = view.getBoundingClientRect();
-    const item = option.getBoundingClientRect();
-    const inset = parseFloat(getComputedStyle(view).paddingTop) || 0;
-    if (item.top < frame.top + inset) view.scrollTop -= frame.top + inset - item.top;
-    else if (item.bottom > frame.bottom - inset) view.scrollTop += item.bottom - frame.bottom + inset;
-  }, [activeIndex]);
 
   return (
     <div
@@ -293,9 +276,11 @@ export function MultiSelect({
           className={`${styles.trigger} ${selected.length ? styles.hasClear : ""}`}
           disabled={disabled}
           aria-labelledby={`${labelId} ${valueId}`}
+          role="combobox"
           aria-haspopup="listbox"
           aria-expanded={open}
-          aria-controls={`${id}-listbox`}
+          aria-controls={open ? `${id}-listbox` : undefined}
+          aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
           onClick={() => setOpen((current) => !current)}
           onKeyDown={onKeyDown}
         >
@@ -455,29 +440,35 @@ export function MultiSelect({
               }}
             >
               <div ref={attachViewport} className={styles.viewport} data-slot="multi-select-viewport">
-              {options.map((option, index) => (
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={selectedSet.has(option.value)}
-                  aria-disabled={option.disabled || undefined}
-                  key={option.value}
-                  className={styles.option}
-                  data-active={activeIndex === index}
-                  disabled={option.disabled}
-                  onPointerMove={() => {
-                    if (activeIndex !== index) setActiveIndex(index);
-                  }}
-                  onClick={() => toggle(option)}
-                >
-                  <span>{option.label}</span>
-                  <AnimatePresence initial={false}>
-                    {selectedSet.has(option.value) && (
-                      <CheckMark key="check" reduce={reduce} />
-                    )}
-                  </AnimatePresence>
-                </button>
-              ))}
+                <div style={listStyle}>
+                  {mapOptions(options, (option, index, style) => (
+                    <button
+                      type="button"
+                      role="option"
+                      key={option.value}
+                      id={optionId(index)}
+                      style={style}
+                      tabIndex={-1}
+                      aria-selected={selectedSet.has(option.value)}
+                      aria-disabled={option.disabled || undefined}
+                      aria-setsize={options.length}
+                      aria-posinset={index + 1}
+                      className={styles.option}
+                      data-active={activeIndex === index}
+                      disabled={option.disabled}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onPointerMove={(event) => {
+                        if (!option.disabled && event.pointerType !== "touch" && activeIndex !== index) setActiveIndex(index);
+                      }}
+                      onClick={() => toggle(option)}
+                    >
+                      <span>{option.label}</span>
+                      <AnimatePresence initial={false}>
+                        {selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}
+                      </AnimatePresence>
+                    </button>
+                  ))}
+                </div>
               </div>
             </motion.div>
           )}

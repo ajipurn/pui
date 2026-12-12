@@ -12,7 +12,7 @@ const offices = [
 export function ComboboxDemo() {
   const [office, setOffice] = useState("jkt");
   return (
-    <div className={s.stack}>
+    <div className={`${s.stack} ${s.surface}`}>
       <Combobox label="Office" value={office} options={offices} onValueChange={setOffice}
         description="Search by city, country or office code." placeholder="Choose an office" />
     </div>

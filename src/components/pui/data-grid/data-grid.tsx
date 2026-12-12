@@ -14,6 +14,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { useVirtualRows } from "../lib/use-virtual-rows";
 import { Spring } from "../lib/spring";
 import { useControllable } from "../lib/use-controllable";
 import { useReducedMotion } from "../lib/use-reduced-motion";
@@ -343,7 +344,7 @@ const MAX_BLOCKS = 40;
 const PLACEHOLDER = "\u0000loading:";
 
 /** Loads the blocks of a data source that cover rows [start, end), starting over when the query changes. */
-function useRemoteRows(source: DataGridDataSource | undefined, sort: DataGridSort[], filters: DataGridFilters, search: string, start: number, end: number): Remote {
+function useRemoteRows(source: DataGridDataSource | undefined, sort: DataGridSort[], filters: DataGridFilters, search: string) {
   const key = JSON.stringify([sort, filters, search]);
   const [state, setState] = useState<Remote>({ key, rowCount: null, blocks: new Map() });
   const inflight = useRef(new Map<number, AbortController>());
@@ -357,7 +358,7 @@ function useRemoteRows(source: DataGridDataSource | undefined, sort: DataGridSor
     };
   }, [key, source]);
 
-  useEffect(() => {
+  const loadRange = useCallback((start: number, end: number) => {
     if (!source) return;
     const bs = source.blockSize ?? 100;
     const lastBlock = current.rowCount === null ? 0 : Math.max(0, Math.ceil(current.rowCount / bs) - 1);
@@ -388,9 +389,9 @@ function useRemoteRows(source: DataGridDataSource | undefined, sort: DataGridSor
     }
     // sort, filters and search are captured through key
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, key, current.rowCount, current.blocks, start, end]);
+  }, [source, key, current.rowCount, current.blocks]);
 
-  return current;
+  return { remote: current, loadRange };
 }
 
 /* ---------- Rows ---------- */
@@ -541,7 +542,7 @@ export function DataGrid(props: DataGridProps) {
   const [status, setStatus] = useState<Status | null>(null);
   const [live, setLive] = useState("");
   const [fill, setFill] = useState<Rect | null>(null);
-  const [vp, setVp] = useState({ top: 0, height: 400, left: 0, width: 0 });
+  const [vp, setVp] = useState({ height: 400, width: 0 });
 
   const rowH = ROW_H[density];
   const gutterW = rowSelection ? (rowNumbers ? 48 : 40) : 0;
@@ -608,8 +609,7 @@ export function DataGrid(props: DataGridProps) {
   const deferredFilters = useDeferredValue(filters);
   const deferredSearch = useDeferredValue(search);
   const idsKey = useMemo(() => rows.map((r) => r.id).join("\u0001"), [rows]);
-  const firstRow = Math.max(0, Math.floor(vp.top / ROW_H[density]) - OVERSCAN);
-  const remote = useRemoteRows(dataSource, sort, deferredFilters, deferredSearch, firstRow, firstRow + Math.ceil(vp.height / ROW_H[density]) + 2 * OVERSCAN);
+  const { remote, loadRange } = useRemoteRows(dataSource, sort, deferredFilters, deferredSearch);
   const remoteById = useMemo(() => {
     const m = new Map<string, DataGridRow>();
     for (const list of remote.blocks.values()) for (const r of list) m.set(r.id, r);
@@ -708,7 +708,16 @@ export function DataGrid(props: DataGridProps) {
 
   const headH = HEAD_H + (filterOpen ? 40 : 0);
   const footH = showTotals ? 40 : 0;
-  const bodyH = view.items.length * rowH;
+  const { indices: visibleItems, start, end, virtual } = useVirtualRows(
+    scrollerRef, {
+      count: loading ? 0 : view.items.length, height: rowH, overscan: OVERSCAN,
+      active: view.itemOf[active.r], editing: edit ? view.itemOf[edit.r] : undefined,
+    },
+  );
+  const bodyH = virtual?.size() ?? 0;
+  useEffect(() => {
+    loadRange(start, end);
+  }, [loadRange, start, end]);
 
   /* Announcements and status */
   const statusKey = useRef(0);
@@ -718,33 +727,31 @@ export function DataGrid(props: DataGridProps) {
     if (show) setStatus({ text, key: ++statusKey.current, action });
   }, []);
 
-  /* Viewport tracking */
+  // The row window owns vertical scrolling. Horizontal movement only shifts the
+  // pinned selection layers, without a React update for each scroll pixel.
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      setVp((v) =>
-        v.top === el.scrollTop && v.height === el.clientHeight && v.left === el.scrollLeft && v.width === el.clientWidth
-          ? v
-          : { top: el.scrollTop, height: el.clientHeight, left: el.scrollLeft, width: el.clientWidth },
-      );
+    const measure = () => {
+      const { clientHeight: height, clientWidth: width } = el;
+      setVp(v => v.height === height && v.width === width ? v : { height, width });
     };
+    let left = -1;
     const onScroll = () => {
-      motion.current.scrollLeft = el.scrollLeft;
+      if (left === el.scrollLeft) return;
+      left = el.scrollLeft;
+      motion.current.scrollLeft = left;
       motion.current.render();
       rootRef.current?.toggleAttribute("data-scrolled-x", el.scrollLeft > 0);
-      if (!raf) raf = requestAnimationFrame(read);
     };
-    read();
-    const ro = new ResizeObserver(() => read());
+    measure();
+    onScroll();
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       ro.disconnect();
       el.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
     };
   }, []);
 
@@ -829,10 +836,13 @@ export function DataGrid(props: DataGridProps) {
     const body = gridRef.current?.querySelector(`.${styles.body}`);
     if (!body) return;
     const m = new Map<string, number>();
-    viewRef.current.items.forEach((it, i) => {
-      const y = i * rowH;
-      if (y >= vp.top - 400 && y <= vp.top + vp.height + 400) m.set(it.kind === "row" ? it.id : it.path, y);
-    });
+    const items = viewRef.current.items;
+    const top = scrollerRef.current?.scrollTop ?? 0;
+    const last = Math.min(items.length - 1, Math.floor((top + vp.height + 400) / rowH));
+    for (let i = Math.max(0, Math.ceil((top - 400) / rowH)); i <= last; i++) {
+      const it = items[i];
+      m.set(it.kind === "row" ? it.id : it.path, i * rowH);
+    }
     slideFrom.current = m;
   };
 
@@ -1634,18 +1644,6 @@ export function DataGrid(props: DataGridProps) {
   }, [showTotals, view.filteredIds, rowById, cols, dataSource, remote.totals]);
 
   /* Rendering helpers */
-  const visibleItems: number[] = [];
-  if (!loading) {
-    const top = Math.max(0, vp.top - 0);
-    const start = Math.max(0, Math.floor(top / rowH) - OVERSCAN);
-    const end = Math.min(view.items.length, Math.ceil((top + vp.height) / rowH) + OVERSCAN);
-    for (let i = start; i < end; i++) visibleItems.push(i);
-    // The active and editing rows stay mounted while scrolled away.
-    for (const r of [active.r, edit?.r ?? -1]) {
-      const i = view.itemOf[r];
-      if (i !== undefined && (i < start || i >= end) && !visibleItems.includes(i)) visibleItems.push(i);
-    }
-  }
   const ariaBase = 2 + (filterOpen ? 1 : 0);
   const off = rowSelection ? 2 : 1;
   const grouped = groupKeys.length > 0 && !readOnly;
