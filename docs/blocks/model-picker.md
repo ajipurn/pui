@@ -21,6 +21,13 @@ A pill that opens a menu of AI models. Featured models come first, an Effort sub
 | `showSummary` | `boolean` | `true` | The description, facts and note under the pill. |
 | `note` | `ReactNode` | `"Prices per million tokens"` | The line under the facts. Pass `null` to hide it. |
 | `searchable` | `boolean` | `false` | A search field at the top of the menu. While it has text, the menu lists every model whose name, id or provider name contains it. Enter picks the first match. |
+| `layout` | `"showcase" \| "field"` | `"showcase"` | `showcase` centres the picker on a stage at least 460px tall with a confirmation line under the summary. `field` fits it into a form: full width, no stage height or padding, the pill and the summary at the start, the menu aligned to the pill's start, and no confirmation line (the status message still announces the change). |
+| `label` | `string` | `"Model"` | Names the pill as "Model: Claude Opus 5.5 High effort" when nothing else names it. |
+| `id` | `string` | – | The pill's id. A `<label htmlFor>` pointing at it names the pill, as a form field's label does. |
+| `aria-labelledby` | `string` | – | Names the pill by a label elsewhere on the page. |
+| `aria-describedby` | `string` | – | Hint or error text for the pill. |
+| `disabled` | `boolean` | – | The pill can't be focused or opened. |
+| `placeholder` | `string` | `"Choose a model"` | The pill's text while `value` is `""`. Until a model is chosen there is no summary, and nothing is checked in the menu. |
 | `allowCustom` | `boolean` | `false` | With `searchable`, a `Use "…"` row picks a typed id the list doesn't have. `onValueChange` receives that id and a model named after it, with no provider, prices or context. The picker keeps it listed and checked after the featured models, and a controlled `value` can hold it. |
 | `className` | `string` | – | Added to the root. |
 
@@ -58,6 +65,8 @@ interface PickerModel {
   color?: string; // the tint of the model's own mark
 }
 ```
+
+The description line keeps one height across models only when some model has a description, so a lineup without descriptions leaves no gap.
 
 A mark draws in `currentColor`, so `color` tints it. Marks that carry their own colours ignore it. A model with no mark of its own and no provider mark, such as a typed id, shows a plain box.
 

@@ -92,6 +92,40 @@ function CatalogPicker() {
   );
 }
 
+const field: CSSProperties = { display: "grid", gap: 6, width: "min(420px, 100%)", fontSize: 13 };
+const hint: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 12 };
+
+/** The picker as a form field: a label, a hint, no model chosen yet, and a lock that disables it. */
+function FieldPicker() {
+  const [value, setValue] = useState("");
+  const [locked, setLocked] = useState(false);
+  return (
+    <div style={field}>
+      <label htmlFor="mp-field" style={{ fontWeight: 500 }}>Agent model</label>
+      <ModelPicker
+        layout="field"
+        id="mp-field"
+        label="Agent model"
+        aria-describedby="mp-field-hint"
+        models={catalog}
+        providers={catalogProviders}
+        featured={["nw-draft-2", "nw-research-1", "llama-local-8b"]}
+        value={value}
+        onValueChange={setValue}
+        disabled={locked}
+        searchable
+        allowCustom
+      />
+      <p id="mp-field-hint" style={hint}>The agent answers with this model.</p>
+      <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <input type="checkbox" checked={locked} onChange={(event) => setLocked(event.target.checked)} />
+        Lock the model
+      </label>
+      <p style={caption} data-testid="mp-field-state">The app holds {value || "no model"}</p>
+    </div>
+  );
+}
+
 /** An in-house lineup with no effort on most models, a very long model name, and the model and effort held by the app. */
 function InHousePicker() {
   const [value, setValue] = useState("nw-research-extended-context-preview-2026-11");
@@ -116,12 +150,13 @@ function InHousePicker() {
   );
 }
 
-/** An in-house lineup held by the app, then a searchable catalog that takes typed model ids. */
+/** An in-house lineup held by the app, a searchable catalog that takes typed model ids, and the picker as a form field. */
 export function Examples() {
   return (
     <div style={stack}>
       <InHousePicker />
       <CatalogPicker />
+      <FieldPicker />
     </div>
   );
 }

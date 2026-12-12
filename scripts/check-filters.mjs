@@ -270,7 +270,7 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   // A searchable catalog: the field takes focus and typing, Enter picks a match or a typed id, Escape clears first.
   await open("model-picker");
   const catalog = page.locator("#examples");
-  const pill = () => catalog.getByRole("button", { name: /^Model: .*Change model$/ }).last();
+  const pill = () => catalog.getByRole("button", { name: /^Model: / }).last();
   const menu = page.locator('[data-slot="menu"]');
   // The facts swap their values, so wait until the outgoing ones have left.
   const facts = (expected) => page.waitForFunction((expected) => [...document.querySelector('[data-testid="mp-catalog-state"]')
@@ -296,8 +296,23 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   await page.keyboard.type("acme/coder-v2");
   await page.keyboard.press("Enter");
   await page.getByText("The app holds acme/coder-v2", { exact: true }).waitFor();
-  assert.equal(await pill().getAttribute("aria-label"), "Model: acme/coder-v2. Change model");
-  console.log("ok    model picker search, typed ids, unpriced and unknown facts");
+  await catalog.getByRole("button", { name: "Model: acme/coder-v2", exact: true }).waitFor();
+
+  // As a form field: the label names the pill, nothing is chosen yet, the field is as tall as its pill, and a lock disables it.
+  const field = page.locator("#mp-field");
+  const fieldRoot = field.locator('xpath=ancestor::div[@data-layout="field"]');
+  await page.getByRole("button", { name: "Agent model", exact: true }).scrollIntoViewIfNeeded();
+  assert.match(await field.innerText(), /Choose a model/);
+  assert.ok(Math.abs((await fieldRoot.boundingBox()).height - (await field.boundingBox()).height) < 1, "field picker keeps a stage");
+  await field.click();
+  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search models");
+  await page.keyboard.type("research");
+  await page.keyboard.press("Enter");
+  await page.getByText("The app holds nw-research-1", { exact: true }).waitFor();
+  assert.equal(await fieldRoot.getByText(/Switched from|Picked/).count(), 0);
+  await page.getByLabel("Lock the model").check();
+  assert.ok(await field.isDisabled());
+  console.log("ok    model picker search, typed ids, unpriced and unknown facts, form field");
 
   await open("sortable-data-table");
   const table = find("table", "Storage by folder");

@@ -39,6 +39,18 @@ export interface ModelPickerProps {
   searchable?: boolean;
   /** With `searchable`, a typed id the list doesn't have can be picked as a model of its own. */
   allowCustom?: boolean;
+  /** "showcase" centres the picker on a stage of its own; "field" fits it into a form, full width and without the stage. */
+  layout?: "showcase" | "field";
+  /** Names the pill as "<label>: <model>" when no `<label htmlFor>` or `aria-labelledby` names it. */
+  label?: string;
+  /** The pill's text while `value` is "". */
+  placeholder?: string;
+  /** The pill's id, for a `<label htmlFor>`, which then names the pill. */
+  id?: string;
+  /** Names the pill by a label elsewhere on the page, as a form field's label does. */
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -74,6 +86,13 @@ export function ModelPicker({
   note = "Prices per million tokens",
   searchable = false,
   allowCustom = false,
+  layout = "showcase",
+  label: fieldLabel = "Model",
+  placeholder = "Choose a model",
+  id,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
+  disabled,
   className,
 }: ModelPickerProps) {
   const reduced = useReducedMotion();
@@ -93,12 +112,14 @@ export function ModelPicker({
 
   const [valueState, setValueState] = useState(() => defaultValue ?? featured[0]?.id ?? models[0].id);
   const selected = valueProp ?? valueState;
-  const model = byId.get(selected) ?? (allowCustom && selected ? customModel(selected) : models[0]);
-  const custom = !byId.has(model.id);
+  // An empty value is no model yet: the pill asks for one and the summary waits.
+  const model = selected === "" ? undefined : byId.get(selected) ?? (allowCustom ? customModel(selected) : models[0]);
+  const custom = !!model && !byId.has(model.id);
+  const hasEffort = models.some((m) => m.effort);
   const [query, setQuery] = useState("");
-  const [effortState, setEffortState] = useState<Effort>(() => defaultEffort ?? model.effort?.default ?? "medium");
+  const [effortState, setEffortState] = useState<Effort>(() => defaultEffort ?? model?.effort?.default ?? "medium");
   const effortValue = effortProp ?? effortState;
-  const effort = model.effort ? snapEffort(effortValue, model.effort.levels) : undefined;
+  const effort = model?.effort ? snapEffort(effortValue, model.effort.levels) : undefined;
   const [live, setLive] = useState("");
   const [confirm, setConfirm] = useState<{ n: number; text: string } | null>(null);
 
@@ -119,7 +140,7 @@ export function ModelPicker({
   // The menu calls these once it has closed and the pill has focus again, and only for a new choice.
   const pickModel = (id: string) => {
     const next = byId.get(id) ?? (allowCustom && id ? customModel(id) : undefined);
-    if (!next || next.id === model.id) return;
+    if (!next || next.id === model?.id) return;
     if (valueProp === undefined) setValueState(next.id);
     onValueChange?.(next.id, next);
     let level: Effort | undefined;
@@ -130,11 +151,11 @@ export function ModelPicker({
         onEffortChange?.(level);
       }
     }
-    announce(`Now using ${next.name}${level ? `, ${effortWord(level)} effort` : ""}`, `Switched from ${model.name}`);
+    announce(`Now using ${next.name}${level ? `, ${effortWord(level)} effort` : ""}`, model ? `Switched from ${model.name}` : `Picked ${next.name}`);
   };
 
   const pickEffort = (level: Effort) => {
-    if (level === effort) return;
+    if (level === effort || !model) return;
     if (effortProp === undefined) setEffortState(level);
     onEffortChange?.(level);
     announce(`${model.name}, ${effortWord(level)} effort`, `Effort set to ${effortWord(level)}`);
@@ -181,18 +202,18 @@ export function ModelPicker({
     return Mark ? <Mark className={className} style={color ? { color } : undefined} /> : <BoxIcon className={className} />;
   };
 
-  const moreValue = custom || featured.some((m) => m.id === model.id) ? undefined : model.name;
+  const moreValue = !model || custom || featured.some((m) => m.id === model.id) ? undefined : model.name;
   // A custom model stays listed, checked, after the featured ones.
   const items: DropdownEntry[] = [
     {
       type: "radio",
-      value: model.id,
+      value: model?.id ?? "",
       onValueChange: pickModel,
-      options: [...featured, ...(custom ? [model] : [])]
+      options: [...featured, ...(model && custom ? [model] : [])]
         .map((m) => ({ value: m.id, label: m.name, description: m.blurb, icon: markOf(m, styles.menuMark) })),
     },
   ];
-  if (model.effort && effort) {
+  if (model?.effort && effort) {
     const { levels, default: fallback } = model.effort;
     items.push({
       type: "submenu",
@@ -223,7 +244,7 @@ export function ModelPicker({
       items: groups.map((g) => ({
         type: "radio",
         label: g.provider.name,
-        value: model.id,
+        value: model?.id ?? "",
         onValueChange: pickModel,
         options: g.models.map((m) => ({ value: m.id, label: m.name, icon: markOf(m, styles.compactMark), accessory: m.tag })),
       })),
@@ -241,7 +262,7 @@ export function ModelPicker({
   if (matches.length) {
     results.push({
       type: "radio",
-      value: model.id,
+      value: model?.id ?? "",
       onValueChange: pickModel,
       options: matches.map((m) => ({
         value: m.id, label: m.name, description: providerOf.get(m.provider)?.name, icon: markOf(m, styles.compactMark), accessory: m.tag,
@@ -254,32 +275,31 @@ export function ModelPicker({
   }
   if (!results.length) results.push({ type: "label", label: "No models match" });
 
-  const label = `Model: ${model.name}${effort ? `, ${effortWord(effort)} effort` : ""}. Change model`;
-  const key = `${model.id}|${effort ?? ""}`;
-  const pillText = (
+  const key = `${model?.id ?? ""}|${effort ?? ""}`;
+  const pillText = model ? (
     <>
       <span className={styles.triggerName}>{model.name}</span>
-      {/* The space keeps the visible text "Name Effort", which the accessible name has to contain. */}
       {effort && <>{" "}<span className={styles.triggerEffort}>{EFFORT_INFO[effort].label}</span></>}
     </>
-  );
-  const facts: [string, string][] = [
+  ) : <span className={cx(styles.triggerName, styles.placeholder)}>{placeholder}</span>;
+  const facts: [string, string][] = model ? [
     ["Context", model.context === undefined ? "Unknown" : formatTokens(model.context)],
     ["Input", formatPrice(model.price?.input)],
     ["Output", formatPrice(model.price?.output)],
-  ];
+  ] : [];
   // Effort only means something next to models that have it.
-  if (models.some((m) => m.effort)) facts.push(["Effort", effort ? EFFORT_INFO[effort].label : "Fixed"]);
+  if (model && hasEffort) facts.push(["Effort", effort ? EFFORT_INFO[effort].label : "Fixed"]);
 
   return (
-    <div className={cx(styles.root, className)}>
+    <div className={cx(styles.root, className)} data-layout={layout}>
       <div className={styles.stage}>
         <DropdownMenu
           items={needle ? results : items}
           search={searchable ? { label: "Search models", placeholder: allowCustom ? "Search or type a model id" : "Search models",
             value: query, onValueChange: setQuery } : undefined}
           side="bottom"
-          align="center"
+          align={layout === "field" ? "start" : "center"}
+          disabled={disabled}
           open={open}
           defaultOpen={defaultOpen}
           onOpenChange={(next) => {
@@ -287,10 +307,14 @@ export function ModelPicker({
             onOpenChange?.(next);
           }}
           trigger={
-            <button type="button" className={styles.trigger} aria-label={label}>
+            // The pill's name is its own text with hidden words around it, "Model: Claude Opus 5.5 High effort", so it
+            // always contains what a speech user reads, even beside a mark that draws letters. The menu popup says the rest.
+            <button type="button" id={id} className={styles.trigger} aria-labelledby={labelledBy} aria-describedby={describedBy}
+              disabled={disabled}>
+              <span className={styles.srOnly}>{`${fieldLabel}: `}</span>
               <span className={styles.triggerMark} aria-hidden="true">
-                <Swap id={model.id} className={styles.triggerMarkLayer} from="scale(0.9)" reduced={reduced}>
-                  {markOf(model, styles.mark)}
+                <Swap id={model?.id ?? ""} className={styles.triggerMarkLayer} from="scale(0.9)" reduced={reduced}>
+                  {model ? markOf(model, styles.mark) : <BoxIcon className={styles.mark} />}
                 </Swap>
               </span>
               <span ref={textBox} className={styles.triggerText}>
@@ -301,18 +325,22 @@ export function ModelPicker({
                   {pillText}
                 </Swap>
               </span>
+              {effort && <span className={styles.srOnly}> effort</span>}
               <ChevronDown className={styles.chevron} />
             </button>
           }
         />
 
-        {showSummary && (
+        {showSummary && model && (
           <section className={styles.summary} aria-label="Selected model">
-            <div className={styles.descriptionSlot}>
-              <Swap id={model.id} as="p" className={styles.description} from="translateY(4px)" reduced={reduced}>
-                {model.description}
-              </Swap>
-            </div>
+            {/* The slot keeps its height across models only when some model has a description. */}
+            {models.some((m) => m.description) && (
+              <div className={styles.descriptionSlot}>
+                <Swap id={model.id} as="p" className={styles.description} from="translateY(4px)" reduced={reduced}>
+                  {model.description}
+                </Swap>
+              </div>
+            )}
             <dl className={styles.facts} data-count={facts.length}>
               {facts.map(([name, value]) => (
                 <div key={name} className={styles.fact}>
@@ -328,16 +356,19 @@ export function ModelPicker({
               ))}
             </dl>
             {note && <p className={styles.note}>{note}</p>}
-            <div className={styles.changeSlot}>
-              <Swap id={confirm ? `c${confirm.n}` : "none"} as="p" className={styles.change} from="translateY(4px)" reduced={reduced}>
-                {confirm && (
-                  <>
-                    <CheckIcon />
-                    {confirm.text}
-                  </>
-                )}
-              </Swap>
-            </div>
+            {/* A form shows the choice in the pill; the status line still announces it. */}
+            {layout === "showcase" && (
+              <div className={styles.changeSlot}>
+                <Swap id={confirm ? `c${confirm.n}` : "none"} as="p" className={styles.change} from="translateY(4px)" reduced={reduced}>
+                  {confirm && (
+                    <>
+                      <CheckIcon />
+                      {confirm.text}
+                    </>
+                  )}
+                </Swap>
+              </div>
+            )}
           </section>
         )}
       </div>

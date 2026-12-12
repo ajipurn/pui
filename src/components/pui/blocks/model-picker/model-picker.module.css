@@ -77,8 +77,13 @@
   background: var(--pui-surface-muted);
 }
 
+.trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .trigger:hover {
+  .trigger:hover:not(:disabled) {
     border-color: var(--pui-border-strong);
     background: var(--pui-surface-muted);
   }
@@ -139,6 +144,11 @@
   overflow: hidden;
   font-weight: 500;
   text-overflow: ellipsis;
+}
+
+.placeholder {
+  color: var(--pui-text-muted);
+  font-weight: 400;
 }
 
 .triggerEffort {
@@ -286,6 +296,38 @@
   width: 14px;
   height: 14px;
   color: var(--pui-success);
+}
+
+/* A field sits in a form: no stage height or padding, the full width, the pill and the summary at the start. */
+.root[data-layout="field"] {
+  place-items: stretch;
+  min-height: 0;
+  padding: 0;
+}
+
+.root[data-layout="field"] .stage {
+  justify-items: start;
+  gap: 12px;
+  max-width: none;
+}
+
+.root[data-layout="field"] .summary {
+  justify-items: start;
+  gap: 8px;
+  text-align: start;
+}
+
+.root[data-layout="field"] .descriptionSlot {
+  max-width: none;
+  min-height: 0;
+}
+
+.root[data-layout="field"] .description {
+  text-wrap: pretty;
+}
+
+.root[data-layout="field"] .swap > [data-phase="exit"] {
+  text-align: start;
 }
 
 .srOnly {
