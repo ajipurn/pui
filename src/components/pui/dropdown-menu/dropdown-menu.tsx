@@ -68,6 +68,8 @@ export type DropdownMenuProps = {
   side?: "left" | "right" | "bottom" | "top";
   align?: "start" | "center" | "end";
   modal?: boolean;
+  /** The trigger can't be focused or opened. */
+  disabled?: boolean;
   contentClassName?: string;
   dir?: "ltr" | "rtl";
 } & ({ trigger: ReactElement; label?: never; icon?: never } | { label: string; icon?: ReactNode; trigger?: never });
@@ -233,7 +235,7 @@ function SearchField({ search, field }: { search: DropdownSearch; field: RefObje
 }
 
 export function DropdownMenu({
-  items, search, label, icon, trigger, contentClassName, side = "bottom", align = "end", ...root
+  items, search, label, icon, trigger, contentClassName, disabled, side = "bottom", align = "end", ...root
 }: DropdownMenuProps) {
   const portal = usePuiPortalProps();
   const pending = useRef<(() => void) | null>(null);
@@ -256,7 +258,7 @@ export function DropdownMenu({
   }
   return (
     <Menu.Root {...root}>
-      <Menu.Trigger asChild>
+      <Menu.Trigger asChild disabled={disabled}>
         {trigger ?? (
           <button type="button" className={s.trigger}>
             {icon != null && <span aria-hidden className={s.triggerIcon}>{icon}</span>}
