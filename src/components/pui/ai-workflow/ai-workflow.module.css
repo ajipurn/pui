@@ -95,6 +95,23 @@
   min-width: 96px;
 }
 
+/* pui's Button keeps the softer proportions this block was drawn with: rounder corners, a lighter label,
+   a little more room, and a ghost that stays secondary until hovered. */
+.root .runButton,
+.root .addButton {
+  --pui-button-radius: 10px;
+  padding-inline: 12px;
+  gap: 8px;
+  font-weight: 500;
+}
+.root .retry,
+.root .remove { --pui-button-radius: 7px; }
+.root .retry { font-weight: 500; }
+.root .addButton { --pui-button-color: var(--pui-text-secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .root .addButton:hover:enabled { --pui-button-color: var(--pui-foreground); }
+}
+
 .runButton svg {
   width: 12px;
   height: 12px;
