@@ -759,6 +759,13 @@
   box-shadow: inset 0 0 0 2px var(--pui-detail);
 }
 
+/* A grid nothing can edit doesn't present a cell until someone uses it: the selection's wash once the grid has focus,
+   the active cell's outline only for the keyboard. */
+.root[data-locked] .grid:not(:focus-within) .selection,
+.root[data-locked] .grid:not(:focus-visible) .activeCell {
+  opacity: 0;
+}
+
 .fillPreview {
   z-index: 7;
   border: 1px dashed var(--pui-detail);

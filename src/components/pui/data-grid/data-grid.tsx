@@ -557,6 +557,8 @@ export function DataGrid(props: DataGridProps) {
   const baseId = useId().replace(/:/g, "");
   const reduced = useReducedMotion();
   const readOnly = !!dataSource;
+  // Rows held by the app without a handler can't take an edit, so the grid treats them as read-only too.
+  const locked = readOnly || (props.rows !== undefined && !props.onRowsChange);
 
   /* State */
   const [rows, setRowsState] = useControllable(props.rows, () => props.defaultRows ?? NO_ROWS, props.onRowsChange);
@@ -621,13 +623,15 @@ export function DataGrid(props: DataGridProps) {
         pinned: index < pinnedCount,
         pinEdge: index === pinnedCount - 1,
         num: isNumericType(type),
-        editable: col.editable !== false && !readOnly,
+        editable: col.editable !== false && !locked,
         options: type === "select" ? col.options : undefined,
       };
       x += ws[index];
       return c;
     });
-  }, [columns, hidden, pinnedKeys, widths, gutterW, vp.width, readOnly]);
+  }, [columns, hidden, pinnedKeys, widths, gutterW, vp.width, locked]);
+  // With nothing to edit, the grid leaves out the fill handle and undo, and shows cells only once someone uses it.
+  const anyEditable = cols.some((c) => c.editable);
   const colsRef = useRef(cols);
   colsRef.current = cols;
   const pinRight = cols.filter((c) => c.pinned).reduce((a, c) => Math.max(a, c.x + c.w), gutterW);
@@ -1817,6 +1821,7 @@ export function DataGrid(props: DataGridProps) {
       data-checking={bulk || undefined}
       data-row-numbers={rowNumbers ? undefined : "false"}
       data-menu-open={menu ? "" : undefined}
+      data-locked={anyEditable ? undefined : ""}
       style={rootStyle}
     >
       {toolbar && (
@@ -1885,7 +1890,7 @@ export function DataGrid(props: DataGridProps) {
                   {totalText}
                 </span>
                 <span className={styles.toolSpacer} />
-                {!readOnly && (
+                {anyEditable && (
                   <span className={styles.toolGroup}>
                     <button type="button" className={styles.toolIcon} aria-label="Undo" disabled={!canUndo} onClick={() => doUndo(false)}>
                       <Icon name="undo-2" />
@@ -2070,7 +2075,7 @@ export function DataGrid(props: DataGridProps) {
               <>
                 <div ref={(el) => void (motion.current.el.selLayer = el)} className={styles.rectLayer}>
                   <div ref={(el) => void (motion.current.el.sel = el)} className={styles.selection} data-editing={edit ? "" : undefined} aria-hidden>
-                    {!edit && !readOnly && <span className={styles.fillHandle} data-fill-handle="" />}
+                    {!edit && anyEditable && <span className={styles.fillHandle} data-fill-handle="" />}
                   </div>
                   <div ref={fillPreviewRef} className={styles.fillPreview} aria-hidden style={{ display: "none" }} />
                 </div>

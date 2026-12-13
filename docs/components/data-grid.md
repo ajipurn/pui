@@ -24,6 +24,10 @@ Shift-click a row's checkbox to set every row from the last one you clicked to m
 
 The status bar shows only when it has something to say: selection stats (`selectionStats`) or a `status` message.
 
+## Read-only grids
+
+A grid is read-only when no column is editable, when it has `rows` without `onRowsChange`, or when it has a `dataSource`. A read-only grid leaves out the fill handle and Undo/Redo. It hides the active-cell outline and the range highlight until someone uses the keyboard in it, so a grid used only for reading doesn't show a stray outline. The root carries `data-locked`.
+
 ## Remote rows
 
 Pass a stable `dataSource` for a read-only grid backed by a server. The grid requests blocks of 100 rows by default.

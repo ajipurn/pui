@@ -8,6 +8,7 @@ import { checkBlocks } from "./check-blocks.mjs";
 import { checkVirtualization } from "./check-virtualization.mjs";
 import { checkSDK } from "./check-sdk.mjs";
 import { checkFilters } from "./check-filters.mjs";
+import { checkTables } from "./check-tables.mjs";
 
 // Run against the working tree. Each run gets a private port and an empty browser profile.
 // A separate dependency cache keeps a running `bun run dev` from serving chunks this run optimized.
@@ -126,6 +127,7 @@ try {
   console.log("ok    usage report region, dates, cross-page sorting and pagination");
   await checkFilters({ page, go, role, checkAccessibility, graphite });
   await checkVirtualization({ page, go, checkAccessibility });
+  await checkTables({ page, go, checkAccessibility });
   await checkBlocks({ page, go });
   await checkMotion({ page, go });
   await page.goto(url + "#theme");
