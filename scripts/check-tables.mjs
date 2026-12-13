@@ -53,6 +53,15 @@ async function checkResizableTable({ page, go, checkAccessibility }) {
     return size;
   });
   assert.equal(box, large, "the checkbox column shrank");
+  // The checkbox's mark lands on whole pixels, and the box sits in the exact middle of its cell.
+  const fit = await table.locator("tbody td").first().evaluate((cell) => {
+    const box = cell.querySelector('[data-slot="checkbox"]').getBoundingClientRect();
+    const glyph = cell.querySelector('[data-slot="checkbox"] svg').getBoundingClientRect();
+    const frame = cell.getBoundingClientRect();
+    const inner = frame.height - parseFloat(getComputedStyle(cell).borderBottomWidth);
+    return { glyph: glyph.width, drift: Math.abs(box.top + box.height / 2 - (frame.top + inner / 2)) };
+  });
+  assert.ok(Number.isInteger(fit.glyph) && fit.drift < .1, "an imprecise checkbox: " + JSON.stringify(fit));
   // Short separators part the headers, none after the last.
   const [mark, markHeight, headHeight] = await head("owner").evaluate((node) => {
     const after = getComputedStyle(node, "::after");
@@ -115,7 +124,7 @@ async function checkResizableTable({ page, go, checkAccessibility }) {
   await examples.getByRole("button", { name: "Reset widths" }).click();
   assert.equal(await table.getAttribute("data-fixed"), null);
   await checkAccessibility("#examples");
-  console.log("ok    Data Table pinned and resizable columns: separators, drag, Escape, Alt+arrows, ellipsis, double-click, reset");
+  console.log("ok    Data Table pinned and resizable columns: checkbox, separators, drag, Escape, Alt+arrows, ellipsis, double-click, reset");
 }
 
 export async function checkTables(context) {

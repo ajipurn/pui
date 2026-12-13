@@ -35,6 +35,8 @@
 /* Padding, not a width, holds the checkbox column at the large control height: auto layout shrinks a cell's width to its content. */
 .table :is(td,th).selectCell { padding: 0 calc((var(--pui-control-height-lg) - var(--pui-space-4)) / 2); text-align: center; }
 .selectCol { width: var(--pui-control-height-lg); }
+/* A block box sits in the cell's exact middle; inline, it would ride the text line and land a fraction low. */
+.table .selectCell > [data-slot="checkbox"] { display: grid; margin-inline: auto; }
 
 /* Pinned cells stay at the start while the table scrolls. They paint the row's tint over the surface, so a ticked or
    hovered row reads the same across them; the last one casts a soft edge once the table has scrolled. */
