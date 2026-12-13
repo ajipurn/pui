@@ -8,7 +8,24 @@ export const formatMs = (ms: number) => {
 };
 export const formatTokens = (n: number) => Math.round(n).toLocaleString("en-US");
 export const formatSpeed = (n: number) => String(Math.round(n));
-export const formatUsd = (usd: number) => `$${usd.toFixed(usd < 1 ? 4 : 2)}`;
+/** Below this a cost has no digit within twelve decimals, so it reads as "<$0.000000000001". */
+const SMALLEST_USD = 1e-12;
+
+/**
+ * Dollars: two decimals from $1, four below it, and below a cent two significant digits ($0.000038, $0.0012), so a
+ * cost too small for four decimals never reads as zero. A real zero reads "$0.00". The bands go by the rounded value,
+ * so $0.99999 reads "$1.00".
+ */
+export function formatUsd(usd: number) {
+  const size = Math.abs(usd);
+  if (size === 0) return "$0.00";
+  if (size < SMALLEST_USD) return `<$${SMALLEST_USD.toFixed(12)}`;
+  if (Number(size.toFixed(4)) >= 1) return `$${usd.toFixed(2)}`;
+  if (size >= 0.01) return `$${usd.toFixed(4)}`;
+  // Two significant digits, keeping at least four decimals; zeros past the fourth decimal go.
+  const digits = Math.min(12, Math.max(4, 1 - Math.floor(Math.log10(size))));
+  return `$${usd.toFixed(digits).replace(/(\.\d{4}\d*?)0+$/, "$1")}`;
+}
 export const formatRate = (perMillion: number) => `$${perMillion.toFixed(2)}/M`;
 
 /** Speed below this much generation time is noise, so the cell keeps its dash until then. */
@@ -126,7 +143,7 @@ export function statsJson(model: GenerationModel | undefined, status: Generation
       cachedTokens: usage.cachedTokens,
       outputTokens: usage.outputTokens,
       reasoningTokens: usage.reasoningTokens,
-      costUsd: round(cost, 6),
+      costUsd: round(cost, 10),
     },
     null,
     2,

@@ -87,6 +87,13 @@ export async function checkBlocks({ page, go }) {
   assert.deepEqual(drops.danger, drops.secondary, "a danger button's drop differs from a secondary one's");
   assert.ok(drops.secondary.every(([, y, blur, spread]) => blur + spread - y <= 0), "a button's drop reaches above its box");
 
+  // A cost under a hundredth of a cent shows its significant digits, and a free model reads $0.00, never $0.0000.
+  await go("generation-stats");
+  const costs = page.locator("#examples");
+  await costs.getByText("$0.000038", { exact: true }).first().waitFor();
+  await costs.getByText("$0.00", { exact: true }).first().waitFor();
+  assert.equal(await costs.getByText("$0.0000", { exact: true }).count(), 0, "a cost reads as $0.0000");
+
   // A failed run says so in the danger tone, shows its error, and Run again starts it over.
   await go("agent-run");
   const failedRun = page.locator("#examples section").filter({ hasText: "Summarize the incident log" });
@@ -218,5 +225,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, one button silhouette, failed agent run, studio model pill, header corners and hidden idle reply, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
+  console.log("ok    table checkbox, one button silhouette, small costs, failed agent run, studio model pill, header corners and hidden idle reply, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
 }

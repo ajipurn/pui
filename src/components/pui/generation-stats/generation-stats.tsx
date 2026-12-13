@@ -201,7 +201,7 @@ function StatsView({
             <span className={styles.unitInline}>tokens</span>
           </>,
         )}
-        {stat("Cost", <Counter className={styles.num} value={cost ?? null} format={formatUsd} step={0.0001} />)}
+        {stat("Cost", <Counter className={styles.num} value={cost ?? null} format={formatUsd} step={0.000001} />)}
       </dl>
       <button
         type="button"
