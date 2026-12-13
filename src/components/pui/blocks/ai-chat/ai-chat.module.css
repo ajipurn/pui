@@ -940,7 +940,8 @@ a.cite[data-state="instant-open"] {
 .meta > :where(*) {
   display: flex;
   align-items: center;
-  min-height: var(--_action);
+  /* A child that declares its first line keeps that height; centring it in a taller box would offset it twice. */
+  min-height: var(--pui-first-line, var(--_action));
   line-height: 1.4;
 }
 .meta > * {
