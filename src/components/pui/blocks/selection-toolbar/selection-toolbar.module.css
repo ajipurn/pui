@@ -1,25 +1,63 @@
-/* A floating menu surface: 12px corners hold the 8px-cornered buttons concentrically at a 4px inset. */
+/* A raised surface: its corner holds the buttons' corner concentrically at a 4px inset, at either size.
+   The control size (see control.module.css) sets the buttons, the text and the divider. */
 .bar {
   --pui-button-radius: var(--pui-radius-md);
   display: inline-flex;
   max-width: 100%;
   align-items: center;
   gap: var(--pui-space-2);
-  border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-menu);
+  border: 1px solid var(--pui-border-strong);
+  border-radius: calc(var(--pui-radius-md) + var(--pui-space-1));
   padding: var(--pui-space-1) var(--pui-space-1) var(--pui-space-1) var(--pui-space-3);
   background: var(--pui-panel-sheen) var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
   color: var(--pui-foreground);
-  font: 400 var(--pui-text-sm) / var(--pui-leading-tight) var(--pui-font-body);
+  font: 400 var(--_pui-type) / var(--pui-leading-tight) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   transform-origin: 50% 100%;
 }
 
+/* Floating over content, the bar casts a deeper shadow so it reads above the rows under it. */
+.bar[data-placement="floating"] {
+  box-shadow: var(--pui-shadow-floating), 0 12px 32px -12px color-mix(in oklab, var(--pui-shadow-ink) 28%, transparent);
+}
+
+/* Inverted: a dark bar that stands out over busy content. The ghost buttons, the muted text and the danger action
+   take light-on-dark colours. */
+.bar[data-appearance="inverted"] {
+  --pui-button-color: color-mix(in oklab, var(--pui-background) 92%, var(--pui-foreground));
+  --pui-button-hover: color-mix(in oklab, var(--pui-background) 14%, transparent);
+  --_muted: color-mix(in oklab, var(--pui-background) 68%, var(--pui-foreground));
+  border-color: var(--pui-foreground);
+  background: var(--pui-foreground);
+  color: var(--pui-background);
+}
+.bar[data-appearance="inverted"] .danger {
+  --pui-button-color: color-mix(in oklab, var(--pui-danger) 45%, var(--pui-background));
+  --pui-button-hover: color-mix(in oklab, var(--pui-danger) 30%, transparent);
+}
+.bar[data-appearance="inverted"] .divider { background: color-mix(in oklab, var(--pui-background) 22%, transparent); }
+
+/* Portalled to the body, fixed above the safe area, as wide as the anchor's box; the bar centres inside it. */
+.dock {
+  position: fixed;
+  left: var(--_left, 0px);
+  width: var(--_width, 100%);
+  bottom: calc(var(--pui-selection-toolbar-offset, var(--pui-space-4)) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--pui-selection-toolbar-z-index, 40);
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--pui-space-3);
+  pointer-events: none;
+}
+.dock > * { pointer-events: auto; }
+
+/* The count is the bar's anchor: the number in the foreground, "selected" muted after it. */
 .count {
   position: relative;
   flex: 0 0 auto;
-  color: var(--pui-text-secondary);
+  color: var(--_muted, var(--pui-text-secondary));
   white-space: nowrap;
 }
 
@@ -40,25 +78,20 @@
   position: relative;
   display: inline-flex;
   min-width: 1ch;
-  color: var(--pui-detail);
+  color: var(--pui-foreground);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.bar[data-appearance="inverted"] .countNumber { color: var(--pui-background); }
 
 .digits,
-.words,
-.plural,
-.selected {
-  display: inline-block;
-}
-
 .words {
-  position: relative;
+  display: inline-block;
 }
 
 .divider {
   width: 1px;
-  height: calc(5 * var(--pui-unit));
+  height: calc(var(--_pui-height) * .6);
   flex: 0 0 auto;
   background: var(--pui-border);
 }
@@ -89,8 +122,14 @@
   white-space: nowrap;
 }
 
-/* Narrow: full width, with the actions wrapping onto a second row under the count. */
+/* Narrow: full width, with the actions wrapping onto a second row under the count. A phone's anchor is often narrower
+   than the bar needs, so the dock spans the window. */
 @media (max-width: 520px) {
+  .dock {
+    left: 0;
+    width: 100%;
+  }
+
   /* Even padding on both sides, so the actions row's hairline is centred; the count keeps its 12px inset. */
   .bar {
     flex-wrap: wrap;
@@ -119,6 +158,10 @@
   .actions > * {
     flex: 1 1 auto;
     padding-inline: calc(1.5 * var(--pui-unit));
+  }
+
+  .bar[data-appearance="inverted"] .actions {
+    border-top-color: color-mix(in oklab, var(--pui-background) 18%, transparent);
   }
 
   .clear {

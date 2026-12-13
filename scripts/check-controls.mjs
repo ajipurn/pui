@@ -178,6 +178,45 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
   await add.getByRole("alert").filter({ hasText: "a connection with this name already exists" }).waitFor();
   assert.ok(await add.isVisible(), "a failed save closed the dialog");
   await page.keyboard.press("Escape");
-  await page.setViewportSize(phone);
   console.log("ok    provider connection test, conditional fields, stored and re-entered secrets, typed models, failed save");
+
+  // SelectionToolbar: "2 selected" on screen; floating, it docks 16px above the window's foot, centred under its anchor
+  // even after the anchor resizes; the clear button has a tooltip; Escape clears; a phone's dock spans the window.
+  await open("selection-toolbar");
+  const inlineBar = preview.getByRole("toolbar", { name: "Selection actions" });
+  assert.match((await inlineBar.innerText()).replace(/\s+/g, " "), /^2 selected/);
+  const modelTable = page.getByTestId("st-table");
+  await modelTable.scrollIntoViewIfNeeded();
+  await modelTable.getByLabel("o3", { exact: true }).check();
+  await modelTable.getByLabel("gpt-4.1", { exact: true }).check();
+  const floatingBar = page.locator('[data-slot="selection-dock"]').getByRole("toolbar");
+  await floatingBar.waitFor();
+  const placed = async () => {
+    await floatingBar.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)).then(() => {}));
+    const [t, b] = [await modelTable.boundingBox(), await floatingBar.boundingBox()];
+    return [Math.round(Math.abs(t.x + t.width / 2 - (b.x + b.width / 2))), Math.round(page.viewportSize().height - (b.y + b.height))];
+  };
+  assert.deepEqual(await placed(), [0, 16], "floating bar off its anchor's centre or the foot");
+  await checkAccessibility('[data-slot="selection-dock"]');
+  await modelTable.evaluate((node) => { node.style.width = "60%"; });
+  await page.waitForTimeout(100);
+  assert.deepEqual(await placed(), [0, 16], "floating bar did not follow its anchor");
+  await floatingBar.getByRole("button", { name: "Delete" }).focus();
+  await page.keyboard.press("Tab");
+  await page.getByRole("tooltip", { name: "Clear selection" }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("tooltip").waitFor({ state: "detached" });
+  await page.keyboard.press("Escape");
+  await floatingBar.waitFor({ state: "detached" });
+  assert.equal(await modelTable.getByRole("checkbox", { checked: true }).count(), 0);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await modelTable.getByLabel("o4-mini", { exact: true }).check();
+  await floatingBar.waitFor();
+  assert.deepEqual(await floatingBar.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    return [box.left >= 0 && box.right <= innerWidth, box.width > innerWidth * .8];
+  }), [true, true], "a phone's floating bar should span the window");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize(phone);
+  console.log("ok    selection toolbar count, floating dock under its anchor, tooltip, Escape and phone width");
 }

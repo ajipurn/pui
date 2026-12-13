@@ -1,6 +1,10 @@
 # selection-toolbar
 
-A floating bar that appears while items are selected. It shows a rolling count, your bulk actions, and a clear button. The app owns the selection: pass its size as `count`, and reset it in `onClear` or after an action runs.
+A bar that appears while items are selected. It shows a rolling count, your bulk actions, and a clear button. The app owns the selection: pass its size as `count`, and reset it in `onClear` or after an action runs.
+
+It renders inline, where you place it, or floats: `placement="floating"` portals it to the foot of the window, above the safe area, centred over `anchor` (the table's panel, say) and following that box as it resizes or the page scrolls, so a bar beside a sidebar sits under the table rather than the window. On a screen 520px wide or narrower the floating bar spans the window. The dock stacks at `--pui-selection-toolbar-z-index` (40, under drawers and dialogs) and sits `--pui-selection-toolbar-offset` (16px) above the foot.
+
+The count reads "7 selected": the number in the foreground, the word muted. Screen readers hear the noun too, "7 projects selected", in a polite live region. Escape clears the selection while focus is in the bar (a first Escape closes the clear button's tooltip), and the clear button carries a "Clear selection" tooltip as well as its name.
 
 ## Props
 
@@ -9,8 +13,12 @@ A floating bar that appears while items are selected. It shows a rolling count, 
 | `count` | `number` | required | Number of selected items. The bar enters above 0 and leaves at 0. |
 | `actions` | `SelectionAction[]` | required | Bulk actions, drawn as pui ghost Buttons after the count. |
 | `onClear` | `() => void` | required | Called by the clear button. Reset your selection here. |
-| `noun` | `string` | `"item"` | Singular noun. The bar adds an `s` when `count` is not 1. |
-| `className` | `string` | – | Added to the bar, for positioning. |
+| `noun` | `string` | `"item"` | Singular noun for screen readers, which hear "7 projects selected". An `s` is added when `count` is not 1. The bar shows "7 selected". |
+| `placement` | `"inline" \| "floating"` | `"inline"` | `floating` portals the bar to the foot of the window. |
+| `anchor` | `HTMLElement \| RefObject<HTMLElement \| null> \| null` | – | With `floating`: the element the bar centres over. Without it, the window. |
+| `size` | `"sm" \| "md"` | `"sm"` | The buttons and the text on the control ramp; the bar keeps its corner concentric with theirs. |
+| `appearance` | `"raised" \| "inverted"` | `"raised"` | `raised` is a raised surface with a firm border; `inverted` is a dark bar for busy content, with light ghost buttons and a softened danger colour. |
+| `className` | `string` | – | Added to the bar. |
 
 ## Types
 

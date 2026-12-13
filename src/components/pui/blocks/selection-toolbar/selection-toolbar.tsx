@@ -1,4 +1,7 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import {
   AnimatePresence,
   animate,
@@ -11,7 +14,10 @@ import {
 import { X } from "lucide-react";
 import { Button, IconButton } from "../../button/button";
 import { motionTokens } from "../../lib/motion-tokens";
+import { usePuiPortalProps } from "../../theme/theme";
+import { Tooltip } from "../../tooltip/tooltip";
 import "../../lib/pui-foundation.css";
+import control from "../../lib/control.module.css";
 import styles from "./selection-toolbar.module.css";
 
 export interface SelectionAction {
@@ -31,8 +37,19 @@ export interface SelectionToolbarProps {
   actions: SelectionAction[];
   /** Called by the clear button. Reset your selection here. */
   onClear: () => void;
-  /** Singular noun; an s is added when count is not 1. */
+  /** Singular noun for screen readers, which hear "7 projects selected"; an s is added when count is not 1. The bar shows "7 selected". */
   noun?: string;
+  /**
+   * "inline" (the default) draws the bar where it renders. "floating" portals it to the foot of the viewport, above the
+   * safe area, centred over `anchor` and following its box as it resizes or the page scrolls.
+   */
+  placement?: "inline" | "floating";
+  /** With "floating": the element the bar centres over, such as the table's panel. Without it, the viewport. */
+  anchor?: HTMLElement | null | RefObject<HTMLElement | null>;
+  /** The buttons' size on the control ramp, and the bar around them. */
+  size?: "sm" | "md";
+  /** "raised" sits on a raised surface; "inverted" is a dark bar that stands out over busy content. */
+  appearance?: "raised" | "inverted";
   className?: string;
 }
 
@@ -44,7 +61,7 @@ const textOut = { duration: duration.fast, ease: ease.standard };
 const fade = { duration: duration.instant, ease: "easeOut" } as const;
 const blurred = `blur(${blur.subtle}px)`;
 
-const bar: Variants = {
+const barMotion: Variants = {
   hidden: { opacity: 0, y: 10, scale: 0.97 },
   shown: {
     opacity: 1,
@@ -98,38 +115,81 @@ const digitsReduced: Variants = {
   exit: { opacity: 0, transition: fade },
 };
 
-const plural: Variants = {
-  hidden: { opacity: 0, filter: blurred },
-  shown: { opacity: 1, filter: "blur(0px)", transition: textIn },
-  gone: { opacity: 0, filter: blurred, transition: textOut },
-};
-const pluralReduced: Variants = {
-  hidden: { opacity: 0 },
-  shown: { opacity: 1, filter: "blur(0px)", transition: fade },
-  gone: { opacity: 0, transition: fade },
-};
+/** The left edge and width of the anchor's box within the viewport, or the whole viewport. */
+function useAnchorBox(anchor: SelectionToolbarProps["anchor"], enabled: boolean) {
+  const [box, setBox] = useState<{ left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    const target = () => (anchor && "current" in anchor ? anchor.current : anchor) ?? null;
+    const measure = () => {
+      const node = target();
+      const viewport = document.documentElement.clientWidth;
+      if (!node) return setBox({ left: 0, width: viewport });
+      const rect = node.getBoundingClientRect();
+      const left = Math.max(0, rect.left);
+      setBox({ left, width: Math.max(0, Math.min(viewport, rect.right) - left) });
+    };
+    measure();
+    const node = target();
+    const observer = node && typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (node) observer?.observe(node);
+    window.addEventListener("resize", measure);
+    // Any scroller can move the anchor sideways, such as a page that scrolls horizontally.
+    window.addEventListener("scroll", measure, { capture: true, passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, { capture: true });
+    };
+  }, [enabled, anchor]);
+  return box;
+}
 
-/** A floating bar that appears while items are selected, showing a rolling count, bulk actions, and a clear button. */
+/** A bar that appears while items are selected, showing a rolling count, bulk actions and a clear button. */
 export function SelectionToolbar({
   count,
   actions,
   onClear,
   noun = "item",
+  placement = "inline",
+  anchor,
+  size = "sm",
+  appearance = "raised",
   className,
 }: SelectionToolbarProps) {
   const reduced = useReducedMotion() ?? false;
-  return (
+  const floating = placement === "floating";
+  const box = useAnchorBox(anchor, floating);
+  const portal = usePuiPortalProps();
+  // The floating dock portals to the body, which only exists after the first commit.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  // Escape clears the selection while focus is in the bar, without closing a dialog around it.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onClear();
+  };
+
+  const bar = (
     <AnimatePresence initial={false}>
       {count > 0 && (
         <motion.div
           key="bar"
           role="toolbar"
           aria-label="Selection actions"
-          className={[styles.bar, className].filter(Boolean).join(" ")}
-          variants={reduced ? barReduced : bar}
+          aria-keyshortcuts="Escape"
+          className={[styles.bar, control[size], className].filter(Boolean).join(" ")}
+          data-appearance={appearance}
+          data-placement={placement}
+          data-size={size}
+          variants={reduced ? barReduced : barMotion}
           initial="hidden"
           animate="shown"
           exit="gone"
+          onKeyDown={onKeyDown}
         >
           <SelectionCount count={count} noun={noun} reduced={reduced} />
           <span className={styles.divider} aria-hidden="true" />
@@ -138,7 +198,8 @@ export function SelectionToolbar({
               <Button
                 key={action.label}
                 variant={action.destructive ? "ghost-danger" : "ghost"}
-                size="sm"
+                size={size}
+                className={action.destructive ? styles.danger : undefined}
                 onClick={action.onClick}
               >
                 {action.icon && (
@@ -150,18 +211,24 @@ export function SelectionToolbar({
               </Button>
             ))}
           </div>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            className={styles.clear}
-            aria-label="Clear selection"
-            onClick={onClear}
-          >
-            <X size={16} strokeWidth={1.75} aria-hidden="true" />
-          </IconButton>
+          <Tooltip content="Clear selection">
+            <IconButton variant="ghost" size={size} className={styles.clear} aria-label="Clear selection" onClick={onClear}>
+              <X size={16} strokeWidth={1.75} aria-hidden="true" />
+            </IconButton>
+          </Tooltip>
         </motion.div>
       )}
     </AnimatePresence>
+  );
+
+  if (!floating) return bar;
+  if (!mounted || !box) return null;
+  const dock = { "--_left": `${box.left}px`, "--_width": `${box.width}px` } as CSSProperties;
+  return createPortal(
+    <div {...portal} className={styles.dock} style={dock} data-slot="selection-dock">
+      {bar}
+    </div>,
+    document.body,
   );
 }
 
@@ -229,24 +296,7 @@ function SelectionCount({
               </motion.span>
             </AnimatePresence>
           </span>
-          <span className={styles.words}>
-            {` ${noun}`}
-            <AnimatePresence mode="popLayout" initial={false}>
-              {count !== 1 && (
-                <motion.span
-                  key="plural"
-                  className={styles.plural}
-                  variants={reduced ? pluralReduced : plural}
-                  initial="hidden"
-                  animate="shown"
-                  exit="gone"
-                >
-                  s
-                </motion.span>
-              )}
-            </AnimatePresence>
-            <span className={styles.selected}> selected</span>
-          </span>
+          <span className={styles.words}> selected</span>
         </span>
       </motion.span>
       <span className={styles.srOnly} aria-live="polite">
