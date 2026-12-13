@@ -172,6 +172,47 @@ function StatesExample() {
   );
 }
 
+const budget = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const teams: Record<string, string> = { aurora: "Design", billing: "Payments", cinder: "Data", docs: "Docs", mobile: "Growth", pricing: "Growth", search: "Platform" };
+
+/** A wide table: the project column stays put while the rest scrolls, and every column's width can change. */
+const wideColumns: DataTableColumn<Project>[] = [
+  { key: "name", header: "Project", pinned: true, width: 180, minWidth: 120, cell: (p) => p.name, sortValue: (p) => p.name },
+  { key: "owner", header: "Owner", cell: (p) => p.owner, sortValue: (p) => p.owner },
+  { key: "team", header: "Team", cell: (p) => teams[p.id] ?? "–" },
+  { key: "status", header: "Status", cell: status, sortValue: (p) => p.status },
+  { key: "due", header: "Due", cell: due, sortValue: (p) => p.due },
+  { key: "budget", header: "Budget", numeric: true, cell: (p) => budget.format((p.score ?? 40) * 1250), sortValue: (p) => p.score },
+  { key: "score", header: "Score", numeric: true, firstSort: "desc", cell: (p) => p.score ?? "–", sortValue: (p) => p.score },
+];
+
+function ResizeExample() {
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [widths, setWidths] = useState<Record<string, number>>({});
+  const changed = Object.keys(widths).length > 0;
+  return (
+    <Example
+      title="Pinned and resizable columns"
+      note="Project stays put while the table scrolls sideways. Drag a header's edge, or press Alt+←/→ on a header, to change a width; double-click the edge for its natural width. The app holds the widths."
+      controls={<Button size="sm" variant="secondary" disabled={!changed} onClick={() => setWidths({})}>Reset widths</Button>}
+    >
+      <div style={{ maxWidth: 520, minWidth: 0 }}>
+        <DataTable
+          aria-label="Projects with budgets"
+          columns={wideColumns}
+          rows={projects}
+          resizable
+          columnWidths={widths}
+          onColumnWidthsChange={setWidths}
+          selectedKeys={selected}
+          onSelectionChange={setSelected}
+        />
+      </div>
+      <p style={text} data-testid="dt-widths">{changed ? `Widths: ${JSON.stringify(widths)}` : "Natural widths"}</p>
+    </Example>
+  );
+}
+
 /** pui's DataTable: the same look as the preview, as a grid for app lists. */
 export function Examples() {
   return (
@@ -189,6 +230,7 @@ export function Examples() {
       }}
     >
       <SelectionExample />
+      <ResizeExample />
       <ServerSortExample />
       <StatesExample />
     </div>

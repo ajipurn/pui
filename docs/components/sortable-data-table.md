@@ -56,6 +56,10 @@ import { DataTable, type DataTableColumn, type DataTableProps, type SortState, t
 | `onSelectionChange` | `(keys: Set<string>) => void` | | Receives a new `Set`. The types require both or neither. |
 | `canSelect` | `(row: T) => boolean` | every row | Rows it rejects get a disabled box and are skipped by ranges and select-all. They still open. |
 | `className` | `string` | | On the outer frame. |
+| `resizable` | `boolean` | `false` | Adds a resize handle to each header's trailing edge. The checkbox column never resizes. |
+| `columnWidths` | `Readonly<Record<string, number>>` | uncontrolled | Widths in pixels by column key. Any width switches the table to fixed layout. |
+| `defaultColumnWidths` | `Readonly<Record<string, number>>` | `{}` | Starting widths when uncontrolled. |
+| `onColumnWidthsChange` | `(widths: Record<string, number>) => void` | | Called on each step of a drag, on Alt+←/→, and on a double-click reset. The first resize also records every other column at its drawn width. |
 
 ### `DataTableColumn<T>`
 
@@ -71,6 +75,9 @@ import { DataTable, type DataTableColumn, type DataTableProps, type SortState, t
 | `rowHeader` | `boolean` | The cell that names the row (`role="rowheader"`); first column by default. |
 | `className` | `string` | On the column's header and cells. |
 | `pinned` | `boolean` | Stays at the start, after the checkbox column, while the table scrolls sideways. Pin leading columns only. |
+| `width` | `number` | Pixels. Before any resize it is the least the column takes; after one it is exact. |
+| `minWidth` | `number` | The narrowest a resize can make it. Default `64`. |
+| `resizable` | `boolean` | Overrides the table's `resizable` for this column. |
 
 ### Keyboard and pointer
 
@@ -78,6 +85,8 @@ import { DataTable, type DataTableColumn, type DataTableProps, type SortState, t
 - Enter opens a row (`onRowAction`), or ticks it when there is no row action. Space ticks.
 - Shift-click (on a box, or on a row once a click there ticks) sets every row from the last one clicked the way the clicked one went. Shift+↑/↓ starts a range at the focused row, grows it, and shrinks it when heading back toward its start.
 - Escape clears the rows shown and stops there (an enclosing dialog stays open) only when something shown is ticked. ⌘A or Ctrl+A ticks the rows shown. The header box ticks or clears the rows shown.
+- With `resizable`, drag a header's trailing edge to resize its column. A drag never sorts. Escape or leaving the window mid-drag restores the width from before the drag. Double-click the edge to return the column to its natural width.
+- Alt+←/→ (Option on a Mac) on a focused header narrows or widens its column by 16 px; RTL flips the arrows. Headers that don't sort take focus too when they resize. The handle is named "Resize <header> column", and the new width is announced.
 - Rows that open or tick can't be drag-selected (`user-select: none`), so values people copy belong in the row's detail.
 
 ### Usage
@@ -104,6 +113,6 @@ const columns: DataTableColumn<Agent>[] = [
 
 ## Theming and layout
 
-The outer frames expose `data-slot="sortable-table"` and `data-slot="data-table"`. Both accept `className`. Use `--pui-table-min-width` to reserve space for columns and `--pui-table-row-height` to adjust row height. When the columns need more room, the frame scrolls horizontally. The grid exposes `tbody tr[data-key]`, `[data-selected]` and `[data-skeleton]`. Pinned cells carry `data-pinned`, the last one `data-pin-edge`, and it casts a shadow once the scroller scrolls (`data-scrolled`). The frame carries `aria-busy` and `data-busy` while refreshing stale rows.
+The outer frames expose `data-slot="sortable-table"` and `data-slot="data-table"`. Both accept `className`. Use `--pui-table-min-width` to reserve space for columns and `--pui-table-row-height` to adjust row height. When the columns need more room, the frame scrolls horizontally. The grid exposes `tbody tr[data-key]`, `[data-selected]` and `[data-skeleton]`. Until a resize the table uses auto layout; once any column has a width it switches to fixed layout (`data-fixed`) and the last column takes the leftover space. As in the Data Grid, a resizable or fixed table keeps every cell on one line and ends text that doesn't fit with an ellipsis, so narrowing a column never makes rows taller. Pinned cells carry `data-pinned`, the last one `data-pin-edge`, and it casts a shadow once the scroller scrolls (`data-scrolled`). The frame carries `aria-busy` and `data-busy` while refreshing stale rows.
 
-`bun run check:ui` tests numeric sorting, partial selection, shift-click, keyboard selection and disabled rows.
+`bun run check:ui` tests numeric sorting, partial selection, shift-click, keyboard selection, disabled rows, pinned columns and resizing.

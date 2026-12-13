@@ -7,7 +7,7 @@ import { motionTokens } from "../lib/motion-tokens";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent,
-  type ReactNode,
+  type PointerEvent as ReactPointerEvent, type ReactNode,
 } from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { Button } from "../button/button";
@@ -173,6 +173,12 @@ export type DataTableColumn<T> = {
   className?: string;
   /** Keeps the column at the start while the table scrolls sideways, after the checkbox column. Pin leading columns. */
   pinned?: boolean;
+  /** The column's width in pixels: the least it takes until a resize, and exact after one. */
+  width?: number;
+  /** The narrowest a resize makes the column, in pixels. Defaults to 64. */
+  minWidth?: number;
+  /** Overrides the table's `resizable` for this column. */
+  resizable?: boolean;
 } & (
   | {
       /** The header sorts the rows here by this value: text numeric-aware and case-insensitive, empty values last, ties in the given order. */
@@ -225,6 +231,15 @@ export type DataTableProps<T> = {
   onSortChange?: (sort: SortState) => void;
   /** Click or Enter opens a row. With a selection, a click opens it until a row is ticked, then ticks rows. */
   onRowAction?: (row: T) => void;
+  /**
+   * Adds a handle on each header's trailing edge: drag it to change the column's width, double-click it to give the
+   * column back its natural width, or press Alt+←/→ on a focused header. Escape mid-drag puts the width back.
+   */
+  resizable?: boolean;
+  /** Column widths in pixels by key (controlled). Any width switches the table to fixed widths. */
+  columnWidths?: Readonly<Record<string, number>>;
+  defaultColumnWidths?: Readonly<Record<string, number>>;
+  onColumnWidthsChange?: (widths: Record<string, number>) => void;
   className?: string;
 } & DataTableRowKey<T> &
   DataTableSelection<T>;
@@ -265,6 +280,10 @@ const CONTROLS =
 const EDITABLE =
   "input:not([type='checkbox']), select, textarea, [contenteditable='true']";
 const idOf = (row: unknown) => String((row as { id?: unknown }).id);
+const NO_WIDTHS: Readonly<Record<string, number>> = {};
+const MIN_WIDTH = 64;
+const RESIZE_STEP = 16;
+const headerText = <T,>(column: DataTableColumn<T>) => (typeof column.header === "string" ? column.header : column.key);
 const cx = (...names: (string | false | undefined)[]) =>
   names.filter(Boolean).join(" ") || undefined;
 
@@ -296,6 +315,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
     onSelectionChange,
     canSelect,
     onRowAction,
+    resizable = false,
+    columnWidths,
+    defaultColumnWidths = NO_WIDTHS,
+    onColumnWidthsChange,
     className,
     "aria-label": ariaLabel,
   } = props;
@@ -306,6 +329,10 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const typeahead = useTypeahead(true, 700);
   const [ownSort, setOwnSort] = useState<SortState | null>(defaultSort);
   const [focused, setFocused] = useState<string | null>(null);
+  const [widths, setWidths] = useControllable<Readonly<Record<string, number>>>(columnWidths, defaultColumnWidths,
+    onColumnWidthsChange as ((widths: Readonly<Record<string, number>>) => void) | undefined);
+  const [resizing, setResizing] = useState<string | null>(null);
+  const [said, setSaid] = useState("");
   // Pinned columns stick at the summed widths of the pinned cells before them, measured from the header row.
   const [offsets, setOffsets] = useState<Record<string, number>>({});
   const [scrolled, setScrolled] = useState(false);
@@ -381,7 +408,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     );
   const headerControls = () => [
     ...(tableRef.current?.querySelectorAll<HTMLElement>(
-      "thead button:not(:disabled)",
+      "thead button:not(:disabled), thead [data-head-focus]",
     ) ?? []),
   ];
 
@@ -392,6 +419,68 @@ export function DataTable<T>(props: DataTableProps<T>) {
         : { key: column.key, direction: column.firstSort ?? "asc" };
     if (sortProp === undefined) setOwnSort(next);
     onSortChange?.(next);
+  }
+
+  const fixed = Object.keys(widths).length > 0;
+  const canResize = (column: DataTableColumn<T>) => column.resizable ?? resizable;
+  const headerOf = (key: string) =>
+    tableRef.current?.querySelector<HTMLElement>(`thead th[data-column="${CSS.escape(key)}"]`);
+  /** Every column's width as drawn, so switching to fixed widths moves nothing. */
+  const drawn = () =>
+    Object.fromEntries(columns.map((column) => [column.key, Math.round(headerOf(column.key)?.getBoundingClientRect().width ?? 0)]));
+
+  function resizeBy(column: DataTableColumn<T>, delta: number) {
+    const base = fixed ? { ...widths } : drawn();
+    const width = Math.max(column.minWidth ?? MIN_WIDTH, (base[column.key] ?? 0) + delta);
+    setWidths({ ...base, [column.key]: width });
+    setSaid(`${headerText(column)} column, ${width} pixels`);
+  }
+
+  function startResize(event: ReactPointerEvent<HTMLSpanElement>, column: DataTableColumn<T>) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const handle = event.currentTarget;
+    const before = widths;
+    const base = fixed ? { ...widths } : drawn();
+    const start = base[column.key] ?? 0;
+    const from = event.clientX;
+    const direction = isRTL(handle) ? -1 : 1;
+    const min = column.minWidth ?? MIN_WIDTH;
+    handle.setPointerCapture(event.pointerId);
+    setResizing(column.key);
+    const move = (e: PointerEvent) =>
+      setWidths({ ...base, [column.key]: Math.max(min, Math.round(start + direction * (e.clientX - from))) });
+    const stop = (undo: boolean) => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", done);
+      handle.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("keydown", escape, true);
+      window.removeEventListener("blur", cancel);
+      if (undo) setWidths(before);
+      setResizing(null);
+    };
+    const done = () => stop(false);
+    const cancel = () => stop(true);
+    // Escape mid-drag puts the width back, and closes nothing around the table.
+    const escape = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      cancel();
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", done);
+    handle.addEventListener("pointercancel", cancel);
+    window.addEventListener("keydown", escape, true);
+    window.addEventListener("blur", cancel);
+  }
+
+  /** A double-click gives the column its natural width back; with no widths left, the table lays out on its own again. */
+  function resetWidth(column: DataTableColumn<T>) {
+    const { [column.key]: _, ...rest } = widths;
+    setWidths(rest);
+    setSaid(`${headerText(column)} column, natural width`);
   }
 
   /** `ids` ticked (`on`) or cleared; ids not shown keep their state. */
@@ -469,6 +558,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
       tickAll(true);
       return;
     }
+    const header = target.closest<HTMLElement>("thead th[data-column]");
+    if (header && event.altKey && !command && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      const column = columns.find((c) => c.key === header.dataset.column);
+      if (!column || !canResize(column)) return;
+      event.preventDefault();
+      const grow = (event.key === "ArrowRight") !== isRTL(event.currentTarget);
+      resizeBy(column, grow ? RESIZE_STEP : -RESIZE_STEP);
+      return;
+    }
     if (command || event.altKey) return;
     const tr = target.closest<HTMLElement>("tbody tr[data-key]");
     if (!tr) {
@@ -539,6 +637,12 @@ export function DataTable<T>(props: DataTableProps<T>) {
     "data-pin-edge": column.key === lastPinned || undefined,
     style: column.pinned ? pinStyle(column.key) : undefined,
   });
+  // Fixed widths: the given ones, the checkbox column's own, and the last column taking what is left.
+  const widthOf = (column: DataTableColumn<T>) => widths[column.key] ?? column.width;
+  const sum = columns.reduce((total, column) => total + (widthOf(column) ?? column.minWidth ?? MIN_WIDTH), 0);
+  const tableStyle: CSSProperties | undefined = fixed
+    ? { tableLayout: "fixed", width: `max(100%, calc(${selection ? "var(--pui-control-height-lg) + " : ""}${sum}px))` }
+    : undefined;
 
   return (
     <div
@@ -557,8 +661,18 @@ export function DataTable<T>(props: DataTableProps<T>) {
           className={styles.table}
           data-selectable={selection ? "" : undefined}
           data-actions={onRowAction ? "" : undefined}
+          data-fixed={fixed || undefined}
+          data-resizable={columns.some(canResize) || undefined}
+          data-resizing={resizing ?? undefined}
+          style={tableStyle}
           onKeyDown={onKeyDown}
         >
+          <colgroup>
+            {selection ? <col className={styles.selectCol} /> : null}
+            {columns.map((column, index) => (
+              <col key={column.key} style={fixed && index < columns.length - 1 && widthOf(column) ? { width: widthOf(column) } : undefined} />
+            ))}
+          </colgroup>
           <thead role="rowgroup">
             <tr role="row">
               {selection ? (
@@ -577,12 +691,15 @@ export function DataTable<T>(props: DataTableProps<T>) {
               {columns.map((column, index) => {
                 const active = sort?.key === column.key;
                 const sortable = Boolean(column.sortValue || column.sortable);
+                const cells = columnCells(column, index);
                 return (
                   <th
                     key={column.key}
                     scope="col"
                     role="columnheader"
-                    {...columnCells(column, index)}
+                    {...cells}
+                    // Auto layout reads a column's width as a wish it squeezes past; a header's min-width holds.
+                    style={!fixed && column.width ? { ...cells.style, minWidth: column.width } : cells.style}
                     data-column={column.key}
                     data-sortable={sortable || undefined}
                     aria-sort={
@@ -602,7 +719,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                         onClick={() => sortBy(column)}
                       >
                         <span className={styles.sortInner}>
-                          <span>{column.header}</span>
+                          <span className={styles.sortLabel}>{column.header}</span>
                           <SortGlyph
                             active={active}
                             descending={active && sort.direction === "desc"}
@@ -610,8 +727,17 @@ export function DataTable<T>(props: DataTableProps<T>) {
                           />
                         </span>
                       </button>
+                    ) : canResize(column) ? (
+                      // A label the header arrows reach, so Alt+←/→ can resize a column that doesn't sort.
+                      <span className={styles.headLabel} tabIndex={-1} data-head-focus="">{column.header}</span>
                     ) : (
                       column.header
+                    )}
+                    {canResize(column) && (
+                      <span className={styles.resizer} role="separator" aria-orientation="vertical"
+                        aria-label={`Resize ${headerText(column)} column`} data-active={resizing === column.key || undefined}
+                        onPointerDown={(event) => startResize(event, column)}
+                        onDoubleClick={() => resetWidth(column)} />
                     )}
                   </th>
                 );
@@ -692,6 +818,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
           </tbody>
         </table>
       </motion.div>
+      <span className={styles.srOnly} aria-live="polite">{said}</span>
     </div>
   );
 }

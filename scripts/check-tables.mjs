@@ -33,6 +33,85 @@ async function checkReadOnlyGrid({ page, go, checkAccessibility }) {
   console.log("ok    read-only Data Grid: no status bar, Undo or fill handle, keyboard outline, shift-click ranges");
 }
 
+async function checkResizableTable({ page, go, checkAccessibility }) {
+  await go("sortable-data-table");
+  const examples = page.locator("#examples");
+  const table = examples.getByRole("grid", { name: "Projects with budgets" });
+  await table.scrollIntoViewIfNeeded();
+  const scroller = table.locator("xpath=..");
+  const head = (key) => table.locator(`thead th[data-column="${key}"]`);
+  const width = async (key) => Math.round((await head(key).boundingBox()).width);
+  const saved = page.getByTestId("dt-widths");
+
+  // The checkbox column keeps the large control height; a pinned column holds its width and stays put.
+  const box = Math.round((await table.locator("thead th").first().boundingBox()).width);
+  const large = await table.evaluate((node) => {
+    const probe = node.appendChild(document.createElement("div"));
+    probe.style.width = "var(--pui-control-height-lg)";
+    const size = Math.round(probe.getBoundingClientRect().width);
+    probe.remove();
+    return size;
+  });
+  assert.equal(box, large, "the checkbox column shrank");
+  assert.ok(await width("name") >= 180, "a column's width is the least it takes before a resize");
+  const x = (await head("name").boundingBox()).x;
+  await scroller.evaluate((node) => { node.scrollLeft = 200; });
+  await page.waitForFunction((node) => node.dataset.scrolled === "true", await scroller.elementHandle());
+  assert.ok(Math.abs((await head("name").boundingBox()).x - x) < 1, "the pinned column scrolled away");
+  await scroller.evaluate((node) => { node.scrollLeft = 0; });
+
+  // A drag resizes without sorting; Escape mid-drag puts the width back.
+  const natural = await width("owner");
+  const handle = head("owner").getByRole("separator", { name: "Resize Owner column" });
+  const drag = async (by, cancel) => {
+    const { x, y, width, height } = await handle.boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 + by, y + height / 2, { steps: 5 });
+    if (cancel) await page.keyboard.press("Escape");
+    await page.mouse.up();
+  };
+  await drag(60, true);
+  assert.equal(await width("owner"), natural, "Escape kept the dragged width");
+  assert.equal(await saved.innerText(), "Natural widths");
+  await drag(60, false);
+  assert.ok(Math.abs(await width("owner") - (natural + 60)) <= 2, "the drag didn't resize");
+  assert.equal(await head("owner").getAttribute("aria-sort"), "none", "a drag sorted the column");
+  assert.equal(await table.getAttribute("data-fixed"), "true");
+  assert.match(await saved.innerText(), /"owner":\d+/);
+
+  // Alt+arrows step the focused header's width and announce it; a header that doesn't sort takes focus too.
+  const dragged = await width("owner");
+  await head("owner").getByRole("button").focus();
+  await page.keyboard.press("Alt+ArrowRight");
+  assert.equal(await width("owner"), dragged + 16);
+  await examples.getByText(/^Owner column, \d+ pixels$/).waitFor({ state: "attached" });
+  const team = await width("team");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Alt+ArrowLeft");
+  assert.equal(await width("team"), team - 16);
+
+  // A narrow column ends its text with an ellipsis, and its rows stay one line tall.
+  const row = table.locator("tbody tr").first();
+  const tall = (await row.boundingBox()).height;
+  await head("owner").getByRole("button").focus();
+  for (let step = 0; step < 12; step += 1) await page.keyboard.press("Alt+ArrowLeft");
+  assert.equal(await width("owner"), 64, "a resize went under the 64px floor");
+  const owner = row.locator(":scope > *").nth(2);
+  assert.deepEqual(await owner.evaluate((node) => [node.scrollWidth > node.clientWidth, getComputedStyle(node).textOverflow]),
+    [true, "ellipsis"], "a narrow column wrapped or cut its text");
+  assert.equal((await row.boundingBox()).height, tall, "narrowing a column made its rows taller");
+
+  // Double-clicking the edge gives the column its natural width back; with no widths left the layout is automatic.
+  await handle.dblclick();
+  assert.doesNotMatch(await saved.innerText(), /"owner"/);
+  await examples.getByRole("button", { name: "Reset widths" }).click();
+  assert.equal(await table.getAttribute("data-fixed"), null);
+  await checkAccessibility("#examples");
+  console.log("ok    Data Table pinned and resizable columns: drag, Escape, Alt+arrows, ellipsis, double-click, reset");
+}
+
 export async function checkTables(context) {
   await checkReadOnlyGrid(context);
+  await checkResizableTable(context);
 }
