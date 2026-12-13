@@ -1,6 +1,7 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 import { useLayoutEffect } from "react";
-import { AnimatePresence, motion, useIsPresent, useMotionValue, useReducedMotion, type HTMLMotionProps, type MotionValue } from "motion/react";
+import { useReducedMotion } from "./use-reduced-motion";
+import { AnimatePresence, motion, useIsPresent, useMotionValue, type HTMLMotionProps, type MotionValue } from "motion/react";
 import { motionTokens } from "./motion-tokens";
 
 /**

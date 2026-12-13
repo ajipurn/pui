@@ -560,7 +560,7 @@
 .toggle:active,
 .mini:active,
 .iconItem:active {
-  scale: 0.97;
+  scale: calc(1 - .03 * var(--pui-motion-distance));
 }
 
 /* Open menus and a folded panel keep their button lit. */

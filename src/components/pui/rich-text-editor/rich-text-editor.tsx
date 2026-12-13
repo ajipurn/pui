@@ -22,13 +22,13 @@ import type {
   KeyboardEvent as ReactKeyboardEvent,
   ReactNode,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useIsPresent,
   useMotionValue,
-  useReducedMotion,
   useTransform,
 } from "motion/react";
 import type { Transition, Variants } from "motion/react";
@@ -1259,7 +1259,7 @@ export const RichTextEditor = forwardRef<
   },
   ref,
 ) {
-  const reduced = !!useReducedMotion();
+  const reduced = useReducedMotion();
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);

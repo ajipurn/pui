@@ -3,12 +3,12 @@
 "use client";
 
 import { inputHints, isComposing } from "@ui-sdk/core";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useTransform,
   type MotionValue,
   type Variants,

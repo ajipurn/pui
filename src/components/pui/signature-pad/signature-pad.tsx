@@ -17,11 +17,11 @@ import type {
   PointerEvent as ReactPointerEvent,
   ReactNode,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
-  useReducedMotion,
 } from "motion/react";
 import type { Transition } from "motion/react";
 import {
@@ -388,7 +388,7 @@ function useReducedFlag() {
     () => true,
     () => false,
   );
-  return !!useReducedMotion() && hydrated;
+  return useReducedMotion() && hydrated;
 }
 
 export function SignaturePad({

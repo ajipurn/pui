@@ -10,12 +10,12 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useTransform,
   type MotionStyle,
   type TargetAndTransition,
@@ -296,7 +296,7 @@ export function ActionSwap({
   const [spoken, setSpoken] = useState("");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const run = useRef(0);
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotion();
   const activeValue = value ?? internalValue;
   const activeIndex = Math.max(
     0,

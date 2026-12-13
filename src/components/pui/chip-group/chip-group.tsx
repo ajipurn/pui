@@ -4,6 +4,7 @@
 import { focusGroup } from "../lib/keyboard";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, Ref, RefObject } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   LayoutGroup,
@@ -11,7 +12,6 @@ import {
   motion,
   useIsPresent,
   useMotionValue,
-  useReducedMotion,
   useTransform,
 } from "motion/react";
 import type { AnimationPlaybackControls, TargetAndTransition, Transition } from "motion/react";
@@ -452,7 +452,7 @@ export function ChipGroup({
   className,
 }: ChipGroupProps) {
   const id = useId();
-  const reduce = !!useReducedMotion();
+  const reduce = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
   // Chips selected when the overflow folds stay in view, so a selection is never hidden and deselecting never makes a chip vanish.
   const [pinned, setPinned] = useState<string[]>(value);

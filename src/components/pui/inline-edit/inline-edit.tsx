@@ -18,12 +18,12 @@ import type {
   MouseEvent as ReactMouseEvent,
   ReactNode,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
 } from "motion/react";
 import type { TargetAndTransition, Variants } from "motion/react";
 import { Check, CircleAlert, Pencil, X } from "lucide-react";
@@ -83,7 +83,7 @@ function useReduced() {
     () => true,
     () => false,
   );
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotion();
   return hydrated && reduced;
 }
 

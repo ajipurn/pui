@@ -71,7 +71,7 @@
 @media (hover: hover) and (pointer: fine) { .step:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in oklab, var(--pui-detail) 14%, var(--pui-surface)); } }
 /* Quick press, spring release: the fill deepens and the glyph sinks. A held button stays pressed for as long as it repeats. */
 .step:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) { background: color-mix(in oklab, var(--pui-detail) 22%, var(--pui-surface)); transition-duration: var(--pui-duration-press); }
-.step:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) svg { transform: scale(.82); transition: transform var(--pui-duration-press) var(--pui-ease-standard); }
+.step:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) svg { transform: scale(calc(1 - .18 * var(--pui-motion-distance))); transition: transform var(--pui-duration-press) var(--pui-ease-standard); }
 .step:focus-visible { outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline); outline-offset: var(--pui-focus-outline-offset); }
 /* At a limit the button dims and refuses, but stays in the tab order; pressing it strains the value toward the limit and it shakes once. */
 .step:is(:disabled, [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }

@@ -22,7 +22,8 @@ import type {
   Ref,
 } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
+import { AnimatePresence, motion } from "motion/react";
 import type { PanInfo, Transition, Variants } from "motion/react";
 import {
   ChevronDown,
@@ -34,6 +35,7 @@ import {
   SunMoon,
 } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
+import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
 import styles from "./user-menu.module.css";
 
@@ -399,7 +401,8 @@ export function UserMenu({
   const id = useId();
   const menuId = `${id}-menu`;
   const triggerId = `${id}-trigger`;
-  const reduced = !!useReducedMotion();
+  const portalProps = usePuiPortalProps();
+  const reduced = useReducedMotion();
   const hydrated = useSyncExternalStore(
     subscribeNothing,
     () => true,
@@ -683,6 +686,7 @@ export function UserMenu({
     highlight?.glide && !reduced ? motionTokens.spring.snappy : { duration: 0 };
   const row = reduced ? undefined : rowMotion;
   const menuProps = {
+    ...portalProps,
     id: menuId,
     role: "menu",
     "aria-labelledby": triggerId,
@@ -845,6 +849,7 @@ export function UserMenu({
       {open && sheet && (
         <motion.div
           key="scrim"
+          {...portalProps}
           className={styles.scrim}
           aria-hidden="true"
           initial={{ opacity: 0 }}

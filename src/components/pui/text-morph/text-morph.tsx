@@ -1,11 +1,11 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
-  useReducedMotion,
   type AnimationPlaybackControls,
 } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";

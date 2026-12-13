@@ -5,11 +5,11 @@
 import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   motion,
   useAnimate,
-  useReducedMotion,
 } from "motion/react";
 import { X as Xmark } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";

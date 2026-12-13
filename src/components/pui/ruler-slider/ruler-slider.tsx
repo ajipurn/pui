@@ -13,12 +13,12 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useTransform,
   type AnimationPlaybackControls,
 } from "motion/react";
@@ -166,7 +166,7 @@ export function RulerSlider({
   disabled,
   className,
 }: RulerSliderProps) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotion();
   const labelId = useId();
   const step = stepProp > 0 ? stepProp : 1;
   const decimals = Math.max(decimalsOf(step), decimalsOf(min));

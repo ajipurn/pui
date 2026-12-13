@@ -21,18 +21,19 @@ import type {
   SetStateAction,
 } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useIsPresent,
   useMotionValue,
-  useReducedMotion,
   useTransform,
 } from "motion/react";
 import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 import { MoreHorizontal } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
+import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
 import styles from "./swipe-actions.module.css";
 
@@ -153,7 +154,8 @@ export function SwipeActionsRow({
 }: SwipeActionsRowProps) {
   const { openId, setOpenId, rows } = useContext(GroupContext);
   const id = useId();
-  const reduced = useReducedMotion() ?? false;
+  const portal = usePuiPortalProps();
+  const reduced = useReducedMotion();
   const present = useIsPresent();
   const rowRef = useRef<HTMLLIElement>(null);
   const x = useMotionValue(0);
@@ -552,6 +554,7 @@ export function SwipeActionsRow({
             </Menu.Trigger>
             <Menu.Portal>
               <Menu.Content
+                {...portal}
                 className={styles.menu}
                 align="end"
                 sideOffset={6}

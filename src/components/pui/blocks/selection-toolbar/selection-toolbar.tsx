@@ -2,12 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   type AnimationPlaybackControls,
   type Variants,
 } from "motion/react";
@@ -157,7 +157,7 @@ export function SelectionToolbar({
   appearance = "raised",
   className,
 }: SelectionToolbarProps) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotion();
   const floating = placement === "floating";
   const box = useAnchorBox(anchor, floating);
   const portal = usePuiPortalProps();

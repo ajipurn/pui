@@ -12,12 +12,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { InputHTMLAttributes } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
 } from "motion/react";
 import type {
   AnimationPlaybackControls,

@@ -13,13 +13,13 @@ import {
 } from "react";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { flushSync } from "react-dom";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
 } from "motion/react";
 import type { MotionValue } from "motion/react";
 import { Search, X } from "lucide-react";
@@ -400,7 +400,7 @@ export function ExpandingSearch({
   className,
 }: ExpandingSearchProps) {
   const id = useId();
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);

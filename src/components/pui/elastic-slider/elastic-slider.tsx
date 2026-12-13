@@ -13,12 +13,12 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
   useVelocity,
@@ -164,7 +164,7 @@ export function ElasticSlider({
   disabled,
   className,
 }: ElasticSliderProps) {
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotion();
   const labelId = useId();
   const step = stepProp > 0 ? stepProp : 1;
   const span = max - min || 1;

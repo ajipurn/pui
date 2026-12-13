@@ -6,12 +6,12 @@ import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { Star } from "lucide-react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useTransform,
 } from "motion/react";
 import type { Variants } from "motion/react";
@@ -223,7 +223,7 @@ export function Rating({
   const generatedId = useId();
   const labelId = `${generatedId}-label`;
   const descriptionId = `${generatedId}-description`;
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotion();
   const step = allowHalf ? 0.5 : 1;
   const normalize = (next: number) =>
     Math.max(0, Math.min(max, Math.round(next / step) * step));

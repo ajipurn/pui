@@ -19,13 +19,13 @@ import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
 } from "react";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
   Reorder,
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useTransform,
 } from "motion/react";
 import type { Transition } from "motion/react";
@@ -451,7 +451,7 @@ export function ColorPicker({
 }: ColorPickerProps) {
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const hydrated = useHydrated();
-  const reduced = !!useReducedMotion() && hydrated;
+  const reduced = useReducedMotion() && hydrated;
   const canPick = useEyeDropper();
 
   const [hsva, setHsva] = useState<Hsva>(

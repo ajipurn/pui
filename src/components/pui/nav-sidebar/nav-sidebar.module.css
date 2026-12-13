@@ -288,7 +288,7 @@
   outline: none;
   transition: background-color var(--press), color var(--press), box-shadow var(--press), scale var(--pui-duration-press) var(--pui-ease-standard);
 }
-.row:active { scale: .98; }
+.row:active { scale: calc(1 - .02 * var(--pui-motion-distance)); }
 
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
