@@ -1,0 +1,24 @@
+import { type SVGProps } from "react";
+type IconProps = SVGProps<SVGSVGElement>;
+/** The Claude mark in currentColor; give it the brand colour #D97757. */
+export declare function ClaudeMark(props: IconProps): import("react").JSX.Element;
+export declare function GeminiMark(props: IconProps): import("react").JSX.Element;
+export declare const FileSearchIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const SearchIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const FilePenIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const FilesIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const FlaskConicalIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const SquareTerminalIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const ListChecksIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const GlobeIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const BookOpenIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const ScaleIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const NotebookPenIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const PauseIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const PlayIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const SquareIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const CheckIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const XIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const RotateCcwIcon: (p: IconProps) => import("react").JSX.Element;
+export declare const ArrowUpRightIcon: (p: IconProps) => import("react").JSX.Element;
+export {};
