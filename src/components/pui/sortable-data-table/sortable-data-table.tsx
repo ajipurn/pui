@@ -5,7 +5,10 @@ import { isComposing, isRTL, isTypeaheadKey, labelOf } from "@ui-sdk/core";
 import { motion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import { useReducedMotion } from "../lib/use-reduced-motion";
-import { useId, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import {
+  useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
@@ -168,6 +171,8 @@ export type DataTableColumn<T> = {
   rowHeader?: boolean;
   /** Classes on the column's header and cells, for width or truncation. */
   className?: string;
+  /** Keeps the column at the start while the table scrolls sideways, after the checkbox column. Pin leading columns. */
+  pinned?: boolean;
 } & (
   | {
       /** The header sorts the rows here by this value: text numeric-aware and case-insensitive, empty values last, ties in the given order. */
@@ -301,6 +306,31 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const typeahead = useTypeahead(true, 700);
   const [ownSort, setOwnSort] = useState<SortState | null>(defaultSort);
   const [focused, setFocused] = useState<string | null>(null);
+  // Pinned columns stick at the summed widths of the pinned cells before them, measured from the header row.
+  const [offsets, setOffsets] = useState<Record<string, number>>({});
+  const [scrolled, setScrolled] = useState(false);
+  const pinning = columns.some((column) => column.pinned);
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!pinning || !table) return;
+    const measure = () => {
+      const next: Record<string, number> = {};
+      let x = 0;
+      for (const th of table.querySelectorAll<HTMLElement>("thead th")) {
+        const key = th.dataset.column;
+        if (key === undefined) x += th.getBoundingClientRect().width;
+        else if (th.hasAttribute("data-pinned")) {
+          next[key] = x;
+          x += th.getBoundingClientRect().width;
+        }
+      }
+      setOffsets((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    table.querySelectorAll("thead th").forEach((th) => observer?.observe(th));
+    return () => observer?.disconnect();
+  });
 
   const reduced = useReducedMotion();
   const sort = sortProp !== undefined ? sortProp : ownSort;
@@ -497,11 +527,17 @@ export function DataTable<T>(props: DataTableProps<T>) {
   }
 
   const boxes = selection !== null && !skeleton;
+  const lastPinned = [...columns].reverse().find((column) => column.pinned)?.key;
+  const pinStyle = (key: string): CSSProperties | undefined =>
+    offsets[key] === undefined ? undefined : { insetInlineStart: offsets[key] };
   const columnCells = (column: DataTableColumn<T>, index: number) => ({
     className: column.className,
     "data-primary": index === 0 || undefined,
     "data-sorted": sort?.key === column.key || undefined,
     "data-numeric": column.numeric || undefined,
+    "data-pinned": column.pinned || undefined,
+    "data-pin-edge": column.key === lastPinned || undefined,
+    style: column.pinned ? pinStyle(column.key) : undefined,
   });
 
   return (
@@ -511,7 +547,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
       aria-busy={loading || undefined}
       data-busy={(loading && !skeleton) || undefined}
     >
-      <motion.div layoutScroll className={styles.scroller}>
+      <motion.div layoutScroll className={styles.scroller} data-scrolled={scrolled || undefined}
+        onScroll={pinning ? (event) => setScrolled(event.currentTarget.scrollLeft !== 0) : undefined}>
         <table
           ref={tableRef}
           role="grid"
@@ -529,6 +566,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                   scope="col"
                   role="columnheader"
                   className={styles.selectCell}
+                  data-pinned={pinning || undefined}
                 >
                   {boxes ? (
                     <Checkbox size="sm" checked={allTicked} indeterminate={ticked > 0 && !allTicked}
@@ -545,6 +583,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                     scope="col"
                     role="columnheader"
                     {...columnCells(column, index)}
+                    data-column={column.key}
                     data-sortable={sortable || undefined}
                     aria-sort={
                       !sortable
@@ -590,7 +629,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               ? Array.from({ length: skeletonRows }, (_, index) => (
                   <tr key={index} role="row" data-skeleton="">
                     {selection ? (
-                      <td role="gridcell" className={styles.selectCell} />
+                      <td role="gridcell" className={styles.selectCell} data-pinned={pinning || undefined} />
                     ) : null}
                     {columns.map((column, columnIndex) => (
                       <td
@@ -627,7 +666,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                       }}
                     >
                       {selection ? (
-                        <td role="gridcell" className={styles.selectCell}>
+                        <td role="gridcell" className={styles.selectCell} data-pinned={pinning || undefined}>
                           <Checkbox size="sm" checked={on} tabIndex={-1} disabled={!canTick}
                             id={`${labelId}-select`} aria-label="Select"
                             aria-labelledby={`${labelId}-select ${labelId}`}

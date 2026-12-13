@@ -70,6 +70,7 @@ import { DataTable, type DataTableColumn, type DataTableProps, type SortState, t
 | `numeric` | `boolean` | Right-aligned, tabular numerals, header included. |
 | `rowHeader` | `boolean` | The cell that names the row (`role="rowheader"`); first column by default. |
 | `className` | `string` | On the column's header and cells. |
+| `pinned` | `boolean` | Stays at the start, after the checkbox column, while the table scrolls sideways. Pin leading columns only. |
 
 ### Keyboard and pointer
 
@@ -103,6 +104,6 @@ const columns: DataTableColumn<Agent>[] = [
 
 ## Theming and layout
 
-The outer frames expose `data-slot="sortable-table"` and `data-slot="data-table"`. Both accept `className`. Use `--pui-table-min-width` to reserve space for columns and `--pui-table-row-height` to adjust row height. When the columns need more room, the frame scrolls horizontally. The grid exposes `tbody tr[data-key]`, `[data-selected]` and `[data-skeleton]`. The frame carries `aria-busy` and `data-busy` while refreshing stale rows.
+The outer frames expose `data-slot="sortable-table"` and `data-slot="data-table"`. Both accept `className`. Use `--pui-table-min-width` to reserve space for columns and `--pui-table-row-height` to adjust row height. When the columns need more room, the frame scrolls horizontally. The grid exposes `tbody tr[data-key]`, `[data-selected]` and `[data-skeleton]`. Pinned cells carry `data-pinned`, the last one `data-pin-edge`, and it casts a shadow once the scroller scrolls (`data-scrolled`). The frame carries `aria-busy` and `data-busy` while refreshing stale rows.
 
 `bun run check:ui` tests numeric sorting, partial selection, shift-click, keyboard selection and disabled rows.
