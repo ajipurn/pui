@@ -49,22 +49,24 @@ export async function checkBlocks({ page, go }) {
   // The switch thumb keeps the same gap on every side, and a press stretches it inward, never past the track's end.
   await go("switch");
   const track = preview.getByRole("switch").first();
-  const gaps = () => track.evaluate((element) => {
+  const gaps = (control) => control.evaluate((element) => {
     const a = element.getBoundingClientRect();
     const b = element.querySelector('[data-slot="thumb"]').getBoundingClientRect();
-    return { start: b.left - a.left, end: a.right - b.right, top: b.top - a.top, bottom: a.bottom - b.bottom, on: element.dataset.state === "checked" };
+    const outer = element.dataset.state === "checked" ? a.right - b.right : b.left - a.left;
+    return [outer, b.top - a.top, a.bottom - b.bottom];
   });
-  const rest = await gaps();
-  const outer = rest.on ? rest.end : rest.start;
-  assert.ok([rest.top, rest.bottom].every((gap) => Math.abs(gap - outer) < .5), "switch thumb is off centre: " + JSON.stringify(rest));
+  // Equal fractional DOM gaps can paint a pixel apart on a 1x screen.
+  for (const control of await preview.getByRole("switch").all()) {
+    assert.deepEqual(await gaps(control), [3, 3, 3], "switch thumb needs equal whole-pixel insets");
+  }
   const box = await track.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(250);
-  const held = await gaps();
+  await track.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((a) => a.finished)));
+  const held = await gaps(track);
   await page.mouse.move(0, 0);
   await page.mouse.up();
-  assert.ok(Math.abs((held.on ? held.end : held.start) - outer) < .5, "a held switch thumb moves off its end: " + JSON.stringify(held));
+  assert.deepEqual(held, [3, 3, 3], "a held switch thumb moves off its end");
 
   // Calendar month buttons round their hover to the bar's corner, inset by its padding.
   await go("calendar");
