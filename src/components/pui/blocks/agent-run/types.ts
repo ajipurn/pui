@@ -66,7 +66,11 @@ export interface RunResult {
   checks?: string[];
 }
 
-export type RunStatus = "idle" | "working" | "waiting" | "done" | "stopped";
+/**
+ * "stopped": a person or the app stopped the run. "failed": the run ended in an error, such as the provider rejecting
+ * the request or a tool crashing; `result.summary` says why.
+ */
+export type RunStatus = "idle" | "working" | "waiting" | "done" | "stopped" | "failed";
 
 export interface AgentRunState {
   status: RunStatus;

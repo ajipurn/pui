@@ -138,6 +138,11 @@
   color: var(--pui-success);
 }
 
+.status[data-status="failed"],
+.status[data-status="failed"] .statusIcon {
+  color: var(--pui-danger);
+}
+
 .timer {
   display: block;
   min-width: 4ch;
@@ -745,6 +750,25 @@ div.stepHead {
 
 .chunk {
   transition: opacity var(--pui-duration-fast) var(--pui-ease-spring);
+}
+
+/* A failed run's summary reads as an error: a soft danger panel with the alert mark, the text in the foreground. */
+.failure {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--pui-danger) 28%, var(--pui-border));
+  border-radius: var(--pui-radius-md);
+  background: color-mix(in oklab, var(--pui-danger) 7%, var(--pui-surface));
+  text-wrap: pretty;
+}
+
+.failureIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--pui-danger);
 }
 
 .chunk[data-shown="false"] {

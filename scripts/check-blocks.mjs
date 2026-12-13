@@ -75,6 +75,19 @@ export async function checkBlocks({ page, go }) {
     assert.equal(await lookup.innerText(), said, id);
   }
 
+  // A failed run says so in the danger tone, shows its error, and Run again starts it over.
+  await go("agent-run");
+  const failedRun = page.locator("#examples section").filter({ hasText: "Summarize the incident log" });
+  const failedStatus = failedRun.locator('[data-status="failed"]');
+  assert.equal((await failedStatus.innerText()).trim(), "Failed");
+  assert.equal(await failedStatus.evaluate((node) => getComputedStyle(node).color),
+    await failedStatus.evaluate((node) => { const probe = node.appendChild(document.createElement("i"));
+      probe.style.color = "var(--pui-danger)"; const color = getComputedStyle(probe).color; probe.remove(); return color; }), "a failed run isn't in the danger tone");
+  await failedRun.getByRole("region", { name: "Run failed" }).getByText(/^The provider rejected the request/).waitFor();
+  await failedRun.getByRole("button", { name: "Run again" }).click();
+  await failedRun.getByRole("button", { name: "Start run", exact: true }).click();
+  await failedRun.locator('[data-status="failed"]').waitFor();
+
   // A running workflow draws the square on its Stop button.
   await go("ai-workflow");
   await preview.getByRole("button", { name: /^(Test run|Run again)$/ }).first().click();
@@ -193,5 +206,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, studio model pill, header corners and hidden idle reply, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
+  console.log("ok    table checkbox, failed agent run, studio model pill, header corners and hidden idle reply, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
 }

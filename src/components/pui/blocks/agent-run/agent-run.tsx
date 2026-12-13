@@ -40,6 +40,7 @@ const STATUS: Record<RunStatus, { icon: IconName; label: string }> = {
   waiting: { icon: "hand", label: "Waiting for you" },
   done: { icon: "circleCheck", label: "Done" },
   stopped: { icon: "circleMinus", label: "Stopped" },
+  failed: { icon: "circleAlert", label: "Failed" },
 };
 
 const clock = (ms: number) => {
@@ -63,6 +64,8 @@ function announcement(state: AgentRunState) {
     }
     case "stopped":
       return "Stopped. No files were written.";
+    case "failed":
+      return `Failed. ${state.result?.summary ?? ""}`.trim();
     default:
       return "";
   }
@@ -101,7 +104,9 @@ export function AgentRun({ task, model, run: state, onStart, onApprove, onReject
   const [showSteps, setShowSteps] = useState(false);
   const focusStep = useRef<string | null>(null);
 
-  const finished = state.status === "done" || state.status === "stopped";
+  const finished = state.status === "done" || state.status === "stopped" || state.status === "failed";
+  // A run that ended without its result: stopped by someone, or failed on an error.
+  const ended = state.status === "stopped" || state.status === "failed" ? state.status : undefined;
   // A pull request belongs to one finished run: each time the run starts over, the button starts back at idle.
   const [round, setRound] = useState(0);
   const [wasFinished, setWasFinished] = useState(finished);
@@ -243,11 +248,11 @@ export function AgentRun({ task, model, run: state, onStart, onApprove, onReject
           </div>
         )}
       </div>
-      <Reveal open={finished && !!state.result} className={styles.collapse} role="region" aria-label={state.status === "stopped" ? "Run stopped" : "Result"}>
+      <Reveal open={finished && !!state.result} className={styles.collapse} role="region" aria-label={ended ? `Run ${ended}` : "Result"}>
         {state.result && (
           <Result
             result={state.result}
-            stopped={state.status === "stopped"}
+            ended={ended}
             pr={prState}
             onOpenPullRequest={onOpenPullRequest && openPullRequest}
             onRunAgain={onRestart && restart}

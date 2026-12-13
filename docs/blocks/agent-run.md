@@ -12,8 +12,8 @@ One card that follows an AI coding agent through a task. Steps stream in, tool s
 | `onStart` | `() => void` | – | Shows Start run while `run.status` is `"idle"`. Move the run to `"working"`. |
 | `onApprove` | `(change: ProposedChange) => void` | – | Approve on the waiting change. Mark the step `"done"` with `outcome: { decision: "approved" }` and continue. Focus moves to the step once `run` changes. |
 | `onReject` | `(change: ProposedChange, reason: string) => void` | – | Send back on the waiting change, with the person's note. Mark the step `"rejected"` with the reason, then revise or stop the run. |
-| `onOpenPullRequest` | `(result: RunResult) => Promise<PullRequest \| void> \| PullRequest \| void` | – | Shows Open pull request under a finished result. Pending (pui's loading spinner) until it settles. A `PullRequest` shows "PR #n opened"; `void` goes back to idle; a rejection goes back to idle and announces the failure. A pull request belongs to one finished run: when `run.status` leaves `"done"` or `"stopped"`, the button starts back at idle. Key the card by run id if you swap one finished run for another. |
-| `onRestart` | `() => void` | – | Shows the restart button in the header and Run again on a stopped run. Start the task over in `run`. |
+| `onOpenPullRequest` | `(result: RunResult) => Promise<PullRequest \| void> \| PullRequest \| void` | – | Shows Open pull request under a finished result. Pending (pui's loading spinner) until it settles. A `PullRequest` shows "PR #n opened"; `void` goes back to idle; a rejection goes back to idle and announces the failure. A pull request belongs to one finished run: when `run.status` leaves `"done"`, `"stopped"` or `"failed"`, the button starts back at idle. Key the card by run id if you swap one finished run for another. |
+| `onRestart` | `() => void` | – | Shows the restart button in the header and Run again on a stopped or failed run. Start the task over in `run`. |
 | `className` | `string` | – | Added to the root. |
 
 Pass `onApprove` and `onReject` whenever your run can stop on a change: the decision footer always shows on a waiting step.
@@ -25,12 +25,12 @@ All exported from `agent-run.tsx`.
 ```ts
 interface AgentRunModel { name: string; mark?: ReactNode }
 
-type RunStatus = "idle" | "working" | "waiting" | "done" | "stopped";
+type RunStatus = "idle" | "working" | "waiting" | "done" | "stopped" | "failed";
 interface AgentRunState {
   status: RunStatus;
   elapsedMs: number;        // time the agent worked; waiting for a person does not count
   steps: RunStep[];
-  result?: RunResult;       // shown once the run is done or stopped
+  result?: RunResult;       // shown once the run is done, stopped or failed
 }
 
 type StepMark = "think" | "read" | "search" | "edit" | "terminal" | "review" | "npm" | "typescript" | "github";
@@ -61,6 +61,8 @@ interface RunResult { summary: string; files: ResultFile[]; tests?: { passed: nu
 interface ResultFile { path: string; additions: number; deletions: number }
 interface PullRequest { number: number; url: string }
 ```
+
+`"stopped"` is a run a person or the app stopped: the header reads Stopped with the stop mark, and the result shows its summary. `"failed"` is a run that ended in an error, such as the provider rejecting the request: the header reads Failed in the danger tone with an alert mark, and the summary shows as an error. Both keep Run again when `onRestart` is set. Map a cancelled or interrupted run to `"stopped"` and a run the provider or a tool failed to `"failed"`, with the error in `result.summary`.
 
 ## Usage
 

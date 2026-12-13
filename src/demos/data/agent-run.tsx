@@ -292,3 +292,19 @@ export const exampleStartedRun: AgentRunState = {
   elapsedMs: 0,
   steps: [{ id: "read", mark: "read", verb: "Reading", doneVerb: "Read", target: "package.json", doneTarget: "package.json", status: "running" }],
 };
+
+export const exampleFailedTask = "Summarize the incident log for the weekly report";
+
+/** A run the provider rejected: it ends in an error, not a stop, and Run again starts it over. */
+export const exampleFailedRun: AgentRunState = {
+  status: "failed",
+  elapsedMs: 4200,
+  steps: [
+    { id: "read", mark: "read", verb: "Reading", doneVerb: "Read", target: "logs/incidents.log", doneTarget: "logs/incidents.log", status: "done", elapsedMs: 1300 },
+    { id: "plan", mark: "think", verb: "Planning", doneVerb: "Planned", doneTarget: "the summary", status: "done", elapsedMs: 2900, text: "Group the incidents by service, then by severity." },
+  ],
+  result: {
+    summary: "The provider rejected the request. Error code: 400. The prompt is longer than the model's context window.",
+    files: [],
+  },
+};

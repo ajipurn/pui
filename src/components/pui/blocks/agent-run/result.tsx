@@ -85,19 +85,27 @@ function PrButton({ pr, onOpen }: { pr: PrState; onOpen: () => void }) {
 
 interface ResultProps {
   result: RunResult;
-  stopped: boolean;
+  /** A run that ended without its result: its summary alone, as an error when it failed. */
+  ended?: "stopped" | "failed";
   pr: PrState;
   /** Without it there is no pull request button. */
   onOpenPullRequest?: () => void;
-  /** Without it a stopped run has no Run again button. */
+  /** Without it a stopped or failed run has no Run again button. */
   onRunAgain?: () => void;
 }
 
-export function Result({ result, stopped, pr, onOpenPullRequest, onRunAgain }: ResultProps) {
-  if (stopped)
+export function Result({ result, ended, pr, onOpenPullRequest, onRunAgain }: ResultProps) {
+  if (ended)
     return (
       <div className={styles.result}>
-        <p className={styles.summary}>{result.summary}</p>
+        {ended === "failed" ? (
+          <p className={styles.failure}>
+            <Icon name="circleAlert" className={styles.failureIcon} />
+            <span>{result.summary}</span>
+          </p>
+        ) : (
+          <p className={styles.summary}>{result.summary}</p>
+        )}
         {onRunAgain && (
           <div className={styles.resultActions}>
             <Button type="button" variant="secondary" size="sm" onClick={onRunAgain}>
