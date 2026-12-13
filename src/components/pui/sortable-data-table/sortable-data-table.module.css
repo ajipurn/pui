@@ -11,7 +11,8 @@
   color: var(--pui-foreground);
   box-shadow: var(--pui-shadow-resting);
 }
-.scroller { overflow-x: auto; overscroll-behavior-inline: contain; }
+/* DataTable draws an overlay scrollbar, which makes the frame a flex row: the scroller fills it and may shrink. */
+.scroller { flex: 1 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-inline: contain; }
 .table {
   width: 100%;
   min-width: var(--pui-table-min-width, 100%);

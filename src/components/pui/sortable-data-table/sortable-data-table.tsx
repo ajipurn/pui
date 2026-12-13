@@ -13,6 +13,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
 import { useControllable } from "../lib/use-controllable";
+import { overlayScrollbarsX } from "../lib/overlay-scrollbars";
 import "../lib/pui-foundation.css";
 import styles from "./sortable-data-table.module.css";
 
@@ -651,7 +652,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
       aria-busy={loading || undefined}
       data-busy={(loading && !skeleton) || undefined}
     >
-      <motion.div layoutScroll className={styles.scroller} data-scrolled={scrolled || undefined}
+      <motion.div ref={overlayScrollbarsX} layoutScroll className={styles.scroller} data-scrolled={scrolled || undefined}
         onScroll={pinning ? (event) => setScrolled(event.currentTarget.scrollLeft !== 0) : undefined}>
         <table
           ref={tableRef}

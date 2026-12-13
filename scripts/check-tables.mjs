@@ -62,6 +62,9 @@ async function checkResizableTable({ page, go, checkAccessibility }) {
     return { glyph: glyph.width, drift: Math.abs(box.top + box.height / 2 - (frame.top + inner / 2)) };
   });
   assert.ok(Number.isInteger(fit.glyph) && fit.drift < .1, "an imprecise checkbox: " + JSON.stringify(fit));
+  // An overlay scrollbar replaces the native one.
+  assert.equal(await scroller.evaluate((node) => node.offsetHeight - node.clientHeight), 0, "a native scrollbar shows");
+  await table.locator("xpath=../..").locator(".os-scrollbar-horizontal.os-scrollbar-visible").waitFor();
   // Short separators part the headers, none after the last.
   const [mark, markHeight, headHeight] = await head("owner").evaluate((node) => {
     const after = getComputedStyle(node, "::after");
@@ -124,7 +127,7 @@ async function checkResizableTable({ page, go, checkAccessibility }) {
   await examples.getByRole("button", { name: "Reset widths" }).click();
   assert.equal(await table.getAttribute("data-fixed"), null);
   await checkAccessibility("#examples");
-  console.log("ok    Data Table pinned and resizable columns: checkbox, separators, drag, Escape, Alt+arrows, ellipsis, double-click, reset");
+  console.log("ok    Data Table pinned and resizable columns: checkbox, overlay scrollbar, separators, drag, Escape, Alt+arrows, ellipsis, double-click, reset");
 }
 
 export async function checkTables(context) {
