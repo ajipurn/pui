@@ -2,7 +2,7 @@
 /* A flat row on the surface. Pressed options sink into a tinted fill, unlike a segmented control's raised pill on a sunken track. */
 /* pui: size sets the outer height and radius from one step of the --pui-control-height and --pui-radius scales, so the group lines up with a Button of that size.
    Items fill it inside the 1px frame and the 3px padding (a 4px inset) and take the outer radius minus that inset, so the corners stay concentric. */
-.group { --tg-gap: 2px; --tg-pad: calc(var(--pui-space-1) - 1px); --tg-h: calc(var(--pui-control-height-md) - 2 * var(--pui-space-1)); --tg-radius: calc(var(--pui-radius-md) - var(--pui-space-1)); isolation: isolate; display: inline-flex; max-width: 100%; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-md); background: var(--pui-surface); }
+.group { --tg-gap: 2px; --tg-pad: calc(var(--pui-space-1) - 1px); --tg-h: calc(var(--pui-control-height-md) - 2 * var(--pui-space-1)); --tg-radius: calc(var(--pui-radius-md) - var(--pui-space-1)); isolation: isolate; display: inline-flex; box-sizing: border-box; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-inline: contain; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-md); background: var(--pui-surface); }
 .sm { --tg-h: calc(var(--pui-control-height-sm) - 2 * var(--pui-space-1)); --tg-radius: max(2px, calc(var(--pui-radius-sm) - var(--pui-space-1))); border-radius: var(--pui-radius-sm); }
 .group[aria-disabled="true"] { opacity: .5; }
 
