@@ -3,11 +3,11 @@ import { isComposing } from "@ui-sdk/core";
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Menu, Monitor, Moon, Sun, X, type LucideIcon } from "lucide-react";
 import { useOverlayScrollbars } from "overlayscrollbars-react";
-import duck from "../.github/assets/logo.svg";
 import { version } from "../package.json";
 import { DEMOS, ENTRIES, GROUPS, ThemeStudio, type DemoKey } from "./catalog";
 import DocPage from "./doc-page";
 import { Sidebar } from "./sidebar";
+import { BrandDuck } from "./brand-duck";
 import { SCROLLBARS } from "./scrollbars";
 import { studioDefaults } from "./studio-settings";
 
@@ -105,7 +105,7 @@ export function App() {
           {navOpen ? <X size={16} /> : <Menu size={16} />}
         </button>
         <a className="brand" href={`#${ENTRIES[0].key}`}>
-          <img className="duck" width="30" height="25" src={duck} alt="" />
+          <BrandDuck />
           pui <span>v{version}</span>
         </a>
         <nav className="topnav" aria-label="Sections">

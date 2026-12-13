@@ -165,8 +165,12 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     font-variant-numeric: tabular-nums;
   }
   .brand span { margin: 2px 0 0 2px; }
-  .duck { width: 30px; height: 25px; transition: rotate var(--pui-duration-considered) var(--pui-ease-spring), translate var(--pui-duration-considered) var(--pui-ease-spring); }
-  .brand:hover .duck { translate: 0 -2px; rotate: -10deg; }
+  /* The outline is ink on a light bar and light on a dark one, so the duck and its water read in both. */
+  .duck { flex: none; width: 30px; height: 25px; color: light-dark(#171a21, oklch(92% .004 264)); }
+  /* The water slides one wavelength (230 units) per loop: a steady current, not a bounce. */
+  .duck-water { animation: water 2.4s linear infinite; }
+  /* The duck faces left, so the water runs from its beak to its tail (rightwards) and the duck reads as swimming forward. */
+  @keyframes water { from { translate: -230px 0; } to { translate: 0 0; } }
   .topnav { align-self: stretch; gap: 4px; margin-left: calc(var(--g-gutter) - 10px); }
   .topnav a {
     position: relative;
@@ -726,6 +730,6 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     @keyframes fade { from { opacity: .4; } }
   }
   @media (prefers-reduced-motion: reduce) {
-    .loading { animation: none; }
+    .loading, .duck-water { animation: none; }
   }
 }
