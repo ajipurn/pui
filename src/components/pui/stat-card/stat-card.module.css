@@ -19,6 +19,7 @@
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   min-width: 0;
   min-height: var(--pui-space-5);
   align-items: center;
@@ -36,7 +37,7 @@
 
 .label {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 6ch;
   overflow: hidden;
   color: var(--pui-text-secondary);
   text-overflow: ellipsis;
@@ -47,7 +48,8 @@
   display: flex;
   flex-shrink: 0;
   font-weight: 500;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .bars {

@@ -8,7 +8,7 @@ A label and a value in one row under a hairline rule, with an optional bar histo
 | --- | --- | --- | --- |
 | `icon` | `ReactNode` | – | Drawn before the label, in a slot that is at least 16px wide and centres its content. The slot colour is `--pui-text-secondary`, so an icon that draws in `currentColor` matches the label. Pass any node, such as a lucide icon or a status dot. |
 | `label` | `ReactNode` | required | Drawn in `--pui-text-secondary`. A label that is too long for the row ends in an ellipsis. |
-| `value` | `ReactNode \| number` | required | Drawn at the right in weight 500. The value never wraps or shrinks. A number rolls digit by digit to each new value, and changes at once with reduced motion. Any other node renders as is. |
+| `value` | `ReactNode \| number` | required | Drawn at the right in weight 500. The value moves below the label if there is too little room for both. A number rolls digit by digit to each new value, and changes at once with reduced motion. Any other node renders as is. |
 | `bars` | `readonly number[]` | – | Bar heights, oldest first and newest last. Each height is clamped to 0…1. The bars are `--pui-accent` at 30%, and the newest bar is solid `--pui-accent`. An empty array draws no bars. |
 | `axis` | `readonly [ReactNode, ReactNode]` | – | Two labels under the bars, the start at the left and the end at the right, in `--pui-text-muted`. The axis renders with or without `bars`. |
 | `role` | `AriaRole` | `"group"` | Pass `aria-label` with it to name the group. |
