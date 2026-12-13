@@ -1,0 +1,31 @@
+import type { Provider } from "./model";
+type IconProps = {
+    className?: string;
+};
+export declare const ChevronDown: (p: IconProps) => import("react").JSX.Element;
+export declare const GitBranch: (p: IconProps) => import("react").JSX.Element;
+export declare const ArrowUp: (p: IconProps) => import("react").JSX.Element;
+export declare const Spinner: (p: IconProps) => import("react").JSX.Element;
+export declare const Square: (p: IconProps) => import("react").JSX.Element;
+export declare const Check: (p: IconProps) => import("react").JSX.Element;
+export declare const CircleCheck: (p: IconProps) => import("react").JSX.Element;
+export declare const CircleX: (p: IconProps) => import("react").JSX.Element;
+export declare const CircleSlash: (p: IconProps) => import("react").JSX.Element;
+export declare const Clock: (p: IconProps) => import("react").JSX.Element;
+export declare const GitMerge: (p: IconProps) => import("react").JSX.Element;
+export declare const ShieldCheck: (p: IconProps) => import("react").JSX.Element;
+export declare const ShieldX: (p: IconProps) => import("react").JSX.Element;
+export declare const Shield: (p: IconProps) => import("react").JSX.Element;
+export declare const PullRequestArrow: (p: IconProps) => import("react").JSX.Element;
+export declare const Archive: (p: IconProps) => import("react").JSX.Element;
+export declare const RotateCcw: (p: IconProps) => import("react").JSX.Element;
+export declare const Undo: (p: IconProps) => import("react").JSX.Element;
+export declare const FilePlus: (p: IconProps) => import("react").JSX.Element;
+export declare const FileDiff: (p: IconProps) => import("react").JSX.Element;
+export declare const FileMinus: (p: IconProps) => import("react").JSX.Element;
+export declare function GitHubMark({ className }: IconProps): import("react").JSX.Element;
+export declare function ProviderMark({ provider, className }: {
+    provider: Provider;
+    className?: string;
+}): import("react").JSX.Element;
+export {};
