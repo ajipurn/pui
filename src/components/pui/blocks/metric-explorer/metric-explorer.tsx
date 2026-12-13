@@ -118,7 +118,8 @@ function Spark({ timeline, metric, range }: { timeline: Timeline; metric: Metric
   const min = Math.min(...values);
   const max = Math.max(...values);
   const y = (v: number) => 30 - ((v - min) / (max - min || 1)) * 28;
-  const d = values.map((v, k) => `${k ? "L" : "M"}${((k / (values.length - 1)) * 100).toFixed(2)} ${y(v).toFixed(2)}`).join("");
+  const d = values.length === 1 ? `M0 ${y(min)}H100` : values.map((v, k) =>
+    `${k ? "L" : "M"}${((k / (values.length - 1)) * 100).toFixed(2)} ${y(v).toFixed(2)}`).join("");
   return (
     <span className={styles.spark} aria-hidden="true">
       <svg viewBox="0 0 100 32" preserveAspectRatio="none">
