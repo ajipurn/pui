@@ -60,6 +60,19 @@
 .table:is([data-fixed], [data-resizable]) :is(.sortInner, .sortLabel, .headLabel) { min-width: 0; max-width: 100%; }
 .sortLabel, .headLabel { overflow: hidden; text-overflow: ellipsis; }
 
+/* Short separators between the columns' headers; a resizable column's handle draws over its own. */
+.table thead th[data-column]:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  width: 1px;
+  height: var(--pui-space-4);
+  translate: 0 -50%;
+  background: var(--pui-border);
+  pointer-events: none;
+}
+
 /* The resize handle sits inside the header's trailing edge, so fixed widths, which clip a header, never cut it off;
    a hairline on that edge shows on hover and while dragging. */
 .table th { position: relative; }

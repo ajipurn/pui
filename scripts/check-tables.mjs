@@ -53,6 +53,13 @@ async function checkResizableTable({ page, go, checkAccessibility }) {
     return size;
   });
   assert.equal(box, large, "the checkbox column shrank");
+  // Short separators part the headers, none after the last.
+  const [mark, markHeight, headHeight] = await head("owner").evaluate((node) => {
+    const after = getComputedStyle(node, "::after");
+    return [after.content, parseFloat(after.height), node.getBoundingClientRect().height];
+  });
+  assert.ok(mark !== "none" && markHeight < headHeight / 2, "a header separator is missing or full height");
+  assert.equal(await head("score").evaluate((node) => getComputedStyle(node, "::after").content), "none");
   assert.ok(await width("name") >= 180, "a column's width is the least it takes before a resize");
   const x = (await head("name").boundingBox()).x;
   await scroller.evaluate((node) => { node.scrollLeft = 200; });
@@ -108,7 +115,7 @@ async function checkResizableTable({ page, go, checkAccessibility }) {
   await examples.getByRole("button", { name: "Reset widths" }).click();
   assert.equal(await table.getAttribute("data-fixed"), null);
   await checkAccessibility("#examples");
-  console.log("ok    Data Table pinned and resizable columns: drag, Escape, Alt+arrows, ellipsis, double-click, reset");
+  console.log("ok    Data Table pinned and resizable columns: separators, drag, Escape, Alt+arrows, ellipsis, double-click, reset");
 }
 
 export async function checkTables(context) {
