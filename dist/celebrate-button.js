@@ -1,0 +1,356 @@
+import "./celebrate-button.css";
+import "./pui-foundation.css";
+import { jsxs as Y, jsx as m, Fragment as ht } from "react/jsx-runtime";
+import { useRef as d, useState as D, useEffect as X, useLayoutEffect as V } from "react";
+import { u as $t } from "./chunks/use-reduced-motion-D6botKIT.js";
+import { E as Ot, T as gt } from "./chunks/spring-D7E6BJgv.js";
+/* empty css                               */
+function F(o, t, s, n) {
+  const e = 3 * o, r = 3 * (s - o) - e, a = 1 - e - r, u = 3 * t, c = 3 * (n - t) - u, w = 1 - u - c, y = (p) => ((a * p + r) * p + e) * p, x = (p) => ((w * p + c) * p + u) * p;
+  return (p) => {
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    let M = 0, g = 1;
+    for (let v = 0; v < 30; v++) {
+      const k = (M + g) / 2;
+      y(k) < p ? M = k : g = k;
+    }
+    return x((M + g) / 2);
+  };
+}
+const K = F(0, 0, 0.58, 1), ut = F(0.22, 1, 0.36, 1), Wt = F(0.5, 1, 0.89, 1), qt = F(0.32, 0.72, 0, 1);
+function Lt(o, t, s) {
+  if (s <= 0) return o;
+  const n = t * s;
+  return o * (1 + n) * Math.exp(-n);
+}
+const lt = 200, ft = 150, pt = 100, Nt = 25.5, B = 130, dt = 330, J = 1.07, zt = 0.96, _ = (o) => Math.round(o * 1e3) / 1e3;
+class Dt {
+  constructor(t, s) {
+    this.buttonRef = t, this.popRef = s;
+  }
+  buttonRef;
+  popRef;
+  width = new Ot(0, { stiffness: 325, damping: 36.5 });
+  sized = !1;
+  widthClock = 0;
+  layers = /* @__PURE__ */ new Set();
+  kick = null;
+  press = { from: 1, to: 1, start: 0, ms: 0, ease: K, value: 1, active: !1 };
+  ticker = new gt((t, s) => this.frame(s));
+  get button() {
+    return this.buttonRef.current;
+  }
+  setWidth(t, s) {
+    if (!this.sized || s) {
+      this.sized = !0, this.width.snap(t), this.writeWidth();
+      return;
+    }
+    t !== this.width.target && (this.width.set(t), this.widthClock = performance.now(), this.wake());
+  }
+  enter(t, s, n) {
+    this.layers.add({ el: t, enter: !0, offset: s, reduced: n, born: performance.now() }), t.style.opacity = "0", t.style.filter = n ? "none" : "blur(2px)", t.style.transform = n ? "none" : `translateY(${s}px)`, this.wake();
+  }
+  /** Pins the layer where it sat and fades it out; `done` runs when it can leave the DOM. */
+  exit(t, s, n, e) {
+    for (const a of this.layers) a.el === t && this.layers.delete(a);
+    const r = this.button;
+    r && (t.style.position = "absolute", t.style.left = `${(r.clientWidth - t.offsetWidth) / 2}px`, t.style.top = `${(r.clientHeight - t.offsetHeight) / 2}px`), this.layers.add({ el: t, enter: !1, offset: s, reduced: n, born: performance.now(), done: e }), this.wake();
+  }
+  kickOff() {
+    this.kick = performance.now(), this.wake();
+  }
+  pressIn(t) {
+    t || this.tweenPress(zt, 130, qt);
+  }
+  pressOut() {
+    this.press.to === 1 && !this.press.active || this.tweenPress(1, 110, K);
+  }
+  dispose() {
+    this.ticker.stop();
+  }
+  tweenPress(t, s, n) {
+    Object.assign(this.press, { from: this.press.value, to: t, start: performance.now(), ms: s, ease: n, active: !0 }), this.wake();
+  }
+  wake() {
+    this.ticker.kick();
+  }
+  writeWidth() {
+    this.button && (this.button.style.width = `${_(this.width.x)}px`);
+  }
+  frame(t) {
+    let s = !1;
+    this.width.x !== this.width.target && (this.width.step(Math.max(0, t - this.widthClock) / 1e3), this.widthClock = Math.max(t, this.widthClock), this.writeWidth(), s = this.width.x !== this.width.target);
+    for (const r of this.layers) {
+      const a = Math.max(0, t - r.born), u = r.el.style;
+      if (r.reduced) {
+        const c = Wt(a / pt);
+        u.opacity = String(_(r.enter ? c : 1 - c)), u.filter = "blur(0px)", a >= pt && this.finish(r);
+        continue;
+      }
+      if (r.enter) {
+        const c = K(a / lt), w = Lt(r.offset, Nt, a / 1e3);
+        u.opacity = String(_(c)), u.filter = `blur(${_(2 * (1 - c))}px)`;
+        const y = Math.abs(w) < 5e-4 && a >= lt;
+        u.transform = y ? "none" : `translateY(${w}px)`, y && this.finish(r);
+      } else {
+        const c = K(a / ft);
+        u.opacity = String(_(1 - c)), u.filter = `blur(${_(2 * c)}px)`, u.transform = `translateY(${r.offset * c}px)`, a >= ft && this.finish(r);
+      }
+    }
+    s ||= this.layers.size > 0;
+    const n = this.popRef.current;
+    if (this.kick !== null && n) {
+      const r = Math.max(0, t - this.kick);
+      let a;
+      r < B ? a = 1 + (J - 1) * ut(r / B) : a = J - (J - 1) * ut((r - B) / dt), r >= B + dt ? (n.style.transform = "none", this.kick = null) : (n.style.transform = `scale(${Math.round(a * 1e5) / 1e5})`, s = !0);
+    }
+    const e = this.press;
+    if (e.active && this.button) {
+      const r = Math.max(0, t - e.start) / e.ms;
+      e.value = e.from + (e.to - e.from) * e.ease(r), r >= 1 && (e.value = e.to, e.active = !1), this.button.style.transform = e.value === 1 ? "none" : `scale(${_(e.value)})`, s ||= e.active;
+    }
+    return s;
+  }
+  finish(t) {
+    this.layers.delete(t), t.done?.();
+  }
+}
+const I = { side: 150, top: 190, bottom: 110 }, mt = 180, Kt = 900, wt = 2.08, Bt = 186.75, Ft = 7, jt = 0.08, Ht = 0.35, bt = 0.45, Gt = [
+  ["ribbon", 0.4],
+  ["circle", 0.25],
+  ["triangle", 0.2],
+  ["square", 0.15]
+], S = (o, t) => o + Math.random() * (t - o);
+function Ut() {
+  let o = Math.random();
+  for (const [t, s] of Gt) {
+    if (o < s) return t;
+    o -= s;
+  }
+  return "square";
+}
+function Yt(o, t, s) {
+  const n = Math.min(s, t) / 2, e = Math.max(0, t - 2 * n), r = Math.PI * n;
+  if (o < e) return [n + o, 0];
+  if (o -= e, o < r) {
+    const u = -Math.PI / 2 + o / n;
+    return [t - n + Math.cos(u) * n, s / 2 + Math.sin(u) * n];
+  }
+  if (o -= r, o < e) return [t - n - o, s];
+  o -= e;
+  const a = Math.PI / 2 + o / n;
+  return [n + Math.cos(a) * n, s / 2 + Math.sin(a) * n];
+}
+class Xt {
+  pieces = [];
+  /** Frame time of the last step; null right after a burst into an empty sky. */
+  last = null;
+  spawnedAt = 0;
+  get alive() {
+    return this.pieces.length > 0;
+  }
+  burst(t, s, n, e, r) {
+    const a = Math.min(n, s) / 2, u = 2 * Math.max(0, s - 2 * a) + 2 * Math.PI * a;
+    for (let c = 0; c < t; c++) {
+      const [w, y] = Yt(Math.random() * u, s, n), x = Math.min(s - a, Math.max(a, w)), p = Math.atan2(y - n * 0.95, w - x) + S(-bt, bt), M = S(255, 680);
+      this.pieces.push({
+        x: w,
+        y,
+        vx: Math.cos(p) * M,
+        vy: Math.sin(p) * M,
+        rot: Math.random() * Math.PI * 2,
+        spin: S(-6, 6),
+        flip: Math.random() * Math.PI * 2,
+        flipRate: S(6, 16),
+        phase: Math.random() * Math.PI * 2,
+        age: 0,
+        life: S(1.1, 1.8),
+        size: S(5, 9),
+        shape: Ut(),
+        color: e[Math.floor(Math.random() * e.length)]
+      });
+    }
+    this.pieces.length > mt && this.pieces.splice(0, this.pieces.length - mt), this.spawnedAt = r;
+  }
+  /**
+   * Advances every piece to the frame time and drops the ones whose life ran out. The first step after a burst
+   * covers the wall time since the spawn, which can fall after the frame began.
+   */
+  step(t) {
+    const s = this.last === null ? performance.now() - this.spawnedAt : t - this.last, n = Math.min(0.05, Math.max(0, s / 1e3));
+    this.last = t;
+    for (const e of this.pieces)
+      e.vx += (-wt * e.vx + Bt * Math.sin(Ft * e.age + e.phase)) * n, e.vy += (Kt - wt * e.vy) * n, e.x += e.vx * n, e.y += e.vy * n, e.rot += e.spin * n, e.flip += e.flipRate * n, e.age += n;
+    this.pieces = this.pieces.filter((e) => e.age < e.life), this.pieces.length || (this.last = null);
+  }
+  /** Draws in CSS pixels with the origin at the button's top-left corner. */
+  draw(t, s, n, e) {
+    t.setTransform(e, 0, 0, e, 0, 0), t.clearRect(0, 0, s, n), t.translate(I.side, I.top);
+    for (const r of this.pieces) {
+      const a = Math.min(1, r.age / jt), u = r.shape === "circle" ? 1 : Math.max(0.12, Math.abs(Math.cos(r.flip))), c = r.size;
+      t.save(), t.globalAlpha = Math.min(1, (r.life - r.age) / Ht), t.translate(r.x, r.y), t.rotate(r.rot), t.scale(a, a * u), t.fillStyle = r.color, t.beginPath(), r.shape === "square" ? t.roundRect(-c / 2, -c / 2, c, c, 1.5) : r.shape === "ribbon" ? t.roundRect(-0.35 * c, -c, 0.7 * c, 2 * c, 0.3 * c) : r.shape === "circle" ? t.arc(0, 0, 0.43 * c, 0, Math.PI * 2) : (t.moveTo(0, -0.6 * c), t.lineTo(0.55 * c, 0.45 * c), t.lineTo(-0.55 * c, 0.45 * c), t.closePath()), t.fill(), t.restore();
+    }
+  }
+}
+const Vt = "_root_28qyr_6", Jt = "_measure_28qyr_20", Qt = "_button_28qyr_20", Zt = "_pop_28qyr_40", te = "_label_28qyr_92", ee = "_icon_28qyr_99", ne = "_spinner_28qyr_106", se = "_canvas_28qyr_133", re = "_srOnly_28qyr_140", b = {
+  root: Vt,
+  measure: Jt,
+  button: Qt,
+  pop: Zt,
+  label: te,
+  icon: ee,
+  spinner: ne,
+  canvas: se,
+  srOnly: re
+}, ie = ["--cb-accent", "--cb-accent", "--cb-accent-soft", "--cb-accent-soft", "--cb-accent-strong", "--cb-sun", "--cb-sun", "--cb-ink"], yt = (o) => o === "success" ? { enter: 4, exit: -4 } : { enter: -4, exit: 4 };
+function oe() {
+  return /* @__PURE__ */ m(
+    "svg",
+    {
+      xmlns: "http://www.w3.org/2000/svg",
+      width: "16",
+      height: "16",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "1.75",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      className: b.icon,
+      "aria-hidden": "true",
+      children: /* @__PURE__ */ m("path", { d: "M20 6 9 17l-5-5" })
+    }
+  );
+}
+function ce(o) {
+  const t = document.createElement("span");
+  t.style.display = "none", o.appendChild(t);
+  const s = ie.map((n) => (t.style.color = `var(${n})`, getComputedStyle(t).color));
+  return t.remove(), s;
+}
+function de({
+  children: o,
+  onAction: t,
+  status: s,
+  onStatusChange: n,
+  successLabel: e = "Done",
+  pendingLabel: r,
+  errorLabel: a = "Try again",
+  resetAfter: u = 2400,
+  cooldown: c = 1200,
+  colors: w,
+  particles: y = 44,
+  className: x,
+  onClick: p,
+  onPointerDown: M,
+  ...g
+}) {
+  const v = $t(), k = d(v);
+  k.current = v;
+  const [Mt, vt] = D("idle"), l = s ?? Mt, Q = d(null), Z = d(null), j = d(null), H = d(null), tt = d(null), P = d(null);
+  P.current ??= new Dt(H, tt);
+  const A = d(new Xt()), et = d(-1 / 0), T = d(0), [$, nt] = D(!1), O = d(null), W = d({ w: 0, h: 0, dpr: 1 }), q = d({ onStatusChange: n, controlled: s, onAction: t });
+  q.current = { onStatusChange: n, controlled: s, onAction: t };
+  const E = (i) => {
+    q.current.controlled === void 0 && vt(i), q.current.onStatusChange?.(i);
+  }, [kt, st] = D(() => [{ key: 0, status: l, exiting: !1 }]), [_t, xt] = D(l);
+  _t !== l && (xt(l), st((i) => [...i.map((h) => h.exiting ? h : { ...h, exiting: !0 }), { key: i[i.length - 1].key + 1, status: l, exiting: !1 }])), X(() => {
+    if (l !== "success" && l !== "error" || u <= 0) return;
+    const i = window.setTimeout(() => E("idle"), u);
+    return () => window.clearTimeout(i);
+  }, [l, u]), V(() => {
+    const i = P.current, h = Z.current;
+    i.setWidth(h.offsetWidth, !0);
+    const f = new ResizeObserver(() => i.setWidth(h.offsetWidth, k.current));
+    return f.observe(h), () => {
+      f.disconnect(), i.dispose();
+    };
+  }, []);
+  const rt = d(l);
+  V(() => {
+    const i = rt.current;
+    if (rt.current = l, l !== "success" || i === "success" || v) return;
+    const h = performance.now();
+    h - et.current < c || (et.current = h, P.current.kickOff(), O.current = h, $ ? it() : nt(!0));
+  }, [l]);
+  const G = d(null), it = () => {
+    const i = j.current, h = H.current, f = Q.current;
+    if (!i || !h || !f || O.current === null) return;
+    const C = h.offsetWidth, L = h.offsetHeight, R = C + 2 * I.side, N = L + I.top + I.bottom, z = Math.min(2, window.devicePixelRatio || 1), U = W.current;
+    (U.w !== R || U.h !== N || U.dpr !== z) && (W.current = { w: R, h: N, dpr: z }, i.width = Math.round(R * z), i.height = Math.round(N * z), Object.assign(i.style, { left: "-150px", top: "-190px", width: `${R}px`, height: `${N}px` })), A.current.burst(y, C, L, w?.length ? w : ce(f), O.current), O.current = null, G.current ??= new gt((ae, Ct) => {
+      const ct = j.current, at = ct?.getContext("2d");
+      if (!ct || !at) return !1;
+      A.current.step(Ct);
+      const { w: It, h: At, dpr: Tt } = W.current;
+      return A.current.draw(at, It, At, Tt), A.current.alive ? !0 : (W.current = { w: 0, h: 0, dpr: 1 }, nt(!1), !1);
+    }), G.current.kick();
+  };
+  V(() => {
+    $ && it();
+  }, [$]), X(() => () => G.current?.stop(), []);
+  const Et = (i) => {
+    if (p?.(i), i.defaultPrevented || l === "pending" || l === "success") return;
+    const h = ++T.current;
+    let f;
+    try {
+      f = q.current.onAction?.();
+    } catch {
+      E("error");
+      return;
+    }
+    f && typeof f.then == "function" ? (E("pending"), f.then(
+      () => h === T.current && E("success"),
+      () => h === T.current && E("error")
+    )) : E("success");
+  };
+  X(() => () => {
+    T.current++;
+  }, []);
+  const Rt = (i) => {
+    if (M?.(i), i.button !== 0 || g.disabled || l === "pending" || l === "success") return;
+    const h = P.current;
+    h.pressIn(v);
+    const f = () => {
+      h.pressOut(), window.removeEventListener("pointerup", f), window.removeEventListener("pointercancel", f);
+    };
+    window.addEventListener("pointerup", f), window.addEventListener("pointercancel", f);
+  }, ot = (i) => i === "pending" ? /* @__PURE__ */ Y(ht, { children: [
+    /* @__PURE__ */ m("span", { className: b.spinner, "aria-hidden": "true" }),
+    /* @__PURE__ */ m("span", { children: r ?? o })
+  ] }) : i === "success" ? /* @__PURE__ */ Y(ht, { children: [
+    /* @__PURE__ */ m(oe, {}),
+    /* @__PURE__ */ m("span", { children: e })
+  ] }) : /* @__PURE__ */ m("span", { children: i === "error" ? a : o }), St = (i) => (h) => {
+    if (!h) return;
+    const f = P.current, C = h.dataset.phase;
+    if (i.exiting) {
+      if (C === "exit") return;
+      h.dataset.phase = "exit", f.exit(h, yt(i.status).exit, k.current, () => st((L) => L.filter((R) => R.key !== i.key)));
+    } else C || (h.dataset.phase = "enter", i.key > 0 && f.enter(h, yt(i.status).enter, k.current));
+  }, Pt = l === "success" ? e : l === "error" ? a : null;
+  return /* @__PURE__ */ Y("span", { ref: Q, className: x ? `${b.root} ${x}` : b.root, children: [
+    /* @__PURE__ */ m("span", { ref: Z, className: b.measure, "aria-hidden": "true", children: /* @__PURE__ */ m("span", { className: b.label, children: ot(l) }) }),
+    /* @__PURE__ */ m("span", { ref: tt, className: b.pop, children: /* @__PURE__ */ m(
+      "button",
+      {
+        type: "button",
+        ...g,
+        ref: H,
+        className: b.button,
+        "data-status": l,
+        tabIndex: g.tabIndex ?? (v || l === "pending" ? void 0 : 0),
+        "aria-disabled": l === "pending" ? !0 : g["aria-disabled"],
+        "aria-busy": l === "pending" ? !0 : g["aria-busy"],
+        onClick: Et,
+        onPointerDown: Rt,
+        children: kt.map((i) => /* @__PURE__ */ m("span", { ref: St(i), className: b.label, children: ot(i.status) }, i.key))
+      }
+    ) }),
+    $ && /* @__PURE__ */ m("canvas", { ref: j, className: b.canvas, "aria-hidden": "true" }),
+    /* @__PURE__ */ m("span", { className: b.srOnly, role: "status", "aria-live": "polite", children: Pt })
+  ] });
+}
+export {
+  de as CelebrateButton
+};
