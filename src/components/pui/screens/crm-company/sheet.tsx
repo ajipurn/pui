@@ -3,6 +3,7 @@
 // opening focuses the first control, and it moves on UI SDK's springs (see sheet.module.css), as the preview does.
 "use client";
 
+import { usePuiPortalProps } from "../../theme/theme";
 import * as React from "react";
 import { Drawer as Base } from "@base-ui/react/drawer";
 import s from "./sheet.module.css";
@@ -54,6 +55,7 @@ const join = (...names: (string | undefined)[]) => names.filter(Boolean).join(" 
 // A swipe moves the content by Base UI's own inline transform, and its release speed sets the exit's length.
 // UI SDK focuses the sheet's first control on open; Base UI's drawer focuses the popup unless told otherwise.
 function SheetContent({ className, initialFocus = true, ...props }: Base.Popup.Props & { className?: string }) {
+  const portal = usePuiPortalProps();
   const { present, container, side } = React.useContext(Ctx);
   if (!present) return null;
   return (
@@ -61,7 +63,7 @@ function SheetContent({ className, initialFocus = true, ...props }: Base.Popup.P
       <span className={s.layer} data-side={side}>
         <Base.Backdrop data-slot="drawer-backdrop" className={s.backdrop} />
       </span>
-      <Base.Portal container={container}>
+      <Base.Portal {...portal} container={container}>
         <Base.Viewport data-slot="drawer-viewport" data-side={side} className={s.viewport}>
           <Base.Popup data-slot="drawer-content" data-side={side} initialFocus={initialFocus} className={join(s.popup, className)} {...props} />
         </Base.Viewport>

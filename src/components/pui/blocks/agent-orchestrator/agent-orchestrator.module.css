@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   /* Colours follow the inherited color-scheme. */
   --ao-claude: rgb(217 119 87); /* token-ok: Claude brand mark */
 
@@ -20,14 +21,6 @@
   letter-spacing: var(--pui-tracking-body);
   text-align: left;
   -webkit-font-smoothing: antialiased;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .root *,

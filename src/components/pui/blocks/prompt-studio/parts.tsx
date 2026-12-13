@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { usePuiPortalProps } from "../../theme/theme";
 import { createPortal } from "react-dom";
 import { Swap as Crossfade } from "../../lib/swap";
 import { FAST, SMOOTH, useSprings } from "./motion";
@@ -118,6 +119,7 @@ export function Popover({
   reduced: boolean;
   children: ReactNode;
 }) {
+  const portal = usePuiPortalProps();
   const [present, setPresent] = useState(open);
   if (open && !present) setPresent(true);
   const popper = useRef<HTMLDivElement>(null);
@@ -165,7 +167,7 @@ export function Popover({
 
   if (!present) return null;
   return createPortal(
-    <div className={styles.layer}>
+    <div {...portal} className={styles.layer}>
       <div ref={popper} className={styles.popper}>
         <div
           ref={content}

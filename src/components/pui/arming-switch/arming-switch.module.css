@@ -42,14 +42,14 @@
 }
 
 :global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
+  color-scheme: var(--_pui-scheme, light);
   --as-brush: 0.34;
   --as-caustic: 0.5;
   --as-cover-k: 0%;
 }
 
 :global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
+  color-scheme: var(--_pui-scheme, dark);
   --as-brush: 0.24;
   --as-caustic: 0.72;
   --as-cover-k: 6%;

@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
   /* The morph spring (ω 26.5 rad/s) as an easing curve over 360ms. */
   --as-morph: linear(
@@ -40,14 +41,6 @@
   font-size: var(--pui-text-sm);
   letter-spacing: var(--pui-tracking-body);
   line-height: 1.4;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .surface {

@@ -18,12 +18,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:global(:is(.dark, [data-theme="dark"])) :is(.root, .layer) {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) :is(.root, .layer) {
-  color-scheme: light;
+:is(.root, .layer) {
+  color-scheme: var(--_pui-scheme, inherit);
 }
 
 .root {

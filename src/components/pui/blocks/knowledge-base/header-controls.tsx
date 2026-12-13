@@ -1,5 +1,6 @@
 import { useDismissLayer } from "../../lib/use-dismiss-layer";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { usePuiPortalProps } from "../../theme/theme";
 import { createPortal } from "react-dom";
 import { Button, IconButton } from "../../button/button";
 import { DropdownMenu } from "../../dropdown-menu/dropdown-menu";
@@ -26,6 +27,7 @@ interface SettingsProps {
 /** The settings button and its popover: chunking sliders, top k, the two retrieval switches and the model. */
 export function SettingsPopover({ settings, onChange, models, reindexCount, needsReindex, onReindex }: SettingsProps) {
   const titleId = useId();
+  const portal = usePuiPortalProps();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function SettingsPopover({ settings, onChange, models, reindexCount, need
       </span>
       {open &&
         createPortal(
-          <div className={`${tokens.tokens} ${parts.layer}`}>
+          <div {...portal} className={`${tokens.tokens} ${parts.layer}`}>
             <div ref={layer} role="dialog" aria-labelledby={titleId} tabIndex={-1} data-state="open" className={parts.settings}>
               <p id={titleId} className={parts.settingsTitle}>
                 Retrieval settings

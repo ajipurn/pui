@@ -5,12 +5,8 @@
   --vo-leading: 1.4;
 }
 
-:global(:is(.dark, [data-theme="dark"])) :is(.orb, .transcript, .controls) {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) :is(.orb, .transcript, .controls) {
-  color-scheme: light;
+:is(.orb, .transcript, .controls) {
+  color-scheme: var(--_pui-scheme, inherit);
 }
 
 /*

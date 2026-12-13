@@ -17,14 +17,8 @@
   container-type: inline-size;
 }
 
-:global(:is(.dark, [data-theme="dark"])) .root,
-:global(:is(.dark, [data-theme="dark"])) .popover {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root,
-:global(:is(.light, [data-theme="light"])) .popover {
-  color-scheme: light;
+.root, .popover {
+  color-scheme: var(--_pui-scheme, inherit);
 }
 
 :where(.root, .popover) button {

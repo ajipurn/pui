@@ -5,6 +5,7 @@
 
 import type { ReactNode } from "react";
 import { Drawer } from "@base-ui/react/drawer";
+import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
 import s from "./sheet.module.css";
 
@@ -26,10 +27,11 @@ export interface NavSidebarSheetProps {
  * built in. Opening focuses its first control; closing returns focus to what opened it.
  */
 export function NavSidebarSheet({ open, onOpenChange, side = "left", container, label = "Navigation", children }: NavSidebarSheetProps) {
+  const portal = usePuiPortalProps();
   const contained = container ? "" : undefined;
   return (
     <Drawer.Root swipeDirection={side} open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <Drawer.Portal container={container ?? undefined}>
+      <Drawer.Portal {...portal} container={container ?? undefined}>
         <Drawer.Backdrop data-side={side} data-contained={contained} className={s.backdrop} />
         <Drawer.Viewport data-side={side} data-contained={contained} className={s.viewport}>
           {/* Base UI's drawer focuses the popup itself unless told to move on to its first control. */}

@@ -4,6 +4,7 @@
  * the --cb-* palette to colour the confetti, so those names stay.
  */
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   --cb-accent: var(--pui-accent);
   --cb-accent-strong: var(--pui-foreground);
   --cb-accent-soft: color-mix(in oklab, var(--cb-accent) 45%, white); /* token-ok: confetti tint, stays light on either scheme */
@@ -14,14 +15,6 @@
   position: relative;
   display: inline-flex;
   vertical-align: middle;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
 }
 
 .measure, .button {

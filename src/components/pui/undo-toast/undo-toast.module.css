@@ -8,12 +8,8 @@
 }
 
 /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
-:global(:is(.dark, [data-theme="dark"])) :is(.root, .toastLayer) {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) :is(.root, .toastLayer) {
-  color-scheme: light;
+:is(.root, .toastLayer) {
+  color-scheme: var(--_pui-scheme, inherit);
 }
 
 .root {

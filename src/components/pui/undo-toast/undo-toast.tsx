@@ -35,6 +35,7 @@ import {
 } from "./model";
 import { Animator, EASE_ENTER, EASE_OUT, EASE_STANDARD, MORPH, SMOOTH, SNAPPY, blurTween, tween } from "./motion";
 import { Toast, type ToastView } from "./toast";
+import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
 import styles from "./undo-toast.module.css";
 
@@ -359,6 +360,7 @@ export function UndoToast<T>({
   const [state, dispatch] = useReducer(reducer<T>, undefined, () => ({ folded: new Map(), batch: [], restored: new Map(), toast: { phase: "idle" }, run: 0, token: 0 }) as State<T>);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const portal = usePuiPortalProps();
   const reduced = useReducedMotion();
   const liveId = useId();
 
@@ -494,7 +496,7 @@ export function UndoToast<T>({
   const openCount = items.filter((i) => !state.folded.has(getKey(i))).length;
 
   const layer = (
-    <div ref={toastHost} className={styles.toastLayer} data-placement={toastPlacement}>
+    <div {...(toastPlacement === "viewport" && portal)} ref={toastHost} className={styles.toastLayer} data-placement={toastPlacement}>
       <Toast
         view={view}
         run={state.run}

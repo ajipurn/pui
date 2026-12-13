@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. Override --series-1…4 to recolour agents. */
   --at-secondary: var(--pui-text-secondary);
   --at-series-1: var(--series-1, var(--pui-series-1));
@@ -20,14 +21,6 @@
   line-height: 1.4;
   letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .inner {

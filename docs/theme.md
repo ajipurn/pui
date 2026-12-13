@@ -67,6 +67,8 @@ Every duration multiplies by `--pui-motion-distance`, which is 0 under `motion="
 
 ### Application and component overrides
 
+The closest PuiTheme with an explicit appearance takes precedence over the page theme, including for table menus opened in a portal.
+
 All foundation selectors have zero specificity. Use a plain `:root` rule for application defaults. For scoped overrides, use the typed `tokens` prop. Pair custom accent backgrounds with a foreground that has sufficient contrast in both schemes.
 
 Graphite pairs neutral primary actions with blue interactive details. Other presets reuse the accent for both roles. Override `--pui-detail` to choose the color of focused fields, calendar selections and chart highlights. The theme derives the pale surface (`--pui-wash`), edge (`--pui-line`) and focus ring from that color. Set `--pui-detail` to `var(--pui-accent)` to keep these details neutral in Graphite.

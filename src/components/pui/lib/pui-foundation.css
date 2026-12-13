@@ -70,6 +70,12 @@
 :where(:root.dark, :root[data-theme="dark"], [data-pui-appearance="dark"]) { color-scheme: dark; }
 :where([data-pui-appearance="system"]) { color-scheme: light dark; }
 
+/* Honor a host's nested theme classes without styling its containers. An explicit
+   PuiTheme closer to a component or on a portal wins over an outer class. */
+:where(.light, [data-theme="light"], [data-pui-appearance="light"]) { --_pui-scheme: light; }
+:where(.dark, [data-theme="dark"], [data-pui-appearance="dark"]) { --_pui-scheme: dark; }
+:where([data-pui-appearance="system"]) { --_pui-scheme: light dark; }
+
 /* Graphite keeps its solid controls in the neutral ink. A separate cobalt marks interactive detail. */
 :where(:root, [data-pui-accent="graphite"]) {
   --pui-accent: light-dark(oklch(25.5% .008 var(--pui-gray-hue)), oklch(93% .004 var(--pui-gray-hue)));

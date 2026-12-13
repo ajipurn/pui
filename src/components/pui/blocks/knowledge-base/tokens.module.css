@@ -1,6 +1,7 @@
 /* The block's colours, shared by the card and the layers it portals to the page (menu, settings, select).
    They follow the inherited color-scheme; a .dark or .light ancestor pins it. */
 .tokens {
+  color-scheme: var(--_pui-scheme, inherit);
   --kb-hit: color-mix(in oklab, var(--pui-tone-amber) 24%, transparent);
   --kb-open: color-mix(in oklab, var(--pui-foreground) 2.5%, var(--pui-surface));
   color: var(--pui-foreground);
@@ -9,12 +10,4 @@
   line-height: 1.4;
   letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .tokens {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .tokens {
-  color-scheme: light;
 }

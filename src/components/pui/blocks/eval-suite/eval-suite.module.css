@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   --es-pass-bg: color-mix(in oklab, var(--pui-success) 16%, var(--pui-surface));
   --es-fail-bg: color-mix(in oklab, var(--pui-danger) 15%, var(--pui-surface));
   --es-error-bg: color-mix(in oklab, var(--pui-warning) 20%, var(--pui-surface));
@@ -15,14 +16,6 @@
   line-height: 1.4;
   letter-spacing: var(--pui-tracking-body);
   tab-size: 4;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(.light) .root {
-  color-scheme: light;
 }
 
 .srOnly {

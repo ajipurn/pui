@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   /* Dot colours. Override --dot-matrix-success and --dot-matrix-error to recolour the results. */
   --dot-matrix-accent: var(--pui-detail);
   --dot-matrix-success: var(--pui-success);
@@ -11,14 +12,6 @@
   vertical-align: middle;
   color: var(--dot-matrix-accent);
   transition: color var(--pui-duration-slow) var(--pui-ease-enter);
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .root[data-state="success"] {

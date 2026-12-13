@@ -1,6 +1,7 @@
 import { createEditHistory } from "../../lib/edit-history";
 import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
+import { usePuiPortalProps } from "../../theme/theme";
 import { createPortal } from "react-dom";
 import { normalize, parse } from "./prompt-math";
 import { Plus } from "./icons";
@@ -168,6 +169,7 @@ export function PromptEditor({
   onKeyDown,
   ...rest
 }: PromptEditorProps) {
+  const portal = usePuiPortalProps();
   const listId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const model = useRef(value);
@@ -495,7 +497,7 @@ export function PromptEditor({
       />
       {open &&
         createPortal(
-          <div className={cx(styles.layer, styles.suggest)} style={{ top: suggest.y, left: suggest.x }}>
+          <div {...portal} className={cx(styles.layer, styles.suggest)} style={{ ...portal.style, top: suggest.y, left: suggest.x }}>
             <ul id={listId} role="listbox" aria-label="Variables" className={styles.suggestList}>
               {suggest.items.map(({ name, add }, i) => (
                 <li

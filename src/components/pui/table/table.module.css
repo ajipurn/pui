@@ -26,20 +26,8 @@
   --row-height: var(--pui-control-height-lg);
 }
 
-/* The scheme follows pui's rule (a `dark` or `light` class or data-theme on <html>, else the system), so scrollbars match the tokens. */
-.root,
-.menu {
-  color-scheme: light;
-}
-
-:global(:root:is(.dark, [data-theme="dark"])) :is(.root, .menu) {
-  color-scheme: dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :global(:root:not(.light):not([data-theme="light"])) :is(.root, .menu) {
-    color-scheme: dark;
-  }
+.root, .menu {
+  color-scheme: var(--_pui-scheme, inherit);
 }
 
 .root,

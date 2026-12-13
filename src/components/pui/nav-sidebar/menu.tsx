@@ -3,6 +3,7 @@
 // (no submenus or groups of checkbox items).
 "use client";
 
+import { usePuiPortalProps } from "../theme/theme";
 import * as React from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -72,11 +73,12 @@ type MenuContentProps = BaseMenu.Popup.Props & Pick<BaseMenu.Positioner.Props, "
 
 // Portal > Positioner > Popup, with className and style on the Popup; below and aligned to the start, 4px off the trigger.
 function MenuContent({ side, align = "start", sideOffset = 4, ...props }: MenuContentProps) {
+  const portal = usePuiPortalProps();
   const inPlace = useInPlace();
   return (
     <>
       {inPlace.anchor}
-      <BaseMenu.Portal container={inPlace.container}>
+      <BaseMenu.Portal {...portal} container={inPlace.container}>
         <BaseMenu.Positioner side={side} align={align} sideOffset={sideOffset} style={{ zIndex: 50 }}>
           <BaseMenu.Popup data-slot="menu-content" {...props} />
         </BaseMenu.Positioner>

@@ -1,5 +1,6 @@
 /* Billing overview. One panel: a 48px header, then sections at a 20px inset split by subtle hairlines. */
 .billing {
+  color-scheme: var(--_pui-scheme, inherit);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
@@ -16,14 +17,6 @@
   line-height: calc(5 * var(--pui-unit));
   letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .billing {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .billing {
-  color-scheme: light;
 }
 
 .billing svg {

@@ -1,4 +1,5 @@
 import { isComposing, isTypeaheadKey, labelOf } from "@ui-sdk/core";
+import { usePuiPortalProps } from "../theme/theme";
 import { useTypeahead } from "../lib/use-typeahead";
 import { useDismissLayer } from "../lib/use-dismiss-layer";
 import {
@@ -128,6 +129,7 @@ export function Popover({
   children: ReactNode;
   onKeyDown?: (e: ReactKeyboardEvent<HTMLDivElement>) => void;
 }) {
+  const portal = usePuiPortalProps();
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; origin: string } | null>(null);
   const closeRef = useRef(onClose);
@@ -170,6 +172,7 @@ export function Popover({
 
   return createPortal(
     <div
+      {...portal}
       ref={ref}
       id={id}
       role={role}
@@ -177,7 +180,7 @@ export function Popover({
       tabIndex={-1}
       className={`${styles.popover} ${className ?? ""}`}
       data-state="open"
-      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, transformOrigin: pos?.origin, opacity: pos ? undefined : 0 }}
+      style={{ ...portal.style, left: pos?.left ?? 0, top: pos?.top ?? 0, transformOrigin: pos?.origin, opacity: pos ? undefined : 0 }}
       onKeyDown={(e) => {
         if (isComposing(e)) return;
         onKeyDown?.(e);

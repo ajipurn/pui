@@ -24,12 +24,12 @@
 }
 
 :global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
+  color-scheme: var(--_pui-scheme, light);
   --pl-grain: 0.75;
 }
 
 :global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
+  color-scheme: var(--_pui-scheme, dark);
   --pl-grain: 0.45;
 }
 

@@ -1,5 +1,6 @@
 /* Usage and billing: one surface with a 48px header and a body of cards. Colours follow the inherited color-scheme. */
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   container-type: inline-size;
   position: relative;
   max-width: 100%;
@@ -21,14 +22,6 @@
 .root *::before,
 .root *::after {
   box-sizing: border-box;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .srOnly {

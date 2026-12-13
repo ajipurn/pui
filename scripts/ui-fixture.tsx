@@ -55,16 +55,20 @@ createRoot(mount).render(
         </form>
       </PuiTheme>
     </PuiTheme>
-    <DataGrid label="Remote accounts" columns={[{ key: "name", label: "Account" }]} maxHeight={320}
-      dataSource={{
-        blockSize: 100,
-        async getRows({ start, end }) {
-          const rows = Array.from({ length: end - start }, (_, i) => ({
-            id: String(start + i), name: `Account ${start + i}`,
-          }));
-          mount.dataset.ranges = (mount.dataset.ranges ?? "") + `[${start},${end})`;
-          return { rows, rowCount: 10000 };
-        },
-      }} />
+    <div className="light">
+      <PuiTheme appearance="dark" accent="jade" motion="reduced">
+        <DataGrid label="Remote accounts" columns={[{ key: "name", label: "Account" }]} maxHeight={320}
+          dataSource={{
+            blockSize: 100,
+            async getRows({ start, end }) {
+              const rows = Array.from({ length: end - start }, (_, i) => ({
+                id: String(start + i), name: `Account ${start + i}`,
+              }));
+              mount.dataset.ranges = (mount.dataset.ranges ?? "") + `[${start},${end})`;
+              return { rows, rowCount: 10000 };
+            },
+          }} />
+      </PuiTheme>
+    </div>
   </PuiProvider>,
 );

@@ -11,6 +11,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { usePuiPortalProps } from "../../theme/theme";
 import { createPortal } from "react-dom";
 import { Button } from "../../button/button";
 import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";
@@ -151,6 +152,7 @@ export function InboxSidebar({
   defaultCollapsed = false,
   onCollapsedChange,
 }: InboxSidebarProps) {
+  const portal = usePuiPortalProps();
   const reduced = useReducedMotion();
   const ids = useId();
   const [view, setOwnView] = useControllable(activeId, defaultActiveId);
@@ -578,8 +580,10 @@ export function InboxSidebar({
         dragged &&
         createPortal(
           <div
+            {...portal}
             className={s.ghost}
             style={{
+              ...portal.style,
               transform: `translate(${drag.x + 12}px, ${drag.y + 10}px)`,
               colorScheme: root.current
                 ? getComputedStyle(root.current).colorScheme

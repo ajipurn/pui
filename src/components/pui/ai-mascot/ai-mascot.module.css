@@ -25,15 +25,8 @@
   --mascot-shade: color-mix(in oklab, var(--mascot-body) 94%, black);
 }
 
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
-}
-
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   position: relative;
   display: flex;
   flex-shrink: 0;

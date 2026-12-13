@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   position: relative;
   display: grid;
   width: 100%;
@@ -13,14 +14,6 @@
   touch-action: pan-y;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .canvas {

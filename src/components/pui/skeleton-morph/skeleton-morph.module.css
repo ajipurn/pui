@@ -1,13 +1,6 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   --sm-skeleton: color-mix(in oklab, var(--pui-detail) 6%, var(--pui-surface-muted));
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .root,

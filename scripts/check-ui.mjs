@@ -278,6 +278,15 @@ try {
   await page.evaluate(() => import("/scripts/ui-fixture.tsx").then(() => undefined));
   const remote = role("grid", "Remote accounts");
   await remote.locator('[data-id="0"]').waitFor();
+  assert.equal(await css(remote, "color-scheme"), "dark", "grid follows its nearest explicit theme");
+  const columnsButton = page.locator('[data-pui-accent="jade"]').getByRole("button", { name: "Columns", exact: true });
+  await columnsButton.click();
+  const columnMenu = role("menu", "Columns");
+  assert.equal(await css(columnMenu, "color-scheme"), "dark");
+  assert.equal(await columnMenu.getAttribute("data-pui-accent"), "jade");
+  assert.equal(await columnMenu.getAttribute("data-pui-motion"), "reduced");
+  await press("Escape");
+  await columnMenu.waitFor({ state: "detached" });
   await remote.evaluate(({ parentElement: view }) => { view.scrollTop = view.scrollHeight; });
   await remote.locator('[data-id="9999"]').waitFor();
   assert.equal(await page.locator("[data-ranges]").getAttribute("data-ranges"), "[0,100)[9900,10000)",

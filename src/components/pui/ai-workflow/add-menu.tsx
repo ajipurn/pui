@@ -1,6 +1,7 @@
 import { inputHints, isComposing } from "@ui-sdk/core";
 import { useDismissLayer } from "../lib/use-dismiss-layer";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { usePuiPortalProps } from "../theme/theme";
 import { createPortal } from "react-dom";
 import { Button } from "../button/button";
 import type { StepKind, WorkflowApp, WorkflowCatalogItem } from "./model";
@@ -17,6 +18,7 @@ const appOf = (app: WorkflowApp) => (typeof app === "string" ? APP_MARKS[app] : 
  * option) over a listbox of compact rows with app marks and 1 to 9 shortcuts.
  */
 export function AddMenu({ label, items, disabled, onAdd }: { label: string; items: WorkflowCatalogItem[]; disabled: boolean; onAdd: (item: WorkflowCatalogItem) => void }) {
+  const portal = usePuiPortalProps();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -101,7 +103,7 @@ export function AddMenu({ label, items, disabled, onAdd }: { label: string; item
       </Button>
       {open &&
         createPortal(
-          <div ref={menu} className={styles.menu} role="dialog" aria-label={label} onKeyDown={onKeyDown}>
+          <div {...portal} ref={menu} className={styles.menu} role="dialog" aria-label={label} onKeyDown={onKeyDown}>
             <div className={styles.search}>
               <Search />
               <input

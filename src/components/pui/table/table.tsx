@@ -17,6 +17,7 @@ import {
 import type { BadgeColor } from "../badge/badge";
 import { Button, IconButton, type ButtonVariant } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
+import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
 import {
   activeFilterCount,
@@ -461,10 +462,11 @@ function ActionControl<Row>({
 }
 
 function MenuPopup({ label, align = "start", children }: { label: string; align?: "start" | "end"; children: ReactNode }) {
+  const portal = usePuiPortalProps();
   return (
     <Menu.Portal>
       <Menu.Positioner className={s.positioner} side="bottom" align={align} sideOffset={6} collisionPadding={12}>
-        <Menu.Popup className={s.menu} aria-label={label}>
+        <Menu.Popup {...portal} className={s.menu} aria-label={label}>
           {children}
         </Menu.Popup>
       </Menu.Positioner>

@@ -2,6 +2,7 @@
 // pui: as in UI SDK, the trigger gets `data-open` / `data-closed` and names the popup (`aria-labelledby`); no `presentation` prop.
 "use client";
 
+import { usePuiPortalProps } from "../../theme/theme";
 import * as React from "react";
 import { Popover as Base } from "@base-ui/react/popover";
 
@@ -75,11 +76,12 @@ type PopoverContentProps = Base.Popup.Props &
 // UI SDK's defaults: bottom, centered, 4px off the trigger, 8px from the viewport edges.
 function PopoverContent({ side = "bottom", align = "center", sideOffset = 4, alignOffset, collisionPadding = 8, arrowPadding, anchor, container, keepMounted, ...props }: PopoverContentProps) {
   const ctx = React.useContext(Ctx);
+  const portal = usePuiPortalProps();
   const target = container ?? ctx.container;
   return (
     <InPlace when={!target && (ctx.present || !!keepMounted)}>
       {(host) => (
-        <Base.Portal container={target ?? host} keepMounted={keepMounted}>
+        <Base.Portal {...portal} container={target ?? host} keepMounted={keepMounted}>
           <Base.Positioner
             side={side === "start" ? "inline-start" : side === "end" ? "inline-end" : side}
             align={align}

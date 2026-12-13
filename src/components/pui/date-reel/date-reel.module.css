@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   /* Colours follow the inherited color-scheme. --dr-accent (the accent prop) tints the focused reel's lens entry, the chosen pick and the confirm button. */
   --dr-accent: var(--pui-accent);
   --dr-row: 40px;
@@ -11,14 +12,6 @@
   color: var(--pui-foreground);
   letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .body {

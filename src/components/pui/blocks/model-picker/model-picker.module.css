@@ -1,19 +1,11 @@
 /* The block's token set. */
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
   /* The shared spring, sampled for CSS: 0.44 s, no overshoot. */
 
   color: var(--pui-foreground);
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Theme classes on an ancestor win over the page's color-scheme (shadcn / next-themes style). */
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .root {

@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   /* Colours follow the inherited color-scheme; .dark/.light ancestors pin it. */
   --pk-pad: var(--pui-space-5);
 
@@ -14,14 +15,6 @@
   font-size: var(--pui-text-sm);
   line-height: 1.4;
   letter-spacing: var(--pui-tracking-body);
-}
-
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 /* Zero-specificity reset so each control's own type wins. */

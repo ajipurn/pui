@@ -1,4 +1,5 @@
 .root {
+  color-scheme: var(--_pui-scheme, inherit);
   /* Every colour follows the inherited color-scheme, so one set of tokens covers both themes. */
 
   position: relative;
@@ -18,15 +19,6 @@
   container-type: inline-size;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Theme classes on an ancestor win over the page's color-scheme (shadcn / next-themes style). */
-:global(:is(.dark, [data-theme="dark"])) .root {
-  color-scheme: dark;
-}
-
-:global(:is(.light, [data-theme="light"])) .root {
-  color-scheme: light;
 }
 
 .root *,
