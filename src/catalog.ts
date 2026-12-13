@@ -17,6 +17,7 @@ export const DEMOS = {
   "metric-explorer": { kind: "block", label: "Metric explorer", Demo: demo(() => import("./demos/metric-explorer-demo"), "MetricExplorerDemo") },
   "usage-forecast": { kind: "block", label: "Usage forecast", Demo: demo(() => import("./demos/usage-forecast-demo"), "UsageForecastDemo") },
   "model-picker": { kind: "block", label: "Model picker", Demo: demo(() => import("./demos/model-picker-demo"), "ModelPickerDemo") },
+  "provider-connection": { kind: "block", label: "Provider connection", Demo: demo(() => import("./demos/provider-connection-demo"), "ProviderConnectionDemo") },
   "prompt-studio": { kind: "block", label: "Prompt studio", Demo: demo(() => import("./demos/prompt-studio-demo"), "PromptStudioDemo") },
   "call-insights": { kind: "block", label: "Call insights", Demo: demo(() => import("./demos/call-insights-demo"), "CallInsightsDemo") },
   "lead-scoring": { kind: "block", label: "Lead scoring", Demo: demo(() => import("./demos/lead-scoring-demo"), "LeadScoringDemo") },
@@ -144,7 +145,7 @@ const CATEGORIES: { [K in Kind]?: { label: string; keys: KeyOfKind<K>[] }[] } = 
   ],
   block: [
     { label: "Analytics", keys: ["metric-explorer", "usage-forecast", "call-insights", "lead-scoring"] },
-    { label: "AI and agents", keys: ["model-picker", "prompt-studio", "agent-run", "agent-tasks", "agent-orchestrator", "knowledge-base", "eval-suite"] },
+    { label: "AI and agents", keys: ["model-picker", "provider-connection", "prompt-studio", "agent-run", "agent-tasks", "agent-orchestrator", "knowledge-base", "eval-suite"] },
     { label: "Billing", keys: ["billing-overview", "usage-billing"] },
     { label: "Navigation", keys: ["sidebar", "app-sidebar", "resource-sidebar"] },
     { label: "Workspace", keys: ["team-members", "import-wizard", "selection-toolbar"] },

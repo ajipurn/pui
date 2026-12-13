@@ -83,6 +83,7 @@ export const summaries: Record<DemoKey, string> = {
   "call-insights": "Review call activity and explore conversation metrics.",
   "lead-scoring": "Review lead scores and the signals behind them.",
   "model-picker": "Compare models from multiple providers and choose one for a task.",
+  "provider-connection": "Add or edit a connection to a model provider: its fields, secrets, models and a test.",
   "prompt-studio": "Edit a prompt and inspect its output.",
   "agent-run": "Follow an agent through a task and review proposed changes.",
   "agent-tasks": "Monitor the progress of multiple agent tasks.",

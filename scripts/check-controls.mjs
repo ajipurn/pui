@@ -126,4 +126,58 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.activeElement.getAttribute("aria-label") === "Connection actions");
   console.log("ok    drawer drag, mobile submenu selection, menu to dialog and focus return");
+  const phone = page.viewportSize();
+  await page.setViewportSize({ width: 1366, height: 940 });
+
+  // Provider connection: a test validates first and lists the models; the API choice switches Bedrock's fields; an edit
+  // keeps a blank stored key until its endpoint changes; typed deployments test the key; a failed save stays open.
+  await open("provider-connection");
+  const card = preview.locator("section").filter({ has: page.getByRole("heading", { name: "Add a connection" }) });
+  await card.getByRole("button", { name: "Load models" }).click();
+  await card.getByText("API key is required.").waitFor();
+  await card.getByLabel("API key", { exact: true }).fill("sk-test-1234");
+  await card.getByRole("button", { name: "Load models" }).click();
+  await card.getByText("Connected. The provider lists 14 models.").waitFor();
+  assert.equal(await card.getByRole("region", { name: "14 models" }).locator("li").count(), 14);
+  await card.getByLabel("Organization").fill("org-1");
+  await card.getByText("Not loaded yet. Load the models to check the connection.").waitFor();
+  await card.getByRole("combobox", { name: "Provider" }).click();
+  await page.getByRole("option", { name: /^Amazon Bedrock/ }).click();
+  await card.getByLabel("Access key ID").waitFor();
+  await card.getByRole("button", { name: "Mantle", exact: true }).click();
+  await card.getByLabel("Endpoint URL").waitFor();
+  assert.equal(await card.getByLabel("Access key ID").count(), 0);
+
+  const examples = page.locator("#examples");
+  await examples.getByRole("listitem").filter({ hasText: "Team vLLM" }).getByRole("button", { name: "Edit" }).click();
+  const edit = role("dialog", "Edit Team vLLM");
+  await edit.getByText("Stored as nw-…7f21. Leave blank to keep it.").waitFor();
+  await checkAccessibility('[role="dialog"]');
+  await edit.getByLabel("Base URL").fill("https://llm-2.northwind.dev/v1");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await edit.getByRole("alert").filter({ hasText: "The endpoint changed, so enter this again." }).waitFor();
+  await edit.getByLabel("Base URL").fill("https://llm.northwind.dev/v1");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await edit.waitFor({ state: "detached" });
+  await examples.getByText("Saved Team vLLM.").waitFor();
+
+  await examples.getByRole("listitem").filter({ hasText: "Production Foundry" }).getByRole("button", { name: "Edit" }).click();
+  const foundry = role("dialog", "Edit Production Foundry");
+  await foundry.getByRole("button", { name: "Test key" }).click();
+  await foundry.getByText("The key works for 2 deployments.").waitFor();
+  await page.keyboard.press("Escape");
+  await foundry.waitFor({ state: "detached" });
+
+  await examples.getByLabel("Make the next save fail").check();
+  await examples.getByRole("button", { name: "Add connection" }).click();
+  const add = role("dialog", "Add a connection");
+  await add.getByLabel("Name").fill("Bedrock");
+  await add.getByLabel("Access key ID").fill("AKIAEXAMPLE");
+  await add.getByLabel("Secret access key").fill("secret");
+  await add.getByRole("button", { name: "Save" }).click();
+  await add.getByRole("alert").filter({ hasText: "a connection with this name already exists" }).waitFor();
+  assert.ok(await add.isVisible(), "a failed save closed the dialog");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize(phone);
+  console.log("ok    provider connection test, conditional fields, stored and re-entered secrets, typed models, failed save");
 }
