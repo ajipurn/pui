@@ -60,7 +60,8 @@
 /* Once grown, the fill hides and leaves the box's own colour, so nothing is layered at rest. */
 .box:where(:not([data-state="unchecked"], [data-filling]))::before { visibility: hidden; }
 .box:active:enabled { scale: calc(1 - .06 * var(--pui-motion-distance)); }
-.box svg { position: absolute; width: 88%; height: 88%; }
+/* One pixel inside the border on every side: a whole-pixel mark (12px in a 16px box) centred on whole pixels. */
+.box svg { position: absolute; width: calc(100% - 2px); height: calc(100% - 2px); }
 .copy { display: grid; }
 .copy label { cursor: pointer; }
 .hint { color: var(--pui-text-secondary); font-size: var(--pui-text-sm); font-weight: 400; }
