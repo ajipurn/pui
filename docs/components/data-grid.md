@@ -20,6 +20,8 @@ In a select cell, Alt+Down opens the options. Arrow keys change the highlighted 
 
 Use Ctrl or Command with Z to undo an edit and add Shift to redo. Drag a column divider to resize. Escape or loss of window focus restores its original width.
 
+Shift-click a row's checkbox to set every row from the last one you clicked to match it.
+
 The status bar shows only when it has something to say: selection stats (`selectionStats`) or a `status` message.
 
 ## Remote rows

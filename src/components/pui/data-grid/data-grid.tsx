@@ -1176,14 +1176,24 @@ export function DataGrid(props: DataGridProps) {
     const order = source.filter((id) => ids.has(id) && !id.startsWith(PLACEHOLDER));
     setCheckedIds(order);
   };
-  const toggleCheck = (r: number) => {
+  // Shift with a toggle sets every row from the last toggled one to this one, in the view's order, to this row's new state.
+  const checkAnchor = useRef<string | null>(null);
+  const toggleCheck = (r: number, range = false) => {
     const id = view.ids[r];
     if (!id) return;
     const next = new Set(checked);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
+    const on = !next.has(id);
+    const from = range && checkAnchor.current ? view.ids.indexOf(checkAnchor.current) : -1;
+    const span = from < 0 ? [id] : view.ids.slice(Math.min(from, r), Math.max(from, r) + 1);
+    for (const each of span) {
+      if (each.startsWith(PLACEHOLDER)) continue;
+      if (on) next.add(each);
+      else next.delete(each);
+    }
+    checkAnchor.current = id;
     setChecks(next);
-    announce(`${next.has(id) ? "Checked" : "Unchecked"} row ${r + 1}`);
+    announce(span.length > 1 ? `${on ? "Checked" : "Unchecked"} rows ${Math.min(from, r) + 1} to ${Math.max(from, r) + 1}`
+      : `${on ? "Checked" : "Unchecked"} row ${r + 1}`);
   };
   const allChecked = view.filteredIds.length > 0 && view.filteredIds.every((id) => checked.has(id));
   const someChecked = !allChecked && view.filteredIds.some((id) => checked.has(id));
@@ -1492,7 +1502,7 @@ export function DataGrid(props: DataGridProps) {
     const check = t.closest<HTMLElement>("[data-check]");
     if (check) {
       e.preventDefault();
-      toggleCheck(Number(check.dataset.check));
+      toggleCheck(Number(check.dataset.check), e.shiftKey);
       return;
     }
     if (t.closest(`.${styles.groupToggle}`) || t.closest("input")) return;
