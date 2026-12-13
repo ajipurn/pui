@@ -7,7 +7,7 @@ const triageRun: PromptRunHandler = () => ({
   stats: { latencyMs: 820, inputTokens: 310, outputTokens: 24, cachedTokens: 0, costUsd: null },
 });
 
-/** A draft that is saving, with no test cases: the fields come from the {{ placeholders }}, and no model picker. */
+/** A draft that is saving, with no test cases: the fields come from the {{ placeholders }}, no model picker, and no reply frame until the first run. */
 export function Examples() {
   return (
     <div style={{ width: "min(640px, 100%)" }}>
@@ -20,6 +20,7 @@ export function Examples() {
         onRun={triageRun}
         onPublish={() => {}}
         onDiscardDraft={() => {}}
+        idleOutput="hidden"
       />
     </div>
   );

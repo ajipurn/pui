@@ -50,6 +50,11 @@ export async function checkBlocks({ page, go }) {
   await studioTheme.evaluate((node) => node.setAttribute("data-pui-radius", "full"));
   assert.ok((await studioCorners()).every((corner) => corner > 100), "a header control isn't round at the full radius");
   await studioTheme.evaluate((node, value) => node.setAttribute("data-pui-radius", value), themeRadius);
+  // idleOutput="hidden": no reply frame until a run, then the reply.
+  const studio = page.locator("#examples");
+  assert.equal(await studio.locator('[class*="_outputFrame_"]').count(), 0, "an idle reply frame shows");
+  await studio.getByRole("button", { name: "Run prompt" }).click();
+  await studio.getByText(/^P2\. The customer cannot export reports/).waitFor();
 
   // Every model mark draws, no two copies share a gradient id, and a model id served through a platform finds its maker.
   await go("model-marks");
@@ -188,5 +193,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, studio model pill, header corners, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
+  console.log("ok    table checkbox, studio model pill, header corners and hidden idle reply, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
 }

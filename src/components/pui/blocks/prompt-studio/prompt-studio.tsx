@@ -61,6 +61,8 @@ export interface PromptStudioProps {
   variables?: string[];
   /** The app's model picker, shown at the right of the header. `<ModelPicker layout="inline" />` fits it. */
   modelPicker?: ReactNode;
+  /** "hidden" leaves out the reply frame until a run starts; "placeholder" shows where the reply will appear. */
+  idleOutput?: "placeholder" | "hidden";
   /** The open draft's autosave state, shown next to the version chip. */
   saveState?: PromptSaveState;
   /** Counts the tokens of the open part with its values filled in; without it no count shows. */
@@ -199,6 +201,7 @@ export function PromptStudio({
   onPublish,
   onDiscardDraft,
   onPromote,
+  idleOutput = "placeholder",
   className,
 }: PromptStudioProps) {
   const id = useId();
@@ -619,7 +622,7 @@ export function PromptStudio({
           </div>
         </div>
 
-        <AutoHeight className={styles.outputFrame} hold={busy} reduced={reduced}>
+        {(run && status) || idleOutput === "placeholder" ? <AutoHeight className={styles.outputFrame} hold={busy} reduced={reduced}>
           <div className={styles.output} data-state={run?.status ?? "idle"}>
             {!run || !status ? (
               <div className={styles.outputIdle}>
@@ -669,7 +672,7 @@ export function PromptStudio({
               </>
             )}
           </div>
-        </AutoHeight>
+        </AutoHeight> : null}
       </section>
 
       <div className={styles.srOnly} role="status" aria-live="polite">

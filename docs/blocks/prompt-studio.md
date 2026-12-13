@@ -16,6 +16,7 @@ One card for editing, testing and shipping a prompt template. The header holds t
 | `testCases` | `PromptTestCase[]` | `[]` | Saved inputs, shown as a segmented control; the first is loaded on mount. Without them the fields start empty. |
 | `variables` | `string[]` | order of appearance | Colour and field order. The fields themselves always follow the `{{placeholders}}` in the open text. |
 | `modelPicker` | `ReactNode` | – | Your model picker, at the right of the header. `<ModelPicker layout="inline">` fits it and matches the version chip. The block does not know the model; `onRun` does. |
+| `idleOutput` | `"placeholder" \| "hidden"` | `"placeholder"` | Before a run, `placeholder` shows the reply frame with "Run the prompt to see the reply here." `hidden` leaves the frame out until a run starts. |
 | `saveState` | `PromptSaveState` | – | The open draft's autosave, next to the version chip: Unsaved changes, Saving, Saved, Not saved. Hidden on a published version. |
 | `countTokens` | `(text: string) => number` | – | Counts the open part's tokens with its values filled in. Without it no count shows. |
 | `now` | `string \| number \| Date` | `Date.now()` | Reference moment for the version menu's relative dates. |
