@@ -28,6 +28,20 @@ The status bar shows only when it has something to say: selection stats (`select
 
 A grid is read-only when no column is editable, when it has `rows` without `onRowsChange`, or when it has a `dataSource`. A read-only grid leaves out the fill handle and Undo/Redo. It hides the active-cell outline and the range highlight until someone uses the keyboard in it, so a grid used only for reading doesn't show a stray outline. The root carries `data-locked`.
 
+## Rows without cell selection
+
+Set `cellSelection={false}` for a grid of rows to read and tick. Nothing selects, marks or edits a cell: no wash, no outline, no lit column header or gutter, no selection stats, and a plain cursor. Editing turns off with it.
+
+- ↑/↓, Page Up/Down, Home and End move between rows. The active row is outlined only while the grid is used from the keyboard, and moving it scrolls the grid only up or down.
+- Space ticks the active row. Shift+Space ticks every row from the last one ticked. ⌘A or Ctrl+A ticks every row, and Escape clears them.
+- ⌘C or Ctrl+C copies the active row.
+
+The root carries `data-cell-selection="false"`, and the active row carries `data-active`.
+
+```tsx
+<DataGrid label="Renewals to review" columns={columns} rows={renewals} cellSelection={false} />
+```
+
 ## Remote rows
 
 Pass a stable `dataSource` for a read-only grid backed by a server. The grid requests blocks of 100 rows by default.

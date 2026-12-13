@@ -123,6 +123,12 @@ export interface DataGridProps {
   rowSelection?: boolean;
   rowNumbers?: boolean;
   selectionStats?: boolean;
+  /**
+   * `false` for a grid of rows to read and tick: nothing selects, marks or edits a cell. ↑/↓, Page Up/Down, Home and
+   * End move between rows, outlined for the keyboard; Space ticks the row and Shift+Space the rows from the last one
+   * ticked; ⌘A or Ctrl+A ticks every row; ⌘C or Ctrl+C copies the row.
+   */
+  cellSelection?: boolean;
   toolbar?: boolean;
   totals?: boolean;
   groupBy?: string[];
@@ -411,6 +417,8 @@ type RowProps = {
   ariaRow: number;
   rangeC0: number;
   rangeC1: number;
+  cellSelection: boolean;
+  active: boolean;
   checked: boolean;
   editor: ReactNode;
   editC: number;
@@ -442,6 +450,7 @@ const GridRow = memo(function GridRow(p: RowProps) {
       aria-busy={row ? undefined : true}
       className={styles.row}
       data-id={p.item.id}
+      data-active={p.active || undefined}
       data-editing={p.editC >= 0 || undefined}
       style={style}
     >
@@ -476,7 +485,7 @@ const GridRow = memo(function GridRow(p: RowProps) {
             id={`${p.baseId}-${r}-${c.index}`}
             role="gridcell"
             aria-colindex={c.index + off}
-            aria-selected={p.rangeC0 >= 0 && c.index >= p.rangeC0 && c.index <= p.rangeC1}
+            aria-selected={p.cellSelection ? p.rangeC0 >= 0 && c.index >= p.rangeC0 && c.index <= p.rangeC1 : undefined}
             aria-readonly={c.editable ? undefined : true}
             className={styles.cell}
             data-pinned={c.pinned || undefined}
@@ -544,6 +553,7 @@ export function DataGrid(props: DataGridProps) {
     rowSelection = true,
     rowNumbers = true,
     selectionStats = true,
+    cellSelection = true,
     toolbar = true,
     totals: showTotals = true,
     exportFormats = ["csv"],
@@ -557,8 +567,11 @@ export function DataGrid(props: DataGridProps) {
   const baseId = useId().replace(/:/g, "");
   const reduced = useReducedMotion();
   const readOnly = !!dataSource;
+  // Without cell selection the grid works in rows: nothing marks a cell, and nothing edits one.
+  const rowMode = !cellSelection;
+  const showStats = selectionStats && !rowMode;
   // Rows held by the app without a handler can't take an edit, so the grid treats them as read-only too.
-  const locked = readOnly || (props.rows !== undefined && !props.onRowsChange);
+  const locked = readOnly || rowMode || (props.rows !== undefined && !props.onRowsChange);
 
   /* State */
   const [rows, setRowsState] = useControllable(props.rows, () => props.defaultRows ?? NO_ROWS, props.onRowsChange);
@@ -960,7 +973,7 @@ export function DataGrid(props: DataGridProps) {
 
   /* Scrolling a cell into view */
   const reveal = useCallback(
-    (r: number, c: number) => {
+    (r: number, c: number, sideways = true) => {
       const el = scrollerRef.current;
       const v = viewRef.current;
       const col = colsRef.current[c];
@@ -969,7 +982,7 @@ export function DataGrid(props: DataGridProps) {
       const viewH = el.clientHeight - headH - footH;
       if (y < el.scrollTop) el.scrollTop = y;
       else if (y + rowH > el.scrollTop + viewH) el.scrollTop = y + rowH - viewH;
-      if (!col.pinned) {
+      if (sideways && !col.pinned) {
         if (col.x - pinRight < el.scrollLeft) el.scrollLeft = col.x - pinRight;
         else if (col.x + col.w > el.scrollLeft + el.clientWidth) el.scrollLeft = col.x + col.w - el.clientWidth;
       }
@@ -980,9 +993,10 @@ export function DataGrid(props: DataGridProps) {
   const select = useCallback(
     (next: Sel, scroll = true) => {
       setSel(next);
-      if (scroll) reveal(next.focus.r, next.focus.c);
+      // A row move scrolls only up or down, so the columns someone scrolled to stay put.
+      if (scroll) reveal(next.focus.r, next.focus.c, !rowMode);
     },
-    [reveal],
+    [reveal, rowMode],
   );
 
   const focusGrid = () => gridRef.current?.focus({ preventScroll: true });
@@ -1084,13 +1098,15 @@ export function DataGrid(props: DataGridProps) {
     const onCopy = (e: ClipboardEvent) => {
       if (!inGrid() || stateRef.current.edit || !e.clipboardData) return;
       e.preventDefault();
-      const rect = stateRef.current.range;
+      const { range: cells, sel: at } = stateRef.current;
+      // Without cell selection the active row is what copies.
+      const rect = rowMode ? { r0: at.active.r, r1: at.active.r, c0: 0, c1: colsRef.current.length - 1 } : cells;
       // Plain text carries raw numbers and ISO days so spreadsheets read typed values; HTML shows them formatted.
       e.clipboardData.setData("text/plain", toTsv(rangeMatrix(rect, true)));
       e.clipboardData.setData("text/html", toHtml(rangeMatrix(rect)));
       const n = (rect.r1 - rect.r0 + 1) * (rect.c1 - rect.c0 + 1);
-      if (e.type === "cut" && !readOnly) clearRange(rect, (k) => `Cleared ${plural(k, "cell")}`);
-      else announce(`Copied ${plural(n, "cell")}`, true);
+      if (e.type === "cut" && !readOnly && !rowMode) clearRange(rect, (k) => `Cleared ${plural(k, "cell")}`);
+      else announce(rowMode ? "Copied the row" : `Copied ${plural(n, "cell")}`, true);
     };
     const onPaste = (e: ClipboardEvent) => {
       if (!inGrid() || stateRef.current.edit || !e.clipboardData || readOnly) return;
@@ -1327,6 +1343,41 @@ export function DataGrid(props: DataGridProps) {
       if (extendRange) select({ anchor, focus: { r, c }, active: act });
       else select(at(r, c));
     };
+    if (rowMode) {
+      const to = (r: number) => {
+        e.preventDefault();
+        setKeyed(true);
+        select(at(clamp(r, 0, lastR), 0));
+      };
+      switch (k) {
+        case "ArrowUp":
+          return to(mod ? 0 : act.r - 1);
+        case "ArrowDown":
+          return to(mod ? lastR : act.r + 1);
+        case "Home":
+          return to(0);
+        case "End":
+          return to(lastR);
+        case "PageUp":
+          return to(act.r - pageRows);
+        case "PageDown":
+          return to(act.r + pageRows);
+        case " ":
+          if (!rowSelection || mod) return;
+          e.preventDefault();
+          return toggleCheck(act.r, e.shiftKey);
+        case "Escape":
+          if (!checkedIds.length) return;
+          e.preventDefault();
+          setCheckedIds([]);
+          return announce("Cleared row checks");
+      }
+      if (rowSelection && command(e, "a")) {
+        e.preventDefault();
+        if (!allChecked) toggleAll();
+      }
+      return;
+    }
     const from = e.shiftKey ? focus : act;
     if (k === "ArrowDown" && e.altKey) {
       const col = cols[act.c];
@@ -1537,6 +1588,15 @@ export function DataGrid(props: DataGridProps) {
       if (!commitEdit(null)) return;
     }
     const p = { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
+    if (rowMode) {
+      // A press only moves the active row; nothing drags out a range.
+      select(at(p.r, 0), false);
+      if (!touch) {
+        e.preventDefault();
+        pressFocus();
+      }
+      return;
+    }
     if (touch) {
       drag.current = { kind: "range", pointerId: e.pointerId, start: p, moved: false, touch, raf: 0, x: e.clientX, y: e.clientY };
       return;
@@ -1581,7 +1641,7 @@ export function DataGrid(props: DataGridProps) {
 
   const onBodyDoubleClick = (e: ReactMouseEvent<HTMLDivElement>) => {
     const cell = (e.target as HTMLElement).closest<HTMLElement>("[data-r]");
-    if (!cell || edit) return;
+    if (!cell || edit || rowMode) return;
     startEdit(Number(cell.dataset.r), Number(cell.dataset.c), "edit");
   };
 
@@ -1832,6 +1892,7 @@ export function DataGrid(props: DataGridProps) {
       data-density={density}
       data-checking={bulk || undefined}
       data-row-numbers={rowNumbers ? undefined : "false"}
+      data-cell-selection={rowMode ? "false" : undefined}
       data-keyboard={keyed || undefined}
       data-menu-open={menu ? "" : undefined}
       data-locked={anyEditable ? undefined : ""}
@@ -2000,7 +2061,7 @@ export function DataGrid(props: DataGridProps) {
                   key={c.key}
                   c={c}
                   ariaCol={c.index + off}
-                  selected={!empty && c.index >= range.c0 && c.index <= range.c1}
+                  selected={!rowMode && !empty && c.index >= range.c0 && c.index <= range.c1}
                   sort={sort}
                   menuOpen={menu?.id === `head:${c.key}`}
                   onSort={(additive) => cycleSort(c.key, additive)}
@@ -2078,8 +2139,10 @@ export function DataGrid(props: DataGridProps) {
                   rowNumbers={rowNumbers}
                   baseId={baseId}
                   ariaRow={i + ariaBase}
-                  rangeC0={inRange ? range.c0 : -1}
-                  rangeC1={inRange ? range.c1 : -1}
+                  rangeC0={inRange && !rowMode ? range.c0 : -1}
+                  rangeC1={inRange && !rowMode ? range.c1 : -1}
+                  cellSelection={!rowMode}
+                  active={rowMode && r === active.r}
                   checked={item.kind === "row" && checked.has(item.id)}
                   editor={editingHere >= 0 ? editorNode : null}
                   editC={editingHere}
@@ -2147,8 +2210,8 @@ export function DataGrid(props: DataGridProps) {
       </div>
 
       {/* The bar shows only while it has something to say: the selection's stats or a passing message. */}
-      {((selectionStats && !empty) || status) && <div className={styles.statusBar}>
-        {selectionStats && !empty && (
+      {((showStats && !empty) || status) && <div className={styles.statusBar}>
+        {showStats && !empty && (
           <>
             <span className={styles.address} aria-label={`Selection ${address}`}>
               {address}

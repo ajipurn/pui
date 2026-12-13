@@ -767,6 +767,31 @@
   opacity: 0;
 }
 
+/* Without cell selection the grid works in rows: no cell wash or outline and a plain cursor. The active row is
+   outlined only while the grid has focus and is used from the keyboard. */
+.root[data-cell-selection="false"] .body {
+  cursor: default;
+}
+
+.root[data-cell-selection="false"] :is(.selection, .activeCell) {
+  display: none;
+}
+
+.row[data-active]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px var(--pui-detail);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.root[data-keyboard] .grid:focus .row[data-active]::after {
+  opacity: 1;
+}
+
 .fillPreview {
   z-index: 7;
   border: 1px dashed var(--pui-detail);

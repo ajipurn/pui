@@ -9,7 +9,7 @@ async function checkReadOnlyGrid({ page, go, checkAccessibility }) {
 
   const grid = page.locator("#examples").getByRole("grid", { name: "Renewals, read-only" });
   await grid.scrollIntoViewIfNeeded();
-  const root = page.locator("#examples [data-locked]");
+  const root = grid.locator("xpath=ancestor::*[@data-locked][1]");
   assert.equal(await root.count(), 1, "a grid with rows and no onRowsChange is read-only");
   assert.equal(await root.locator('[class*="statusBar"]').count(), 0, "a status bar with nothing to show");
   assert.equal(await root.getByRole("button", { name: "Undo" }).count(), 0);
@@ -32,6 +32,61 @@ async function checkReadOnlyGrid({ page, go, checkAccessibility }) {
   assert.equal(await outline(), "1", "the keyboard shows the active cell");
   await checkAccessibility("#examples");
   console.log("ok    read-only Data Grid: no status bar, Undo or fill handle, outline for the keyboard only, shift-click ranges");
+}
+
+async function checkRowGrid({ page, checkAccessibility }) {
+  const grid = page.locator("#examples").getByRole("grid", { name: "Renewals to review" });
+  await grid.scrollIntoViewIfNeeded();
+  const root = grid.locator("xpath=ancestor::*[@data-cell-selection][1]");
+  assert.equal(await root.getAttribute("data-cell-selection"), "false");
+  assert.equal(await root.getByRole("button", { name: "Undo" }).count(), 0, "a grid of rows offers Undo");
+  assert.equal(await root.locator('[class*="statusBar"]').count(), 0, "a grid of rows shows selection stats");
+
+  // A click marks no cell: no wash or outline, no lit header or gutter, no selected cell, and a plain cursor.
+  await grid.locator('[role="gridcell"][data-r="2"][data-c="1"]').click();
+  const rowOutline = () => grid.locator('[role="row"][data-active]').evaluate((row) => getComputedStyle(row, "::after").opacity);
+  assert.equal(await rowOutline(), "0", "a click outlined the row");
+  assert.deepEqual(await root.evaluate((node) => ({
+    marks: [...node.querySelectorAll('[class*="_selection_"], [class*="_activeCell_"]')]
+      .filter((mark) => getComputedStyle(mark).display !== "none").length,
+    header: node.querySelectorAll("[data-selected]").length,
+    gutter: node.querySelectorAll("[data-in-range]").length,
+    cells: node.querySelectorAll('[role="gridcell"][aria-selected]').length,
+    cursor: getComputedStyle(node.querySelector('[class*="_body_"]')).cursor,
+  })), { marks: 0, header: 0, gutter: 0, cells: 0, cursor: "default" }, "a grid of rows marked a cell");
+
+  // The keyboard moves the row, outlined, and leaves the columns where they were scrolled.
+  const activeRow = grid.locator('[role="row"][data-active]');
+  const scroller = grid.locator("xpath=..");
+  await scroller.evaluate((node) => { node.scrollLeft = 120; });
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await activeRow.locator("[data-r]").first().getAttribute("data-r"), "3");
+  assert.equal(await rowOutline(), "1", "the keyboard didn't outline the row");
+  assert.equal(await scroller.evaluate((node) => node.scrollLeft), 120, "a row move scrolled the columns");
+
+  // Space ticks the row, Shift+Space ticks back to the last one ticked, ⌘A ticks all, Escape clears.
+  const ticked = () => root.locator('[data-check][aria-checked="true"]').count();
+  await page.keyboard.press("Space");
+  assert.equal(await root.locator('[data-check="3"]').getAttribute("aria-checked"), "true");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Shift+Space");
+  assert.equal(await ticked(), 3, "Shift+Space ticks the rows between");
+  await page.keyboard.press("ControlOrMeta+a");
+  assert.equal(await ticked(), 12);
+  await page.keyboard.press("Escape");
+  assert.equal(await ticked(), 0);
+
+  // Copying takes the whole active row.
+  const copied = await grid.evaluate((node) => {
+    const data = new DataTransfer();
+    document.dispatchEvent(new ClipboardEvent("copy", { clipboardData: data, cancelable: true }));
+    return data.getData("text/plain");
+  });
+  const cells = await activeRow.locator('[role="gridcell"][data-c]').count();
+  assert.equal(copied.split("\t").length, cells, "copy didn't take the whole row: " + JSON.stringify(copied));
+  await checkAccessibility("#examples");
+  console.log("ok    Data Grid without cell selection: no marks, row keys and outline, ticks, copy");
 }
 
 async function checkResizableTable({ page, go, checkAccessibility }) {
@@ -133,5 +188,6 @@ async function checkResizableTable({ page, go, checkAccessibility }) {
 
 export async function checkTables(context) {
   await checkReadOnlyGrid(context);
+  await checkRowGrid(context);
   await checkResizableTable(context);
 }
