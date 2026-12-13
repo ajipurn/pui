@@ -75,6 +75,18 @@ export async function checkBlocks({ page, go }) {
     assert.equal(await lookup.innerText(), said, id);
   }
 
+  // Every Button variant casts the same drop under its box and nothing above it, so buttons in a row read as one height.
+  await go("button");
+  const drops = await page.evaluate(() => Object.fromEntries(["primary", "secondary", "danger"].map((variant) => {
+    const button = document.querySelector(`#preview button[class*="_${variant}_"]`);
+    const outer = getComputedStyle(button).boxShadow.split(/,(?![^(]*\))/).filter((shadow) => !shadow.includes("inset"))
+      .map((shadow) => shadow.match(/-?[\d.]+px/g).map(parseFloat));
+    return [variant, outer];
+  })));
+  assert.deepEqual(drops.primary, drops.secondary, "a primary button's drop differs from a secondary one's");
+  assert.deepEqual(drops.danger, drops.secondary, "a danger button's drop differs from a secondary one's");
+  assert.ok(drops.secondary.every(([, y, blur, spread]) => blur + spread - y <= 0), "a button's drop reaches above its box");
+
   // A failed run says so in the danger tone, shows its error, and Run again starts it over.
   await go("agent-run");
   const failedRun = page.locator("#examples section").filter({ hasText: "Summarize the incident log" });
@@ -206,5 +218,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, failed agent run, studio model pill, header corners and hidden idle reply, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
+  console.log("ok    table checkbox, one button silhouette, failed agent run, studio model pill, header corners and hidden idle reply, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
 }

@@ -34,11 +34,13 @@
   --_pui-ink: var(--pui-accent-foreground);
   --_pui-hover: color-mix(in oklab, var(--_pui-fill) 86%, var(--pui-foreground));
 }
+/* Every variant casts the drop of --pui-shadow-control: 1px and 2px under the box, nothing above it, so buttons in one
+   row read as one height. A solid fill only tints it in its own hue. */
 .primary, .danger {
   --_pui-edge: color-mix(in oklab, var(--_pui-fill) 88%, black);
   background-image: var(--pui-glaze);
-  box-shadow: var(--pui-bevel), 0 2px 3px -1px color-mix(in oklab, var(--_pui-fill) 28%, transparent),
-    0 1px 2px color-mix(in oklab, var(--pui-shadow-ink) 10%, transparent);
+  box-shadow: var(--pui-bevel), 0 1px 1px color-mix(in oklab, var(--pui-shadow-ink) 8%, transparent),
+    0 1px 2px -1px color-mix(in oklab, var(--_pui-fill) 36%, transparent);
 }
 .secondary {
   --_pui-fill: var(--pui-surface);
