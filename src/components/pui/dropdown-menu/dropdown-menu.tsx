@@ -271,6 +271,10 @@ export function DropdownMenu({
         <Menu.Content {...portal} className={[s.popup, contentClassName].filter(Boolean).join(" ")}
           data-slot="menu" side={side} align={align} sideOffset={6} collisionPadding={8} loop
           onKeyDownCapture={search && typeInto}
+          // Radix handles Escape during capture, before the field can clear its query.
+          onEscapeKeyDown={(event) => {
+            if (search?.value && event.target === field.current) event.preventDefault();
+          }}
           // A menu may hold only rows, so with a field the panel is a dialog that holds the field and the menu of rows.
           role={search ? "dialog" : undefined} aria-orientation={search ? undefined : "vertical"}
           onCloseAutoFocus={() => {

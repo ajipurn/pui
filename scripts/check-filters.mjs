@@ -306,6 +306,7 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   assert.equal(await menu.getByRole("textbox", { name: "Search models" }).inputValue(), "qw");
   await page.keyboard.press("Escape");
   assert.equal(await menu.getByRole("textbox", { name: "Search models" }).inputValue(), "");
+  assert.equal(await menu.getAttribute("data-state"), "open", "the first Escape clears the query without closing the menu");
   await page.keyboard.type("acme/coder-v2");
   await page.keyboard.press("Enter");
   await page.getByText("The app holds acme/coder-v2", { exact: true }).waitFor();
