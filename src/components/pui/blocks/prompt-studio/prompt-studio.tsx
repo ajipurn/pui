@@ -59,7 +59,7 @@ export interface PromptStudioProps {
   testCases?: PromptTestCase[];
   /** Variable order for colours and fields. Defaults to the order they appear in the open version. */
   variables?: string[];
-  /** The app's model picker, shown at the right of the header. */
+  /** The app's model picker, shown at the right of the header. `<ModelPicker layout="inline" />` fits it. */
   modelPicker?: ReactNode;
   /** The open draft's autosave state, shown next to the version chip. */
   saveState?: PromptSaveState;

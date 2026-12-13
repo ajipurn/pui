@@ -283,7 +283,8 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   // A searchable catalog: the field takes focus and typing, Enter picks a match or a typed id, Escape clears first.
   await open("model-picker");
   const catalog = page.locator("#examples");
-  const pill = () => catalog.getByRole("button", { name: /^Model: / }).last();
+  // The catalog example's own pill, wherever the other examples sit.
+  const pill = () => catalog.locator('div:has(> [data-testid="mp-catalog-state"])').getByRole("button", { name: /^Model: / });
   const menu = page.locator('[data-slot="menu"]');
   // The facts swap their values, so wait until the outgoing ones have left.
   const facts = (expected) => page.waitForFunction((expected) => [...document.querySelector('[data-testid="mp-catalog-state"]')

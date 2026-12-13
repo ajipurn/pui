@@ -14,7 +14,33 @@ export async function checkBlocks({ page, go }) {
   });
   assert.deepEqual(cell, { size: [18, 18], centred: true, wideHit: true }, "table checkbox");
 
+  // ModelPicker's pill layout sits in PromptStudio's header as the version chip does: as tall, as round, the same
+  // hairline and no shadow, as wide as its text, its menu at its end.
   await go("prompt-studio");
+  const modelPill = preview.locator('[data-layout="inline"] button').first();
+  const chip = preview.locator('[class*="_header_"] button').first();
+  const look = (button) => button.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return [node.getBoundingClientRect().height, style.borderRadius, style.borderColor, style.boxShadow, style.fontSize];
+  });
+  assert.deepEqual(await look(modelPill), await look(chip), "the model pill doesn't match the version chip");
+  assert.deepEqual(await modelPill.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const header = node.closest('[class*="_header_"]').getBoundingClientRect();
+    return {
+      containment: getComputedStyle(node.closest('[data-layout="inline"]')).containerType,
+      collapsed: box.width < 100,
+      inside: box.left >= header.left && box.right <= header.right + .5,
+    };
+  }), { containment: "normal", collapsed: false, inside: true }, "the model pill collapsed or spilled out of the header");
+  const pillBox = await modelPill.boundingBox();
+  await modelPill.click();
+  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Search models");
+  const menuBox = await page.locator('[data-slot="menu"]').boundingBox();
+  assert.ok(Math.abs(menuBox.x + menuBox.width - (pillBox.x + pillBox.width)) < 8, "the pill's menu isn't at its end");
+  await page.keyboard.type("opus");
+  await page.keyboard.press("Enter");
+  await preview.getByRole("button", { name: /^Model: Opus 5\.5 \w+ effort$/ }).waitFor();
   // The header's controls take the theme's corners, round only when the theme's radius is full.
   const studioCorners = () => preview.locator('[class*="_header_"] button, [class*="_run_"], [class*="_field_"] input').evaluateAll((nodes) =>
     nodes.map((node) => parseFloat(getComputedStyle(node).borderTopLeftRadius)));
@@ -143,5 +169,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, header corners, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
+  console.log("ok    table checkbox, studio model pill, header corners, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
 }

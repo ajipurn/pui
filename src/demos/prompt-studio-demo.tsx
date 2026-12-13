@@ -1,39 +1,24 @@
 import { useMemo, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ModelPicker, type Effort, type PickerModel, type PickerProvider } from "@/components/pui/blocks/model-picker/model-picker";
 import { PromptStudio, type PromptTemplate, type PromptVersion } from "@/components/pui/blocks/prompt-studio/prompt-studio";
-import { Button } from "@/components/pui/button/button";
-import { DropdownMenu } from "@/components/pui/dropdown-menu/dropdown-menu";
-import { EFFORTS, SAMPLE_CASES, SAMPLE_MODELS, SAMPLE_NAME, SAMPLE_NOW, SAMPLE_VARIABLES, SAMPLE_VERSIONS, type SampleModel } from "./data/prompt-studio";
+import { SAMPLE_CASES, SAMPLE_MODELS, SAMPLE_NAME, SAMPLE_NOW, SAMPLE_VARIABLES, SAMPLE_VERSIONS } from "./data/prompt-studio";
 import { ModelMark } from "./prompt-studio-marks";
 import { createSimulatedRun, estimateTokens, useSimulatedAutosave } from "./prompt-studio-simulation";
-import s from "./prompt-studio-demo.module.css";
 
-/** The gallery's model picker: pui's DropdownMenu behind a chip that shows the model and its effort. */
-export function SampleModelPicker({ model, onModelChange }: { model: SampleModel; onModelChange: (model: SampleModel) => void }) {
-  const effort = EFFORTS.find((e) => e.id === model.defaultEffort)?.short;
-  return (
-    <DropdownMenu
-      align="end"
-      trigger={
-        <Button variant="secondary" size="sm" className={s.model} aria-label={`Model ${model.name}, ${effort} effort. Change model`}>
-          <ModelMark mark={model.mark} className="ps-demo-mark" />
-          {model.short}
-          <span className={s.effort}>{effort}</span>
-          <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" />
-        </Button>
-      }
-      items={[
-        {
-          type: "radio",
-          label: "Model",
-          value: model.id,
-          onValueChange: (id) => onModelChange(SAMPLE_MODELS.find((m) => m.id === id) ?? model),
-          options: SAMPLE_MODELS.map((m) => ({ value: m.id, label: m.name, icon: <ModelMark mark={m.mark} className="ps-demo-mark" /> })),
-        },
-      ]}
-    />
-  );
-}
+/** The sample models as ModelPicker sees them: grouped by provider, each with a short name and every effort level. */
+const PROVIDERS: PickerProvider[] = [
+  { id: "claude", name: "Anthropic", mark: (props) => <ModelMark mark="claude" {...props} />, color: "rgb(217 119 87)" },
+  { id: "openai", name: "OpenAI", mark: (props) => <ModelMark mark="openai" {...props} /> },
+  { id: "gemini", name: "Google", mark: (props) => <ModelMark mark="gemini" {...props} /> },
+];
+const PICKER_MODELS: PickerModel[] = SAMPLE_MODELS.map((m) => ({
+  id: m.id,
+  name: m.name,
+  shortName: m.short,
+  provider: m.mark,
+  price: m.unpriced ? undefined : { input: m.input, output: m.output },
+  effort: { levels: ["low", "medium", "high", "xhigh", "max"], default: m.defaultEffort },
+}));
 
 /**
  * Fernwood's support reply prompt with its versions and test cases. Runs, autosave, publishing and promotion go
@@ -43,10 +28,11 @@ export function PromptStudioDemo() {
   const [versions, setVersions] = useState<PromptVersion[]>(SAMPLE_VERSIONS);
   const [productionId, setProductionId] = useState<string | null>("v4");
   const [model, setModel] = useState(SAMPLE_MODELS[0]);
+  const [effort, setEffort] = useState<Effort>(SAMPLE_MODELS[0].defaultEffort);
   const [saveState, touch] = useSimulatedAutosave();
-  const latest = useRef(model);
-  latest.current = model;
-  const onRun = useMemo(() => createSimulatedRun(() => latest.current, () => latest.current.defaultEffort, SAMPLE_CASES), []);
+  const latest = useRef({ model, effort });
+  latest.current = { model, effort };
+  const onRun = useMemo(() => createSimulatedRun(() => latest.current.model, () => latest.current.effort, SAMPLE_CASES), []);
 
   const onTemplateChange = (template: PromptTemplate, versionId: string) => {
     setVersions((list) => list.map((v) => (v.id === versionId ? { ...v, ...template } : v)));
@@ -70,7 +56,6 @@ export function PromptStudioDemo() {
 
   return (
     <div style={{ width: "min(784px, 100%)" }}>
-      <style>{".ps-demo-mark { width: 14px; height: 14px; flex: none; } .ps-demo-mark[data-brand='claude'] { color: rgb(217 119 87); }"}</style>
       <PromptStudio
         name={SAMPLE_NAME}
         versions={versions}
@@ -80,7 +65,11 @@ export function PromptStudioDemo() {
         now={SAMPLE_NOW}
         saveState={saveState}
         countTokens={estimateTokens}
-        modelPicker={<SampleModelPicker model={model} onModelChange={setModel} />}
+        modelPicker={
+          <ModelPicker layout="inline" searchable models={PICKER_MODELS} providers={PROVIDERS}
+            value={model.id} onValueChange={(id) => setModel(SAMPLE_MODELS.find((m) => m.id === id) ?? model)}
+            effort={effort} onEffortChange={setEffort} />
+        }
         onRun={onRun}
         onTemplateChange={onTemplateChange}
         onStartDraft={onStartDraft}

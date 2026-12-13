@@ -34,21 +34,22 @@
 
 /* The pill */
 
+/* Its height, corners, inset and text come from the control ramp (control.module.css), so the theme's radius shapes it. */
 .trigger {
   display: flex;
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  height: var(--pui-control-height-md);
+  height: var(--_pui-height);
   margin: 0;
-  padding: 0 12px 0 13px;
+  padding: 0 var(--_pui-inset);
   border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--_pui-corner);
   outline: none;
   background: var(--pui-surface);
   color: inherit;
   font: inherit;
-  font-size: var(--pui-text-sm);
+  font-size: var(--_pui-type);
   letter-spacing: var(--pui-tracking-body);
   text-align: center;
   cursor: pointer;
@@ -320,6 +321,56 @@
 
 .root[data-layout="field"] .swap > [data-phase="exit"] {
   text-align: start;
+}
+
+/* Inline, the pill sits in a row of controls, such as a card's header. It is as wide as its pill, with no stage,
+   padding or summary, and the pill is a quiet secondary button like PromptStudio's version chip: a hairline, no bevel,
+   the name at medium weight and the effort muted, with the theme's corners for its size. */
+.root[data-layout="inline"] {
+  display: inline-grid;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  container-type: normal;
+}
+
+.root[data-layout="inline"] .stage {
+  width: auto;
+  gap: 0;
+}
+
+.inline.inline {
+  gap: 6px;
+  max-width: 100%;
+  padding: 0 calc(var(--_pui-inset) - 1px);
+  border-color: var(--pui-border);
+  background-image: none;
+  box-shadow: none;
+  font-weight: 400;
+}
+
+.inline[data-state="open"] {
+  background-color: var(--pui-surface-muted);
+}
+
+.inline[data-state="open"] .chevron {
+  transform: rotate(180deg);
+}
+
+/* The mark and the chevron follow the pill's size; md keeps the 16px mark. */
+[data-size="xs"] > :is(.triggerMark, .chevron) {
+  width: 12px;
+  height: 12px;
+}
+
+[data-size="sm"] > :is(.triggerMark, .chevron) {
+  width: 14px;
+  height: 14px;
+}
+
+[data-size="lg"] > :is(.triggerMark, .chevron) {
+  width: 18px;
+  height: 18px;
 }
 
 .srOnly {

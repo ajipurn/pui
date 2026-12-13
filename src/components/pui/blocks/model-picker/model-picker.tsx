@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { buttonClass } from "../../button/button";
 import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";
 import { Spring, Ticker } from "../../lib/spring";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
+import type { ControlSize } from "../../lib/field";
+import control from "../../lib/control.module.css";
 import { BoxIcon, CheckIcon, ChevronDown, GaugeIcon, LayersIcon, PlusIcon } from "./icons";
 import { SNAPPY } from "./motion";
 import { EFFORTS, EFFORT_INFO, type Effort, type PickerModel, type PickerProvider } from "./model";
@@ -39,8 +42,14 @@ export interface ModelPickerProps {
   searchable?: boolean;
   /** With `searchable`, a typed id the list doesn't have can be picked as a model of its own. */
   allowCustom?: boolean;
-  /** "showcase" centres the picker on a stage of its own; "field" fits it into a form, full width and without the stage. */
-  layout?: "showcase" | "field";
+  /**
+   * "showcase" centres the picker on a stage of its own; "field" fits it into a form, full width and without the stage;
+   * "inline" is the pill alone, as wide as its text, for a row of controls such as a card's header: a quiet secondary
+   * button with the model's `shortName` and a short effort word, no summary, and the menu at its end.
+   */
+  layout?: "showcase" | "field" | "inline";
+  /** The pill's height, corners and text on the control ramp. Defaults to "md", and to "sm" with `layout="inline"`. */
+  size?: ControlSize;
   /** Names the pill as "<label>: <model>" when no `<label htmlFor>` or `aria-labelledby` names it. */
   label?: string;
   /** The pill's text while `value` is "". */
@@ -87,6 +96,7 @@ export function ModelPicker({
   searchable = false,
   allowCustom = false,
   layout = "showcase",
+  size,
   label: fieldLabel = "Model",
   placeholder = "Choose a model",
   id,
@@ -275,11 +285,13 @@ export function ModelPicker({
   }
   if (!results.length) results.push({ type: "label", label: "No models match" });
 
+  const inline = layout === "inline";
+  const ramp = size ?? (inline ? "sm" : "md");
   const key = `${model?.id ?? ""}|${effort ?? ""}`;
   const pillText = model ? (
     <>
-      <span className={styles.triggerName}>{model.name}</span>
-      {effort && <>{" "}<span className={styles.triggerEffort}>{EFFORT_INFO[effort].label}</span></>}
+      <span className={styles.triggerName}>{inline ? model.shortName ?? model.name : model.name}</span>
+      {effort && <>{" "}<span className={styles.triggerEffort}>{EFFORT_INFO[effort][inline ? "short" : "label"]}</span></>}
     </>
   ) : <span className={cx(styles.triggerName, styles.placeholder)}>{placeholder}</span>;
   const facts: [string, string][] = model ? [
@@ -298,7 +310,7 @@ export function ModelPicker({
           search={searchable ? { label: "Search models", placeholder: allowCustom ? "Search or type a model id" : "Search models",
             value: query, onValueChange: setQuery } : undefined}
           side="bottom"
-          align={layout === "field" ? "start" : "center"}
+          align={layout === "field" ? "start" : inline ? "end" : "center"}
           disabled={disabled}
           open={open}
           defaultOpen={defaultOpen}
@@ -309,7 +321,9 @@ export function ModelPicker({
           trigger={
             // The pill's name is its own text with hidden words around it, "Model: Claude Opus 5.5 High effort", so it
             // always contains what a speech user reads, even beside a mark that draws letters. The menu popup says the rest.
-            <button type="button" id={id} className={styles.trigger} aria-labelledby={labelledBy} aria-describedby={describedBy}
+            <button type="button" id={id} aria-labelledby={labelledBy} aria-describedby={describedBy}
+              data-size={ramp}
+              className={inline ? buttonClass({ size: ramp, variant: "secondary", className: styles.inline }) : cx(control[ramp], styles.trigger)}
               disabled={disabled}>
               <span className={styles.srOnly}>{`${fieldLabel}: `}</span>
               <span className={styles.triggerMark} aria-hidden="true">
@@ -331,7 +345,7 @@ export function ModelPicker({
           }
         />
 
-        {showSummary && model && (
+        {showSummary && !inline && model && (
           <section className={styles.summary} aria-label="Selected model">
             {/* The slot keeps its height across models only when some model has a description. */}
             {models.some((m) => m.description) && (

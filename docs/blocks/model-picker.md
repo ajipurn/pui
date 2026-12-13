@@ -21,7 +21,8 @@ A pill that opens a menu of AI models. Featured models come first, an Effort sub
 | `showSummary` | `boolean` | `true` | The description, facts and note under the pill. |
 | `note` | `ReactNode` | `"Prices per million tokens"` | The line under the facts. Pass `null` to hide it. |
 | `searchable` | `boolean` | `false` | A search field at the top of the menu. While it has text, the menu lists every model whose name, id or provider name contains it. Enter picks the first match. |
-| `layout` | `"showcase" \| "field"` | `"showcase"` | `showcase` centres the picker on a stage at least 460px tall with a confirmation line under the summary. `field` fits it into a form: full width, no stage height or padding, the pill and the summary at the start, the menu aligned to the pill's start, and no confirmation line (the status message still announces the change). |
+| `layout` | `"showcase" \| "field" \| "inline"` | `"showcase"` | `showcase` centres the picker on a stage at least 460px tall with a confirmation line under the summary. `field` fits it into a form: full width, no stage height or padding, the pill and the summary at the start, the menu aligned to the pill's start, and no confirmation line (the status message still announces the change). `inline` is the pill alone for a row of controls, such as PromptStudio's `modelPicker` slot: as wide as its text, with no stage, summary or container query. It is a quiet secondary button like PromptStudio's version chip (a hairline, no bevel), shows the model's `shortName` and a short effort word ("Med", "XHigh"), and opens its menu aligned to its end. `showSummary` has no effect. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"`, `"sm"` inline | The pill's height, corners, inset and text on the control ramp, so it lines up with buttons and fields of the same size. Its corners are the theme's: round only when the theme's radius is full. |
 | `label` | `string` | `"Model"` | Names the pill as "Model: Claude Opus 5.5 High effort" when nothing else names it. |
 | `id` | `string` | – | The pill's id. A `<label htmlFor>` pointing at it names the pill, as a form field's label does. |
 | `aria-labelledby` | `string` | – | Names the pill by a label elsewhere on the page. |
@@ -54,6 +55,7 @@ interface PickerProvider {
 interface PickerModel {
   id: string; // what onValueChange reports
   name: string;
+  shortName?: string; // the pill's name in layout "inline", such as "Opus 5.5"; defaults to name
   provider: string; // a provider id
   blurb?: string; // the short line under the name in the menu
   description?: string; // the sentence in the summary

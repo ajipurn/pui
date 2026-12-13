@@ -27,6 +27,7 @@ const models: PickerModel[] = [
   {
     id: "nw-draft-2",
     name: "Northwind Draft 2",
+    shortName: "Draft 2",
     provider: "inhouse",
     blurb: "Support replies in your brand voice",
     description: "Fine-tuned on two years of resolved tickets. Fast enough for live chat.",
@@ -36,6 +37,7 @@ const models: PickerModel[] = [
   {
     id: "nw-research-extended-context-preview-2026-11",
     name: "Northwind Research Extended Context Preview (November 2026 build)",
+    shortName: "Research XC",
     provider: "inhouse",
     blurb: "Reads whole contract archives and cites the clause it relied on, page by page",
     description:
@@ -150,13 +152,30 @@ function InHousePicker() {
   );
 }
 
-/** An in-house lineup held by the app, a searchable catalog that takes typed model ids, and the picker as a form field. */
+const headerRow: CSSProperties = {
+  display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, width: "min(520px, 100%)",
+  padding: "12px 16px", border: "1px solid var(--pui-border)", borderRadius: 12, background: "var(--pui-surface)",
+};
+
+/** The pill alone at the end of a card's header, beside nothing but a title: as wide as its text, its menu at its end. */
+function PillPicker() {
+  const [value, setValue] = useState("nw-draft-2");
+  return (
+    <div style={headerRow}>
+      <span style={{ fontWeight: 500 }}>Support reply</span>
+      <ModelPicker layout="inline" models={models} providers={providers} value={value} onValueChange={setValue} searchable />
+    </div>
+  );
+}
+
+/** An in-house lineup held by the app, a searchable catalog that takes typed model ids, the picker as a form field, and the pill alone. */
 export function Examples() {
   return (
     <div style={stack}>
       <InHousePicker />
       <CatalogPicker />
       <FieldPicker />
+      <PillPicker />
     </div>
   );
 }

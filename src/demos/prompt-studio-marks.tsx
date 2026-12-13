@@ -1,5 +1,5 @@
 // The provider marks the gallery's model picker draws next to each sample model.
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 
 export type ModelMarkKind = "claude" | "openai" | "gemini";
 
@@ -10,22 +10,22 @@ const OPENAI = "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0
 const GEMINI = "M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z";
 
 /** The provider's mark; Gemini's gradients need ids unique to each copy. */
-export function ModelMark({ mark, className }: { mark: ModelMarkKind; className?: string }) {
+export function ModelMark({ mark, className, style }: { mark: ModelMarkKind; className?: string; style?: CSSProperties }) {
   const id = useId();
   if (mark === "claude")
     return (
-      <svg viewBox="0 0 24 24" fill="currentColor" className={className} role="img" aria-label="" aria-hidden="true" data-brand="claude">
+      <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} role="img" aria-label="" aria-hidden="true" data-brand="claude">
         <path d={CLAUDE} />
       </svg>
     );
   if (mark === "openai")
     return (
-      <svg viewBox="0 0 24 24" fill="currentColor" className={className} role="img" aria-label="" aria-hidden="true" data-brand="openai">
+      <svg viewBox="0 0 24 24" fill="currentColor" className={className} style={style} role="img" aria-label="" aria-hidden="true" data-brand="openai">
         <path d={OPENAI} />
       </svg>
     );
   return (
-    <svg viewBox="0 0 24 24" className={className} role="img" aria-label="" aria-hidden="true" data-brand="gemini">
+    <svg viewBox="0 0 24 24" className={className} style={style} role="img" aria-label="" aria-hidden="true" data-brand="gemini">
       <path d={GEMINI} fill="#3186FF" />
       <path d={GEMINI} fill={`url(#${id}g0)`} />
       <path d={GEMINI} fill={`url(#${id}g1)`} />

@@ -15,7 +15,7 @@ One card for editing, testing and shipping a prompt template. The header holds t
 | `onVersionIdChange` | `(versionId: string) => void` | – | Open in the version menu, Open draft, and a draft opening after Edit as new draft. |
 | `testCases` | `PromptTestCase[]` | `[]` | Saved inputs, shown as a segmented control; the first is loaded on mount. Without them the fields start empty. |
 | `variables` | `string[]` | order of appearance | Colour and field order. The fields themselves always follow the `{{placeholders}}` in the open text. |
-| `modelPicker` | `ReactNode` | – | Your model picker, at the right of the header. The block does not know the model; `onRun` does. |
+| `modelPicker` | `ReactNode` | – | Your model picker, at the right of the header. `<ModelPicker layout="inline">` fits it and matches the version chip. The block does not know the model; `onRun` does. |
 | `saveState` | `PromptSaveState` | – | The open draft's autosave, next to the version chip: Unsaved changes, Saving, Saved, Not saved. Hidden on a published version. |
 | `countTokens` | `(text: string) => number` | – | Counts the open part's tokens with its values filled in. Without it no count shows. |
 | `now` | `string \| number \| Date` | `Date.now()` | Reference moment for the version menu's relative dates. |
@@ -96,7 +96,7 @@ function PromptDetail({ promptKey }: { promptKey: string }) {
       productionId={prompt.activeVersionId}
       testCases={prompt.testCases}
       saveState={draft.state}
-      modelPicker={<ModelPicker value={model} onValueChange={setModel} />}
+      modelPicker={<ModelPicker layout="inline" models={models} providers={providers} value={model} onValueChange={setModel} />}
       onRun={onRun}
       onTemplateChange={(template) => draft.change(template)}
       onStartDraft={(fromId) => api.startDraft(promptKey, fromId)}
