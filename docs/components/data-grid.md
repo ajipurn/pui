@@ -20,6 +20,8 @@ In a select cell, Alt+Down opens the options. Arrow keys change the highlighted 
 
 Use Ctrl or Command with Z to undo an edit and add Shift to redo. Drag a column divider to resize. Escape or loss of window focus restores its original width.
 
+The status bar shows only when it has something to say: selection stats (`selectionStats`) or a `status` message.
+
 ## Remote rows
 
 Pass a stable `dataSource` for a read-only grid backed by a server. The grid requests blocks of 100 rows by default.

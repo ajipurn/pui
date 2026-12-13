@@ -2114,7 +2114,8 @@ export function DataGrid(props: DataGridProps) {
         </div>
       </div>
 
-      <div className={styles.statusBar}>
+      {/* The bar shows only while it has something to say: the selection's stats or a passing message. */}
+      {((selectionStats && !empty) || status) && <div className={styles.statusBar}>
         {selectionStats && !empty && (
           <>
             <span className={styles.address} aria-label={`Selection ${address}`}>
@@ -2167,7 +2168,7 @@ export function DataGrid(props: DataGridProps) {
             </SwapIn>
           )}
         </span>
-      </div>
+      </div>}
       <p className={styles.srOnly} aria-live="polite">
         {live}
       </p>
