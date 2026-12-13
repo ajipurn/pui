@@ -4,6 +4,7 @@ import { createContext, useContext, useRef, useState, type ComponentPropsWithout
 import * as Modal from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { Button, IconButton, type ButtonSize } from "../button/button";
+import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useOverlayFocus } from "../lib/use-overlay-focus";
 import { useControllable } from "../lib/use-controllable";
 import { usePuiPortalProps } from "../theme/theme";
@@ -52,7 +53,11 @@ export function DialogContent({
           <Modal.Title className={styles.title}>{title}</Modal.Title>
           {description && <Modal.Description className={styles.description}>{description}</Modal.Description>}
         </header>
-        {children != null && <div className={styles.body} data-slot="body">{children}</div>}
+        {children != null && (
+          <div className={styles.body} data-slot="body">
+            <div ref={overlayScrollbars} className={styles.viewport}>{children}</div>
+          </div>
+        )}
         {footer != null && <footer className={styles.footer} data-slot="footer">{footer}</footer>}
         <Modal.Close asChild>
           <IconButton size="sm" variant="ghost" aria-label={closeLabel} className={styles.close}

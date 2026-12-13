@@ -6,6 +6,7 @@ import * as Panel from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { IconButton } from "../button/button";
 import { usePuiPortalProps } from "../theme/theme";
+import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useOverlayFocus } from "../lib/use-overlay-focus";
 import { useControllable } from "../lib/use-controllable";
 import "../lib/pui-foundation.css";
@@ -94,7 +95,9 @@ export function DrawerContent({
             <IconButton variant="ghost" size="sm" aria-label={closeLabel}><X size="1.2em" aria-hidden /></IconButton>
           </DrawerClose>
         </header>
-        <div data-slot="body" className={s.body}>{children}</div>
+        <div data-slot="body" className={s.body}>
+          <div ref={overlayScrollbars} className={s.viewport}>{children}</div>
+        </div>
       </Panel.Content>
     </Panel.Portal>
   );

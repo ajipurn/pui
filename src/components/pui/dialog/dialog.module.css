@@ -51,12 +51,15 @@
   color: var(--pui-text-secondary);
   margin: var(--pui-space-1) 0 0;
 }
+/* The body hosts the overlay scrollbar; OverlayScrollbars moves this padding onto the scrolling viewport. */
 .body {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   padding: 0 var(--_pui-gutter) var(--_pui-gutter);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
 }
+.viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .footer {
   flex: none;
   display: flex;
