@@ -625,6 +625,8 @@
   line-height: 16px;
 }
 
+/* Containers that centre a row on its first line, such as AiChat's reply meta, read its height here. */
+.inline { --pui-first-line: var(--pui-control-height-sm); }
 .inline .head {
   min-height: var(--pui-control-height-sm);
   gap: 8px;

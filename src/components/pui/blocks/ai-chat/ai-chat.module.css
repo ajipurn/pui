@@ -906,10 +906,12 @@ a.cite[data-state="instant-open"] {
 
 /* Actions: shown on hover, on keyboard focus, under the latest reply, and always on touch screens. */
 
+/* Top-aligned, so a meta that grows (stats opening their details) never pulls the buttons down its middle. */
 .actions {
+  --_action: calc(7.5 * var(--pui-unit));
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 2px var(--pui-space-1);
   margin: -2px 0 0 -6px;
 }
@@ -921,12 +923,28 @@ a.cite[data-state="instant-open"] {
   display: flex;
   flex: 1 1 auto;
   justify-content: flex-end;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--pui-space-3);
   min-width: 0;
+  min-height: var(--_action);
   color: var(--pui-text-muted);
   font-size: var(--pui-text-sm);
+  /* Bare text gets one line as tall as the buttons, so it sits on their centre. */
+  line-height: var(--_action);
+}
+/*
+ * Every child's first line is centred on the buttons, and anything taller grows downwards. A child that draws its own
+ * first line declares its height in --pui-first-line (GenerationStats inline does) and moves by half the difference;
+ * any other child becomes a centred row at least as tall as the buttons.
+ */
+.meta > :where(*) {
+  display: flex;
+  align-items: center;
+  min-height: var(--_action);
   line-height: 1.4;
+}
+.meta > * {
+  margin-block-start: calc((var(--_action) - var(--pui-first-line, var(--_action))) / 2);
 }
 .meta :where(a) {
   color: inherit;
@@ -942,8 +960,8 @@ a.cite[data-state="instant-open"] {
 }
 .action {
   flex: none;
-  width: calc(7.5 * var(--pui-unit));
-  height: calc(7.5 * var(--pui-unit));
+  width: var(--_action, calc(7.5 * var(--pui-unit)));
+  height: var(--_action, calc(7.5 * var(--pui-unit)));
   border-radius: var(--pui-radius-lg);
   color: var(--pui-text-muted);
 }
