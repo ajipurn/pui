@@ -1,5 +1,3 @@
-/* Registered so the on dot can grow. 28% of the thumb's radius is the full dot. */
-@property --_pui-switch-dot { syntax: "<length-percentage>"; inherits: false; initial-value: 0%; }
 .row {
   display: inline-flex;
   align-items: center;
@@ -42,27 +40,20 @@
   box-sizing: border-box;
   height: 100%;
   width: var(--_pui-knob);
-  /* The on dot is painted in the thumb's own background, so it stays centred at any subpixel position. */
-  /* About one device pixel of antialiasing on the dot's edge. */
-  --_edge: .5px;
-  background: radial-gradient(circle closest-side, var(--pui-control-on) calc(var(--_pui-switch-dot) - var(--_edge)),
-    transparent calc(var(--_pui-switch-dot) + var(--_edge))) var(--pui-control-thumb);
+  background: var(--pui-control-thumb);
   border-radius: inherit;
   box-shadow: var(--pui-bevel), var(--pui-control-thumb-shadow);
   position: relative;
   /* +1 when the track runs left to right. */
   --_side: 1;
-  /* token-ok: a scaleX stretch turns the pill into an ellipse and the on dot into an oval; this 18px width change relayouts only the thumb. */
+  /* token-ok: a scaleX stretch turns the pill into an ellipse; this 18px width change relayouts only the thumb. */
   transition: translate var(--pui-duration-spring) var(--pui-ease-spring), width var(--pui-duration-exit) var(--pui-ease-enter),
-    background-color var(--pui-duration-exit), --_pui-switch-dot var(--pui-duration-spring) var(--pui-ease-spring);
+    background-color var(--pui-duration-exit);
 }
-@media (resolution >= 2dppx) { .thumb { --_edge: .25px; } }
-@media (resolution >= 3dppx) { .thumb { --_edge: .17px; } }
 /* A press stretches the thumb toward the middle; a checked thumb steps back by the stretch so its outer end stays put. */
 .thumb:dir(rtl) { --_side: -1; }
 .track[data-state="checked"] { background: var(--pui-control-on); }
 .thumb[data-state="checked"] {
-  --_pui-switch-dot: 28%;
   translate: calc(var(--_side) * var(--_pui-travel)) 0;
   background-color: var(--pui-control-thumb-on);
 }
