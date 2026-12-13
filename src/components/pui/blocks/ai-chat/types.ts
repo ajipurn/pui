@@ -18,7 +18,8 @@ export interface ChatSource {
   mark?: ReactNode;
 }
 
-export type ChatToolStatus = "running" | "done" | "error";
+/** "approval" waits for a person: the chip offers Approve and Deny when the block has `onApprove` and `onDeny`. */
+export type ChatToolStatus = "running" | "approval" | "done" | "error";
 
 export interface ChatTool {
   id: string;
@@ -38,9 +39,14 @@ export interface ChatTool {
 }
 
 export interface ChatAttachment {
+  /** The app's id for the stored file, from `onAttach`. */
+  id?: string;
   name: string;
   size?: number;
+  /** MIME type. An `image/*` attachment with a `url` shows as a thumbnail. */
   type?: string;
+  /** Where the stored file can be shown, from `onAttach`. */
+  url?: string;
 }
 
 export type ChatReplyStatus = "thinking" | "streaming" | "done" | "stopped" | "error";
@@ -59,6 +65,8 @@ export interface AiChatMessage {
   sources?: ChatSource[];
   status?: ChatReplyStatus;
   error?: string;
+  /** A line under the reply head while it thinks or streams, such as "Waiting in the queue". */
+  statusText?: string;
   attachments?: ChatAttachment[];
 }
 
@@ -68,12 +76,20 @@ export type ChatStreamEvent =
   | { type: "tool"; tool: ChatTool }
   | { type: "sources"; sources: ChatSource[] }
   | { type: "text"; delta: string }
+  /** Sets the reply's status line; null clears it. */
+  | { type: "status"; text: string | null }
   | { type: "error"; message: string };
 
-export type ChatRespond = (
-  messages: AiChatMessage[],
-  options: { signal: AbortSignal; model: ChatModel },
-) => AsyncIterable<ChatStreamEvent>;
+export interface ChatRespondOptions {
+  /** Aborted by Stop, by a new message and by unmounting. */
+  signal: AbortSignal;
+  /** The selected model, when the block knows it from `models`. */
+  model: ChatModel | undefined;
+  /** Id of the reply being written, the one `renderMeta` and `onMessagesChange` later see. */
+  replyId: string;
+}
+
+export type ChatRespond = (messages: AiChatMessage[], options: ChatRespondOptions) => AsyncIterable<ChatStreamEvent>;
 
 export interface AiChatHistoryItem {
   id: string;
@@ -87,6 +103,8 @@ export interface ChatSuggestion {
   /** Sent instead of the label. */
   prompt?: string;
   icon?: ReactNode;
+  /** Called right before the prompt is sent. */
+  onSelect?: () => void;
 }
 
 export type ChatFeedback = "up" | "down" | null;

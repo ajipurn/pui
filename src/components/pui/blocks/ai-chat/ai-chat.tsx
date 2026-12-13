@@ -1,7 +1,8 @@
 import * as Hint from "@radix-ui/react-tooltip";
 import { ArrowDown } from "lucide-react";
 import "../../lib/pui-foundation.css";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { overlayScrollbars } from "../../lib/overlay-scrollbars";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { Composer } from "./composer";
@@ -10,16 +11,8 @@ import { Header, type ChatListing } from "./header";
 import { ChatContext, cx, type ChatApi } from "./parts";
 import { failReply, finishReply, foldEvent, isActive, stopReply, useReveal, type Reveal } from "./stream";
 import { addVersion, answer, appendTurn, branchMessages, findReply, newTurn, setActive, threadFrom, updateReply, visibleTurns, type Thread } from "./thread";
-import { TurnView } from "./turn";
-import type {
-  AiChatHistoryItem,
-  AiChatMessage,
-  ChatAttachment,
-  ChatFeedback,
-  ChatModel,
-  ChatRespond,
-  ChatSuggestion,
-} from "./types";
+import { TurnView, type ReplyOptions } from "./turn";
+import type { AiChatHistoryItem, AiChatMessage, ChatAttachment, ChatFeedback, ChatModel, ChatRespond, ChatSuggestion, ChatTool } from "./types";
 import s from "./ai-chat.module.css";
 
 export type {
@@ -30,6 +23,7 @@ export type {
   ChatModel,
   ChatReplyStatus,
   ChatRespond,
+  ChatRespondOptions,
   ChatRole,
   ChatSource,
   ChatStreamEvent,
@@ -41,15 +35,21 @@ export type {
 export interface AiChatProps {
   /** Streams one reply for the messages on screen. Stop, a new message and unmounting abort its signal. */
   respond: ChatRespond;
-  /** Models in the header menu; at least one. */
-  models: ChatModel[];
+  /** Models in the header menu. They also name and mark the model of each reply. */
+  models?: ChatModel[];
+  /** Id of the selected model. Controlled: pair it with `onModelChange`. */
+  model?: string;
   /** Id of the model selected first. Defaults to the first model. */
   defaultModel?: string;
+  /** Takes the place of the model chip and its menu, such as a pui ModelPicker. */
+  modelPicker?: ReactNode;
+  /** Identifies the open conversation. A new id starts the block over from `initialMessages` and `title`. */
+  chatId?: string;
   /** The open conversation, read on mount. A trailing user message is answered once the block first scrolls into view. */
   initialMessages?: AiChatMessage[];
   /** Title of the open conversation. Defaults to one taken from its first message. */
   title?: string;
-  /** Earlier conversations in the chat menu, read on mount. Each opens settled at its latest message. */
+  /** Earlier conversations in the chat menu, read on mount. Each opens settled at its latest message. Without it the title is plain text. */
   history?: AiChatHistoryItem[];
   /** Up to three prompts in the empty state. */
   suggestions?: ChatSuggestion[];
@@ -57,12 +57,26 @@ export interface AiChatProps {
   greeting?: string;
   /** Composer placeholder. */
   placeholder?: string;
-  /** A reply was rated, or its rating cleared (null). */
+  /** Stores picked, dropped or pasted files; the chips become the attachments it resolves to. */
+  onAttach?: (files: File[]) => Promise<ChatAttachment[]>;
+  /** File types the composer takes, as a file input's `accept`. Other files are refused and announced. */
+  accept?: string;
+  /** The visible branch, each time it settles: a message sent, a reply finished, an edit, a retry, a version or chat switch, New chat. */
+  onMessagesChange?: (messages: AiChatMessage[]) => void;
+  /** Muted content at the end of a settled reply's actions row, such as pui GenerationStats or a link. Always visible. */
+  renderMeta?: (message: AiChatMessage) => ReactNode;
+  /** A reply was rated, or its rating cleared (null). Without it the thumbs are not shown. */
   onFeedback?: (message: AiChatMessage, value: ChatFeedback) => void;
   /** A model was picked. New replies use it; earlier replies keep the mark of the model that wrote them. */
   onModelChange?: (model: ChatModel) => void;
   /** The New chat button or menu item. */
   onNewChat?: () => void;
+  /** A tool waiting in "approval" was approved. With `onDeny`, the chip shows Approve and Deny. */
+  onApprove?: (tool: ChatTool, message: AiChatMessage) => void;
+  /** A tool waiting in "approval" was denied. */
+  onDeny?: (tool: ChatTool, message: AiChatMessage) => void;
+  /** Fills a flex column or sized parent (`height: 100%`) instead of `var(--chat-height, 100dvh)`. */
+  fill?: boolean;
   className?: string;
 }
 
@@ -110,19 +124,33 @@ function useAnnouncer() {
  * A full AI chat: a header with the chat and model menus, a thread of turns that stream in as markdown with reasoning,
  * tools and citations, and a composer. Edits and retries make versions of a turn; `respond` sees the visible branch.
  */
-export function AiChat({
+export function AiChat(props: AiChatProps) {
+  // A new chatId starts the block over: every piece of its state belongs to one conversation.
+  return <ChatBlock key={props.chatId} {...props} />;
+}
+
+function ChatBlock({
   respond,
   models,
+  model: modelProp,
   defaultModel,
+  modelPicker,
   initialMessages,
   title,
   history,
   suggestions,
   greeting = "What are we working on?",
   placeholder = "Ask anything",
+  onAttach,
+  accept,
+  onMessagesChange,
+  renderMeta,
   onFeedback,
   onModelChange,
   onNewChat,
+  onApprove,
+  onDeny,
+  fill,
   className,
 }: AiChatProps) {
   const reduced = useReducedMotion();
@@ -144,9 +172,12 @@ export function AiChat({
   );
 
   const [openId, setOpenId] = useState(INITIAL_CHAT);
+  // The chat on screen, from the moment a switch starts.
+  const shownId = useRef(INITIAL_CHAT);
   const [leaving, setLeaving] = useState(false);
-  const [modelId, setModelId] = useState(defaultModel ?? models[0]?.id);
-  const model = models.find((m) => m.id === modelId) ?? models[0];
+  const [chosenId, setChosenId] = useState(defaultModel ?? models?.[0]?.id);
+  const modelId = modelProp ?? chosenId;
+  const model = models?.find((m) => m.id === modelId);
   const [feedback, setFeedback] = useState<Record<string, ChatFeedback>>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [live, setLive] = useState<{ chatId: string; replyId: string } | null>(null);
@@ -184,6 +215,13 @@ export function AiChat({
 
   const elapsedOf = (r: Run) => (performance.now() - r.started) / 1000;
 
+  /** Tells the app the visible branch of a chat on screen, without a reply still on its way: what `respond` would get. */
+  const report = (chatId: string) => {
+    if (chatId !== shownId.current || !onMessagesChange) return;
+    const thread = store.current!.find((chat) => chat.id === chatId)?.thread ?? null;
+    onMessagesChange(branchMessages(thread).filter((message) => !isActive(message)));
+  };
+
   /** Stops the reply on its way, keeping what was on screen. */
   const stop = () => {
     const current = run.current;
@@ -195,12 +233,13 @@ export function AiChat({
     const shown = revealNow.current?.id === current.replyId ? revealNow.current.shown : 0;
     changeThread(current.chatId, (thread) => updateReply(thread, current.replyId, (r) => stopReply(r, shown, elapsedOf(current))));
     announce("Reply stopped");
+    report(current.chatId);
   };
 
   /** Puts a new reply into a chat's tree with `change` and streams it from `respond`. */
   const ask = (chatId: string, change: (thread: Thread, reply: AiChatMessage) => Thread) => {
     stop();
-    const reply: AiChatMessage = { id: uid("reply"), role: "assistant", content: "", model: model.id, status: "thinking" };
+    const reply: AiChatMessage = { id: uid("reply"), role: "assistant", content: "", ...(modelId ? { model: modelId } : {}), status: "thinking" };
     let thread: Thread = null;
     changeThread(chatId, (current) => (thread = change(current, reply)));
     setEditing(null);
@@ -208,25 +247,36 @@ export function AiChat({
     const current: Run = { chatId, replyId: reply.id, controller: new AbortController(), started: performance.now() };
     run.current = current;
     setLive({ chatId, replyId: reply.id });
-    announce(`${model.name} is replying`);
+    announce(model ? `${model.name} is replying` : "Replying");
+    report(chatId);
     const messages = branchMessages(thread).filter((message) => message.id !== reply.id);
+    const read = () => findReply(store.current!.find((chat) => chat.id === chatId)?.thread ?? null, reply.id);
     const patch = (update: (r: AiChatMessage) => AiChatMessage) => changeThread(chatId, (t) => updateReply(t, reply.id, update));
+    const conclude = (update: (r: AiChatMessage) => AiChatMessage) => {
+      patch(update);
+      latest.current.report(chatId);
+    };
     const { signal } = current.controller;
     void (async () => {
       try {
-        for await (const event of respond(messages, { signal, model })) {
+        for await (const event of respond(messages, { signal, model, replyId: reply.id })) {
           if (signal.aborted) return;
-          patch((r) => foldEvent(r, event, elapsedOf(current)));
+          if (event.type === "tool" && event.tool.status === "approval") {
+            const before = read()?.tools?.find((tool) => tool.id === event.tool.id);
+            if (before?.status !== "approval") announce(`Approval needed: ${event.tool.label}`);
+          }
           if (event.type === "error") {
+            conclude((r) => foldEvent(r, event, elapsedOf(current)));
             announce(`Reply failed: ${event.message}`);
             return;
           }
+          patch((r) => foldEvent(r, event, elapsedOf(current)));
         }
-        if (!signal.aborted) patch((r) => finishReply(r, elapsedOf(current)));
+        if (!signal.aborted) conclude((r) => finishReply(r, elapsedOf(current)));
       } catch (error) {
         if (signal.aborted) return;
         const message = error instanceof Error ? error.message : String(error);
-        patch((r) => failReply(r, message, elapsedOf(current)));
+        conclude((r) => failReply(r, message, elapsedOf(current)));
         announce(`Reply failed: ${message}`);
       }
     })();
@@ -249,6 +299,8 @@ export function AiChat({
     );
     setEditing(null);
     announce(announcement);
+    shownId.current = id;
+    report(id);
     if (reduced) setOpenId(id);
     else {
       setLeaving(true);
@@ -261,7 +313,10 @@ export function AiChat({
 
   const newChat = () => {
     onNewChat?.();
+    // With no chat menu the chat left behind can't be reopened, so its reply stops.
+    if (!history) stop();
     if (!openChat.thread) {
+      report(openId);
       field.current?.focus();
       return;
     }
@@ -271,7 +326,8 @@ export function AiChat({
   };
 
   const handlers = {
-    modelOf: (id: string | undefined) => models.find((m) => m.id === id),
+    modelOf: (id: string | undefined) => models?.find((m) => m.id === id),
+    report,
     copy: async (text: string, what: string) => {
       try {
         await navigator.clipboard.writeText(text);
@@ -301,12 +357,15 @@ export function AiChat({
       if (!visible) return;
       changeThread(openId, (thread) => setActive(thread, turnId, index));
       announce(`Version ${index + 1} of ${visible.turn.versions.length}`);
+      report(openId);
     },
     rate: (reply: AiChatMessage, value: ChatFeedback) => {
       setFeedback((all) => ({ ...all, [reply.id]: value }));
       onFeedback?.(reply, value);
       announce(value === "up" ? "Marked as a good response" : value === "down" ? "Marked as a bad response" : "Rating cleared");
     },
+    approve: (tool: ChatTool, reply: AiChatMessage) => onApprove?.(tool, reply),
+    deny: (tool: ChatTool, reply: AiChatMessage) => onDeny?.(tool, reply),
     send,
     stop,
     openChat: (id: string) => {
@@ -316,9 +375,9 @@ export function AiChat({
     newChat,
     answerTrailing: (versionId: string) => ask(INITIAL_CHAT, (thread, reply) => answer(thread, versionId, reply)),
     pickModel: (id: string) => {
-      const next = models.find((m) => m.id === id);
-      if (!next || next.id === model.id) return;
-      setModelId(id);
+      const next = models?.find((m) => m.id === id);
+      if (!next || next.id === modelId) return;
+      if (modelProp === undefined) setChosenId(id);
       onModelChange?.(next);
       announce(`Model: ${next.name}`);
     },
@@ -338,6 +397,8 @@ export function AiChat({
       setEditing: (turnId) => latest.current.setEditing(turnId),
       switchVersion: (turnId, index) => latest.current.switchVersion(turnId, index),
       rate: (reply, value) => latest.current.rate(reply, value),
+      approve: (tool, reply) => latest.current.approve(tool, reply),
+      deny: (tool, reply) => latest.current.deny(tool, reply),
       send: (text, attachments) => latest.current.send(text, attachments),
       stop: () => latest.current.stop(),
       openChat: (id) => latest.current.openChat(id),
@@ -377,15 +438,19 @@ export function AiChat({
     [chats],
   );
   const visible = visibleTurns(openChat.thread);
+  const rateable = onFeedback != null;
+  const approvable = onApprove != null && onDeny != null;
+  const options = useMemo<ReplyOptions>(() => ({ rateable, approvable, renderMeta }), [rateable, approvable, renderMeta]);
 
   return (
     <ChatContext value={api}>
       <Hint.Provider delayDuration={180} skipDelayDuration={300}>
-        <section ref={root} aria-label="AI chat" className={cx(s.root, className)}>
+        <section ref={root} aria-label="AI chat" className={cx(s.root, className)} data-fill={fill || undefined}>
           <Header
             title={titleOf(openChat)}
-            chats={listing}
+            chats={history ? listing : null}
             openId={openChat.id}
+            modelPicker={modelPicker}
             model={model}
             models={models}
             onOpenChat={api.openChat}
@@ -412,6 +477,7 @@ export function AiChat({
                           reveal={reveal && version.reply?.id === reveal.id ? reveal : null}
                           feedback={version.reply ? (feedback[version.reply.id] ?? null) : null}
                           editing={editing === turn.id}
+                          options={options}
                         />
                       ))}
                     </div>
@@ -425,7 +491,11 @@ export function AiChat({
                               key={suggestion.label}
                               type="button"
                               className={s.suggestion}
-                              onClick={() => api.send(suggestion.prompt ?? suggestion.label, [])}
+                              onClick={() => {
+                                // State the hook sets, such as the model, applies to the prompt it precedes.
+                                if (suggestion.onSelect) flushSync(suggestion.onSelect);
+                                api.send(suggestion.prompt ?? suggestion.label, []);
+                              }}
                             >
                               {suggestion.icon != null && <span className={s.suggestionIcon}>{suggestion.icon}</span>}
                               {suggestion.label}
@@ -450,7 +520,16 @@ export function AiChat({
             </button>
           </div>
           <div className={s.dock}>
-            <Composer placeholder={placeholder} busy={live != null} onSend={api.send} onStop={api.stop} fieldRef={field} />
+            <Composer
+              placeholder={placeholder}
+              busy={live != null}
+              onSend={api.send}
+              onStop={api.stop}
+              onAttach={onAttach}
+              accept={accept}
+              announce={announce}
+              fieldRef={field}
+            />
           </div>
           <p role="status" className={s.srOnly}>
             {status}

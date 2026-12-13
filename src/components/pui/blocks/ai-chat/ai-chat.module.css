@@ -26,6 +26,11 @@
   letter-spacing: var(--pui-tracking-body);
 }
 
+/* Fill mode: the block takes its parent's height, such as a flex column panel. */
+.root[data-fill] {
+  height: 100%;
+}
+
 .root button {
   font: inherit;
   letter-spacing: inherit;
@@ -143,6 +148,17 @@
 }
 .chip[data-kind="model"] {
   flex-shrink: 0;
+}
+
+/* The title as plain text, where there is no chat menu. */
+.title {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--pui-foreground);
+  font-size: var(--pui-text-sm);
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .chipChevron {
@@ -365,7 +381,20 @@
   list-style: none;
 }
 .sentAttachments {
+  align-items: flex-end;
   justify-content: flex-end;
+  max-width: 85%;
+}
+.sentImage {
+  display: block;
+  width: auto;
+  max-width: min(100%, calc(60 * var(--pui-unit)));
+  height: calc(24 * var(--pui-unit));
+  box-sizing: border-box;
+  border: 1px solid var(--pui-border);
+  border-radius: calc(3.5 * var(--pui-unit) * var(--pui-rounding));
+  background: var(--pui-surface-muted);
+  object-fit: cover;
 }
 
 .editCard {
@@ -408,6 +437,12 @@
   font-size: var(--pui-text-sm);
   line-height: 1.4;
 }
+.replyHead[data-unmarked] {
+  margin-left: -6px;
+}
+.replyHead[hidden] {
+  display: none;
+}
 .replyMark {
   display: grid;
   flex: none;
@@ -447,6 +482,31 @@
 .thought[aria-expanded="true"] .thoughtChevron {
   rotate: 90deg;
 }
+/* The status line, such as a queued run, under the head while the reply is on its way. The clock sits under the mark. */
+.statusLine {
+  display: grid;
+  grid-template-columns: 22px auto;
+  align-items: center;
+  justify-items: center;
+  column-gap: var(--pui-space-3);
+  justify-content: start;
+  margin: 0;
+  padding-top: 2px;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
+  line-height: 1.4;
+}
+.statusLine > :last-child {
+  justify-self: start;
+}
+.replyHead[data-unmarked] + .fold .statusLine {
+  grid-template-columns: 13px auto;
+  column-gap: 6px;
+}
+.statusIcon {
+  flex: none;
+}
+
 .reasoningText {
   margin: var(--pui-space-1) 0 var(--pui-space-1) 10px;
   padding: 2px 0 2px calc(4.5 * var(--pui-unit));
@@ -513,6 +573,26 @@ button.toolChip[aria-expanded="true"] {
 }
 .toolError {
   color: var(--pui-danger);
+}
+.toolWaiting {
+  color: var(--pui-warning);
+}
+/* A tool waiting for approval: the chip, then Approve and Deny. */
+.toolRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pui-space-2);
+  max-width: 100%;
+}
+.approval {
+  display: inline-flex;
+  gap: var(--pui-space-1);
+}
+/* Once one is clicked, the other waits too. */
+.approval [aria-disabled="true"]:not([data-loading]) {
+  opacity: 0.5;
+  cursor: default;
 }
 .toolMarks {
   display: flex;
@@ -828,9 +908,34 @@ a.cite[data-state="instant-open"] {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--pui-space-1);
+  gap: 2px var(--pui-space-1);
   margin: -2px 0 0 -6px;
+}
+/*
+ * The app's meta, such as stats or a link to the run: muted, never hidden behind hover. It takes the rest of the row
+ * and ends at its end, so content as wide as its box (GenerationStats inline) runs from the actions to the end.
+ */
+.meta {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--pui-space-3);
+  min-width: 0;
+  color: var(--pui-text-muted);
+  font-size: var(--pui-text-sm);
+  line-height: 1.4;
+}
+.meta :where(a) {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .meta :where(a):hover {
+    color: var(--pui-foreground);
+  }
 }
 .actionGroup {
   display: flex;
@@ -968,6 +1073,10 @@ a.cite[data-state="instant-open"] {
 .composer:focus-within {
   border-color: var(--pui-border-strong);
 }
+.composer[data-dropping] {
+  border-color: var(--pui-accent);
+  background: color-mix(in oklab, var(--pui-accent) 6%, var(--pui-surface));
+}
 .attachments {
   padding: 2px 2px var(--pui-space-2);
 }
@@ -986,6 +1095,39 @@ a.cite[data-state="instant-open"] {
 }
 .sentAttachments .attachment {
   padding-right: var(--pui-space-2);
+}
+.attachment:has(.attachmentThumb) {
+  padding-left: var(--pui-space-1);
+}
+.attachment[data-status="failed"] {
+  border-color: color-mix(in oklab, var(--pui-danger) 40%, var(--pui-border));
+  background: color-mix(in oklab, var(--pui-danger) 5%, var(--pui-surface));
+}
+/* The icon, the thumbnail and the upload spinner share one cell. */
+.attachmentLead {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+.attachmentLead > * {
+  grid-area: 1 / 1;
+}
+.attachmentThumb {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--pui-radius-sm);
+  object-fit: cover;
+  transition: opacity var(--pui-duration-fast) var(--pui-ease-standard);
+}
+.attachment[data-status="uploading"] .attachmentThumb {
+  opacity: 0.4;
+}
+.attachmentBusy {
+  color: var(--pui-foreground);
+}
+.attachmentError {
+  color: var(--pui-danger);
 }
 .attachmentIcon {
   flex: none;
@@ -1106,6 +1248,10 @@ a.cite[data-state="instant-open"] {
   }
   .sourceRowDomain {
     display: none;
+  }
+  .meta {
+    flex-basis: 100%;
+    margin-left: 6px;
   }
 }
 @container chat (max-width: 340px) {

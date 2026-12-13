@@ -1,7 +1,8 @@
 import { isComposing } from "@ui-sdk/core";
-import { ArrowUp, FileText, Paperclip, Square, X } from "lucide-react";
-import { memo, useRef, useState, type KeyboardEvent, type Ref } from "react";
+import { ArrowUp, Paperclip, Square } from "lucide-react";
+import { memo, useRef, useState, type DragEvent, type KeyboardEvent, type Ref } from "react";
 import { Swap } from "../../lib/swap";
+import { AttachmentChip, isImage, useDrafts } from "./attachments";
 import { Action, Fold, cx } from "./parts";
 import type { ChatAttachment } from "./types";
 import s from "./ai-chat.module.css";
@@ -37,65 +38,95 @@ export function AutoField({ value, onChange, label, placeholder, onKeyDown, fiel
 /** Enter sends, Shift+Enter breaks the line, and an input method's Enter picks its candidate. */
 export const sendsOnEnter = (event: KeyboardEvent) => event.key === "Enter" && !event.shiftKey && !isComposing(event);
 
-export function formatSize(bytes: number | undefined) {
-  if (bytes == null) return undefined;
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-export function AttachmentChip({ file, onRemove }: { file: ChatAttachment; onRemove?: () => void }) {
-  const size = formatSize(file.size);
-  return (
-    <span className={s.attachment}>
-      <FileText size={14} strokeWidth={1.8} aria-hidden className={s.attachmentIcon} />
-      <span className={s.attachmentName}>{file.name}</span>
-      {size && <span className={s.attachmentSize}>{size}</span>}
-      {onRemove && (
-        <button type="button" className={s.attachmentRemove} aria-label={`Remove ${file.name}`} onClick={onRemove}>
-          <X size={13} strokeWidth={2} aria-hidden />
-        </button>
-      )}
-    </span>
-  );
-}
-
 export interface ComposerProps {
   placeholder: string;
   /** A reply is on its way: the send button stops it. */
   busy: boolean;
   onSend: (text: string, attachments: ChatAttachment[]) => void;
   onStop: () => void;
+  /** Uploads picked, dropped or pasted files. */
+  onAttach?: (files: File[]) => Promise<ChatAttachment[]>;
+  /** File types to take, as a file input's `accept`. */
+  accept?: string;
+  announce: (message: string) => void;
   fieldRef?: Ref<HTMLTextAreaElement>;
 }
 
-export const Composer = memo(function Composer({ placeholder, busy, onSend, onStop, fieldRef }: ComposerProps) {
+const carriesFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
+
+export const Composer = memo(function Composer({ placeholder, busy, onSend, onStop, onAttach, accept, announce, fieldRef }: ComposerProps) {
   const [text, setText] = useState("");
-  const [files, setFiles] = useState<ChatAttachment[]>([]);
+  const { drafts, add, remove, clear } = useDrafts({ accept, onAttach, announce });
+  const [dropping, setDropping] = useState(false);
+  const depth = useRef(0);
   const picker = useRef<HTMLInputElement>(null);
-  const ready = Boolean(text.trim() || files.length);
+  const filled = Boolean(text.trim() || drafts.length);
+  // Send waits for uploads, and for failed files to be removed.
+  const blocked = drafts.some((d) => d.status === "uploading")
+    ? "Wait for the upload to finish"
+    : drafts.some((d) => d.status === "failed")
+      ? "Remove the file that failed to upload"
+      : null;
+  const ready = filled && !blocked;
 
   const submit = () => {
-    if (!ready) return;
-    onSend(text.trim(), files);
+    if (!filled) return;
+    if (blocked) return announce(blocked);
+    onSend(text.trim(), drafts.map((d) => d.file));
     setText("");
-    setFiles([]);
+    clear();
   };
 
   return (
     <form
       className={s.composer}
+      data-dropping={dropping || undefined}
       onSubmit={(event) => {
         event.preventDefault();
-        if (busy && !ready) onStop();
+        if (busy && !filled) onStop();
         else submit();
       }}
+      onPaste={(event) => {
+        const files = [...event.clipboardData.files];
+        if (!files.length) return;
+        event.preventDefault();
+        add(files);
+      }}
+      onDragEnter={(event) => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        depth.current++;
+        setDropping(true);
+      }}
+      onDragOver={(event) => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      }}
+      onDragLeave={(event) => {
+        if (!carriesFiles(event) || --depth.current > 0) return;
+        depth.current = 0;
+        setDropping(false);
+      }}
+      onDrop={(event) => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        depth.current = 0;
+        setDropping(false);
+        add([...event.dataTransfer.files]);
+      }}
     >
-      <Fold open={files.length > 0}>
+      <Fold open={drafts.length > 0}>
         <ul className={s.attachments} aria-label="Attachments">
-          {files.map((file, i) => (
-            <li key={`${file.name}-${i}`}>
-              <AttachmentChip file={file} onRemove={() => setFiles((list) => list.filter((_, j) => j !== i))} />
+          {drafts.map((draft) => (
+            <li key={draft.key}>
+              <AttachmentChip
+                file={draft.file}
+                thumb={isImage(draft.file) ? (draft.preview ?? draft.file.url) : undefined}
+                status={draft.status}
+                error={draft.status === "failed" ? draft.error : undefined}
+                onRemove={() => remove(draft.key)}
+              />
             </li>
           ))}
         </ul>
@@ -109,9 +140,9 @@ export const Composer = memo(function Composer({ placeholder, busy, onSend, onSt
           type="file"
           multiple
           hidden
+          accept={accept}
           onChange={(event) => {
-            const picked = [...(event.target.files ?? [])].map((file) => ({ name: file.name, size: file.size, type: file.type || undefined }));
-            setFiles((list) => [...list, ...picked]);
+            add([...(event.target.files ?? [])]);
             event.target.value = "";
           }}
         />
@@ -137,6 +168,7 @@ export const Composer = memo(function Composer({ placeholder, busy, onSend, onSt
           className={s.send}
           data-state={busy ? "stop" : ready ? "ready" : "idle"}
           aria-label={busy ? "Stop reply" : "Send message"}
+          title={!busy && filled && blocked ? blocked : undefined}
           disabled={!busy && !ready}
           onClick={busy ? onStop : undefined}
         >

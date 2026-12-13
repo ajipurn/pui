@@ -1,9 +1,10 @@
-import { ChevronLeft, ChevronRight, CircleAlert, LoaderCircle, Pencil, RotateCcw, ThumbsDown, ThumbsUp, Wrench } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleAlert, Clock, LoaderCircle, Pencil, RotateCcw, ShieldQuestion, ThumbsDown, ThumbsUp, Wrench } from "lucide-react";
 import { Fragment, memo, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../button/button";
 import { TextShimmer } from "../../lib/text-shimmer";
 import { Swap } from "../../lib/swap";
-import { AttachmentChip, AutoField, sendsOnEnter } from "./composer";
+import { SentAttachment } from "./attachments";
+import { AutoField, sendsOnEnter } from "./composer";
 import { Markdown, domainOf, parseInline } from "./markdown";
 import { Action, CopyButton, Fold, Label, cx, useChat } from "./parts";
 import { isActive, type Reveal } from "./stream";
@@ -112,8 +113,8 @@ function UserMessage({ turnId, message, editing }: { turnId: string; message: Ai
       {message.attachments?.length ? (
         <ul className={s.sentAttachments} aria-label="Attachments">
           {message.attachments.map((file, i) => (
-            <li key={`${file.name}-${i}`}>
-              <AttachmentChip file={file} />
+            <li key={file.id ?? `${file.name}-${i}`}>
+              <SentAttachment file={file} />
             </li>
           ))}
         </ul>
@@ -135,11 +136,34 @@ function UserMessage({ turnId, message, editing }: { turnId: string; message: Ai
   );
 }
 
-function ToolChip({ tool }: { tool: ChatTool }) {
+/** Approve and Deny for a tool that waits on a person. After a click both wait until the stream moves the tool on. */
+function Approval({ tool, reply }: { tool: ChatTool; reply: AiChatMessage }) {
+  const api = useChat();
+  const [choice, setChoice] = useState<"approve" | "deny" | null>(null);
+  const decide = (next: "approve" | "deny") => {
+    if (choice) return;
+    setChoice(next);
+    if (next === "approve") api.approve(tool, reply);
+    else api.deny(tool, reply);
+  };
+  return (
+    <span role="group" aria-label={`Approve ${tool.label}?`} className={s.approval}>
+      <Button size="xs" loading={choice === "approve"} aria-disabled={choice ? true : undefined} onClick={() => decide("approve")}>
+        Approve
+      </Button>
+      <Button size="xs" variant="secondary" loading={choice === "deny"} aria-disabled={choice ? true : undefined} onClick={() => decide("deny")}>
+        Deny
+      </Button>
+    </span>
+  );
+}
+
+function ToolChip({ tool, reply, approvable }: { tool: ChatTool; reply: AiChatMessage; approvable: boolean }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const running = tool.status === "running";
-  const label = running ? tool.label : (tool.doneLabel ?? tool.label);
+  const waiting = tool.status === "approval";
+  const label = running || waiting ? tool.label : (tool.doneLabel ?? tool.label);
   // One mark per site, at most three.
   const marks = [...new Map((tool.sources ?? []).filter((source) => source.mark != null).map((source) => [source.domain ?? source.url, source])).values()].slice(0, 3);
   const detail = Boolean(tool.sources?.length || tool.input || tool.output);
@@ -148,6 +172,8 @@ function ToolChip({ tool }: { tool: ChatTool }) {
       <Swap swapKey={tool.status} className={cx(s.glyph, s.toolIcon)} itemClassName={s.glyphItem}>
         {running ? (
           <LoaderCircle size={14} strokeWidth={2} aria-hidden className={s.spinner} />
+        ) : waiting ? (
+          <ShieldQuestion size={14} strokeWidth={1.8} aria-hidden className={s.toolWaiting} />
         ) : tool.status === "error" ? (
           <CircleAlert size={14} strokeWidth={2} aria-hidden className={s.toolError} />
         ) : (
@@ -167,17 +193,27 @@ function ToolChip({ tool }: { tool: ChatTool }) {
         </span>
       )}
       {tool.status === "error" && <span className={s.srOnly}>, failed</span>}
-      {tool.summary && <span className={s.toolSummary}>{tool.summary}</span>}
+      {waiting ? <span className={s.toolSummary}>Awaiting approval</span> : tool.summary && <span className={s.toolSummary}>{tool.summary}</span>}
     </>
   );
+  const chip = detail ? (
+    <button type="button" className={s.toolChip} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+      {body}
+    </button>
+  ) : (
+    <span className={s.toolChip}>{body}</span>
+  );
+  // A stopped or failed reply has no stream left to take the answer.
+  const asking = waiting && approvable && isActive(reply);
   return (
     <div className={s.tool}>
-      {detail ? (
-        <button type="button" className={s.toolChip} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-          {body}
-        </button>
+      {asking ? (
+        <div className={s.toolRow}>
+          {chip}
+          <Approval tool={tool} reply={reply} />
+        </div>
       ) : (
-        <span className={s.toolChip}>{body}</span>
+        chip
       )}
       {detail && (
         <Fold open={open} id={id}>
@@ -219,6 +255,15 @@ function ToolChip({ tool }: { tool: ChatTool }) {
   );
 }
 
+/** What the block's props add to every reply. */
+export interface ReplyOptions {
+  /** Thumbs show only when ratings go somewhere. */
+  rateable: boolean;
+  /** Approve and Deny show only when the answers go somewhere. */
+  approvable: boolean;
+  renderMeta?: (message: AiChatMessage) => ReactNode;
+}
+
 interface ReplyProps {
   turnId: string;
   active: number;
@@ -226,6 +271,21 @@ interface ReplyProps {
   reply: AiChatMessage;
   reveal: Reveal | null;
   feedback: ChatFeedback;
+  options: ReplyOptions;
+}
+
+/** The reply's status line, such as a queued run, while it thinks or streams. Keeps its last text while it folds away. */
+function StatusLine({ text }: { text?: string }) {
+  const [shown, setShown] = useState(text);
+  if (text && text !== shown) setShown(text);
+  return (
+    <Fold open={Boolean(text)}>
+      <p className={s.statusLine}>
+        <Clock size={13} strokeWidth={2} aria-hidden className={s.statusIcon} />
+        {shown && <Label swapKey={shown}>{shown}</Label>}
+      </p>
+    </Fold>
+  );
 }
 
 function ReplyHead({ reply }: { reply: AiChatMessage }) {
@@ -240,12 +300,15 @@ function ReplyHead({ reply }: { reply: AiChatMessage }) {
       {thinking ? <TextShimmer display="inline-block">{label}</TextShimmer> : label}
     </Label>
   );
+  // A reply whose model the block doesn't know shows no mark; its label lines up with the text instead.
   return (
     <div className={s.reasoning}>
-      <div className={s.replyHead}>
-        <span className={s.replyMark} aria-hidden>
-          {model?.mark ?? <span className={s.markDot} />}
-        </span>
+      <div className={s.replyHead} data-unmarked={!model || undefined} hidden={!model && !text}>
+        {model && (
+          <span className={s.replyMark} aria-hidden>
+            {model.mark ?? <span className={s.markDot} />}
+          </span>
+        )}
         <span className={s.srOnly}>{model?.name ?? "Assistant"}</span>
         {reply.reasoning ? (
           <button type="button" className={s.thought} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
@@ -256,6 +319,7 @@ function ReplyHead({ reply }: { reply: AiChatMessage }) {
           text && <span className={s.thoughtStatic}>{text}</span>
         )}
       </div>
+      {isActive(reply) && <StatusLine text={reply.statusText} />}
       {reply.reasoning && (
         <Fold open={open} id={id}>
           <p className={s.reasoningText}>{reply.reasoning}</p>
@@ -265,7 +329,16 @@ function ReplyHead({ reply }: { reply: AiChatMessage }) {
   );
 }
 
-function ReplyActions({ turnId, active, count, reply, feedback, versionsOnly }: Omit<ReplyProps, "reveal"> & { versionsOnly?: boolean }) {
+function ReplyActions({
+  turnId,
+  active,
+  count,
+  reply,
+  feedback,
+  rateable,
+  meta,
+  versionsOnly,
+}: Omit<ReplyProps, "reveal" | "options"> & { rateable: boolean; meta: ReactNode; versionsOnly: boolean }) {
   const api = useChat();
   const rate = (value: "up" | "down") => api.rate(reply, feedback === value ? null : value);
   return (
@@ -284,35 +357,43 @@ function ReplyActions({ turnId, active, count, reply, feedback, versionsOnly }: 
         </div>
       )}
       {!versionsOnly && (
-      <div className={cx(s.actionGroup, s.hoverable)}>
-        <CopyButton text={reply.content} what="Reply" />
-        <Action label="Retry" onClick={() => api.retry(turnId)}>
-          <RotateCcw size={15} strokeWidth={1.8} aria-hidden />
-        </Action>
-        <Action label="Good response" aria-pressed={feedback === "up"} onClick={() => rate("up")}>
-          <ThumbsUp size={15} strokeWidth={1.8} aria-hidden />
-        </Action>
-        <Action label="Bad response" aria-pressed={feedback === "down"} onClick={() => rate("down")}>
-          <ThumbsDown size={15} strokeWidth={1.8} aria-hidden />
-        </Action>
-      </div>
+        <div className={cx(s.actionGroup, s.hoverable)}>
+          <CopyButton text={reply.content} what="Reply" />
+          <Action label="Retry" onClick={() => api.retry(turnId)}>
+            <RotateCcw size={15} strokeWidth={1.8} aria-hidden />
+          </Action>
+          {rateable && (
+            <>
+              <Action label="Good response" aria-pressed={feedback === "up"} onClick={() => rate("up")}>
+                <ThumbsUp size={15} strokeWidth={1.8} aria-hidden />
+              </Action>
+              <Action label="Bad response" aria-pressed={feedback === "down"} onClick={() => rate("down")}>
+                <ThumbsDown size={15} strokeWidth={1.8} aria-hidden />
+              </Action>
+            </>
+          )}
+        </div>
       )}
+      {/* Always shown, never behind hover: it can hold links people need. */}
+      {meta != null && meta !== false && <div className={s.meta}>{meta}</div>}
     </div>
   );
 }
 
-function Reply({ turnId, active, count, reply, reveal, feedback }: ReplyProps) {
+function Reply({ turnId, active, count, reply, reveal, feedback, options }: ReplyProps) {
   const api = useChat();
   const live = reveal?.live ? reveal : null;
   const text = live ? reply.content.slice(0, live.shown) : reply.content;
   const settled = !isActive(reply) && !live;
+  const meta = settled ? options.renderMeta?.(reply) : null;
+  const failed = reply.status === "error";
   return (
     <div className={s.reply}>
       <ReplyHead reply={reply} />
       {reply.tools?.length ? (
         <div className={s.tools}>
           {reply.tools.map((tool) => (
-            <ToolChip key={tool.id} tool={tool} />
+            <ToolChip key={tool.id} tool={tool} reply={reply} approvable={options.approvable} />
           ))}
         </div>
       ) : null}
@@ -330,8 +411,17 @@ function Reply({ turnId, active, count, reply, reveal, feedback }: ReplyProps) {
         </div>
       )}
       {reply.status === "stopped" && settled && <p className={s.stopped}>Stopped</p>}
-      {settled && (reply.status !== "error" || count > 1) && (
-        <ReplyActions turnId={turnId} active={active} count={count} reply={reply} feedback={feedback} versionsOnly={reply.status === "error"} />
+      {settled && (!failed || count > 1 || (meta != null && meta !== false)) && (
+        <ReplyActions
+          turnId={turnId}
+          active={active}
+          count={count}
+          reply={reply}
+          feedback={feedback}
+          rateable={options.rateable}
+          meta={meta}
+          versionsOnly={failed}
+        />
       )}
     </div>
   );
@@ -350,16 +440,30 @@ export interface TurnViewProps {
   reveal: Reveal | null;
   feedback: ChatFeedback;
   editing: boolean;
+  options: ReplyOptions;
 }
 
 /** One turn: the user's message and the reply to it, for the version on screen. */
-export const TurnView = memo(function TurnView({ turnId, versionId, active, count, user, reply, index, last, reveal, feedback, editing }: TurnViewProps) {
+export const TurnView = memo(function TurnView({
+  turnId,
+  versionId,
+  active,
+  count,
+  user,
+  reply,
+  index,
+  last,
+  reveal,
+  feedback,
+  editing,
+  options,
+}: TurnViewProps) {
   const busy = isActive(reply) || Boolean(reveal?.live);
   return (
     <article className={s.turn} aria-label={`Message ${index + 1}`} aria-busy={busy || undefined} data-last={last || undefined}>
       <div key={versionId} className={s.turnBody}>
         <UserMessage turnId={turnId} message={user} editing={editing} />
-        {reply && <Reply turnId={turnId} active={active} count={count} reply={reply} reveal={reveal} feedback={feedback} />}
+        {reply && <Reply turnId={turnId} active={active} count={count} reply={reply} reveal={reveal} feedback={feedback} options={options} />}
       </div>
     </article>
   );

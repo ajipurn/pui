@@ -10,6 +10,11 @@ const wholeSeconds = (seconds: number) => Math.max(1, Math.round(seconds));
 const endThought = (reply: AiChatMessage, elapsed: number): AiChatMessage =>
   reply.reasoning && reply.thoughtFor == null ? { ...reply, thoughtFor: wholeSeconds(elapsed) } : reply;
 
+/** A settled reply has no status line. */
+function settled({ statusText: _, ...reply }: AiChatMessage, elapsed: number): AiChatMessage {
+  return endThought(reply, elapsed);
+}
+
 /** Folds one stream event into the reply. `elapsed` is seconds since the reply started. */
 export function foldEvent(reply: AiChatMessage, event: ChatStreamEvent, elapsed: number): AiChatMessage {
   switch (event.type) {
@@ -26,22 +31,26 @@ export function foldEvent(reply: AiChatMessage, event: ChatStreamEvent, elapsed:
       return { ...reply, sources: event.sources };
     case "text":
       return { ...endThought(reply, elapsed), content: reply.content + event.delta, status: "streaming" };
+    case "status": {
+      const { statusText: _, ...rest } = reply;
+      return event.text ? { ...rest, statusText: event.text } : rest;
+    }
     case "error":
       return failReply(reply, event.message, elapsed);
   }
 }
 
-export const finishReply = (reply: AiChatMessage, elapsed: number): AiChatMessage => ({ ...endThought(reply, elapsed), status: "done" });
+export const finishReply = (reply: AiChatMessage, elapsed: number): AiChatMessage => ({ ...settled(reply, elapsed), status: "done" });
 
 export const failReply = (reply: AiChatMessage, message: string, elapsed: number): AiChatMessage => ({
-  ...endThought(reply, elapsed),
+  ...settled(reply, elapsed),
   status: "error",
   error: message,
 });
 
 /** A stopped reply keeps the text that was on screen. */
 export const stopReply = (reply: AiChatMessage, shown: number, elapsed: number): AiChatMessage => ({
-  ...endThought(reply, elapsed),
+  ...settled(reply, elapsed),
   content: reply.content.slice(0, shown),
   status: "stopped",
 });

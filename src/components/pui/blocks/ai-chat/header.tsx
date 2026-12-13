@@ -1,5 +1,5 @@
 import { ChevronDown, SquarePen } from "lucide-react";
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";
 import { Action, Label } from "./parts";
 import type { ChatModel } from "./types";
@@ -13,11 +13,13 @@ export interface ChatListing {
 
 interface HeaderProps {
   title: string;
-  /** Chats with messages, newest group first. */
-  chats: ChatListing[];
+  /** Chats with messages, newest group first. Null shows the title as plain text, with no chat menu. */
+  chats: ChatListing[] | null;
   openId: string;
-  model: ChatModel;
-  models: ChatModel[];
+  /** Takes the model chip's place. */
+  modelPicker?: ReactNode;
+  model?: ChatModel;
+  models?: ChatModel[];
   onOpenChat: (id: string) => void;
   onNewChat: () => void;
   onModel: (id: string) => void;
@@ -39,47 +41,60 @@ function chatEntries(chats: ChatListing[], openId: string, onOpenChat: (id: stri
   return entries;
 }
 
-export const Header = memo(function Header({ title, chats, openId, model, models, onOpenChat, onNewChat, onModel }: HeaderProps) {
+export const Header = memo(function Header({ title, chats, openId, modelPicker, model, models, onOpenChat, onNewChat, onModel }: HeaderProps) {
+  const label = (
+    <Label swapKey={title} className={s.titleSlot}>
+      <span className={s.titleText}>{title}</span>
+    </Label>
+  );
   return (
     <header className={s.header}>
-      <DropdownMenu
-        align="start"
-        contentClassName={s.menu}
-        items={chatEntries(chats, openId, onOpenChat, onNewChat)}
-        trigger={
-          <button type="button" className={s.chip} data-kind="title" aria-label={`Chats, current: ${title}`}>
-            <Label swapKey={title} className={s.titleSlot}>
-              <span className={s.titleText}>{title}</span>
-            </Label>
-            <ChevronDown size={14} strokeWidth={2} aria-hidden className={s.chipChevron} />
-          </button>
-        }
-      />
+      {chats ? (
+        <DropdownMenu
+          align="start"
+          contentClassName={s.menu}
+          items={chatEntries(chats, openId, onOpenChat, onNewChat)}
+          trigger={
+            <button type="button" className={s.chip} data-kind="title" aria-label={`Chats, current: ${title}`}>
+              {label}
+              <ChevronDown size={14} strokeWidth={2} aria-hidden className={s.chipChevron} />
+            </button>
+          }
+        />
+      ) : (
+        <span className={s.title}>{label}</span>
+      )}
       <span className={s.spacer} />
-      <DropdownMenu
-        align="end"
-        contentClassName={s.menu}
-        items={[
-          {
-            type: "radio",
-            value: model.id,
-            onValueChange: onModel,
-            options: models.map((m) => ({ value: m.id, label: m.name, icon: m.mark, accessory: m.note })),
-          },
-        ]}
-        trigger={
-          <button type="button" className={s.chip} data-kind="model" aria-label={`Model: ${model.name}`}>
-            <Label swapKey={model.id} className={s.modelSlot}>
-              {model.mark != null && <span className={s.chipMark}>{model.mark}</span>}
-              <span className={s.modelName}>{model.name}</span>
-            </Label>
-            <ChevronDown size={14} strokeWidth={2} aria-hidden className={s.chipChevron} />
-          </button>
-        }
-      />
+      {modelPicker ?? (model && models?.length ? <ModelChip model={model} models={models} onModel={onModel} /> : null)}
       <Action label="New chat" className={s.headerButton} onClick={onNewChat}>
         <SquarePen size={18} strokeWidth={1.8} aria-hidden />
       </Action>
     </header>
   );
 });
+
+function ModelChip({ model, models, onModel }: { model: ChatModel; models: ChatModel[]; onModel: (id: string) => void }) {
+  return (
+    <DropdownMenu
+      align="end"
+      contentClassName={s.menu}
+      items={[
+        {
+          type: "radio",
+          value: model.id,
+          onValueChange: onModel,
+          options: models.map((m) => ({ value: m.id, label: m.name, icon: m.mark, accessory: m.note })),
+        },
+      ]}
+      trigger={
+        <button type="button" className={s.chip} data-kind="model" aria-label={`Model: ${model.name}`}>
+          <Label swapKey={model.id} className={s.modelSlot}>
+            {model.mark != null && <span className={s.chipMark}>{model.mark}</span>}
+            <span className={s.modelName}>{model.name}</span>
+          </Label>
+          <ChevronDown size={14} strokeWidth={2} aria-hidden className={s.chipChevron} />
+        </button>
+      }
+    />
+  );
+}

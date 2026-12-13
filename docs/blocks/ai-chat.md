@@ -7,20 +7,32 @@ A full AI chat in one card. A slim header holds the chat menu, a model chip and 
 | Prop | Type | Default | Note |
 | --- | --- | --- | --- |
 | `respond` | `ChatRespond` | required | Streams one reply for the messages on screen, as an async iterable of events. The reply ends when the iterable finishes. Throw, or yield `{ type: "error", message }`, to fail it with a Retry. Stop, a new message and unmounting abort `signal`. |
-| `models` | `ChatModel[]` | required | Models in the header menu; at least one. |
-| `defaultModel` | `string` | first model | Id of the model selected first. |
-| `initialMessages` | `AiChatMessage[]` | – | The open conversation, alternating user and assistant messages, read on mount. A trailing user message is answered once the block first scrolls into view. |
+| `models` | `ChatModel[]` | – | Models in the header's model menu. The block also uses them to name and mark the model of each reply. Without models and without `modelPicker`, the header has no model control. |
+| `model` | `string` | – | Id of the selected model. Controlled: pair it with `onModelChange`, or with your own `modelPicker`. |
+| `defaultModel` | `string` | first model | Id of the model selected first when `model` is not set. |
+| `modelPicker` | `ReactNode` | – | Takes the place of the model chip and its menu, such as a pui `ModelPicker` with `layout="inline"` and `size="sm"`. |
+| `chatId` | `string` | – | Identifies the open conversation. When it changes, the block drops all of its state, the composer draft included, and loads `initialMessages` and `title` again. You don't need a React `key`. |
+| `initialMessages` | `AiChatMessage[]` | – | The open conversation, alternating user and assistant messages, read on mount and when `chatId` changes. A trailing user message is answered once the block first scrolls into view. |
 | `title` | `string` | first words of the first message | Title of the open conversation. |
-| `history` | `AiChatHistoryItem[]` | – | Earlier conversations in the chat menu, read on mount and listed under their `group`. Each opens settled at its latest message and keeps its own scroll position. |
+| `history` | `AiChatHistoryItem[]` | – | Earlier conversations in the chat menu, read on mount and listed under their `group`. Each opens settled at its latest message and keeps its own scroll position. Without `history`, the title is plain text with no menu. `history={[]}` keeps the menu with only New chat. |
 | `suggestions` | `ChatSuggestion[]` | – | Up to three prompts in the empty state. |
 | `greeting` | `string` | `"What are we working on?"` | Heading of the empty state. |
 | `placeholder` | `string` | `"Ask anything"` | Composer placeholder. |
-| `onFeedback` | `(message: AiChatMessage, value: ChatFeedback) => void` | – | A reply was rated, or its rating cleared (`null`). |
-| `onModelChange` | `(model: ChatModel) => void` | – | A model was picked. New replies use it; earlier replies keep the mark of the model that wrote them. |
+| `onAttach` | `(files: File[]) => Promise<ChatAttachment[]>` | – | Stores the files from one pick, drop or paste. The chips show a spinner until it resolves, then become the attachments it returns. A rejection marks the chips as failed and announces the reason. |
+| `accept` | `string` | – | File types the composer takes, in the file input's `accept` format: MIME types, `type/*` wildcards and `.extensions`. The block passes it to the file input and filters dropped and pasted files with it. It announces each refused file. |
+| `onMessagesChange` | `(messages: AiChatMessage[]) => void` | – | The visible branch each time it settles. See [Saving conversations](#saving-conversations). |
+| `renderMeta` | `(message: AiChatMessage) => ReactNode` | – | Content at the end of a settled reply's actions row, such as pui `GenerationStats` or a link to the run. It is always visible and in the tab order. |
+| `onFeedback` | `(message: AiChatMessage, value: ChatFeedback) => void` | – | A reply was rated, or its rating cleared (`null`). Without it, the thumbs are not shown. |
+| `onModelChange` | `(model: ChatModel) => void` | – | A model was picked in the model menu. New replies use it; earlier replies keep the mark of the model that wrote them. |
 | `onNewChat` | `() => void` | – | The New chat button or menu item was used. The block opens an empty chat itself. |
+| `onApprove` | `(tool: ChatTool, message: AiChatMessage) => void` | – | A tool in `"approval"` was approved. `message` is the reply that holds the tool. |
+| `onDeny` | `(tool: ChatTool, message: AiChatMessage) => void` | – | A tool in `"approval"` was denied. Pass `onApprove` and `onDeny` together to show the buttons. |
+| `fill` | `boolean` | `false` | The root takes `height: 100%` instead of `var(--chat-height, 100dvh)`. See [Size](#size). |
 | `className` | `string` | – | Added to the root. |
 
-The block fills its container's width and `var(--chat-height, 100dvh)` of height. Set `--chat-height` to embed it in a smaller area and `--chat-column` (default `760px`) for the width of the conversation column. The root draws a hairline border and the surface radius; override them through `className` to run it edge to edge.
+### Size
+
+The block fills its container's width. By default its height is `var(--chat-height, 100dvh)`; set `--chat-height` to embed it in a smaller area. With `fill`, the root takes `height: 100%` and `min-height: 0`, so it fills a parent that has a height, or the room left in a flex column (it can shrink below its content). Set `--chat-column` (default `760px`) for the width of the conversation column. The root draws a hairline border and the surface radius; override them through `className` to run it edge to edge.
 
 ## Types
 
@@ -32,10 +44,10 @@ interface ChatModel { id: string; name: string; note?: string; mark?: ReactNode 
 
 interface ChatSource { title: string; url: string; domain?: string; snippet?: string; mark?: ReactNode }
 
-type ChatToolStatus = "running" | "done" | "error";
+type ChatToolStatus = "running" | "approval" | "done" | "error";
 interface ChatTool {
   id: string;
-  label: string;               // while it runs: "Searching the web"
+  label: string;               // while it runs or waits for approval: "Searching the web"
   doneLabel?: string;          // once done: "Searched the web"
   status: ChatToolStatus;
   summary?: string;            // "4 sources", "40,213,880 rows"
@@ -45,7 +57,13 @@ interface ChatTool {
   output?: string;
 }
 
-interface ChatAttachment { name: string; size?: number; type?: string }
+interface ChatAttachment {
+  id?: string;                 // the app's id for the stored file, from onAttach
+  name: string;
+  size?: number;
+  type?: string;               // MIME type: "image/*" with a url shows as a thumbnail
+  url?: string;                // where the stored file can be shown, from onAttach
+}
 type ChatReplyStatus = "thinking" | "streaming" | "done" | "stopped" | "error";
 
 interface AiChatMessage {
@@ -59,6 +77,7 @@ interface AiChatMessage {
   sources?: ChatSource[];      // 1-based targets for [n] citations
   status?: ChatReplyStatus;
   error?: string;
+  statusText?: string;         // the status line while the reply thinks or streams
   attachments?: ChatAttachment[];
 }
 
@@ -68,12 +87,23 @@ type ChatStreamEvent =
   | { type: "tool"; tool: ChatTool }               // upserted by id
   | { type: "sources"; sources: ChatSource[] }     // replaces the reply's sources
   | { type: "text"; delta: string }
+  | { type: "status"; text: string | null }       // sets the status line; null clears it
   | { type: "error"; message: string };
 
-type ChatRespond = (messages: AiChatMessage[], options: { signal: AbortSignal; model: ChatModel }) => AsyncIterable<ChatStreamEvent>;
+interface ChatRespondOptions {
+  signal: AbortSignal;
+  model: ChatModel | undefined;  // the selected model, when `models` has it
+  replyId: string;               // id of the reply being written, the one renderMeta and onMessagesChange see
+}
+type ChatRespond = (messages: AiChatMessage[], options: ChatRespondOptions) => AsyncIterable<ChatStreamEvent>;
 
 interface AiChatHistoryItem { id: string; title: string; group?: string; messages: AiChatMessage[] }
-interface ChatSuggestion { label: string; prompt?: string; icon?: ReactNode }  // sends prompt, or the label
+interface ChatSuggestion {
+  label: string;
+  prompt?: string;             // sent instead of the label
+  icon?: ReactNode;
+  onSelect?: () => void;       // runs right before the prompt is sent
+}
 type ChatFeedback = "up" | "down" | null;
 ```
 
@@ -107,6 +137,86 @@ export function SupportChat({ models }: { models: ChatModel[] }) {
 }
 ```
 
+## Workbench and agents
+
+A playground or an agent page embeds the block in a panel of its own. The workbench in [the examples](../../src/demos/ai-chat-examples.tsx) uses each part of this section.
+
+```tsx
+import { useState } from "react";
+import { AiChat, type ChatRespond } from "pui/ai-chat";
+import { GenerationStats } from "pui/generation-stats";
+import { ModelPicker } from "pui/model-picker";
+
+export function Playground({ conversation, respond }: { conversation: Conversation; respond: ChatRespond }) {
+  const [model, setModel] = useState(conversation.model);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <Toolbar onClear={conversation.clear} />
+      <AiChat
+        fill
+        chatId={conversation.id}
+        initialMessages={conversation.messages}
+        respond={respond}
+        model={model}
+        modelPicker={<ModelPicker layout="inline" size="sm" models={models} providers={providers} value={model} onValueChange={setModel} />}
+        onAttach={(files) => uploadAll(files)}
+        accept="image/png,image/jpeg,image/gif,image/webp"
+        onMessagesChange={conversation.save}
+        renderMeta={(message) => conversation.usage[message.id] && <GenerationStats variant="inline" status="done" usage={conversation.usage[message.id]} />}
+        onApprove={(tool) => runs.approve(tool.id)}
+        onDeny={(tool) => runs.deny(tool.id)}
+      />
+    </div>
+  );
+}
+```
+
+### Model picker
+
+Pass your picker as `modelPicker` and hold its value in `model`. The block then shows no model chip. `respond` gets `model` as a `ChatModel` only when `models` holds that id, so pass `models` too if you want each reply's head to show the mark of the model that wrote it. A reply records `model` whenever the block knows the selected id. A reply whose model is not in `models` shows no mark, and its head lines up with the reply text.
+
+### Attachments
+
+The **Attach files** button, a file dropped on the composer, and a pasted file all go through `onAttach`. The composer highlights while a file is dragged over it.
+
+- While `onAttach` runs, each chip shows a spinner and the file name. **Send** is disabled, and its tooltip says why.
+- When it resolves, the chips become the attachments it returns, in order.
+- When it rejects, the chips show an error with **Remove**, and the block announces the reason. **Send** stays disabled until you remove them.
+- Without `onAttach`, the chips keep `{ name, size, type }`, and `url` stays unset. Images get a local preview URL for the composer only. The block revokes it when the chip goes, when the message is sent, and on unmount.
+
+An image (`type` starts with `image/`) shows as a thumbnail: in the composer from `url` or the local preview, and in the sent message from `url`. Sent images sit in a row above the bubble; other files show as chips. An image whose `url` fails to load shows as a chip. The user message that `respond` receives carries `attachments`, ids included.
+
+### Saving conversations
+
+`onMessagesChange` receives the visible branch, the same list `respond` gets. The block calls it when a message is sent, when a reply finishes (`done`, `stopped` or `error`), after an edit, a retry, a version switch or a chat switch, and with `[]` after New chat. It never calls it per streamed chunk. A reply still on its way is left out, so a saved conversation that ends in a question is answered again when it loads.
+
+Messages are plain data, except for `ChatTool.icon` and `ChatSource.mark`, which are React nodes. Leave those out when you store messages, for example with a `JSON.stringify` replacer that drops values `isValidElement` accepts. Once reloaded, those tool chips show the default icon.
+
+To tie your own data to a reply, such as usage for `GenerationStats` or the id of an agent run, key it by `options.replyId` in `respond`. That id is the `id` of the message that `renderMeta` and `onMessagesChange` see. To start over, give the block a new `chatId` and the messages to load.
+
+### Meta under a reply
+
+`renderMeta` renders at the end of a settled reply's actions row, after Copy, Retry and the thumbs. It is muted, takes the rest of the row and ends at its end. Below a 560px card it moves to its own line under the actions. The actions show on hover, but the meta is always visible and stays in the tab order, so a link to the run's page is always reachable. It renders for done, stopped and failed replies.
+
+### Approvals and the status line
+
+A tool in `"approval"` shows its `label`, an "Awaiting approval" note, and **Approve** and **Deny** buttons that call `onApprove` and `onDeny`. After a click, the clicked button shows a spinner, and both wait until the stream upserts the tool with another status. Without both callbacks, the chip shows the note and no buttons. A stopped or failed reply shows no buttons, because its stream is gone. The block announces "Approval needed: label" when a tool enters approval.
+
+```ts
+yield { type: "tool", tool: { id: "deploy", label: "Deploy web to staging", status: "approval", input: "deploy web --env staging" } };
+await approvals.wait("deploy", signal); // resolved from onApprove or onDeny
+yield { type: "status", text: "The worker is offline: runs wait in the queue" };
+await queue.ready(signal);
+yield { type: "status", text: null };
+yield { type: "tool", tool: { id: "deploy", label: "Deploying web to staging", doneLabel: "Deployed web to staging", status: "running" } };
+```
+
+A `status` event sets the reply's `statusText`: a muted line with a clock under the reply head, shown while the reply thinks or streams. `null` clears it, and a reply that settles drops it.
+
+### Suggestions
+
+`onSelect` runs right before the suggestion's prompt is sent. State it sets, such as the selected model, applies to that prompt.
+
 ## Behavior
 
 - **Versions.** The conversation is a tree. An edit (new text) or a Retry (same text, new reply) adds a version of that turn and makes it active, with nothing after it yet. Later turns belong to the version they followed, so Previous brings them back. `respond` receives the visible branch only.
@@ -117,6 +227,6 @@ export function SupportChat({ models }: { models: ChatModel[] }) {
 - **Scroll.** The thread scrolls inside the card and follows new text on a soft glide while it is at the bottom. Scrolling up releases it and shows Jump to latest. The last turn fills the view, so a new question starts at the top and its reply streams below it.
 - **Chats.** The open chat and `history` are listed in the title menu under their groups; the open chat joins the first history group. Switching restores each chat's tree and scroll position and never replays a finished reply. New chat opens the empty state with the greeting and suggestions.
 - **Keyboard.** Enter sends, Shift+Enter adds a line, Escape stops a reply or cancels an edit. The menus follow the pui dropdown menu: arrows move, Enter picks, Escape closes and returns focus to the chip.
-- **Accessibility.** The card is a section named "AI chat"; each turn is an article, busy while its reply thinks or streams. A polite status line announces a reply starting, finishing, stopping or failing, model and chat changes, copies and ratings. The reasoning line and tool chips are disclosures with `aria-expanded`. Citations are links named "Source 2: title, domain" whose preview opens on hover or keyboard focus. The thumbs expose `aria-pressed`, and the version switcher is a group named "Version 2 of 2".
-- **Motion.** Labels crossfade (100ms out, 150ms in from 2px) while their chip springs to the new width; reasoning, tool details and attachments fold open by height; switching chats fades the thread out and back in. Under reduced motion the fades, travel, smooth scrolling and the spinner stop; every state and announcement stays.
+- **Accessibility.** The card is a section named "AI chat"; each turn is an article, busy while its reply thinks or streams. A polite status line announces a reply starting, finishing, stopping or failing, model and chat changes, copies and ratings, attached, refused and failed files, and tools that need approval. The reasoning line and tool chips are disclosures with `aria-expanded`. Citations are links named "Source 2: title, domain" whose preview opens on hover or keyboard focus. The thumbs expose `aria-pressed`, and the version switcher is a group named "Version 2 of 2".
+- **Motion.** Labels crossfade (100ms out, 150ms in from 2px) while their chip springs to the new width; reasoning, tool details, the status line and attachments fold open by height; switching chats fades the thread out and back in. Under reduced motion the fades, travel, smooth scrolling and the spinner stop; every state and announcement stays.
 - **Touch and narrow cards.** Message actions show on hover, on keyboard focus and under the latest reply, and always on touch screens. Gutters, bubble width and the source list adapt to the card's own width; below 340px the model chip shows only its mark.

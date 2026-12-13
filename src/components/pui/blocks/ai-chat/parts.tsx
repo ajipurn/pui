@@ -2,7 +2,7 @@ import { Check, Copy } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Swap } from "../../lib/swap";
 import { Tooltip } from "../../tooltip/tooltip";
-import type { AiChatMessage, ChatFeedback, ChatModel } from "./types";
+import type { AiChatMessage, ChatFeedback, ChatModel, ChatTool } from "./types";
 import s from "./ai-chat.module.css";
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -17,6 +17,8 @@ export interface ChatApi {
   setEditing: (turnId: string | null) => void;
   switchVersion: (turnId: string, index: number) => void;
   rate: (reply: AiChatMessage, value: ChatFeedback) => void;
+  approve: (tool: ChatTool, reply: AiChatMessage) => void;
+  deny: (tool: ChatTool, reply: AiChatMessage) => void;
 }
 
 export const ChatContext = createContext<ChatApi | null>(null);
