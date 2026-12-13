@@ -26,6 +26,7 @@ export const DEMOS = {
   "agent-orchestrator": { kind: "block", label: "Agent orchestrator", Demo: demo(() => import("./demos/agent-orchestrator-demo"), "AgentOrchestratorDemo") },
   "knowledge-base": { kind: "block", label: "Knowledge base", Demo: demo(() => import("./demos/knowledge-base-demo"), "KnowledgeBaseDemo") },
   "eval-suite": { kind: "block", label: "Eval suite", Demo: demo(() => import("./demos/eval-suite-demo"), "EvalSuiteDemo") },
+  "ai-chat": { kind: "block", label: "AI chat", Demo: demo(() => import("./demos/ai-chat-demo"), "AiChatDemo") },
   "sidebar": { kind: "block", label: "Sidebar", Demo: demo(() => import("./demos/sidebar-demo"), "SidebarDemo") },
   "ghost-mascot": { kind: "component", label: "Ghost mascot", Demo: demo(() => import("./demos/ghost-mascot-demo"), "GhostMascotDemo") },
   "generation-stats": { kind: "component", label: "Generation stats", Demo: demo(() => import("./demos/generation-stats-demo"), "GenerationStatsDemo") },
@@ -146,7 +147,7 @@ const CATEGORIES: { [K in Kind]?: { label: string; keys: KeyOfKind<K>[] }[] } = 
   ],
   block: [
     { label: "Analytics", keys: ["metric-explorer", "usage-forecast", "call-insights", "lead-scoring"] },
-    { label: "AI and agents", keys: ["model-picker", "provider-connection", "prompt-studio", "agent-run", "agent-tasks", "agent-orchestrator", "knowledge-base", "eval-suite"] },
+    { label: "AI and agents", keys: ["ai-chat", "model-picker", "provider-connection", "prompt-studio", "agent-run", "agent-tasks", "agent-orchestrator", "knowledge-base", "eval-suite"] },
     { label: "Billing", keys: ["billing-overview", "usage-billing"] },
     { label: "Navigation", keys: ["sidebar", "app-sidebar", "resource-sidebar"] },
     { label: "Workspace", keys: ["team-members", "import-wizard", "selection-toolbar"] },

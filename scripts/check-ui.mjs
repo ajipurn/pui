@@ -9,6 +9,7 @@ import { checkVirtualization } from "./check-virtualization.mjs";
 import { checkSDK } from "./check-sdk.mjs";
 import { checkFilters } from "./check-filters.mjs";
 import { checkTables } from "./check-tables.mjs";
+import { checkAiChat } from "./check-ai-chat.mjs";
 
 // Run against the working tree. Each run gets a private port and an empty browser profile.
 // A separate dependency cache keeps a running `bun run dev` from serving chunks this run optimized.
@@ -250,6 +251,7 @@ try {
   await archive.waitFor({ state: "detached" });
   console.log("ok    mixed state, loading, form submission inside dialog, rejected confirmation, confirm size");
   await checkControls({ page, go, role, checkAccessibility });
+  await checkAiChat({ page, go, role, checkAccessibility });
   await checkMotion({ page, go, reduced: true });
 
   await page.emulateMedia({ reducedMotion: "reduce" });

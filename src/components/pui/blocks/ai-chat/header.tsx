@@ -1,0 +1,85 @@
+import { ChevronDown, SquarePen } from "lucide-react";
+import { memo } from "react";
+import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";
+import { Action, Label } from "./parts";
+import type { ChatModel } from "./types";
+import s from "./ai-chat.module.css";
+
+export interface ChatListing {
+  id: string;
+  title: string;
+  group?: string;
+}
+
+interface HeaderProps {
+  title: string;
+  /** Chats with messages, newest group first. */
+  chats: ChatListing[];
+  openId: string;
+  model: ChatModel;
+  models: ChatModel[];
+  onOpenChat: (id: string) => void;
+  onNewChat: () => void;
+  onModel: (id: string) => void;
+}
+
+const newChatIcon = <SquarePen size={16} strokeWidth={1.8} aria-hidden />;
+
+/** The chat menu: New chat, then the chats under their group labels, the open one checked. */
+function chatEntries(chats: ChatListing[], openId: string, onOpenChat: (id: string) => void, onNewChat: () => void): DropdownEntry[] {
+  const entries: DropdownEntry[] = [{ label: "New chat", icon: newChatIcon, onSelect: onNewChat }];
+  const groups = new Map<string, ChatListing[]>();
+  for (const chat of chats) groups.set(chat.group ?? "", [...(groups.get(chat.group ?? "") ?? []), chat]);
+  for (const [group, list] of groups) {
+    if (group) entries.push({ type: "label", label: group, separatorBefore: true });
+    list.forEach((chat, i) =>
+      entries.push({ label: chat.title, current: chat.id === openId, onSelect: () => onOpenChat(chat.id), separatorBefore: !group && i === 0 }),
+    );
+  }
+  return entries;
+}
+
+export const Header = memo(function Header({ title, chats, openId, model, models, onOpenChat, onNewChat, onModel }: HeaderProps) {
+  return (
+    <header className={s.header}>
+      <DropdownMenu
+        align="start"
+        contentClassName={s.menu}
+        items={chatEntries(chats, openId, onOpenChat, onNewChat)}
+        trigger={
+          <button type="button" className={s.chip} data-kind="title" aria-label={`Chats, current: ${title}`}>
+            <Label swapKey={title} className={s.titleSlot}>
+              <span className={s.titleText}>{title}</span>
+            </Label>
+            <ChevronDown size={14} strokeWidth={2} aria-hidden className={s.chipChevron} />
+          </button>
+        }
+      />
+      <span className={s.spacer} />
+      <DropdownMenu
+        align="end"
+        contentClassName={s.menu}
+        items={[
+          {
+            type: "radio",
+            value: model.id,
+            onValueChange: onModel,
+            options: models.map((m) => ({ value: m.id, label: m.name, icon: m.mark, accessory: m.note })),
+          },
+        ]}
+        trigger={
+          <button type="button" className={s.chip} data-kind="model" aria-label={`Model: ${model.name}`}>
+            <Label swapKey={model.id} className={s.modelSlot}>
+              {model.mark != null && <span className={s.chipMark}>{model.mark}</span>}
+              <span className={s.modelName}>{model.name}</span>
+            </Label>
+            <ChevronDown size={14} strokeWidth={2} aria-hidden className={s.chipChevron} />
+          </button>
+        }
+      />
+      <Action label="New chat" className={s.headerButton} onClick={onNewChat}>
+        <SquarePen size={18} strokeWidth={1.8} aria-hidden />
+      </Action>
+    </header>
+  );
+});

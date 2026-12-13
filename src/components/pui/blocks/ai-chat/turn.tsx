@@ -1,0 +1,366 @@
+import { ChevronLeft, ChevronRight, CircleAlert, LoaderCircle, Pencil, RotateCcw, ThumbsDown, ThumbsUp, Wrench } from "lucide-react";
+import { Fragment, memo, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Button } from "../../button/button";
+import { TextShimmer } from "../../lib/text-shimmer";
+import { Swap } from "../../lib/swap";
+import { AttachmentChip, AutoField, sendsOnEnter } from "./composer";
+import { Markdown, domainOf, parseInline } from "./markdown";
+import { Action, CopyButton, Fold, Label, cx, useChat } from "./parts";
+import { isActive, type Reveal } from "./stream";
+import type { AiChatMessage, ChatFeedback, ChatTool } from "./types";
+import s from "./ai-chat.module.css";
+
+export const formatSeconds = (seconds: number) => (seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`);
+
+/** User text keeps its line breaks and shows `inline code` and **bold**; a [1] stays as typed. */
+function UserText({ nodes }: { nodes: ReturnType<typeof parseInline> }): ReactNode {
+  return nodes.map((node) => {
+    switch (node.kind) {
+      case "code":
+        return (
+          <code key={node.at} className={s.inlineCode}>
+            {node.text}
+          </code>
+        );
+      case "strong":
+        return (
+          <strong key={node.at} className={s.strong}>
+            <UserText nodes={node.children} />
+          </strong>
+        );
+      case "cite":
+        return <Fragment key={node.at}>[{node.n}]</Fragment>;
+      case "text":
+        return <Fragment key={node.at}>{node.text}</Fragment>;
+    }
+  });
+}
+
+function EditCard({ initial, onCancel, onSend }: { initial: string; onCancel: () => void; onSend: (text: string) => void }) {
+  const [text, setText] = useState(initial);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = field.current;
+    el?.focus();
+    el?.setSelectionRange(el.value.length, el.value.length);
+  }, []);
+  const send = () => {
+    if (text.trim()) onSend(text.trim());
+  };
+  return (
+    <form
+      className={s.editCard}
+      onSubmit={(event) => {
+        event.preventDefault();
+        send();
+      }}
+    >
+      <AutoField
+        value={text}
+        onChange={setText}
+        label="Edit message"
+        fieldRef={field}
+        className={s.editField}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            onCancel();
+          } else if (sendsOnEnter(event)) {
+            event.preventDefault();
+            send();
+          }
+        }}
+      />
+      <div className={s.editActions}>
+        <Button variant="ghost" size="sm" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" size="sm" disabled={!text.trim()}>
+          Send
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function UserMessage({ turnId, message, editing }: { turnId: string; message: AiChatMessage; editing: boolean }) {
+  const api = useChat();
+  const editButton = useRef<HTMLButtonElement>(null);
+  const cancelled = useRef(false);
+  useEffect(() => {
+    if (editing || !cancelled.current) return;
+    cancelled.current = false;
+    editButton.current?.focus();
+  }, [editing]);
+
+  if (editing)
+    return (
+      <div className={s.userRow}>
+        <EditCard
+          initial={message.content}
+          onCancel={() => {
+            cancelled.current = true;
+            api.setEditing(null);
+          }}
+          onSend={(text) => api.edit(turnId, text)}
+        />
+      </div>
+    );
+  return (
+    <div className={s.userRow}>
+      {message.attachments?.length ? (
+        <ul className={s.sentAttachments} aria-label="Attachments">
+          {message.attachments.map((file, i) => (
+            <li key={`${file.name}-${i}`}>
+              <AttachmentChip file={file} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className={s.userLine}>
+        <div className={cx(s.userActions, s.hoverable)}>
+          <CopyButton text={message.content} what="Message" />
+          <Action label="Edit" ref={editButton} onClick={() => api.setEditing(turnId)}>
+            <Pencil size={15} strokeWidth={1.8} aria-hidden />
+          </Action>
+        </div>
+        <div className={s.bubble}>
+          <p className={s.bubbleText}>
+            <UserText nodes={parseInline(message.content, 0, message.content.length)} />
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ToolChip({ tool }: { tool: ChatTool }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const running = tool.status === "running";
+  const label = running ? tool.label : (tool.doneLabel ?? tool.label);
+  // One mark per site, at most three.
+  const marks = [...new Map((tool.sources ?? []).filter((source) => source.mark != null).map((source) => [source.domain ?? source.url, source])).values()].slice(0, 3);
+  const detail = Boolean(tool.sources?.length || tool.input || tool.output);
+  const body = (
+    <>
+      <Swap swapKey={tool.status} className={cx(s.glyph, s.toolIcon)} itemClassName={s.glyphItem}>
+        {running ? (
+          <LoaderCircle size={14} strokeWidth={2} aria-hidden className={s.spinner} />
+        ) : tool.status === "error" ? (
+          <CircleAlert size={14} strokeWidth={2} aria-hidden className={s.toolError} />
+        ) : (
+          (tool.icon ?? <Wrench size={14} strokeWidth={1.8} aria-hidden />)
+        )}
+      </Swap>
+      <Label swapKey={label} className={s.toolName}>
+        {running ? <TextShimmer display="inline-block">{label}</TextShimmer> : label}
+      </Label>
+      {marks.length > 0 && (
+        <span className={s.toolMarks} aria-hidden>
+          {marks.map((source, i) => (
+            <span key={i} className={s.toolMark}>
+              {source.mark}
+            </span>
+          ))}
+        </span>
+      )}
+      {tool.status === "error" && <span className={s.srOnly}>, failed</span>}
+      {tool.summary && <span className={s.toolSummary}>{tool.summary}</span>}
+    </>
+  );
+  return (
+    <div className={s.tool}>
+      {detail ? (
+        <button type="button" className={s.toolChip} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+          {body}
+        </button>
+      ) : (
+        <span className={s.toolChip}>{body}</span>
+      )}
+      {detail && (
+        <Fold open={open} id={id}>
+          <div className={s.toolDetail}>
+            {tool.sources?.length ? (
+              <ol className={s.sourceList}>
+                {tool.sources.map((source, i) => (
+                  <li key={i}>
+                    <a className={s.sourceRow} href={source.url} target="_blank" rel="noreferrer">
+                      <span className={s.sourceRowIndex}>{i + 1}</span>
+                      {source.mark != null && <span className={s.sourceMark}>{source.mark}</span>}
+                      <span className={s.sourceRowTitle}>{source.title}</span>
+                      <span className={s.sourceRowDomain}>{domainOf(source)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+            {tool.input && (
+              <div className={s.io}>
+                <span className={s.ioLabel}>Input</span>
+                <pre className={s.ioPre} tabIndex={0}>
+                  {tool.input}
+                </pre>
+              </div>
+            )}
+            {tool.output && (
+              <div className={s.io}>
+                <span className={s.ioLabel}>Output</span>
+                <pre className={s.ioPre} tabIndex={0}>
+                  {tool.output}
+                </pre>
+              </div>
+            )}
+          </div>
+        </Fold>
+      )}
+    </div>
+  );
+}
+
+interface ReplyProps {
+  turnId: string;
+  active: number;
+  count: number;
+  reply: AiChatMessage;
+  reveal: Reveal | null;
+  feedback: ChatFeedback;
+}
+
+function ReplyHead({ reply }: { reply: AiChatMessage }) {
+  const { modelOf } = useChat();
+  const model = modelOf(reply.model);
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const thinking = reply.status === "thinking" && reply.thoughtFor == null;
+  const label = thinking ? "Thinking" : reply.thoughtFor != null ? `Thought for ${formatSeconds(reply.thoughtFor)}` : reply.reasoning ? "Reasoning" : null;
+  const text = label && (
+    <Label swapKey={label} className={s.thoughtLabel}>
+      {thinking ? <TextShimmer display="inline-block">{label}</TextShimmer> : label}
+    </Label>
+  );
+  return (
+    <div className={s.reasoning}>
+      <div className={s.replyHead}>
+        <span className={s.replyMark} aria-hidden>
+          {model?.mark ?? <span className={s.markDot} />}
+        </span>
+        <span className={s.srOnly}>{model?.name ?? "Assistant"}</span>
+        {reply.reasoning ? (
+          <button type="button" className={s.thought} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+            {text}
+            <ChevronRight size={14} strokeWidth={2} aria-hidden className={s.thoughtChevron} />
+          </button>
+        ) : (
+          text && <span className={s.thoughtStatic}>{text}</span>
+        )}
+      </div>
+      {reply.reasoning && (
+        <Fold open={open} id={id}>
+          <p className={s.reasoningText}>{reply.reasoning}</p>
+        </Fold>
+      )}
+    </div>
+  );
+}
+
+function ReplyActions({ turnId, active, count, reply, feedback, versionsOnly }: Omit<ReplyProps, "reveal"> & { versionsOnly?: boolean }) {
+  const api = useChat();
+  const rate = (value: "up" | "down") => api.rate(reply, feedback === value ? null : value);
+  return (
+    <div className={s.actions}>
+      {count > 1 && (
+        <div role="group" aria-label={`Version ${active + 1} of ${count}`} className={s.versions}>
+          <Action label="Previous version" disabled={active === 0} onClick={() => api.switchVersion(turnId, active - 1)}>
+            <ChevronLeft size={15} strokeWidth={2} aria-hidden />
+          </Action>
+          <span className={s.versionCount} aria-hidden>
+            {active + 1} / {count}
+          </span>
+          <Action label="Next version" disabled={active === count - 1} onClick={() => api.switchVersion(turnId, active + 1)}>
+            <ChevronRight size={15} strokeWidth={2} aria-hidden />
+          </Action>
+        </div>
+      )}
+      {!versionsOnly && (
+      <div className={cx(s.actionGroup, s.hoverable)}>
+        <CopyButton text={reply.content} what="Reply" />
+        <Action label="Retry" onClick={() => api.retry(turnId)}>
+          <RotateCcw size={15} strokeWidth={1.8} aria-hidden />
+        </Action>
+        <Action label="Good response" aria-pressed={feedback === "up"} onClick={() => rate("up")}>
+          <ThumbsUp size={15} strokeWidth={1.8} aria-hidden />
+        </Action>
+        <Action label="Bad response" aria-pressed={feedback === "down"} onClick={() => rate("down")}>
+          <ThumbsDown size={15} strokeWidth={1.8} aria-hidden />
+        </Action>
+      </div>
+      )}
+    </div>
+  );
+}
+
+function Reply({ turnId, active, count, reply, reveal, feedback }: ReplyProps) {
+  const api = useChat();
+  const live = reveal?.live ? reveal : null;
+  const text = live ? reply.content.slice(0, live.shown) : reply.content;
+  const settled = !isActive(reply) && !live;
+  return (
+    <div className={s.reply}>
+      <ReplyHead reply={reply} />
+      {reply.tools?.length ? (
+        <div className={s.tools}>
+          {reply.tools.map((tool) => (
+            <ToolChip key={tool.id} tool={tool} />
+          ))}
+        </div>
+      ) : null}
+      {text && <Markdown text={text} sources={reply.sources} cuts={live ? live.cuts : null} />}
+      {reply.status === "error" && (
+        <div className={s.error}>
+          <CircleAlert size={16} strokeWidth={2} aria-hidden className={s.errorIcon} />
+          <div className={s.errorText}>
+            <span className={s.errorTitle}>Reply failed</span>
+            {reply.error && <span className={s.errorMessage}>{reply.error}</span>}
+          </div>
+          <Button variant="secondary" size="xs" onClick={() => api.retry(turnId)}>
+            Retry
+          </Button>
+        </div>
+      )}
+      {reply.status === "stopped" && settled && <p className={s.stopped}>Stopped</p>}
+      {settled && (reply.status !== "error" || count > 1) && (
+        <ReplyActions turnId={turnId} active={active} count={count} reply={reply} feedback={feedback} versionsOnly={reply.status === "error"} />
+      )}
+    </div>
+  );
+}
+
+export interface TurnViewProps {
+  turnId: string;
+  versionId: string;
+  active: number;
+  count: number;
+  user: AiChatMessage;
+  reply?: AiChatMessage;
+  index: number;
+  last: boolean;
+  /** Only the turn whose reply is revealing gets one. */
+  reveal: Reveal | null;
+  feedback: ChatFeedback;
+  editing: boolean;
+}
+
+/** One turn: the user's message and the reply to it, for the version on screen. */
+export const TurnView = memo(function TurnView({ turnId, versionId, active, count, user, reply, index, last, reveal, feedback, editing }: TurnViewProps) {
+  const busy = isActive(reply) || Boolean(reveal?.live);
+  return (
+    <article className={s.turn} aria-label={`Message ${index + 1}`} aria-busy={busy || undefined} data-last={last || undefined}>
+      <div key={versionId} className={s.turnBody}>
+        <UserMessage turnId={turnId} message={user} editing={editing} />
+        {reply && <Reply turnId={turnId} active={active} count={count} reply={reply} reveal={reveal} feedback={feedback} />}
+      </div>
+    </article>
+  );
+});

@@ -185,12 +185,12 @@ Every entry below has a page in the gallery and an import path named after its f
 | AI | [AI workflow](src/components/pui/ai-workflow) · [Agent status](src/components/pui/agent-status) · [Agent timeline](src/components/pui/agent-timeline) · [Generation stats](src/components/pui/generation-stats) · [Provider keys](src/components/pui/provider-keys) · [PII redaction](src/components/pui/pii-redaction) · [Observability trace](src/components/pui/observability-trace) |
 | Characters and effects | [AI mascot](src/components/pui/ai-mascot) · [Ghost mascot](src/components/pui/ghost-mascot) · [Voice orb](src/components/pui/voice-orb) · [Sand text](src/components/pui/sand-text) · [Text morph](src/components/pui/text-morph) · [Black hole](src/components/pui/black-hole) · [Folder stack](src/components/pui/folder-stack) |
 
-### Blocks (19)
+### Blocks (21)
 
 | Category | Included |
 | --- | --- |
 | Analytics | [Metric explorer](src/components/pui/blocks/metric-explorer) · [Usage forecast](src/components/pui/blocks/usage-forecast) · [Call insights](src/components/pui/blocks/call-insights) · [Lead scoring](src/components/pui/blocks/lead-scoring) |
-| AI and agents | [Model picker](src/components/pui/blocks/model-picker) · [Prompt studio](src/components/pui/blocks/prompt-studio) · [Agent run](src/components/pui/blocks/agent-run) · [Agent tasks](src/components/pui/blocks/agent-tasks) · [Agent orchestrator](src/components/pui/blocks/agent-orchestrator) · [Knowledge base](src/components/pui/blocks/knowledge-base) · [Eval suite](src/components/pui/blocks/eval-suite) |
+| AI and agents | [AI chat](src/components/pui/blocks/ai-chat) · [Model picker](src/components/pui/blocks/model-picker) · [Provider connection](src/components/pui/blocks/provider-connection) · [Prompt studio](src/components/pui/blocks/prompt-studio) · [Agent run](src/components/pui/blocks/agent-run) · [Agent tasks](src/components/pui/blocks/agent-tasks) · [Agent orchestrator](src/components/pui/blocks/agent-orchestrator) · [Knowledge base](src/components/pui/blocks/knowledge-base) · [Eval suite](src/components/pui/blocks/eval-suite) |
 | Billing | [Billing overview](src/components/pui/blocks/billing-overview) · [Usage billing](src/components/pui/blocks/usage-billing) |
 | Navigation | [Sidebar](src/components/pui/blocks/sidebar) · [App sidebar](src/components/pui/blocks/app-sidebar) · [Resource sidebar](src/components/pui/blocks/resource-sidebar) |
 | Workspace | [Team members](src/components/pui/blocks/team-members) · [Import wizard](src/components/pui/blocks/import-wizard) · [Selection toolbar](src/components/pui/blocks/selection-toolbar) |

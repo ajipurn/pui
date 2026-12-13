@@ -91,6 +91,7 @@ export const summaries: Record<DemoKey, string> = {
   "agent-orchestrator": "Track agents working in parallel and inspect their results.",
   "knowledge-base": "Manage indexed sources and test what a query retrieves.",
   "eval-suite": "Run evaluation cases and compare their outcomes.",
+  "ai-chat": "Chat with a model: streamed answers with reasoning, tools and citations, versions, and a model menu.",
   "billing-overview": "Review billing details and account charges.",
   "usage-billing": "Track metered usage, costs and spending alerts.",
   sidebar: "Explore navigation patterns for workspaces, documentation and inboxes.",

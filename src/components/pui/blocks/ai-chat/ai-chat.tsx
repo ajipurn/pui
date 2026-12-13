@@ -1,0 +1,463 @@
+import * as Hint from "@radix-ui/react-tooltip";
+import { ArrowDown } from "lucide-react";
+import "../../lib/pui-foundation.css";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { overlayScrollbars } from "../../lib/overlay-scrollbars";
+import { useReducedMotion } from "../../lib/use-reduced-motion";
+import { Composer } from "./composer";
+import { useFollow } from "./follow";
+import { Header, type ChatListing } from "./header";
+import { ChatContext, cx, type ChatApi } from "./parts";
+import { failReply, finishReply, foldEvent, isActive, stopReply, useReveal, type Reveal } from "./stream";
+import { addVersion, answer, appendTurn, branchMessages, findReply, newTurn, setActive, threadFrom, updateReply, visibleTurns, type Thread } from "./thread";
+import { TurnView } from "./turn";
+import type {
+  AiChatHistoryItem,
+  AiChatMessage,
+  ChatAttachment,
+  ChatFeedback,
+  ChatModel,
+  ChatRespond,
+  ChatSuggestion,
+} from "./types";
+import s from "./ai-chat.module.css";
+
+export type {
+  AiChatHistoryItem,
+  AiChatMessage,
+  ChatAttachment,
+  ChatFeedback,
+  ChatModel,
+  ChatReplyStatus,
+  ChatRespond,
+  ChatRole,
+  ChatSource,
+  ChatStreamEvent,
+  ChatSuggestion,
+  ChatTool,
+  ChatToolStatus,
+} from "./types";
+
+export interface AiChatProps {
+  /** Streams one reply for the messages on screen. Stop, a new message and unmounting abort its signal. */
+  respond: ChatRespond;
+  /** Models in the header menu; at least one. */
+  models: ChatModel[];
+  /** Id of the model selected first. Defaults to the first model. */
+  defaultModel?: string;
+  /** The open conversation, read on mount. A trailing user message is answered once the block first scrolls into view. */
+  initialMessages?: AiChatMessage[];
+  /** Title of the open conversation. Defaults to one taken from its first message. */
+  title?: string;
+  /** Earlier conversations in the chat menu, read on mount. Each opens settled at its latest message. */
+  history?: AiChatHistoryItem[];
+  /** Up to three prompts in the empty state. */
+  suggestions?: ChatSuggestion[];
+  /** Heading of the empty state. */
+  greeting?: string;
+  /** Composer placeholder. */
+  placeholder?: string;
+  /** A reply was rated, or its rating cleared (null). */
+  onFeedback?: (message: AiChatMessage, value: ChatFeedback) => void;
+  /** A model was picked. New replies use it; earlier replies keep the mark of the model that wrote them. */
+  onModelChange?: (model: ChatModel) => void;
+  /** The New chat button or menu item. */
+  onNewChat?: () => void;
+  className?: string;
+}
+
+interface Chat {
+  id: string;
+  title?: string;
+  group?: string;
+  thread: Thread;
+  /** Where to reopen it; null for its bottom. */
+  scroll: number | null;
+}
+
+interface Run {
+  chatId: string;
+  replyId: string;
+  controller: AbortController;
+  started: number;
+}
+
+let serial = 0;
+const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}${(serial++).toString(36)}`;
+const INITIAL_CHAT = "chat-open";
+
+/** The first words of the first question, short enough for the header. */
+function titleOf(chat: Chat) {
+  if (chat.title) return chat.title;
+  const first = chat.thread?.versions[chat.thread.active].user.content.replace(/[`*]/g, "").trim();
+  if (!first) return "New chat";
+  const words = first.split(/\s+/).slice(0, 6).join(" ");
+  return words.length > 40 ? `${words.slice(0, 39).trimEnd()}…` : words.length < first.length ? `${words}…` : words;
+}
+
+function useAnnouncer() {
+  const [text, setText] = useState("");
+  const flip = useRef(false);
+  // A trailing no-break space alternates, so the same message twice is still a change to announce.
+  const announce = useCallback((message: string) => {
+    flip.current = !flip.current;
+    setText(flip.current ? `${message}\u00a0` : message);
+  }, []);
+  return [text, announce] as const;
+}
+
+/**
+ * A full AI chat: a header with the chat and model menus, a thread of turns that stream in as markdown with reasoning,
+ * tools and citations, and a composer. Edits and retries make versions of a turn; `respond` sees the visible branch.
+ */
+export function AiChat({
+  respond,
+  models,
+  defaultModel,
+  initialMessages,
+  title,
+  history,
+  suggestions,
+  greeting = "What are we working on?",
+  placeholder = "Ask anything",
+  onFeedback,
+  onModelChange,
+  onNewChat,
+  className,
+}: AiChatProps) {
+  const reduced = useReducedMotion();
+  const store = useRef<Chat[]>(null);
+  store.current ??= [
+    { id: INITIAL_CHAT, title, group: history?.[0]?.group, thread: threadFrom(initialMessages ?? []), scroll: null },
+    ...(history ?? []).map((item) => ({ id: item.id, title: item.title, group: item.group, thread: threadFrom(item.messages), scroll: null })),
+  ];
+  const [chats, setChats] = useState(store.current);
+  // Every change goes through the store first, so a stop and the question after it in one event both see the latest tree.
+  const commit = useCallback((change: (chats: Chat[]) => Chat[]) => {
+    store.current = change(store.current!);
+    setChats(store.current);
+  }, []);
+  const changeThread = useCallback(
+    (chatId: string, change: (thread: Thread) => Thread) =>
+      commit((list) => list.map((chat) => (chat.id === chatId ? { ...chat, thread: change(chat.thread) } : chat))),
+    [commit],
+  );
+
+  const [openId, setOpenId] = useState(INITIAL_CHAT);
+  const [leaving, setLeaving] = useState(false);
+  const [modelId, setModelId] = useState(defaultModel ?? models[0]?.id);
+  const model = models.find((m) => m.id === modelId) ?? models[0];
+  const [feedback, setFeedback] = useState<Record<string, ChatFeedback>>({});
+  const [editing, setEditing] = useState<string | null>(null);
+  const [live, setLive] = useState<{ chatId: string; replyId: string } | null>(null);
+  const run = useRef<Run | null>(null);
+  const [status, announce] = useAnnouncer();
+
+  const root = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const follow = useFollow(scroller, content, reduced);
+  const attachScroller = useCallback((el: HTMLDivElement | null) => {
+    scroller.current = el;
+    return overlayScrollbars(el);
+  }, []);
+
+  const openChat = chats.find((chat) => chat.id === openId) ?? chats[0];
+  const liveThread = live && chats.find((chat) => chat.id === live.chatId)?.thread;
+  const liveReply = live && liveThread ? findReply(liveThread, live.replyId) : undefined;
+  const target = useMemo(
+    () => (liveReply ? { id: liveReply.id, content: liveReply.content, final: !isActive(liveReply) } : null),
+    [liveReply],
+  );
+  const settle = useCallback(
+    (id: string) => {
+      const reply = store.current!.map((chat) => findReply(chat.thread, id)).find(Boolean);
+      if (reply?.status === "done") announce("Reply finished");
+      if (run.current?.replyId === id) run.current = null;
+      setLive((current) => (current?.replyId === id ? null : current));
+    },
+    [announce],
+  );
+  const reveal = useReveal(target, settle);
+  const revealNow = useRef<Reveal | null>(reveal);
+
+  const elapsedOf = (r: Run) => (performance.now() - r.started) / 1000;
+
+  /** Stops the reply on its way, keeping what was on screen. */
+  const stop = () => {
+    const current = run.current;
+    if (!current) return;
+    current.controller.abort();
+    const reply = findReply(store.current!.find((chat) => chat.id === current.chatId)?.thread ?? null, current.replyId);
+    const revealing = revealNow.current?.id === current.replyId && revealNow.current.live;
+    if (!reply || (!isActive(reply) && !revealing)) return;
+    const shown = revealNow.current?.id === current.replyId ? revealNow.current.shown : 0;
+    changeThread(current.chatId, (thread) => updateReply(thread, current.replyId, (r) => stopReply(r, shown, elapsedOf(current))));
+    announce("Reply stopped");
+  };
+
+  /** Puts a new reply into a chat's tree with `change` and streams it from `respond`. */
+  const ask = (chatId: string, change: (thread: Thread, reply: AiChatMessage) => Thread) => {
+    stop();
+    const reply: AiChatMessage = { id: uid("reply"), role: "assistant", content: "", model: model.id, status: "thinking" };
+    let thread: Thread = null;
+    changeThread(chatId, (current) => (thread = change(current, reply)));
+    setEditing(null);
+    follow.stick();
+    const current: Run = { chatId, replyId: reply.id, controller: new AbortController(), started: performance.now() };
+    run.current = current;
+    setLive({ chatId, replyId: reply.id });
+    announce(`${model.name} is replying`);
+    const messages = branchMessages(thread).filter((message) => message.id !== reply.id);
+    const patch = (update: (r: AiChatMessage) => AiChatMessage) => changeThread(chatId, (t) => updateReply(t, reply.id, update));
+    const { signal } = current.controller;
+    void (async () => {
+      try {
+        for await (const event of respond(messages, { signal, model })) {
+          if (signal.aborted) return;
+          patch((r) => foldEvent(r, event, elapsedOf(current)));
+          if (event.type === "error") {
+            announce(`Reply failed: ${event.message}`);
+            return;
+          }
+        }
+        if (!signal.aborted) patch((r) => finishReply(r, elapsedOf(current)));
+      } catch (error) {
+        if (signal.aborted) return;
+        const message = error instanceof Error ? error.message : String(error);
+        patch((r) => failReply(r, message, elapsedOf(current)));
+        announce(`Reply failed: ${message}`);
+      }
+    })();
+  };
+
+  const visibleOf = (chatId: string, turnId: string) =>
+    visibleTurns(store.current!.find((chat) => chat.id === chatId)?.thread ?? null).find((v) => v.turn.id === turnId);
+
+  const send = (text: string, attachments: ChatAttachment[] = []) => {
+    const user: AiChatMessage = { id: uid("user"), role: "user", content: text, ...(attachments.length ? { attachments } : {}) };
+    ask(openId, (thread, reply) => appendTurn(thread, newTurn(user, reply)));
+  };
+
+  const switchTo = (id: string, announcement: string) => {
+    if (id === openId) return;
+    const position = follow.position();
+    // An untouched new chat goes away once left.
+    commit((list) =>
+      list.flatMap((chat) => (chat.id !== openId ? [chat] : chat.thread || chat.id === INITIAL_CHAT ? [{ ...chat, scroll: position }] : [])),
+    );
+    setEditing(null);
+    announce(announcement);
+    if (reduced) setOpenId(id);
+    else {
+      setLeaving(true);
+      window.setTimeout(() => {
+        setOpenId(id);
+        setLeaving(false);
+      }, 100);
+    }
+  };
+
+  const newChat = () => {
+    onNewChat?.();
+    if (!openChat.thread) {
+      field.current?.focus();
+      return;
+    }
+    const chat: Chat = { id: uid("chat"), group: history?.[0]?.group, thread: null, scroll: null };
+    commit((list) => [chat, ...list]);
+    switchTo(chat.id, "New chat");
+  };
+
+  const handlers = {
+    modelOf: (id: string | undefined) => models.find((m) => m.id === id),
+    copy: async (text: string, what: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        announce(`${what} copied`);
+        return true;
+      } catch {
+        announce(`Couldn't copy the ${what.toLowerCase()}`);
+        return false;
+      }
+    },
+    retry: (turnId: string) => {
+      const visible = visibleOf(openId, turnId);
+      if (!visible) return;
+      const user = { ...visible.version.user, id: uid("user") };
+      ask(openId, (thread, reply) => addVersion(thread, turnId, user, reply));
+    },
+    edit: (turnId: string, text: string) => {
+      const visible = visibleOf(openId, turnId);
+      if (!visible) return;
+      const user = { ...visible.version.user, id: uid("user"), content: text };
+      ask(openId, (thread, reply) => addVersion(thread, turnId, user, reply));
+      field.current?.focus();
+    },
+    setEditing,
+    switchVersion: (turnId: string, index: number) => {
+      const visible = visibleOf(openId, turnId);
+      if (!visible) return;
+      changeThread(openId, (thread) => setActive(thread, turnId, index));
+      announce(`Version ${index + 1} of ${visible.turn.versions.length}`);
+    },
+    rate: (reply: AiChatMessage, value: ChatFeedback) => {
+      setFeedback((all) => ({ ...all, [reply.id]: value }));
+      onFeedback?.(reply, value);
+      announce(value === "up" ? "Marked as a good response" : value === "down" ? "Marked as a bad response" : "Rating cleared");
+    },
+    send,
+    stop,
+    openChat: (id: string) => {
+      const chat = store.current!.find((c) => c.id === id);
+      if (chat) switchTo(id, `Opened ${titleOf(chat)}`);
+    },
+    newChat,
+    answerTrailing: (versionId: string) => ask(INITIAL_CHAT, (thread, reply) => answer(thread, versionId, reply)),
+    pickModel: (id: string) => {
+      const next = models.find((m) => m.id === id);
+      if (!next || next.id === model.id) return;
+      setModelId(id);
+      onModelChange?.(next);
+      announce(`Model: ${next.name}`);
+    },
+  };
+  const latest = useRef(handlers);
+  useLayoutEffect(() => {
+    latest.current = handlers;
+    revealNow.current = reveal;
+  });
+  // Stable entry points for memoized children; each calls the handlers of the latest render.
+  const api = useMemo<ChatApi & Pick<typeof handlers, "send" | "stop" | "openChat" | "newChat" | "pickModel">>(
+    () => ({
+      modelOf: (id) => latest.current.modelOf(id),
+      copy: (text, what) => latest.current.copy(text, what),
+      retry: (turnId) => latest.current.retry(turnId),
+      edit: (turnId, text) => latest.current.edit(turnId, text),
+      setEditing: (turnId) => latest.current.setEditing(turnId),
+      switchVersion: (turnId, index) => latest.current.switchVersion(turnId, index),
+      rate: (reply, value) => latest.current.rate(reply, value),
+      send: (text, attachments) => latest.current.send(text, attachments),
+      stop: () => latest.current.stop(),
+      openChat: (id) => latest.current.openChat(id),
+      newChat: () => latest.current.newChat(),
+      pickModel: (id) => latest.current.pickModel(id),
+    }),
+    [],
+  );
+
+  // A chat reopens where it was left, or at its latest message.
+  useLayoutEffect(() => {
+    follow.place(store.current!.find((chat) => chat.id === openId)?.scroll ?? null);
+  }, [openId, follow.place]);
+
+  // A trailing question in the opening chat is answered once the block first comes into view.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const chat = store.current!.find((c) => c.id === INITIAL_CHAT);
+        const last = visibleTurns(chat?.thread ?? null).at(-1);
+        if (last && !last.version.reply) latest.current.answerTrailing(last.version.id);
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => () => run.current?.controller.abort(), []);
+
+  const listing = useMemo<ChatListing[]>(
+    () => chats.filter((chat) => chat.thread).map((chat) => ({ id: chat.id, title: titleOf(chat), group: chat.group })),
+    [chats],
+  );
+  const visible = visibleTurns(openChat.thread);
+
+  return (
+    <ChatContext value={api}>
+      <Hint.Provider delayDuration={180} skipDelayDuration={300}>
+        <section ref={root} aria-label="AI chat" className={cx(s.root, className)}>
+          <Header
+            title={titleOf(openChat)}
+            chats={listing}
+            openId={openChat.id}
+            model={model}
+            models={models}
+            onOpenChat={api.openChat}
+            onNewChat={api.newChat}
+            onModel={api.pickModel}
+          />
+          <div className={s.body}>
+            <div ref={attachScroller} className={s.scroller}>
+              <div ref={content} className={s.content}>
+                <div key={openChat.id} className={s.pane} data-leaving={leaving || undefined}>
+                  {visible.length ? (
+                    <div className={s.thread}>
+                      {visible.map(({ turn, version }, index) => (
+                        <TurnView
+                          key={turn.id}
+                          turnId={turn.id}
+                          versionId={version.id}
+                          active={turn.active}
+                          count={turn.versions.length}
+                          user={version.user}
+                          reply={version.reply}
+                          index={index}
+                          last={index === visible.length - 1}
+                          reveal={reveal && version.reply?.id === reveal.id ? reveal : null}
+                          feedback={version.reply ? (feedback[version.reply.id] ?? null) : null}
+                          editing={editing === turn.id}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className={s.empty}>
+                      <h2 className={s.greeting}>{greeting}</h2>
+                      {suggestions?.length ? (
+                        <div className={s.suggestions}>
+                          {suggestions.slice(0, 3).map((suggestion) => (
+                            <button
+                              key={suggestion.label}
+                              type="button"
+                              className={s.suggestion}
+                              onClick={() => api.send(suggestion.prompt ?? suggestion.label, [])}
+                            >
+                              {suggestion.icon != null && <span className={s.suggestionIcon}>{suggestion.icon}</span>}
+                              {suggestion.label}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className={s.jump}
+              data-visible={follow.away || undefined}
+              inert={!follow.away || undefined}
+              aria-label="Jump to latest"
+              onClick={follow.stick}
+            >
+              <ArrowDown size={16} strokeWidth={2} aria-hidden />
+            </button>
+          </div>
+          <div className={s.dock}>
+            <Composer placeholder={placeholder} busy={live != null} onSend={api.send} onStop={api.stop} fieldRef={field} />
+          </div>
+          <p role="status" className={s.srOnly}>
+            {status}
+          </p>
+        </section>
+      </Hint.Provider>
+    </ChatContext>
+  );
+}
+
