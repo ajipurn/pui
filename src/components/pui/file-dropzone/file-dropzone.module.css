@@ -201,7 +201,7 @@
 .state[data-state="uploaded"] { color: var(--pui-text-secondary); }
 .state[data-state="uploaded"] svg { color: var(--pui-success); }
 .state[data-state="failed"] { color: var(--pui-danger); }
-.reason { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.reason { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .bar { --pui-progress-height: var(--pui-unit); --pui-progress-color: var(--pui-accent); margin: calc(1.75 * var(--pui-unit)) 0 calc(.5 * var(--pui-unit)); }
 .actions { display: flex; align-items: center; gap: var(--pui-space-1); }
 .file .retry { --pui-button-radius: var(--pui-radius-pill); padding-inline: calc(2.5 * var(--pui-unit)) var(--pui-space-3); font-size: var(--pui-text-xs); font-weight: 500; }
