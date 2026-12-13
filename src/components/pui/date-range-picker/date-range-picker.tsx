@@ -68,7 +68,8 @@ function RangePanel({
   const [draft, setDraft] = useState(value && ordered(value.start, value.end));
   const [anchor, setAnchor] = useState<Date>();
   const [hover, setHover] = useState<Date>();
-  const shown = anchor ? ordered(anchor, hover ?? anchor) : draft;
+  const pending = anchor ? ordered(anchor, anchor) : draft;
+  const shown = anchor && hover ? ordered(anchor, hover) : pending;
   const format = dateFormatter(locale, { dateStyle: "medium" });
   const allowed = (range: DateRange) => (!minDate || range.start >= startOfDay(minDate)) && (!maxDate || range.end <= startOfDay(maxDate));
 
@@ -111,8 +112,8 @@ function RangePanel({
         <span role="status">{anchor ? messages?.endDate ?? "Choose an end date" :
           shown && format.formatRange(shown.start, shown.end)}</span>
         <Popover.Close render={<Button size="sm" variant="ghost" />}>{messages?.cancel ?? "Cancel"}</Popover.Close>
-        <Button size="sm" disabled={!shown || !allowed(shown)} onClick={() => {
-          if (shown && allowed(shown)) onChange?.(shown);
+        <Button size="sm" disabled={!pending || !allowed(pending)} onClick={() => {
+          if (pending && allowed(pending)) onChange?.(pending);
         }}>{messages?.apply ?? "Apply"}</Button>
       </div>
     </>

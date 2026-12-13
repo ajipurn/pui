@@ -71,6 +71,13 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   await trigger.press("Enter");
   const days = range.locator("button[data-day]");
   await days.nth(10).click();
+  await days.nth(10).press("ArrowRight");
+  assert.equal(await days.nth(11).locator("..").getAttribute("aria-selected"), "true");
+  await apply.press("Enter");
+  await range.waitFor({ state: "detached" });
+  await preview.getByText("1 day selected").waitFor();
+  await trigger.press("Enter");
+  await days.nth(10).click();
   await days.nth(2).click();
   await role("button", "Apply").click();
   await range.waitFor({ state: "detached" });

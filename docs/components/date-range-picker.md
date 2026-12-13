@@ -15,7 +15,7 @@ const [period, setPeriod] = useState<DateRange | null>(null);
 
 A range includes both local days. Use `value` with `onChange` or initialize internal state with `defaultValue`. Use `null` for no selection. The trigger displays `placeholder` until a range is applied.
 
-1. Pick a start day and move the pointer or keyboard to preview an interval. Pick the other endpoint in either order. A single day can also be applied.
+1. Pick a start day and move the pointer or keyboard to preview an interval. Pick the other endpoint in either order. Press Apply after picking just one day to select that day alone, even if you have previewed another date.
 2. Presets replace the draft. Each `range(today)` receives a fresh local date. The eight built-in presets are exported as `defaultDateRangePresets`. Pass `presets={[]}` to hide them.
 3. Apply commits the ordered dates. Cancel, Escape and outside clicks discard the draft. Both days and presets respect inclusive `minDate` and `maxDate`.
 

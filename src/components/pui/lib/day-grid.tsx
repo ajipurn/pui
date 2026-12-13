@@ -161,7 +161,7 @@ export function DayGrid({
     if (!inside(next)) onMonthChange(addMonths(next, next < first ? 0 : 1 - count));
     refocus.current = true;
     setCursor(next);
-    if (!unavailable(next)) onPreview?.(next);
+    onPreview?.(unavailable(next) ? undefined : next);
   }
 
   function browse(delta: number) {
@@ -312,7 +312,7 @@ export function DayGrid({
                             aria-current={sameDay(day, today) ? "date" : undefined}
                             tabIndex={sameDay(stop, day) ? 0 : -1}
                             onKeyDown={(event) => navigate(event, day)}
-                            onPointerEnter={() => { if (!disabled) onPreview?.(day); }}
+                            onPointerEnter={() => onPreview?.(disabled ? undefined : day)}
                             onClick={() => { if (!disabled) { setCursor(day); onPick(day); } }}>
                             {number.format(day)}
                           </button>
