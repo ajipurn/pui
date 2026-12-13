@@ -51,6 +51,25 @@ export async function checkBlocks({ page, go }) {
   assert.ok((await studioCorners()).every((corner) => corner > 100), "a header control isn't round at the full radius");
   await studioTheme.evaluate((node, value) => node.setAttribute("data-pui-radius", value), themeRadius);
 
+  // Every model mark draws, no two copies share a gradient id, and a model id served through a platform finds its maker.
+  await go("model-marks");
+  const marks = await preview.locator("svg[data-mark]").evaluateAll((nodes) => nodes.map((node) => {
+    const box = node.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 && node.getAttribute("aria-hidden") === "true" && node.childElementCount > 0;
+  }));
+  assert.ok(marks.length >= 15 && marks.every(Boolean), "a model mark draws nothing or is announced");
+  assert.equal(await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("svg[data-mark] [id]")].map((node) => node.id);
+    return ids.length - new Set(ids).size;
+  }), 0, "two model marks share a gradient id");
+  const lookup = preview.getByTestId("mark-lookup");
+  assert.equal(await lookup.innerText(), "Made by claude");
+  for (const [id, said] of [["@cf/meta/llama-3.1-8b-instruct", "Made by meta"], ["openai/gpt-4o-mini", "Made by openai"],
+    ["o3-mini", "Made by openai"], ["deepseek-r1-distill-qwen-32b", "Made by deepseek"], ["amazon.nova-pro", "No mark for this id"]]) {
+    await preview.getByRole("textbox", { name: "Model id" }).fill(id);
+    assert.equal(await lookup.innerText(), said, id);
+  }
+
   // A running workflow draws the square on its Stop button.
   await go("ai-workflow");
   await preview.getByRole("button", { name: /^(Test run|Run again)$/ }).first().click();
@@ -169,5 +188,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, studio model pill, header corners, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
+  console.log("ok    table checkbox, studio model pill, header corners, model marks and lookup, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
 }

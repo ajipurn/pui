@@ -30,6 +30,7 @@ export const DEMOS = {
   "ghost-mascot": { kind: "component", label: "Ghost mascot", Demo: demo(() => import("./demos/ghost-mascot-demo"), "GhostMascotDemo") },
   "generation-stats": { kind: "component", label: "Generation stats", Demo: demo(() => import("./demos/generation-stats-demo"), "GenerationStatsDemo") },
   "provider-keys": { kind: "component", label: "Provider keys", Demo: demo(() => import("./demos/provider-keys-demo"), "ProviderKeysDemo") },
+  "model-marks": { kind: "component", label: "Model marks", Demo: demo(() => import("./demos/model-marks-demo"), "ModelMarksDemo") },
   "ai-workflow": { kind: "component", label: "AI workflow", Demo: demo(() => import("./demos/ai-workflow-demo"), "AiWorkflowDemo") },
   "agent-status": { kind: "component", label: "Agent status", Demo: demo(() => import("./demos/agent-status-demo"), "AgentStatusDemo") },
   "arming-switch": { kind: "component", label: "Arming switch", Demo: demo(() => import("./demos/arming-switch-demo"), "ArmingSwitchDemo") },
@@ -140,7 +141,7 @@ const CATEGORIES: { [K in Kind]?: { label: string; keys: KeyOfKind<K>[] }[] } = 
     { label: "Disclosure", keys: ["accordion", "tabs"] },
     { label: "Feedback", keys: ["progress", "badge", "undo-toast", "morph-loader", "dot-matrix-loader", "skeleton-morph"] },
     { label: "Data and charts", keys: ["sunburst", "data-grid", "sortable-data-table", "table", "stat-card"] },
-    { label: "AI", keys: ["ai-workflow", "agent-status", "agent-timeline", "generation-stats", "provider-keys", "pii-redaction", "observability-trace"] },
+    { label: "AI", keys: ["ai-workflow", "agent-status", "agent-timeline", "generation-stats", "provider-keys", "model-marks", "pii-redaction", "observability-trace"] },
     { label: "Characters and effects", keys: ["ai-mascot", "ghost-mascot", "voice-orb", "sand-text", "text-morph", "black-hole", "folder-stack"] },
   ],
   block: [

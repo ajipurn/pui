@@ -2,14 +2,14 @@ import { useMemo, useRef, useState } from "react";
 import { ModelPicker, type Effort, type PickerModel, type PickerProvider } from "@/components/pui/blocks/model-picker/model-picker";
 import { PromptStudio, type PromptTemplate, type PromptVersion } from "@/components/pui/blocks/prompt-studio/prompt-studio";
 import { SAMPLE_CASES, SAMPLE_MODELS, SAMPLE_NAME, SAMPLE_NOW, SAMPLE_VARIABLES, SAMPLE_VERSIONS } from "./data/prompt-studio";
-import { ModelMark } from "./prompt-studio-marks";
+import { ClaudeMark, GeminiMark, OpenAIMark } from "@/components/pui/model-marks/model-marks";
 import { createSimulatedRun, estimateTokens, useSimulatedAutosave } from "./prompt-studio-simulation";
 
 /** The sample models as ModelPicker sees them: grouped by provider, each with a short name and every effort level. */
 const PROVIDERS: PickerProvider[] = [
-  { id: "claude", name: "Anthropic", mark: (props) => <ModelMark mark="claude" {...props} />, color: "rgb(217 119 87)" },
-  { id: "openai", name: "OpenAI", mark: (props) => <ModelMark mark="openai" {...props} /> },
-  { id: "gemini", name: "Google", mark: (props) => <ModelMark mark="gemini" {...props} /> },
+  { id: "claude", name: "Anthropic", mark: ClaudeMark },
+  { id: "openai", name: "OpenAI", mark: OpenAIMark },
+  { id: "gemini", name: "Google", mark: GeminiMark },
 ];
 const PICKER_MODELS: PickerModel[] = SAMPLE_MODELS.map((m) => ({
   id: m.id,

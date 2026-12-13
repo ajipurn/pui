@@ -1,6 +1,6 @@
 // Sample data for the model-picker gallery entry: the docs preview's providers and models.
 import type { Effort, PickerModel, PickerProvider } from "@/components/pui/blocks/model-picker/model-picker";
-import { ClaudeMark, DeepSeekMark, GeminiMark, GrokMark, MetaMark, MistralMark, OpenAIMark, QwenMark } from "../model-picker-marks";
+import { ClaudeMark, DeepSeekMark, GeminiMark, GrokMark, MetaMark, MistralMark, OpenAIMark, QwenMark } from "@/components/pui/model-marks/model-marks";
 
 const CLAUDE = "#D97757";
 

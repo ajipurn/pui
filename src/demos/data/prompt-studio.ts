@@ -1,7 +1,7 @@
 // The prompt studio preview's sample prompt: Fernwood's support reply, its four versions, three test cases, the
 // sample models the gallery's model picker offers, and the replies the demo's simulated runs write.
 import type { PromptTestCase, PromptVersion } from "@/components/pui/blocks/prompt-studio/prompt-studio";
-import type { ModelMarkKind } from "../prompt-studio-marks";
+import type { ModelVendor } from "@/components/pui/model-marks/model-marks";
 import danielKim from "../prompt-studio-avatars/daniel-kim.svg";
 import hannahWalsh from "../prompt-studio-avatars/hannah-walsh.svg";
 import jordanReyes from "../prompt-studio-avatars/jordan-reyes.svg";
@@ -14,7 +14,7 @@ export interface SampleModel {
   name: string;
   /** Chip label. */
   short: string;
-  mark: ModelMarkKind;
+  mark: ModelVendor;
   input: number;
   output: number;
   /** Dollars per million cached input tokens; absent prices nothing. */
