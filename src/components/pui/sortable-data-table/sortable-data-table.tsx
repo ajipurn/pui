@@ -96,7 +96,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
       <motion.div layoutScroll className={styles.scroller}>
         <table aria-label={caption} className={styles.table} data-selectable={selectable || undefined}>
           <colgroup>
-            {selectable && <col className={styles.selectCell} />}
+            {selectable && <col className={styles.selectCol} />}
             {columns.map(({ key, width }) => <col key={key} style={{ width }} />)}
           </colgroup>
           <thead>

@@ -32,8 +32,9 @@
 .table th[data-sortable] { padding: 0; }
 .table [data-primary] { font-weight: 500; }
 .table [data-numeric] { text-align: end; font-variant-numeric: tabular-nums; }
-.table :is(td,th).selectCell { padding: 0; text-align: center; }
-.selectCell { width: var(--pui-control-height-lg); }
+/* Padding, not a width, holds the checkbox column at the large control height: auto layout shrinks a cell's width to its content. */
+.table :is(td,th).selectCell { padding: 0 calc((var(--pui-control-height-lg) - var(--pui-space-4)) / 2); text-align: center; }
+.selectCol { width: var(--pui-control-height-lg); }
 /* A flex box centres the label on the row, whichever side the arrow takes. */
 .sortButton {
   display: flex;
