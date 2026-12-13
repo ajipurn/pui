@@ -2,7 +2,9 @@
 // pui: tokens carry the --pui- prefix, and the stylesheet gives the buttons their surroundings' type and a keyboard focus outline.
 "use client";
 
-import { isComposing } from "@ui-sdk/core";
+import { isComposing, isTypeaheadKey } from "@ui-sdk/core";
+import { useOptionPosition } from "../lib/option-position";
+import { useTypeahead } from "../lib/use-typeahead";
 import { useDismissLayer } from "../lib/use-dismiss-layer";
 import { AnimatePresence, motion } from "motion/react";
 import type { Variants } from "motion/react";
@@ -30,6 +32,8 @@ export interface MultiSelectProps {
   onValueChange?: (value: string[]) => void;
   placeholder?: string;
   description?: string;
+  emptyMessage?: string;
+  clearLabel?: string;
   maxVisible?: number;
   disabled?: boolean;
   className?: string;
@@ -168,6 +172,8 @@ export function MultiSelect({
   onValueChange,
   placeholder = "Select options",
   description,
+  emptyMessage = "No options available",
+  clearLabel = "Clear selections",
   maxVisible = 2,
   disabled = false,
   className,
@@ -178,6 +184,9 @@ export function MultiSelect({
   const rootRef = useRef<HTMLDivElement>(null);
   const [internal, setInternal] = useState(defaultValue);
   const [open, setOpen] = useState(false);
+  const { refs, floatingStyles, placement } = useOptionPosition(open, false);
+  const search = useTypeahead(open);
+  const names = useMemo(() => options.map(o => o.disabled ? "" : o.label), [options]);
   const [highlight, setActiveIndex] = useState(-1);
   const activeIndex = options[highlight] && !options[highlight].disabled ? highlight : -1;
   const optionId = (index: number) => id + "-option-" + index;
@@ -220,6 +229,7 @@ export function MultiSelect({
     );
   };
   const clear = () => {
+    refs.reference.current?.focus({ preventScroll: true });
     update([]);
     setOpen(false);
   };
@@ -237,7 +247,16 @@ export function MultiSelect({
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (isComposing(event)) return;
     if (disabled) return;
-    if (event.key === "Enter" && open && activeIndex >= 0) {
+    if (event.key !== " " && isTypeaheadKey(event.nativeEvent)) {
+      const next = search(event.key, names, activeIndex);
+      if (next >= 0) {
+        event.preventDefault();
+        setOpen(true);
+        setActiveIndex(next);
+      }
+      return;
+    }
+    if ((event.key === "Enter" || event.key === " ") && open && activeIndex >= 0) {
       event.preventDefault();
       toggle(options[activeIndex]!);
       return;
@@ -266,12 +285,13 @@ export function MultiSelect({
       ref={rootRef}
       className={[control.field, styles.field, className].filter(Boolean).join(" ")}
     >
-      <span id={labelId} className={control.label}>
-        {label}
-      </span>
+      <label id={labelId} className={control.label} htmlFor={id}>{label}</label>
       <div className={styles.control}>
         <button
           type="button"
+          ref={refs.setReference}
+          id={id}
+          aria-describedby={description ? id + "-hint" : undefined}
           className={[control.control, control.focus, control.input, control.md, styles.trigger,
             selected.length > 0 && styles.hasClear].filter(Boolean).join(" ")}
           disabled={disabled}
@@ -361,7 +381,7 @@ export function MultiSelect({
           {selected.length > 0 && !disabled && (
             <motion.button
               type="button"
-              aria-label="Clear selections"
+              aria-label={clearLabel}
               className={styles.clear}
               onClick={clear}
               initial={
@@ -413,6 +433,9 @@ export function MultiSelect({
             <motion.div
               id={`${id}-listbox`}
               className={styles.menu}
+              ref={refs.setFloating}
+              style={floatingStyles}
+              data-side={placement.split("-")[0]}
               role="listbox"
               aria-label={label}
               aria-multiselectable="true"
@@ -440,6 +463,11 @@ export function MultiSelect({
               }}
             >
               <div ref={attachViewport} className={styles.viewport} data-slot="multi-select-viewport">
+                {!options.length && (
+                  <div className={styles.empty} role="option" aria-disabled="true" aria-selected="false">
+                    {emptyMessage}
+                  </div>
+                )}
                 <div style={listStyle}>
                   {mapOptions(options, (option, index, style) => (
                     <button
@@ -474,7 +502,7 @@ export function MultiSelect({
           )}
         </AnimatePresence>
       </div>
-      {description && <span className={control.message}>{description}</span>}
+      {description && <span id={id + "-hint"} className={control.message}>{description}</span>}
     </div>
   );
 }

@@ -61,6 +61,20 @@ async function checkMorphSelect({ page, go, checkAccessibility }) {
 export async function checkVirtualization({ page, go, checkAccessibility }) {
   await checkMorphSelect({ page, go, checkAccessibility });
   await go("multi-select");
+  const preview = page.locator("#preview");
+  const areas = preview.getByRole("combobox", { name: /^Focus areas/ });
+  assert.ok(await areas.evaluate((button) => !!document.getElementById(button.getAttribute("aria-describedby"))));
+  await page.mouse.move(0, 0);
+  await areas.press("r");
+  const research = preview.getByRole("option", { name: "Research" });
+  assert.equal(await research.getAttribute("id"), await areas.getAttribute("aria-activedescendant"));
+  await areas.press("Space");
+  assert.equal(await research.getAttribute("aria-selected"), "true");
+  await areas.press("Escape");
+  await preview.getByRole("button", { name: "Clear selections" }).press("Enter");
+  assert.ok(await areas.evaluate(node => node === document.activeElement), "clearing restores focus to the trigger");
+  assert.equal(await areas.getAttribute("aria-expanded"), "false");
+
   const projects = page.locator("#examples").getByRole("combobox", { name: /^Projects/ });
   await projects.click();
   await page.mouse.move(0, 0);

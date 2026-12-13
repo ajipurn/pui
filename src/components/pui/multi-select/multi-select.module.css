@@ -74,13 +74,11 @@
 .trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 /* The menu's 4px inset plus the option's 8px padding puts option text on the trigger's 12px text edge. */
 .menu {
-  position: absolute;
-  z-index: 80;
-  top: calc(100% + 5px);
-  inset-inline: 0;
+  box-sizing: border-box;
+  z-index: var(--pui-multi-select-z-index, 80);
   display: flex;
   flex-direction: column;
-  max-height: min(calc(18rem * var(--pui-scale)), 60vh);
+  max-height: min(calc(18rem * var(--pui-scale)), var(--_max-height, 60vh));
   overflow: hidden;
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-menu);
@@ -91,6 +89,7 @@
   letter-spacing: var(--pui-tracking-body);
   transform-origin: top center;
 }
+.menu[data-side="top"] { transform-origin: bottom center; }
 /* A long list scrolls under the overlay scrollbar. OverlayScrollbars moves the menu's padding onto this viewport
    and turns scrolling on only when the list overflows, so a short list renders as a plain one. */
 .viewport { overflow-anchor: none; flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
@@ -120,3 +119,4 @@
 .option:disabled { opacity: .5; cursor: not-allowed; }
 .check { flex: none; color: var(--pui-detail); }
 @media (forced-colors: active) { .option[data-active="true"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+.empty { padding: var(--pui-space-2); color: var(--pui-text-secondary); }

@@ -103,6 +103,12 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   await office.press("ArrowDown");
   await office.press("Enter");
   assert.equal(await office.inputValue(), "Singapore");
+  await office.fill("kar");
+  await office.press("Enter");
+  assert.equal(await office.inputValue(), "Jakarta");
+  await office.fill("malaysia");
+  await office.press("Enter");
+  assert.equal(await office.getAttribute("aria-expanded"), "true", "a disabled match cannot be committed");
   await office.fill("japan");
   await role("option", "Tokyo").click();
   assert.equal(await office.inputValue(), "Tokyo");

@@ -9,7 +9,7 @@ import { motionTokens } from "../lib/motion-tokens";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { createPortal } from "react-dom";
-import { autoUpdate, flip, offset, shift, size as fit, useFloating } from "@floating-ui/react-dom";
+import { useOptionPosition } from "../lib/option-position";
 import { Check, ChevronsUpDown, Search, X } from "lucide-react";
 import { IconButton } from "../button/button";
 import { Input } from "../input/input";
@@ -64,14 +64,6 @@ function OptionsPanel({ children, viewport, ...props }: ComponentPropsWithRef<ty
   );
 }
 
-const middleware = [
-  offset(5), flip({ padding: 8 }), shift({ padding: 8 }),
-  fit({ padding: 8, apply({ elements, rects, availableHeight, availableWidth }) {
-    elements.floating.style.width = Math.min(rects.reference.width, availableWidth) + "px";
-    elements.floating.style.setProperty("--_max-height", Math.max(0, availableHeight) + "px");
-  } }),
-];
-
 export function Combobox<T extends ComboboxOption = ComboboxOption>({
   ref, label, options, value, defaultValue = "", onValueChange, size = "md", renderOption,
   placeholder = "Search or select…", emptyMessage = "No matches found", clearLabel = "Clear selection",
@@ -86,9 +78,7 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
   const uid = useId();
   const open = search !== null && !disabled && !readOnly;
   const portal = usePuiPortalProps();
-  const { refs, elements, floatingStyles, placement } = useFloating({
-    open, strategy: "fixed", placement: "bottom-start", middleware, whileElementsMounted: autoUpdate,
-  });
+  const { refs, elements, floatingStyles, placement } = useOptionPosition(open);
   const host = elements.reference && elements.reference instanceof Element
     ? elements.reference.closest('[role="dialog"], [role="alertdialog"]') : null;
   const index = useMemo(() => options.map((option) =>
@@ -140,9 +130,11 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
       setSearch(null);
       return;
     }
-    if (open && event.key === "Enter" && hasActive) {
+    if (open && event.key === "Enter" && (hasActive || query)) {
+      // A search can't submit a form with an old value. A single enabled match needs no extra arrow press.
       event.preventDefault();
-      choose(matches[active]);
+      if (hasActive) choose(matches[active]);
+      else if (matches.length === 1) choose(matches[0]);
       return;
     }
     const paging = event.key === "PageDown" || event.key === "PageUp";
