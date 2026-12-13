@@ -760,9 +760,10 @@
 }
 
 /* A grid nothing can edit doesn't present a cell until someone uses it: the selection's wash once the grid has focus,
-   the active cell's outline only for the keyboard. */
+   the active cell's outline only while it is used from the keyboard. */
 .root[data-locked] .grid:not(:focus-within) .selection,
-.root[data-locked] .grid:not(:focus-visible) .activeCell {
+.root[data-locked]:not([data-keyboard]) .activeCell,
+.root[data-locked] .grid:not(:focus) .activeCell {
   opacity: 0;
 }
 

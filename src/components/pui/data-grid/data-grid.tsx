@@ -582,6 +582,10 @@ export function DataGrid(props: DataGridProps) {
   const [widths, setWidths] = useState<Record<string, number>>({});
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [sel, setSel] = useState<Sel>(() => at(0, 0));
+  // Whether the grid was last used from the keyboard. A grid nothing edits outlines its cell or row only then; a
+  // press focuses the grid from script, which browsers count as :focus-visible, so that can't tell the two apart.
+  const [keyed, setKeyed] = useState(false);
+  const pressed = useRef(false);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
@@ -982,6 +986,13 @@ export function DataGrid(props: DataGridProps) {
   );
 
   const focusGrid = () => gridRef.current?.focus({ preventScroll: true });
+  /** Focus from a press: the focus handler sees `pressed` and leaves the grid in pointer mode. */
+  const pressFocus = () => {
+    setKeyed(false);
+    pressed.current = true;
+    focusGrid();
+    pressed.current = false;
+  };
 
   /* Editing */
   const startEdit = (r: number, c: number, mode: Edit["mode"], text?: string, open: { list?: boolean; calendar?: boolean } = {}) => {
@@ -1310,6 +1321,7 @@ export function DataGrid(props: DataGridProps) {
     const lastC = nCols - 1;
     const move = (r: number, c: number, extendRange: boolean) => {
       e.preventDefault();
+      setKeyed(true);
       r = clamp(r, 0, lastR);
       c = clamp(c, 0, lastC);
       if (extendRange) select({ anchor, focus: { r, c }, active: act });
@@ -1530,7 +1542,7 @@ export function DataGrid(props: DataGridProps) {
       return;
     }
     e.preventDefault();
-    focusGrid();
+    pressFocus();
     if (e.shiftKey) select({ anchor: safeSel.anchor, focus: p, active: safeSel.active }, false);
     else select(at(p.r, p.c), false);
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -1563,7 +1575,7 @@ export function DataGrid(props: DataGridProps) {
       // A tap selects on release; a second tap on the active cell edits it.
       if (d.start.r === active.r && d.start.c === active.c && range.r0 === range.r1 && range.c0 === range.c1) startEdit(d.start.r, d.start.c, "edit");
       else select(at(d.start.r, d.start.c), false);
-      focusGrid();
+      pressFocus();
     }
   };
 
@@ -1820,6 +1832,7 @@ export function DataGrid(props: DataGridProps) {
       data-density={density}
       data-checking={bulk || undefined}
       data-row-numbers={rowNumbers ? undefined : "false"}
+      data-keyboard={keyed || undefined}
       data-menu-open={menu ? "" : undefined}
       data-locked={anyEditable ? undefined : ""}
       style={rootStyle}
@@ -1956,6 +1969,10 @@ export function DataGrid(props: DataGridProps) {
           aria-activedescendant={!empty && !edit && !loading ? `${baseId}-${active.r}-${active.c}` : undefined}
           style={{ width: gridW }}
           onKeyDown={onGridKey}
+          onFocus={(e) => {
+            // Tabbing in counts as the keyboard; a press that focuses the grid doesn't.
+            if (e.target === e.currentTarget && !pressed.current) setKeyed(true);
+          }}
         >
           <div role="rowgroup" className={styles.head}>
             <div role="row" aria-rowindex={1} className={styles.headRow}>

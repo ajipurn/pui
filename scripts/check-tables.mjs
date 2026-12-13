@@ -26,11 +26,12 @@ async function checkReadOnlyGrid({ page, go, checkAccessibility }) {
   await boxes.nth(4).click({ modifiers: ["Shift"] });
   assert.equal(await root.locator('[data-check][aria-checked="true"]').count(), 1, "shift-click clears the range");
 
-  await grid.focus();
+  await grid.locator('[role="gridcell"][data-r="1"][data-c="1"]').click();
+  assert.equal(await outline(), "0", "a click outlined a cell in a read-only grid");
   await page.keyboard.press("ArrowDown");
   assert.equal(await outline(), "1", "the keyboard shows the active cell");
   await checkAccessibility("#examples");
-  console.log("ok    read-only Data Grid: no status bar, Undo or fill handle, keyboard outline, shift-click ranges");
+  console.log("ok    read-only Data Grid: no status bar, Undo or fill handle, outline for the keyboard only, shift-click ranges");
 }
 
 async function checkResizableTable({ page, go, checkAccessibility }) {
