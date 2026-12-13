@@ -14,6 +14,17 @@ export async function checkBlocks({ page, go }) {
   });
   assert.deepEqual(cell, { size: [18, 18], centred: true, wideHit: true }, "table checkbox");
 
+  await go("prompt-studio");
+  // The header's controls take the theme's corners, round only when the theme's radius is full.
+  const studioCorners = () => preview.locator('[class*="_header_"] button, [class*="_run_"], [class*="_field_"] input').evaluateAll((nodes) =>
+    nodes.map((node) => parseFloat(getComputedStyle(node).borderTopLeftRadius)));
+  assert.ok((await studioCorners()).every((radius) => radius > 0 && radius < 20), "a header control is a pill at the default radius");
+  const studioTheme = preview.locator("[data-pui-theme]").first();
+  const themeRadius = await studioTheme.getAttribute("data-pui-radius");
+  await studioTheme.evaluate((node) => node.setAttribute("data-pui-radius", "full"));
+  assert.ok((await studioCorners()).every((corner) => corner > 100), "a header control isn't round at the full radius");
+  await studioTheme.evaluate((node, value) => node.setAttribute("data-pui-radius", value), themeRadius);
+
   // A running workflow draws the square on its Stop button.
   await go("ai-workflow");
   await preview.getByRole("button", { name: /^(Test run|Run again)$/ }).first().click();
@@ -132,5 +143,5 @@ export async function checkBlocks({ page, go }) {
     }, scale);
     assert.ok(inset.every((gap) => Math.abs(gap - inset[0]) < .5), "colour chip is off centre at scale " + scale + ": " + inset);
   }
-  console.log("ok    table checkbox, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
+  console.log("ok    table checkbox, header corners, workflow stop mark, reveal countdown, arming pill, switch thumb, calendar buttons, agent status actions, menu corners, small tag input and colour chip");
 }

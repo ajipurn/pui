@@ -1,6 +1,5 @@
-/* The model chip matches the block's version chip: a quiet pill with a hairline and no bevel. */
+/* The model chip matches the block's version chip: quiet, with a hairline and no bevel. */
 .model.model {
-  --pui-button-radius: var(--pui-radius-pill);
   gap: 6px;
   padding: 0 9px;
   border-color: var(--pui-border);

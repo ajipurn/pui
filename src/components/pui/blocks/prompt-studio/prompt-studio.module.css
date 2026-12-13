@@ -106,9 +106,9 @@
   gap: 6px;
 }
 
-/* The version chip is a quiet pill: a hairline, no bevel, the label at body weight. */
+/* The version chip is a quiet small button: a hairline, no bevel, the label at body weight. Its corners are the theme's,
+   as the buttons beside it are: round only when the theme's radius is full. */
 .header .chip {
-  --pui-button-radius: var(--pui-radius-pill);
   padding: 0 9px 0 11px;
   border-color: var(--pui-border);
   background-image: none;
@@ -218,7 +218,7 @@
   border-bottom: 1px solid var(--pui-border);
 }
 
-/* System and User are pills over one grey highlight, which glides between them on the tabs' own indicator. */
+/* System and User share one grey highlight, which glides between them on the tabs' own indicator. */
 .editorBar [data-slot="tabs-list"] {
   gap: 2px;
   box-shadow: none;
@@ -228,7 +228,7 @@
   isolation: isolate;
   height: 30px;
   padding: 0 var(--pui-space-3);
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-radius-sm);
   color: var(--pui-text-muted);
   font-size: var(--pui-text-sm);
   font-weight: 400;
@@ -558,7 +558,7 @@
   height: calc(9 * var(--pui-unit));
   padding: 0 var(--pui-space-3);
   border-color: var(--pui-border);
-  border-radius: var(--pui-radius-panel);
+  border-radius: var(--pui-radius-md);
   background: var(--pui-surface);
   box-shadow: none;
 }
@@ -571,26 +571,25 @@
   font-weight: 400;
 }
 
-/* Buttons inside the block's notes share the quiet pill of the version chip. */
+/* Buttons inside the block's notes are as quiet as the version chip. */
 .hint button {
-  --pui-button-radius: var(--pui-radius-pill);
   background-image: none;
   box-shadow: none;
 }
 
-/* The test cases share the pill language: a hairline track, a grey highlight under the chosen case. */
+/* The test cases: a hairline track with the theme's corners, a grey highlight under the chosen case. */
 .runRow .cases {
   height: calc(9 * var(--pui-unit));
   padding: 2px;
   border-color: var(--pui-border);
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-radius-md);
   background: var(--pui-surface);
   box-shadow: none;
 }
 
 .runRow .cases [data-slot="segment"] {
   padding: 0 var(--pui-space-3);
-  border-radius: var(--pui-radius-pill);
+  border-radius: max(0px, calc(var(--pui-radius-md) - 2px));
   color: var(--pui-text-muted);
   font-size: var(--pui-text-sm);
   font-weight: 400;
@@ -623,9 +622,9 @@
   gap: 8px;
 }
 
-/* Run is a flat dark pill, as tall as the cases beside it. */
+/* Run is a flat dark button, as tall and as round as the cases beside it. */
 .runRow .run {
-  --pui-button-radius: var(--pui-radius-pill);
+  --pui-button-radius: var(--pui-radius-md);
   height: calc(9 * var(--pui-unit));
   padding: 0 14px 0 13px;
   background-image: none;

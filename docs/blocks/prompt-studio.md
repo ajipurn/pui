@@ -26,6 +26,8 @@ One card for editing, testing and shipping a prompt template. The header holds t
 | `onPromote` | `(versionId: string, previousId: string \| null) => void` | – | Promote to production in the version menu, and its Undo, which promotes the previous version again. Point `productionId` at `versionId`. |
 | `className` | `string` | – | Added to the root. |
 
+Every control in the block, the version chip, Run, the test cases and the System and User tabs included, takes the theme's control corners. They are round only when the theme's radius is full. The production and draft markers and the avatars stay round.
+
 ## Types
 
 All exported from `prompt-studio.tsx`.
