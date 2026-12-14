@@ -60,7 +60,7 @@ Use `--pui-leading-prose` (1.6) for longer passages and `--pui-leading-display` 
 
 Use `--pui-icon-xs`, `-sm`, `-md` and `-lg` for control icons. At scale 1 with a 16px root they measure 14, 15, 16 and 18px. The `-xl` step (20px) is for larger standalone icons. Density changes the target area independently.
 
-Center line icons in their slot. Buttons size direct Lucide and PUI line icons automatically. Input adornments keep the field’s icon size even when the clear button has a smaller hit area. For 24-unit line icons, `--pui-icon-stroke` defaults to 2 in SVG coordinates. Preserve the original geometry for brand marks, filled artwork, charts and animated indicators.
+Center line icons in their slot. Buttons size direct Tabler and PUI line icons automatically. Input adornments keep the field’s icon size even when the clear button has a smaller hit area. For 24-unit line icons, `--pui-icon-stroke` defaults to 2 in SVG coordinates. Preserve the original geometry for brand marks, filled artwork, charts and animated indicators.
 
 ### Geometry
 

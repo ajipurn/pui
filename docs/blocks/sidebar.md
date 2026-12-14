@@ -8,7 +8,7 @@ Four sidebars in one entry: `SidebarRail` (an app shell whose sidebar folds to a
 
 - **Trios.** State an app may own has a controlled/uncontrolled trio: `activeId` / `defaultActiveId` / `onActiveIdChange` on all four (the open item; this callback is where you navigate), plus `workspaceId` and `presence` on WorkspaceSidebar and `version` on DocsSidebar. Leave the value prop undefined to let the sidebar keep its own copy.
 - **People.** Every person is a `SidebarPerson` (`{ name: string; avatar?: string }`). Without `avatar` the avatar draws the person's initials.
-- **Icons.** Icons that come from your data are `ReactNode`. The sidebar draws them in a 16px slot and sizes any `svg` to fit, so `<House size={16} strokeWidth={1.75} />` from lucide-react matches the built-in glyphs exactly.
+- **Icons.** Icons that come from your data are `ReactNode`. The sidebar draws them in a 16px slot and sizes any `svg` to fit, so `<IconHome size={16} strokeWidth={1.75} aria-hidden="true" />` from @tabler/icons-react matches the built-in glyphs exactly.
 - **The `[` shortcut** folds a sidebar. With several sidebars on one page, one press folds one sidebar: the one holding focus, else the first on the page.
 - **pui parts.** Tooltips are pui's `Tooltip`; the docs version menu, the workspace switcher and the inbox Move menu are pui's `DropdownMenu`; the New badge is pui's `Badge`; search fields are pui's `SearchField`; the workspace and status names morph with pui's `TextMorph`; the inbox's Send, Discard and Undo, and the "Clear search" and "Show all projects" buttons, are pui's `Button`.
 
@@ -55,18 +55,18 @@ interface SidebarRailBrand { name: string; description?: string; logo?: ReactNod
 
 ```tsx
 import { useNavigate, useParams } from "react-router";
-import { FileText, Folder, House, Settings } from "lucide-react";
+import { IconFileText, IconFolder, IconHome, IconSettings } from "@tabler/icons-react";
 import { SidebarRail, type SidebarRailSection } from "@/components/pui/blocks/sidebar/sidebar";
 
-const glyph = { size: 16, strokeWidth: 1.75 };
+const glyph = { size: 16, strokeWidth: 1.75, "aria-hidden": true };
 const sections: SidebarRailSection[] = [
-  { id: "main", entries: [{ id: "home", label: "Home", icon: <House {...glyph} /> }] },
+  { id: "main", entries: [{ id: "home", label: "Home", icon: <IconHome {...glyph} /> }] },
   {
     id: "work",
     heading: "Work",
     entries: [
-      { id: "projects", label: "Projects", icon: <Folder {...glyph} />, items: projects.map((p) => ({ id: p.slug, label: p.name })) },
-      { id: "notes", label: "Notes", icon: <FileText {...glyph} />, count: unreadNotes },
+      { id: "projects", label: "Projects", icon: <IconFolder {...glyph} />, items: projects.map((p) => ({ id: p.slug, label: p.name })) },
+      { id: "notes", label: "Notes", icon: <IconFileText {...glyph} />, count: unreadNotes },
     ],
   },
 ];
@@ -79,7 +79,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       brand={{ name: team.name, description: team.plan, logo: <TeamLogo /> }}
       user={{ name: me.name, avatar: me.photoUrl, detail: me.role }}
       sections={sections}
-      footer={[{ id: "settings", label: "Settings", icon: <Settings {...glyph} /> }]}
+      footer={[{ id: "settings", label: "Settings", icon: <IconSettings {...glyph} /> }]}
       activeId={page}
       onActiveIdChange={(id) => navigate(`/${id}`)}
       people={viewers}
@@ -167,7 +167,7 @@ type WorkspacePresence = "active" | "away";
 
 ```tsx
 import { useState } from "react";
-import { FileText, Map } from "lucide-react";
+import { IconFileText, IconMap } from "@tabler/icons-react";
 import { WorkspaceSidebar, type Workspace } from "@/components/pui/blocks/sidebar/sidebar";
 
 const initial: Workspace[] = [
@@ -178,8 +178,8 @@ const initial: Workspace[] = [
     members: "12 members",
     logo: { image: "/logos/acme.png" },
     favorites: [
-      { id: "spec", name: "Launch spec", icon: <FileText size={16} strokeWidth={1.75} /> },
-      { id: "roadmap", name: "Roadmap", icon: <Map size={16} strokeWidth={1.75} /> },
+      { id: "spec", name: "Launch spec", icon: <IconFileText size={16} strokeWidth={1.75} aria-hidden="true" /> },
+      { id: "roadmap", name: "Roadmap", icon: <IconMap size={16} strokeWidth={1.75} aria-hidden="true" /> },
     ],
     projects: [{ id: "web", name: "Website", tone: "blue", unread: true }],
     storage: { used: 12.5, total: 50 },
@@ -370,14 +370,14 @@ interface DocsBrand { name: string; suffix?: string }
 ### Usage
 
 ```tsx
-import { BookOpen } from "lucide-react";
+import { IconBook } from "@tabler/icons-react";
 import { DocsSidebar, type DocsGroup } from "@/components/pui/blocks/sidebar/sidebar";
 
 const groups: DocsGroup[] = [
   {
     id: "guides",
     title: "Guides",
-    icon: <BookOpen size={16} strokeWidth={1.75} />,
+    icon: <IconBook size={16} strokeWidth={1.75} aria-hidden="true" />,
     defaultOpen: true,
     pages: [
       {

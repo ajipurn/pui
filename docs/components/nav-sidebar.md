@@ -73,7 +73,7 @@ The menu renders inside the sidebar, so it takes the sidebar's tokens and font. 
 	onValueChange={setWorkspace}
 	onCreate={() => navigate("/workspaces/new")}
 	menuHeader={<>Signed in as {user.email}</>}
-	actions={[{ label: "Workspace settings", icon: <Settings size={16} />, onSelect: () => navigate("/settings/workspace") }]}
+	actions={[{ label: "Workspace settings", icon: <IconSettings size={16} aria-hidden="true" />, onSelect: () => navigate("/settings/workspace") }]}
 />
 ```
 
@@ -161,29 +161,29 @@ To animate the column away instead of unmounting it, keep it mounted in a wrappe
 
 ## What an app installs
 
-Nothing beyond pui. The sidebar uses `@base-ui/react` and `lucide-react`, which install with pui, and `motion`, which pui already needs as a peer dependency. Its own icons (chevrons, search, close, hide) come from `lucide-react`. Pass any icon set for the rows.
+Nothing beyond pui. The sidebar uses `@base-ui/react` and `@tabler/icons-react`, which install with pui, and `motion`, which pui already needs as a peer dependency. Its own icons (chevrons, search, close, hide) come from `@tabler/icons-react`. Pass any icon set for the rows.
 
 ## Usage
 
 ```tsx
-import { House, Layers, Rocket, Server, Settings } from "lucide-react";
+import { IconHome, IconRocket, IconServer, IconSettings, IconStack2 } from "@tabler/icons-react";
 import { Badge } from "pui/badge";
 import { NavSidebar, type NavSidebarGroup } from "pui/nav-sidebar";
 
 const GROUPS: NavSidebarGroup[] = [
 	{
 		items: [
-			{ label: "Overview", href: "/", icon: <House size={16} /> },
-			{ label: "Projects", icon: <Layers size={16} />, children: [
+			{ label: "Overview", href: "/", icon: <IconHome size={16} aria-hidden="true" /> },
+			{ label: "Projects", icon: <IconStack2 size={16} aria-hidden="true" />, children: [
 				{ label: "All projects", href: "/projects", badge: 14 },
 				{ label: "Archived", href: "/projects/archived" },
 			] },
-			{ label: "Deployments", href: "/deployments", icon: <Rocket size={16} />, badge: 3, unread: true },
+			{ label: "Deployments", href: "/deployments", icon: <IconRocket size={16} aria-hidden="true" />, badge: 3, unread: true },
 		],
 	},
 	{
 		title: "Infrastructure",
-		items: [{ label: "Workers", href: "/workers", icon: <Server size={16} />, badge: <Badge size="sm" tone="success">Live</Badge> }],
+		items: [{ label: "Workers", href: "/workers", icon: <IconServer size={16} aria-hidden="true" />, badge: <Badge size="sm" tone="success">Live</Badge> }],
 	},
 ];
 
@@ -191,7 +191,7 @@ const GROUPS: NavSidebarGroup[] = [
 	current={pathname}
 	header={<Logo />}
 	groups={GROUPS}
-	secondary={[{ label: "Settings", href: "/settings", icon: <Settings size={16} /> }]}
+	secondary={[{ label: "Settings", href: "/settings", icon: <IconSettings size={16} aria-hidden="true" /> }]}
 	footer={<><WorkerStatus /><AccountMenu /></>}
 />;
 ```
