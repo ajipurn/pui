@@ -1,13 +1,13 @@
 # team-members
 
-A workspace's members and pending invites, with a seat meter, an invite row that turns typed addresses into chips, role selects, and a remove confirmation. Your app owns the people: pass `members` and `invites`, and update them in the callbacks. Each callback may return a Promise. The control it came from shows pending until it settles, and a rejection's `message` goes to the status line while the input stays as it was.
+A workspace's members and pending invites, with a seat meter when the plan has a seat limit, an invite row that turns typed addresses into chips, role selects, and a remove confirmation. Your app owns the people: pass `members` and `invites`, and update them in the callbacks. Each callback may return a Promise. The control it came from shows pending until it settles, and a rejection's `message` goes to the status line while the input stays as it was.
 
 ## Props
 
 | Prop | Type | Default | Note |
 | --- | --- | --- | --- |
 | `workspace` | `string` | required | Used in the copy: "Manage who can work in the Fieldnote workspace". |
-| `seats` | `number` | required | Members and pending invites each take one. Invites past the limit are refused. |
+| `seats` | `number` | – | Members and pending invites each take one. Invites past the limit are refused. Leave it out when the plan has no seat limit: the block draws no seat meter, refuses no invite for lack of seats, and no message mentions seats. |
 | `roles` | `RoleOption[]` | required | The roles in menu order. |
 | `members` | `Member[]` | required | |
 | `invites` | `Invite[]` | required | |
@@ -63,6 +63,10 @@ import { TeamMembers } from "pui/team-members";
   onRevoke={async (invite) => setInvites(await api.revoke(invite.id))}
 />;
 ```
+
+## Changed in v0.5.3
+
+- `seats` is optional. Without it the block has no seat meter and no seat limit. With it the block works as before.
 
 ## Breaking changes from v0.3.0
 

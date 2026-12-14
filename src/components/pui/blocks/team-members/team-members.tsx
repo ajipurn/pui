@@ -27,8 +27,8 @@ type Action = void | Promise<void>;
 export interface TeamMembersProps {
   /** The workspace's name, used in the copy ("Manage who can work in the Fieldnote workspace"). */
   workspace: string;
-  /** Seats on the plan. Members and pending invites both take one; invites past the limit are refused. */
-  seats: number;
+  /** Seats on the plan. Members and pending invites both take one; invites past the limit are refused. Without it there is no seat meter and no limit. */
+  seats?: number;
   /** The roles a member or invite can hold, in menu order. */
   roles: RoleOption[];
   members: Member[];
@@ -57,8 +57,8 @@ const omit = <T,>(record: Record<string, T>, key: string) => Object.fromEntries(
 
 /**
  * A workspace's members and pending invites. Typed emails turn into chips and, when sent, fly into the pending
- * list while the seat count rolls; roles change through a select; removing a member asks first. Every change
- * goes to your app through a callback and is announced in a status region.
+ * list while the seat count, if there is one, rolls; roles change through a select; removing a member asks first.
+ * Every change goes to your app through a callback and is announced in a status region.
  */
 export function TeamMembers({
   workspace,
@@ -108,7 +108,7 @@ export function TeamMembers({
   useLayoutEffect(() => {
     const from = lastUsed.current;
     lastUsed.current = used;
-    if (from === used || reduced) return;
+    if (from === used || reduced || seats === undefined) return;
     fill.current?.animate([{ transform: `scaleX(${Math.min(1, from / seats)})` }, { transform: `scaleX(${Math.min(1, used / seats)})` }], SPRING);
   }, [used, seats, reduced]);
 
@@ -203,33 +203,34 @@ export function TeamMembers({
           <h2 id={`${id}-title`}>Members</h2>
           <p>Manage who can work in the {workspace} workspace.</p>
         </div>
-        <div className={styles.seats}>
-          <p className={styles.seatText}>
-            <span className={styles.number}>
-              <AnimatedCounter value={String(used)} reduced={reduced} />
-            </span>{" "}
-            of {seats} seats
-          </p>
-          <div
-            className={styles.seatTrack}
-            role="meter"
-            aria-label="Seats used"
-            aria-valuemin={0}
-            aria-valuemax={seats}
-            aria-valuenow={used}
-            aria-valuetext={`${used} of ${seats} seats used`}
-          >
-            <span ref={fill} className={styles.seatFill} style={{ transform: `scaleX(${Math.min(1, used / seats)})` }} />
+        {seats !== undefined && (
+          <div className={styles.seats}>
+            <p className={styles.seatText}>
+              <span className={styles.number}>
+                <AnimatedCounter value={String(used)} reduced={reduced} />
+              </span>{" "}
+              of {seats} seats
+            </p>
+            <div
+              className={styles.seatTrack}
+              role="meter"
+              aria-label="Seats used"
+              aria-valuemin={0}
+              aria-valuemax={seats}
+              aria-valuenow={used}
+              aria-valuetext={`${used} of ${seats} seats used`}
+            >
+              <span ref={fill} className={styles.seatFill} style={{ transform: `scaleX(${Math.min(1, used / seats)})` }} />
+            </div>
           </div>
-        </div>
+        )}
       </header>
 
       <InviteForm
         id={id}
         members={members}
         invites={invites}
-        seats={seats}
-        seatsLeft={seats - used}
+        seats={seats === undefined ? undefined : { total: seats, left: seats - used }}
         roles={roles}
         defaultRole={defaultInviteRole}
         hint={inviteHint}

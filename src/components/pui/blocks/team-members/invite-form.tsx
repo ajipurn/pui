@@ -14,8 +14,8 @@ interface InviteFormProps {
   id: string;
   members: Member[];
   invites: Invite[];
-  seats: number;
-  seatsLeft: number;
+  /** The plan's seats and how many are free. Without it no send is refused for lack of seats. */
+  seats?: { total: number; left: number };
   roles: RoleOption[];
   defaultRole: string;
   hint: string;
@@ -32,7 +32,7 @@ interface InviteFormProps {
  * field takes the last chip back; Enter on an empty field sends. Validation and seat warnings sit in a polite
  * live region under the row.
  */
-export function InviteForm({ id, members, invites, seats, seatsLeft, roles, defaultRole, hint, reduced, onStatus, onInvite, onInvited }: InviteFormProps) {
+export function InviteForm({ id, members, invites, seats, roles, defaultRole, hint, reduced, onStatus, onInvite, onInvited }: InviteFormProps) {
   const [chips, setChips] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -46,8 +46,16 @@ export function InviteForm({ id, members, invites, seats, seatsLeft, roles, defa
   const chipEls = useRef(new Map<string, HTMLElement>());
   const sent = useRef(false);
 
-  const over = chips.length - seatsLeft;
-  const warning = seatsLeft <= 0 ? (chips.length ? text.fullWithChips(seats) : text.full(seats)) : over > 0 ? text.overSeats(seatsLeft, over) : null;
+  const over = seats ? chips.length - seats.left : 0;
+  const warning = !seats
+    ? null
+    : seats.left <= 0
+      ? chips.length
+        ? text.fullWithChips(seats.total)
+        : text.full(seats.total)
+      : over > 0
+        ? text.overSeats(seats.left, over)
+        : null;
   const tone = error ? "error" : warning ? "warning" : "hint";
   const note = error ?? warning ?? hint;
   const count = chips.length + (isEmail(draft.trim().toLowerCase()) ? 1 : 0);
@@ -94,7 +102,7 @@ export function InviteForm({ id, members, invites, seats, seatsLeft, roles, defa
   const send = async () => {
     if (sending) return;
     const list = draft.trim() ? commit() : chips;
-    if (!list || list.length === 0 || list.length > seatsLeft) return;
+    if (!list || list.length === 0 || (seats && list.length > seats.left)) return;
     setSending(true);
     try {
       await onInvite(list, role);
