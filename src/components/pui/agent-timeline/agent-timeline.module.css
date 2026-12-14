@@ -18,7 +18,7 @@
   color: var(--pui-foreground);
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
 }
@@ -44,7 +44,7 @@
   font-family: var(--pui-font-display);
   font-size: var(--pui-text-md);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: var(--pui-leading-tight);
 }
 
 .status {
@@ -127,8 +127,8 @@
 }
 
 .doneIcon {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   margin-right: 6px;
   color: var(--pui-success);
   vertical-align: -3px;
@@ -560,14 +560,14 @@
 
 .glyph {
   display: grid;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 .glyph svg {
   grid-area: 1 / 1;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   transition: opacity var(--pui-duration-instant) var(--pui-ease-enter);
 }
 

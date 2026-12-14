@@ -80,7 +80,7 @@
 
 /* Saturation runs left to right, brightness bottom to top, over the pure hue. */
 .area {
-  position: relative; height: 164px; border-radius: var(--pui-radius-md); cursor: crosshair; touch-action: none; /* size-ok: the colour area's height is picker geometry; its corner matches the md field below it. */
+  position: relative; height: 164px; border-radius: var(--pui-radius-content); cursor: crosshair; touch-action: none; /* size-ok: the colour area's height is picker geometry; its corner matches the md field below it. */
   background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), var(--picker-hue); /* token-ok: the HSV value and saturation ramps are the colour space itself */
   box-shadow: var(--ring);
 }

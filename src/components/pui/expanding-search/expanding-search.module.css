@@ -8,13 +8,14 @@
 }
 /* One shell is both the button and the field. Its width rides a spring and its radius follows the width, from a circle to the control radius. */
 .shell {
+  box-sizing: border-box;
   position: absolute;
   top: 0;
   right: 0;
   height: 100%;
   overflow: hidden;
   border: 1px solid var(--pui-border);
-  border-radius: calc(var(--pui-control-height-md) / 2 - (var(--pui-control-height-md) / 2 - var(--pui-radius-control)) * var(--es-open, 0));
+  border-radius: calc(var(--pui-control-height-md) / 2 - (var(--pui-control-height-md) / 2 - min(var(--pui-radius-control), var(--pui-control-height-md) / 2)) * var(--es-open, 0));
   background: var(--pui-panel-sheen) var(--pui-surface);
   color: var(--pui-detail);
   pointer-events: auto;
@@ -37,9 +38,9 @@
 .trigger { position: absolute; z-index: 1; inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .trigger:focus-visible { outline: none; }
 /* The 18px glass sits at the leading edge, so it is centered in the circle and rides that edge to its place in the open field. */
-.icon { position: absolute; top: calc(50% - 9px); left: calc(var(--pui-control-height-md) / 2 - 10px); pointer-events: none; }
+.icon { position: absolute; top: 50%; left: calc(var(--pui-control-height-md) / 2 - 1px); translate: -50% -50%; pointer-events: none; }
 /* Typed text uses the field size, 16px on phones, so focusing never zooms iOS Safari mid-morph. */
-.input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 calc(var(--es-inset) + var(--pui-control-height-xs) + var(--pui-space-2)) 0 calc(var(--pui-control-height-md) / 2 + 18px); border: 0; background: transparent; color: var(--pui-foreground); caret-color: var(--pui-detail); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); text-overflow: ellipsis; outline: none; }
+.input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 calc(var(--es-inset) + var(--pui-control-height-xs) + var(--pui-space-2)) 0 calc(var(--pui-control-height-md) / 2 + var(--pui-icon-lg)); border: 0; background: transparent; color: var(--pui-foreground); caret-color: var(--pui-detail); font: inherit; font-size: var(--pui-text-field); letter-spacing: var(--pui-tracking-body); text-overflow: ellipsis; outline: none; }
 .input:focus-visible { outline: none; }
 .input::placeholder { color: var(--pui-text-muted); opacity: 1; }
 .input[inert] { pointer-events: none; }

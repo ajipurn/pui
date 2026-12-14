@@ -31,7 +31,7 @@
   height: var(--pui-control-height-xs);
   overflow: hidden;
   margin-inline-end: calc(1.5 * var(--pui-unit));
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-radius-xs);
   padding: 0 var(--pui-space-2);
   line-height: var(--pui-control-height-xs);
   background: var(--pui-wash);
@@ -51,7 +51,7 @@
 .clear {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: calc(var(--pui-space-3) + 16px + var(--pui-space-2));
+  inset-inline-end: calc(var(--pui-space-3) + var(--pui-icon-md) + var(--pui-space-2));
   display: grid;
   width: var(--pui-control-height-xs);
   height: var(--pui-control-height-xs);
@@ -85,7 +85,7 @@
   padding: var(--pui-space-1);
   background: var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
-  font: 450 var(--pui-text-base)/1.4 var(--pui-font-body);
+  font: 400 var(--pui-text-base)/var(--pui-leading-compact) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   transform-origin: top center;
 }
@@ -101,11 +101,11 @@
   min-height: var(--pui-control-height-sm);
   align-items: center;
   justify-content: space-between;
-  gap: var(--pui-space-3);
+  gap: var(--pui-space-2);
   border: 0;
   /* Concentric with the menu: its corner minus the 4px inset. */
   border-radius: var(--pui-radius-menu-item);
-  padding: 0 var(--pui-space-2);
+  padding: var(--pui-space-1) var(--pui-space-2);
   background: transparent;
   color: var(--pui-foreground);
   font: inherit;

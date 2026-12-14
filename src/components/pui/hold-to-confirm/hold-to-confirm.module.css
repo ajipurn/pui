@@ -18,7 +18,7 @@
   color: var(--hold-ink);
   font: inherit;
   font-size: var(--pui-text-base);
-  font-weight: 580;
+  font-weight: 600;
   line-height: var(--pui-leading-body);
   letter-spacing: var(--pui-tracking-body);
   cursor: pointer;

@@ -3,7 +3,7 @@
  * or --ghost-ground; the defaults sit in :where() so a className always wins.
  */
 :where(.root) {
-  --ghost-accent: color-mix(in oklab, var(--pui-tone-violet) 70%, var(--pui-detail));
+  --ghost-accent: var(--pui-accent);
   --ghost-body: var(--ghost-accent);
   --ghost-eye: var(--pui-accent-foreground);
   --ghost-mark: var(--ghost-accent);

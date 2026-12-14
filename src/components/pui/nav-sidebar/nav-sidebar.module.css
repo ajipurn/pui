@@ -100,8 +100,8 @@
 
 .iconButton svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: var(--pui-icon-lg);
+  height: var(--pui-icon-lg);
 }
 
 .hide svg {
@@ -171,12 +171,12 @@
   inset-inline-end: 4px;
   width: calc(var(--pui-control-height-sm) - 8px);
   height: calc(var(--pui-control-height-sm) - 8px);
-  border-radius: max(2px, calc(var(--pui-radius-sm) - 4px));
+  border-radius: max(0px, calc(var(--pui-radius-sm) - 4px));
 }
 
 .searchClear svg {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
 }
 
 .searchKbd {
@@ -187,7 +187,7 @@
   display: grid;
   height: calc(var(--pui-control-height-sm) - 12px);
   place-items: center;
-  border-radius: max(2px, calc(var(--pui-radius-sm) - 6px));
+  border-radius: max(0px, calc(var(--pui-radius-sm) - 6px));
   background-color: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
   padding-inline: 6px;
   color: var(--pui-text-muted);
@@ -390,8 +390,8 @@
 
 .chevron {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   color: var(--pui-text-muted);
   transition: rotate var(--pui-duration-spring) var(--pui-ease-spring);
 }
@@ -580,8 +580,8 @@
 
 .switcherChevron {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   flex-shrink: 0;
   color: var(--pui-text-muted);
 }
@@ -598,7 +598,7 @@
   background-color: var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
   color: var(--pui-foreground);
-  font: 450 var(--pui-text-base)/calc(5 * var(--pui-unit)) var(--pui-font-body);
+  font: 400 var(--pui-text-base)/calc(5 * var(--pui-unit)) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   outline: none;
   transition: opacity var(--pui-duration-fast) var(--pui-ease-enter), scale var(--pui-duration-fast) var(--pui-ease-enter);

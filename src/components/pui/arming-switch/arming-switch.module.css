@@ -103,8 +103,8 @@
   margin: 0;
   font-family: var(--pui-font-display);
   font-size: var(--pui-text-md);
-  font-weight: 580;
-  line-height: var(--pui-leading-display);
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-body);
 }
 

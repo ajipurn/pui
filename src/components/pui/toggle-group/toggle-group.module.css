@@ -3,7 +3,7 @@
 /* pui: size sets the outer height and radius from one step of the --pui-control-height and --pui-radius scales, so the group lines up with a Button of that size.
    Items fill it inside the 1px frame and the 3px padding (a 4px inset) and take the outer radius minus that inset, so the corners stay concentric. */
 .group { --tg-gap: 2px; --tg-pad: calc(var(--pui-space-1) - 1px); --tg-h: calc(var(--pui-control-height-md) - 2 * var(--pui-space-1)); --tg-radius: calc(var(--pui-radius-md) - var(--pui-space-1)); isolation: isolate; display: inline-flex; box-sizing: border-box; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-inline: contain; align-items: center; gap: var(--tg-gap); padding: var(--tg-pad); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-md); background: var(--pui-surface); }
-.sm { --tg-h: calc(var(--pui-control-height-sm) - 2 * var(--pui-space-1)); --tg-radius: max(2px, calc(var(--pui-radius-sm) - var(--pui-space-1))); border-radius: var(--pui-radius-sm); }
+.sm { --tg-h: calc(var(--pui-control-height-sm) - 2 * var(--pui-space-1)); --tg-radius: max(0px, calc(var(--pui-radius-sm) - var(--pui-space-1))); border-radius: var(--pui-radius-sm); }
 .group[aria-disabled="true"] { opacity: .5; }
 
 .item { position: relative; display: inline-flex; min-width: var(--tg-h); height: var(--tg-h); flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: var(--tg-radius); padding: 0 calc(2.5 * var(--pui-unit)); background: transparent; color: var(--pui-text-secondary); font: inherit; font-size: var(--pui-text-sm); font-weight: 500; letter-spacing: inherit; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard), background-color var(--pui-duration-fast) var(--pui-ease-standard); }
@@ -19,8 +19,8 @@
 
 /* Label and icon give a small press; the item box itself never scales, so neighbours stay put. */
 .content { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: calc(1.5 * var(--pui-unit)); transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
-.content svg { flex: none; width: 16px; height: 16px; stroke-width: 1.75; }
-.sm .content svg { width: 14px; height: 14px; }
+.content svg { flex: none; width: var(--pui-icon-md); height: var(--pui-icon-md); }
+.sm .content svg { width: var(--pui-icon-sm); height: var(--pui-icon-sm); }
 .item:active:not(:disabled) .content { transform: scale(calc(1 - .03 * var(--pui-motion-distance))); transition-duration: var(--pui-duration-press); transition-timing-function: var(--pui-ease-standard); }
 
 /* Single: Motion moves one fill between options. Multiple: every option owns a fill that fades and settles in place. */
@@ -60,3 +60,5 @@
 .group[data-type="multiple"] .item[data-state="on"]:has(+ .item[data-state="on"]) .fill { border-inline-end-color: transparent; border-start-end-radius: 0; border-end-end-radius: 0; }
 .group[data-type="multiple"] .item[data-state="on"] + .item[data-state="on"] .fill { border-inline-start-color: transparent; border-start-start-radius: 0; border-end-start-radius: 0; }
 .group[data-type="multiple"] .item[data-state="on"] + .item[data-state="on"] .fill::before { transform: none; }
+
+.content :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }

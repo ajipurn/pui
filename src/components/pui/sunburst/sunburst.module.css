@@ -185,7 +185,7 @@
 .centerMeta {
   max-width: 100%;
   font-size: var(--pui-text-2xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 .centerLabel {
@@ -200,8 +200,8 @@
 .centerValue {
   font-family: var(--pui-font-display);
   font-size: var(--pui-text-lg);
-  font-weight: 550;
-  line-height: 1.15;
+  font-weight: 600;
+  line-height: var(--pui-leading-display);
   letter-spacing: var(--pui-tracking-body);
   font-variant-numeric: tabular-nums;
 }

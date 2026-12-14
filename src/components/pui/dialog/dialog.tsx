@@ -62,7 +62,7 @@ export function DialogContent({
         <Modal.Close asChild>
           <IconButton size="sm" variant="ghost" aria-label={closeLabel} className={styles.close}
             disabled={content["aria-busy"] === true}>
-            <X size="1.2em" aria-hidden />
+            <X size="var(--_pui-icon)" aria-hidden />
           </IconButton>
         </Modal.Close>
       </Modal.Content>

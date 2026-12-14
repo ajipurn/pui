@@ -4,7 +4,7 @@
   width: min(440px, 100%);
   color: var(--pui-foreground);
   font-size: var(--pui-text-md);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
 }
 
@@ -64,7 +64,7 @@
 .rowTitle {
   overflow: hidden;
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -72,7 +72,7 @@
 .rowMeta {
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   font-variant-numeric: tabular-nums;
 }
 

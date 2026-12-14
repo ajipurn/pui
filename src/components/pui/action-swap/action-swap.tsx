@@ -395,7 +395,7 @@ export function ActionSwap({
         ? {
             key: "failed",
             label: failureLabel,
-            icon: <CircleAlert size={ICON} strokeWidth={1.75} />,
+            icon: <CircleAlert size={ICON} strokeWidth="var(--pui-icon-stroke, 2)" />,
             tone: "danger",
           }
         : {

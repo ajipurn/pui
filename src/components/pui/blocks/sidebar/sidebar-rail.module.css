@@ -239,8 +239,8 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   color: var(--pui-text-muted);
   transition:
     opacity var(--pui-duration-fast) var(--pui-ease-enter),

@@ -109,7 +109,7 @@
 
 .panelHead h3 {
   font-size: var(--pui-text-base);
-  font-weight: 550;
+  font-weight: 600;
   line-height: calc(5 * var(--pui-unit));
 }
 
@@ -266,7 +266,7 @@
 
 .pickerHead h4 {
   font-size: var(--pui-text-sm);
-  font-weight: 550;
+  font-weight: 600;
 }
 
 .pickerHead p {
@@ -465,7 +465,7 @@
   justify-content: space-between;
   width: 172px;
   aspect-ratio: 1.586;
-  padding: 12px 14px;
+  padding: var(--pui-space-3) var(--pui-space-3-5);
   overflow: hidden;
   border-radius: 12px; /* token-ok: a payment card keeps its physical corner under every theme radius */
   background:
@@ -529,7 +529,7 @@
 
 .cardNumber {
   display: flex;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   font-size: var(--pui-text-xs);
   font-weight: 500;
   line-height: calc(4 * var(--pui-unit));
@@ -880,7 +880,7 @@
 
   .cardFace {
     width: 140px;
-    padding: 10px 12px;
+    padding: var(--pui-space-2-5) var(--pui-space-3);
   }
 
   .quoteActions {

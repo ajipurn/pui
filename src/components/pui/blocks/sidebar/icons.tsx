@@ -274,7 +274,7 @@ interface IconProps {
   className?: string;
 }
 
-export function Icon({ name, size = 16, strokeWidth = 1.75, className }: IconProps) {
+export function Icon({ name, size = 16, strokeWidth, className }: IconProps) {
   return (
     <svg
       className={className}
@@ -283,7 +283,7 @@ export function Icon({ name, size = 16, strokeWidth = 1.75, className }: IconPro
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={strokeWidth}
+      strokeWidth={strokeWidth ?? "var(--pui-icon-stroke, 2)"}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

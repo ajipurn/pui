@@ -11,7 +11,7 @@
 }
 @media (prefers-reduced-transparency: reduce) { .veil { backdrop-filter: none; } }
 .panel {
-  --_pui-gutter: min(6vw, var(--pui-space-6));
+  --_pui-gutter: min(6vw, var(--pui-panel-padding));
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -66,14 +66,14 @@
   flex-wrap: wrap;
   gap: var(--pui-space-2);
   justify-content: flex-end;
-  padding: var(--pui-space-4) var(--_pui-gutter);
+  padding: var(--pui-stack-gap) var(--_pui-gutter);
   border-top: 1px solid var(--pui-border-subtle);
   background: color-mix(in oklab, var(--pui-surface-muted) 50%, transparent);
 }
 .panel .close {
   position: absolute;
   /* Centred on the title's 24px line. */
-  top: calc(var(--_pui-gutter) - var(--pui-space-1));
+  top: calc(var(--_pui-gutter) + (var(--pui-space-6) - var(--pui-control-height-sm)) / 2);
   inset-inline-end: calc(var(--_pui-gutter) - var(--pui-space-1));
   color: var(--pui-text-secondary);
 }

@@ -23,14 +23,14 @@
   max-width: 100%;
   padding: 0;
   border: 0;
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-radius-sm);
   background: none;
   color: var(--pui-text-secondary);
   font: inherit;
   font-size: var(--pui-text-sm);
   font-weight: 500;
   letter-spacing: var(--pui-tracking-body);
-  line-height: 20px;
+  line-height: var(--pui-leading-body);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--pui-duration-fast) var(--pui-ease-standard);
@@ -60,7 +60,7 @@
   bottom: 0;
   left: 0;
   border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-radius-sm);
   background: var(--pui-surface);
   transition:
     background-color var(--pui-duration-fast) var(--pui-ease-standard),

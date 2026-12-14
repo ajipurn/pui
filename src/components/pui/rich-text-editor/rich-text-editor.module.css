@@ -15,7 +15,7 @@
   outline: none;
   color: var(--pui-foreground);
   font-size: var(--pui-text-base);
-  line-height: 1.65;
+  line-height: var(--pui-leading-prose);
   overflow-wrap: break-word;
   white-space: pre-wrap;
   word-break: break-word;
@@ -73,11 +73,11 @@
   padding: var(--pui-space-3) var(--pui-space-4);
   overflow-x: auto;
   border: 1px solid var(--pui-border-subtle);
-  border-radius: var(--pui-radius-md);
+  border-radius: var(--pui-radius-content);
   background: var(--pui-surface-muted);
   font-family: var(--pui-font-mono);
   font-size: var(--pui-text-sm);
-  line-height: 1.6;
+  line-height: var(--pui-leading-prose);
   tab-size: 2;
   white-space: pre;
 }

@@ -82,7 +82,7 @@
   font-size: var(--pui-text-lg);
   letter-spacing: var(--pui-tracking-body);
 }
-.root[data-size="lg"] .panel { font-size: var(--pui-text-base); line-height: 1.65; }
+.root[data-size="lg"] .panel { font-size: var(--pui-text-base); line-height: var(--pui-leading-prose); }
 .root[data-size="lg"] .inner { max-width: 62ch; padding-inline-end: var(--pui-space-12); }
 .root[data-size="lg"] .inner::after { height: var(--pui-space-6); }
 @media (max-width: 520px) {

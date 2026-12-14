@@ -8,7 +8,7 @@ const root: CSSProperties = {
   gap: "16px 20px",
   width: "min(420px, 100%)",
   letterSpacing: "var(--pui-tracking-body)",
-  lineHeight: 1.4,
+  lineHeight: "var(--pui-leading-compact)",
 };
 const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 

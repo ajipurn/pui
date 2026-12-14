@@ -132,8 +132,8 @@
 
 .chipIcon {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
 }
 
 .dot {
@@ -264,7 +264,7 @@
   flex: 1;
   font-size: var(--pui-text-md);
   font-weight: 600;
-  line-height: calc(5 * var(--pui-unit));
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-body);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -325,8 +325,8 @@
 
 .glyph {
   display: grid;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   flex-shrink: 0;
   place-items: center;
   color: var(--pui-text-muted);

@@ -213,7 +213,7 @@ export function SelectionToolbar({
           </div>
           <Tooltip content="Clear selection">
             <IconButton variant="ghost" size={size} className={styles.clear} aria-label="Clear selection" onClick={onClear}>
-              <X size={16} strokeWidth={1.75} aria-hidden="true" />
+              <X size={16} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
             </IconButton>
           </Tooltip>
         </motion.div>

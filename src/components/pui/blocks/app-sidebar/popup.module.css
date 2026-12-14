@@ -143,8 +143,8 @@
 }
 
 .search > svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   flex-shrink: 0;
   color: var(--pui-text-muted);
 }
@@ -208,8 +208,8 @@
 }
 
 .option > svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   flex-shrink: 0;
   color: var(--pui-text-muted);
 }

@@ -103,7 +103,7 @@ export function Pagination({ page, pageCount, onPageChange, total, label = "Pagi
   }, [pages > 0]);
   const step = (by: number, name: string, Icon: typeof ChevronLeft) => (
     <IconButton variant="ghost" size={size} aria-label={name} disabled={disabled || clamp(active + by) === active}
-      onClick={() => onPageChange(clamp(active + by))}><Icon size="1.2em" /></IconButton>
+      onClick={() => onPageChange(clamp(active + by))}><Icon size="var(--_pui-icon)" /></IconButton>
   );
   function jump(event: KeyboardEvent<HTMLInputElement>, gap: Gap) {
     if (event.key !== "Enter" && event.key !== "Escape") return;

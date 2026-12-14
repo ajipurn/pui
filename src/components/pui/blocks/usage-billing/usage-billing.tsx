@@ -96,13 +96,16 @@ export function UsageBilling({
   const [sheet, setSheet] = useState<{ plan: Plan; upgrade: Plan } | null>(null);
   const [upgradedTo, setUpgradedTo] = useState<string | null>(null);
   const [live, setLive] = useState("");
+  const spendPanel = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
 
-  // Narrow blocks (under 520px) let the pace line wrap instead of morphing on one line.
+  // Measure the space inside the spend card, including when it shares a row with the plan.
   useLayoutEffect(() => {
-    const el = root.current;
+    const el = spendPanel.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setCompact(el.getBoundingClientRect().width < 520));
+    const ro = new ResizeObserver(([entry]) => {
+      setCompact(entry.contentRect.width < 28 * parseFloat(getComputedStyle(el).fontSize));
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -153,7 +156,7 @@ export function UsageBilling({
       </header>
 
       <div className={styles.grid}>
-        <section className={styles.panel} aria-labelledby={ids.spend}>
+        <section ref={spendPanel} className={styles.panel} aria-labelledby={ids.spend}>
           <div className={styles.spendHead}>
             <div className={styles.stat}>
               <h3 id={ids.spend}>Spend so far</h3>
@@ -271,7 +274,7 @@ export function UsageBilling({
 }
 
 /**
- * The pace line morphs letter by letter on wide blocks; below 520px, where it may wrap, it is plain text
+ * The pace line morphs letter by letter on wide cards. On narrow cards, it is plain text
  * that fades between messages instead.
  */
 function PaceLine({ tone, text, compact, reduced }: { tone: "ok" | "warning"; text: string; compact: boolean; reduced: boolean }) {

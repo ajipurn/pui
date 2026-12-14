@@ -4,7 +4,7 @@ import { Checkbox } from "@/components/pui/checkbox/checkbox";
 import { SelectionToolbar } from "@/components/pui/blocks/selection-toolbar/selection-toolbar";
 import { FILES } from "./data/selection-toolbar";
 
-const root: CSSProperties = { display: "grid", gap: 16, width: "min(520px, 100%)", lineHeight: 1.4 };
+const root: CSSProperties = { display: "grid", gap: 16, width: "min(520px, 100%)", lineHeight: "var(--pui-leading-compact)" };
 const list: CSSProperties = { display: "grid", gap: 4, margin: 0, padding: 0, listStyle: "none" };
 const slot: CSSProperties = { display: "flex", minHeight: "calc(var(--pui-control-height-sm) + 2 * var(--pui-space-1) + 2px)", justifyContent: "center" };
 const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
@@ -50,8 +50,8 @@ function FloatingOverTable() {
         noun="model"
         onClear={clear}
         actions={[
-          { label: "Disable", icon: <Archive size={16} strokeWidth={1.75} />, onClick: clear },
-          { label: "Delete", icon: <Trash2 size={16} strokeWidth={1.75} />, onClick: clear, destructive: true },
+          { label: "Disable", icon: <Archive size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
+          { label: "Delete", icon: <Trash2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear, destructive: true },
         ]}
       />
     </div>
@@ -93,9 +93,9 @@ export function Examples() {
           noun="file"
           onClear={clear}
           actions={[
-            { label: "Download", icon: <Download size={16} strokeWidth={1.75} />, onClick: clear },
-            { label: "Share", icon: <Share2 size={16} strokeWidth={1.75} />, onClick: clear },
-            { label: "Delete forever", icon: <Trash2 size={16} strokeWidth={1.75} />, onClick: clear, destructive: true },
+            { label: "Download", icon: <Download size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
+            { label: "Share", icon: <Share2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
+            { label: "Delete forever", icon: <Trash2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear, destructive: true },
           ]}
         />
       </div>

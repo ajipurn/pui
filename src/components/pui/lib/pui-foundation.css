@@ -7,10 +7,13 @@
   --pui-font-body: "Geist Variable", Geist, "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   --pui-font-display: "Geist Variable", Geist, var(--pui-font-body);
   --pui-font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pui-icon-stroke: 2;
   --pui-tracking-display: -0.034em;
   --pui-tracking-body: -0.011em;
   --pui-leading-tight: 1.25;
+  --pui-leading-compact: 1.4;
   --pui-leading-body: 1.5;
+  --pui-leading-prose: 1.6;
   --pui-leading-display: 1.15;
   --pui-text-field-floor: 0px;
   --pui-focus-outline-width: 2px;
@@ -76,12 +79,9 @@
 :where(.dark, [data-theme="dark"], [data-pui-appearance="dark"]) { --_pui-scheme: dark; }
 :where([data-pui-appearance="system"]) { --_pui-scheme: light dark; }
 
-/* Graphite keeps its solid controls in the neutral ink. A separate cobalt marks interactive detail. */
 :where(:root, [data-pui-accent="graphite"]) {
   --pui-accent: light-dark(oklch(25.5% .008 var(--pui-gray-hue)), oklch(93% .004 var(--pui-gray-hue)));
-  --pui-detail: light-dark(oklch(51% .19 262), oklch(77% .11 258));
 }
-:where([data-pui-accent]:not([data-pui-accent="graphite"])) { --pui-detail: var(--pui-accent); }
 :where([data-pui-accent="iris"]) { --pui-accent: light-dark(oklch(53% .224 284), oklch(79% .119 278)); }
 :where([data-pui-accent="blue"]) { --pui-accent: light-dark(oklch(53% .217 262), oklch(78% .12 250)); }
 :where([data-pui-accent="jade"]) { --pui-accent: light-dark(oklch(49% .118 166), oklch(80% .14 168)); }
@@ -102,6 +102,7 @@
   --pui-danger: var(--pui-tone-rose);
   --pui-warning: var(--pui-tone-amber);
   --pui-info: var(--pui-tone-sky);
+  --pui-detail: var(--pui-accent);
   --pui-accent-foreground: light-dark(#ffffff, oklch(19.5% .01 var(--pui-gray-hue)));
   --pui-accent-strong: color-mix(in oklab, var(--pui-accent) 84%, var(--pui-foreground));
   --pui-accent-subtle: color-mix(in oklab, var(--pui-accent) 11%, transparent);
@@ -130,8 +131,11 @@
 
   --pui-unit: calc(.25rem * var(--pui-scale));
   --pui-space-1: calc(1 * var(--pui-unit));
+  --pui-space-1-5: calc(1.5 * var(--pui-unit));
   --pui-space-2: calc(2 * var(--pui-unit));
+  --pui-space-2-5: calc(2.5 * var(--pui-unit));
   --pui-space-3: calc(3 * var(--pui-unit));
+  --pui-space-3-5: calc(3.5 * var(--pui-unit));
   --pui-space-4: calc(4 * var(--pui-unit));
   --pui-space-5: calc(5 * var(--pui-unit));
   --pui-space-6: calc(6 * var(--pui-unit));
@@ -141,22 +145,37 @@
   --pui-space-16: calc(16 * var(--pui-unit));
   --pui-space-20: calc(20 * var(--pui-unit));
   --pui-space-24: calc(24 * var(--pui-unit));
+  /* Density changes vertical rhythm without changing icon spacing or the unit used for artwork. */
+  --_pui-spacing-adjust: calc(var(--pui-row-adjust) * var(--pui-scale));
+  --pui-field-gap: calc(var(--pui-space-1-5) + var(--_pui-spacing-adjust) / 2);
+  --pui-stack-gap: calc(var(--pui-space-4) + var(--_pui-spacing-adjust));
+  --pui-panel-padding: calc(var(--pui-space-5) + var(--_pui-spacing-adjust));
   --pui-control-height-xs: max(1.5rem, calc((1.5rem + var(--pui-row-adjust)) * var(--pui-scale)));
   --pui-control-height-sm: max(1.5rem, calc((2rem + var(--pui-row-adjust)) * var(--pui-scale)));
   --pui-control-height-md: calc((2.5rem + var(--pui-row-adjust)) * var(--pui-scale));
   --pui-control-height-lg: calc((3rem + var(--pui-row-adjust)) * var(--pui-scale));
   /* Whole-pixel corners that nest: a menu (12) holds 8px items at a 4px inset, a panel (14) at 6px, a surface (18) at 10px. */
-  --pui-radius-control: calc(2 * var(--pui-unit) * var(--pui-rounding));
+  --pui-radius-content: calc(2 * var(--pui-unit) * var(--pui-rounding));
+  --pui-radius-control: var(--pui-radius-content);
   --pui-radius-xs: calc(var(--pui-radius-control) * .5);
   --pui-radius-sm: calc(var(--pui-radius-control) * .75);
   --pui-radius-md: var(--pui-radius-control);
   --pui-radius-lg: calc(var(--pui-radius-control) * 1.25);
-  --pui-radius-menu: calc(var(--pui-unit) * 3 * var(--pui-rounding));
-  --pui-radius-panel: calc(var(--pui-unit) * 3.5 * var(--pui-rounding));
-  --pui-radius-surface: calc(var(--pui-unit) * 4.5 * var(--pui-rounding));
+  /* Insets scale with spacing, independent of the corner preset. Keep containers finite even with pill controls. */
+  --_pui-radius-step: calc(var(--pui-unit) * clamp(0, 2 * var(--pui-rounding), 1));
+  --pui-radius-menu: calc(var(--pui-radius-content) + var(--_pui-radius-step));
+  --pui-radius-panel: calc(var(--pui-radius-content) + 1.5 * var(--_pui-radius-step));
+  --pui-radius-surface: calc(var(--pui-radius-content) + 2.5 * var(--_pui-radius-step));
   --pui-radius-pill: 9999px;
   /* A row inside a menu, concentric with the menu at its 4px inset. */
-  --pui-radius-menu-item: calc(var(--pui-radius-menu) - var(--pui-unit));
+  --pui-radius-menu-item: max(0px, var(--pui-radius-menu) - var(--pui-unit));
+  /* Match the control type ramp. Density affects the hit area independently. */
+  --pui-icon-xs: var(--pui-space-3-5);
+  --pui-icon-sm: calc(3.75 * var(--pui-unit));
+  --pui-icon-md: var(--pui-space-4);
+  --pui-icon-lg: calc(4.5 * var(--pui-unit));
+  --pui-icon-xl: var(--pui-space-5);
+
   --pui-text-2xs: calc(0.6875rem * var(--pui-scale));
   --pui-text-xs: calc(0.75rem * var(--pui-scale));
   --pui-text-sm: calc(0.8125rem * var(--pui-scale));

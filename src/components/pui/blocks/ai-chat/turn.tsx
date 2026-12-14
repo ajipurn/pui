@@ -123,7 +123,7 @@ function UserMessage({ turnId, message, editing }: { turnId: string; message: Ai
         <div className={cx(s.userActions, s.hoverable)}>
           <CopyButton text={message.content} what="Message" />
           <Action label="Edit" ref={editButton} onClick={() => api.setEditing(turnId)}>
-            <Pencil size={15} strokeWidth={1.8} aria-hidden />
+            <Pencil size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
           </Action>
         </div>
         <div className={s.bubble}>
@@ -171,13 +171,13 @@ function ToolChip({ tool, reply, approvable }: { tool: ChatTool; reply: AiChatMe
     <>
       <Swap swapKey={tool.status} className={cx(s.glyph, s.toolIcon)} itemClassName={s.glyphItem}>
         {running ? (
-          <LoaderCircle size={14} strokeWidth={2} aria-hidden className={s.spinner} />
+          <LoaderCircle size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.spinner} />
         ) : waiting ? (
-          <ShieldQuestion size={14} strokeWidth={1.8} aria-hidden className={s.toolWaiting} />
+          <ShieldQuestion size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.toolWaiting} />
         ) : tool.status === "error" ? (
-          <CircleAlert size={14} strokeWidth={2} aria-hidden className={s.toolError} />
+          <CircleAlert size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.toolError} />
         ) : (
-          (tool.icon ?? <Wrench size={14} strokeWidth={1.8} aria-hidden />)
+          (tool.icon ?? <Wrench size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />)
         )}
       </Swap>
       <Label swapKey={label} className={s.toolName}>
@@ -313,7 +313,7 @@ function ReplyHead({ reply }: { reply: AiChatMessage }) {
         {reply.reasoning ? (
           <button type="button" className={s.thought} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
             {text}
-            <ChevronRight size={14} strokeWidth={2} aria-hidden className={s.thoughtChevron} />
+            <ChevronRight size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.thoughtChevron} />
           </button>
         ) : (
           text && <span className={s.thoughtStatic}>{text}</span>
@@ -346,13 +346,13 @@ function ReplyActions({
       {count > 1 && (
         <div role="group" aria-label={`Version ${active + 1} of ${count}`} className={s.versions}>
           <Action label="Previous version" disabled={active === 0} onClick={() => api.switchVersion(turnId, active - 1)}>
-            <ChevronLeft size={15} strokeWidth={2} aria-hidden />
+            <ChevronLeft size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
           </Action>
           <span className={s.versionCount} aria-hidden>
             {active + 1} / {count}
           </span>
           <Action label="Next version" disabled={active === count - 1} onClick={() => api.switchVersion(turnId, active + 1)}>
-            <ChevronRight size={15} strokeWidth={2} aria-hidden />
+            <ChevronRight size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
           </Action>
         </div>
       )}
@@ -360,15 +360,15 @@ function ReplyActions({
         <div className={cx(s.actionGroup, s.hoverable)}>
           <CopyButton text={reply.content} what="Reply" />
           <Action label="Retry" onClick={() => api.retry(turnId)}>
-            <RotateCcw size={15} strokeWidth={1.8} aria-hidden />
+            <RotateCcw size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
           </Action>
           {rateable && (
             <>
               <Action label="Good response" aria-pressed={feedback === "up"} onClick={() => rate("up")}>
-                <ThumbsUp size={15} strokeWidth={1.8} aria-hidden />
+                <ThumbsUp size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
               </Action>
               <Action label="Bad response" aria-pressed={feedback === "down"} onClick={() => rate("down")}>
-                <ThumbsDown size={15} strokeWidth={1.8} aria-hidden />
+                <ThumbsDown size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
               </Action>
             </>
           )}
@@ -400,7 +400,7 @@ function Reply({ turnId, active, count, reply, reveal, feedback, options }: Repl
       {text && <Markdown text={text} sources={reply.sources} cuts={live ? live.cuts : null} />}
       {reply.status === "error" && (
         <div className={s.error}>
-          <CircleAlert size={16} strokeWidth={2} aria-hidden className={s.errorIcon} />
+          <CircleAlert size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.errorIcon} />
           <div className={s.errorText}>
             <span className={s.errorTitle}>Reply failed</span>
             {reply.error && <span className={s.errorMessage}>{reply.error}</span>}

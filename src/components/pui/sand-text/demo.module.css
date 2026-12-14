@@ -8,7 +8,7 @@
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-md);
   letter-spacing: var(--pui-tracking-body);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 :global(:is(.dark, [data-theme="dark"])) .demo {

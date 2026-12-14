@@ -227,7 +227,7 @@ export function HoldToConfirm({
   confirmedLabel = "Done",
   onConfirm,
   duration = 1200,
-  icon = <Trash2 strokeWidth={1.75} />,
+  icon = <Trash2 strokeWidth="var(--pui-icon-stroke, 2)" />,
   tone = "accent",
   confirmed,
   onHoldChange,

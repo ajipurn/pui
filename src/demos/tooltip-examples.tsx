@@ -8,11 +8,11 @@ const root: CSSProperties = {
   gap: 28,
   width: "min(480px, 100%)",
   letterSpacing: "-0.15px",
-  lineHeight: 1.4,
+  lineHeight: "var(--pui-leading-compact)",
 };
 const example: CSSProperties = { display: "grid", gap: 10, justifyItems: "center" };
 const row: CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 8 };
-const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13, textAlign: "center" };
+const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)", textAlign: "center" };
 const pill: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
@@ -22,7 +22,7 @@ const pill: CSSProperties = {
   border: "1px solid var(--pui-border)",
   borderRadius: 999,
   color: "var(--pui-text-secondary)",
-  fontSize: 12,
+  fontSize: "var(--pui-text-xs)",
 };
 const dot: CSSProperties = { width: 6, height: 6, borderRadius: "50%", background: "var(--pui-success)" };
 

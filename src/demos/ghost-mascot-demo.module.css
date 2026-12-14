@@ -6,7 +6,7 @@
   padding: 24px 16px;
   color: var(--pui-foreground);
   font-size: var(--pui-text-md);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
 }
 
@@ -44,7 +44,7 @@
   padding: 0 12px 16px;
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-base);
-  line-height: 20px;
+  line-height: var(--pui-leading-compact);
 }
 
 .captionText {
@@ -93,7 +93,7 @@
 .sizeLabel {
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 16px;
+  line-height: var(--pui-leading-compact);
   font-variant-numeric: tabular-nums;
 }
 

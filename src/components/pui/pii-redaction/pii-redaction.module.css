@@ -7,7 +7,7 @@
   --pr-card: var(--series-4, var(--pui-series-4));
 
   display: grid;
-  gap: 16px;
+  gap: var(--pui-space-4);
   width: 100%;
   max-width: 640px;
   min-width: 0;
@@ -18,14 +18,14 @@
   color: var(--pui-foreground);
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
-  line-height: 22px;
+  line-height: var(--pui-leading-prose);
   letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
 }
 
 .section {
   display: grid;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
 }
 
@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-width: 0;
   min-height: 28px;
 }
@@ -49,7 +49,7 @@
 .swapItem {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
 }
 
@@ -79,7 +79,7 @@
 .label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
   color: var(--pui-text-secondary);
   white-space: nowrap;
@@ -97,7 +97,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .toggleLabel {
@@ -114,7 +114,7 @@
 /* Message and reply wells: layers stack in one grid cell, so swaps never change the height. */
 .well {
   min-width: 0;
-  padding: 12px 16px;
+  padding: var(--pui-space-3) var(--pui-space-4);
   border-radius: var(--pui-radius-panel);
   background: var(--pui-panel-sheen) var(--pui-surface-muted);
   box-shadow: inset 0 0 0 1px transparent;
@@ -183,7 +183,7 @@
 
 .mark {
   margin: 0 -4px;
-  padding: 1px 4px;
+  padding: 1px var(--pui-space-1);
   border-radius: var(--pui-radius-xs);
   background: transparent;
   color: inherit;
@@ -197,7 +197,7 @@
 }
 
 .token {
-  padding: 1px 6px;
+  padding: 1px var(--pui-space-1-5);
   border-radius: var(--pui-radius-sm);
   background: color-mix(in oklab, var(--t) 14%, transparent);
   color: color-mix(in oklab, var(--t) 58%, var(--pui-foreground));
@@ -212,8 +212,8 @@
 .types {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 4px 0 0;
+  gap: var(--pui-space-2);
+  margin: var(--pui-space-1) 0 0;
   padding: 0 2px;
   list-style: none;
 }
@@ -223,7 +223,7 @@
   grid-template-columns: 14px minmax(0, 1fr);
   grid-template-rows: 20px 18px;
   align-items: center;
-  column-gap: 8px;
+  column-gap: var(--pui-space-2);
   min-width: 0;
 }
 
@@ -241,7 +241,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--pui-text-secondary);
-  line-height: 20px;
+  line-height: var(--pui-leading-body);
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: color var(--pui-duration-fast) var(--pui-ease-enter);
@@ -255,7 +255,7 @@
   grid-column: 2;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 .typeDetail .swapItem {
@@ -280,7 +280,7 @@
 .flow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-width: 0;
   min-height: 28px;
   padding: 0 2px;
@@ -290,7 +290,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
   color: var(--pui-text-secondary);
   white-space: nowrap;
@@ -346,7 +346,7 @@
 .guardIcon {
   display: block;
   flex: none;
-  color: var(--pui-tone-teal);
+  color: var(--pui-detail);
   transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
@@ -415,7 +415,7 @@
 .replyRestored {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   color: var(--pui-text-secondary);
   white-space: nowrap;
 }
@@ -466,10 +466,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-width: 0;
   min-height: 32px;
-  padding: 16px 0 0;
+  padding: var(--pui-space-4) 0 0;
   border-top: 1px solid var(--pui-border-subtle);
 }
 
@@ -491,15 +491,15 @@
 .statusIcon {
   display: grid;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   color: var(--pui-text-muted);
 }
 
 .statusIcon svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 .status[data-tone="success"] .statusIcon {
@@ -528,7 +528,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .resetSlot {
@@ -552,14 +552,14 @@
 @container (max-width: 519.98px) {
   .types {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 12px;
+    row-gap: var(--pui-space-3);
   }
 }
 
 /* Tight: smaller gaps, and the flow keeps only the avatar for you. */
 @container (max-width: 399.98px) {
   .flow {
-    gap: 8px;
+    gap: var(--pui-space-2);
   }
 
   .leg {
@@ -571,7 +571,7 @@
   }
 
   .actions .action {
-    padding: 0 12px;
+    padding: 0 var(--pui-space-3);
   }
 }
 

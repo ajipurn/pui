@@ -415,7 +415,7 @@
   position: relative;
   font-size: var(--pui-text-md);
   font-weight: 600;
-  line-height: var(--pui-space-6);
+  line-height: var(--pui-leading-tight);
   outline: none;
 }
 
@@ -769,7 +769,7 @@
 .body {
   height: 149px;
   padding: var(--pui-space-3) var(--pui-space-4);
-  line-height: 1.55;
+  line-height: var(--pui-leading-prose);
   resize: none;
 }
 

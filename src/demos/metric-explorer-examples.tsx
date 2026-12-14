@@ -75,7 +75,7 @@ const USAGE_METRICS: Metric[] = [
     series: requests.map((r, i) => (r ? Math.round(420 + wave(i, 6, 40) + (i > 55 ? 60 : 0)) : 0)),
   },
 ];
-const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 13, lineHeight: 1.4 };
+const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)", lineHeight: "var(--pui-leading-compact)" };
 
 /** Two support metrics, one with a very long name and value, and the range held by the app (controlled). */
 function SupportExplorer() {

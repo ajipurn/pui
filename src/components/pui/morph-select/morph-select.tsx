@@ -223,7 +223,7 @@ export function MorphSelect({
     : "";
 
   /* The shape: one surface whose width, height, and corners spring between the trigger and the open list. The corners spring as
-     --ms-open (0 closed, 1 open); the stylesheet turns that into a radius between the pill and --pui-radius-menu. */
+     --ms-open (0 closed, 1 open); the stylesheet turns that into a radius between the trigger corner and --pui-radius-menu. */
   const anchorW = useMotionValue<number | string>("auto");
   const shapeW = useMotionValue<number | string>("100%"),
     shapeH = useMotionValue<number | string>("100%"),
@@ -718,8 +718,8 @@ export function MorphSelect({
               >
                 <Search
                   className={styles.searchIcon}
-                  size={16}
-                  strokeWidth={1.75}
+                  size="var(--pui-icon-md)"
+                  strokeWidth="var(--pui-icon-stroke, 2)"
                   aria-hidden="true"
                 />
                 <input
@@ -766,7 +766,7 @@ export function MorphSelect({
                       }}
                       transition={reduced ? { duration: 0 } : GLIDE}
                     >
-                      <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                      <X size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                     </motion.button>
                   )}
                 </AnimatePresence>
@@ -786,7 +786,7 @@ export function MorphSelect({
               animate={{ rotate: open ? 180 : 0 }}
               transition={reduced ? { duration: 0 } : GLIDE}
             >
-              <ChevronDown size={16} strokeWidth={1.75} />
+              <ChevronDown size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
             </motion.span>
           </div>
 
@@ -886,7 +886,7 @@ export function MorphSelect({
                           data-on={isSelected || undefined}
                           aria-hidden="true"
                         >
-                          <Check size={16} strokeWidth={1.75} />
+                          <Check size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
                         </span>
                       </div>
                     );

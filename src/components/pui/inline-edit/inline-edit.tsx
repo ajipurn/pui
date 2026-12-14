@@ -532,8 +532,8 @@ export function InlineEdit({
           <>
             <CircleAlert
               className={styles.messageIcon}
-              size={14}
-              strokeWidth={2}
+              size="var(--pui-icon-xs)"
+              strokeWidth="var(--pui-icon-stroke, 2)"
               aria-hidden="true"
             />
             <span>{error}</span>
@@ -548,8 +548,8 @@ export function InlineEdit({
             <>
               <CircleAlert
                 className={styles.messageIcon}
-                size={14}
-                strokeWidth={2}
+                size="var(--pui-icon-xs)"
+                strokeWidth="var(--pui-icon-stroke, 2)"
                 aria-hidden="true"
               />
               <span>
@@ -681,7 +681,7 @@ export function InlineEdit({
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={() => submit("button")}
                       >
-                        <Check size={16} strokeWidth={2} aria-hidden="true" />
+                        <Check size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -690,7 +690,7 @@ export function InlineEdit({
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={cancel}
                       >
-                        <X size={16} strokeWidth={2} aria-hidden="true" />
+                        <X size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                       </button>
                     </span>
                   ) : slot === "saving" ? (
@@ -702,15 +702,15 @@ export function InlineEdit({
                   ) : slot === "failed" ? (
                     <CircleAlert
                       className={styles.failedIcon}
-                      size={16}
-                      strokeWidth={1.75}
+                      size="var(--pui-icon-md)"
+                      strokeWidth="var(--pui-icon-stroke, 2)"
                       aria-hidden="true"
                     />
                   ) : (
                     <Pencil
                       className={styles.pencil}
-                      size={14}
-                      strokeWidth={1.75}
+                      size="var(--pui-icon-xs)"
+                      strokeWidth="var(--pui-icon-stroke, 2)"
                       aria-hidden="true"
                       onClick={() => startEdit(shown.length)}
                     />

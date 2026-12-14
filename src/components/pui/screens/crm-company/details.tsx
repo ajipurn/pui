@@ -20,7 +20,7 @@ function Fact({ icon: Glyph, label, children }: { icon: Icon; label: string; chi
   return (
     <div className={s.fact}>
       <dt className={s.factLabel}>
-        <Glyph aria-hidden className={s.factIcon} strokeWidth={1.75} />
+        <Glyph aria-hidden className={s.factIcon} strokeWidth="var(--pui-icon-stroke, 2)" />
         {label}
       </dt>
       <dd className={s.factValue}>{children}</dd>

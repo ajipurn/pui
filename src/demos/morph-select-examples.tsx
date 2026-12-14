@@ -1,7 +1,7 @@
 import { Server } from "lucide-react";
 import { MorphSelect } from "@/components/pui/morph-select/morph-select";
 
-const server = <Server size={16} strokeWidth={1.75} />;
+const server = <Server size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />;
 const regions = [
   ["Singapore", "SIN"], ["Tokyo", "NRT"], ["Frankfurt", "FRA"],
   ["Virginia", "IAD"], ["São Paulo", "GRU"],

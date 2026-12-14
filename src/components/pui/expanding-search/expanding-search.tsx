@@ -436,7 +436,7 @@ export function ExpandingSearch({
       shell = shellRef.current;
     if (!root || !shell) return;
     const measure = () => {
-      const collapsed = shell.offsetHeight || FALLBACK_SIZE;
+      const collapsed = parseFloat(getComputedStyle(shell).height) || FALLBACK_SIZE;
       const full = Math.max(
         collapsed,
         Math.min(expandedWidth, root.clientWidth),
@@ -586,9 +586,8 @@ export function ExpandingSearch({
         />
         <Search
           className={styles.icon}
-          width={18}
-          height={18}
-          strokeWidth={1.75}
+          size="var(--pui-icon-lg)"
+          strokeWidth="var(--pui-icon-stroke, 2)"
           aria-hidden="true"
         />
         {/* The placeholder waits for the shape to start moving, then fades in; on close it leaves first. */}
@@ -671,7 +670,7 @@ export function ExpandingSearch({
                     }
               }
             >
-              <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
+              <X size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
             </motion.button>
           )}
         </AnimatePresence>

@@ -2,8 +2,8 @@
   display: grid;
   place-items: center;
   position: relative;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 .glyphLayer {

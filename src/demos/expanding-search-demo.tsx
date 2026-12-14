@@ -4,8 +4,8 @@ import { ExpandingSearch } from "@/components/pui/expanding-search/expanding-sea
 import type { ExpandingSearchItem } from "@/components/pui/expanding-search/expanding-search";
 import styles from "./expanding-search-demo.module.css";
 
-const project = <FolderKanban width={16} height={16} strokeWidth={1.75} />;
-const doc = <FileText width={16} height={16} strokeWidth={1.75} />;
+const project = <FolderKanban width={16} height={16} strokeWidth="var(--pui-icon-stroke, 2)" />;
+const doc = <FileText width={16} height={16} strokeWidth="var(--pui-icon-stroke, 2)" />;
 
 // Projects come first, so their group heads the results. Keywords find a row by words its title and meta lack; they were recovered
 // by typing every two-letter query into the uiarc preview and noting which rows matched only through a hidden word.

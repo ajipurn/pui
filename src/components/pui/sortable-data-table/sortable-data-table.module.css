@@ -6,7 +6,7 @@
   background: var(--pui-surface);
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
-  font: 400 var(--pui-text-sm)/1.5 var(--pui-font-body);
+  font: 400 var(--pui-text-sm)/var(--pui-leading-body) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   color: var(--pui-foreground);
   box-shadow: var(--pui-shadow-resting);

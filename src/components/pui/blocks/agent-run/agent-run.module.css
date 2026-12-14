@@ -17,7 +17,7 @@
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   tab-size: 4;
 }
@@ -42,7 +42,7 @@
 
 .header {
   display: grid;
-  gap: 4px;
+  gap: var(--pui-space-1);
   min-width: 0;
   min-height: 0;
   /* The icon button on the end carries its own inset, so the end padding is 4px shorter. */
@@ -54,7 +54,7 @@
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-width: 0;
 }
 
@@ -64,7 +64,7 @@
   margin: 0;
   font-size: var(--pui-text-md);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--pui-leading-tight);
   text-wrap: balance;
 }
 
@@ -76,16 +76,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-width: 0;
-  padding: 0 8px 0 0;
+  padding: 0 var(--pui-space-2) 0 0;
   color: var(--pui-text-muted);
 }
 
 .model {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -108,7 +108,7 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
 }
 
 .status {
@@ -174,7 +174,7 @@
 .swapItem {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   white-space: nowrap;
 }
 
@@ -234,7 +234,7 @@
 .stepHead {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   width: 100%;
   min-width: 0;
   min-height: 36px;
@@ -367,7 +367,7 @@ div.stepHead {
   min-width: 3.5ch;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -423,7 +423,7 @@ div.stepHead {
 
 .details {
   display: grid;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
 }
 
@@ -437,16 +437,16 @@ div.stepHead {
   display: grid;
   overflow: hidden;
   border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-md);
+  border-radius: var(--pui-radius-content);
   font-family: var(--pui-font-mono);
   font-size: var(--pui-text-xs);
-  line-height: 20px;
+  line-height: var(--pui-leading-prose);
   letter-spacing: normal;
 }
 
 .ioInput {
   display: block;
-  padding: 6px 12px;
+  padding: var(--pui-space-1-5) var(--pui-space-3);
   overflow: auto;
   border-bottom: 1px solid var(--pui-border);
   background: var(--pui-surface-muted);
@@ -455,7 +455,7 @@ div.stepHead {
 
 .ioOutput {
   display: grid;
-  padding: 6px 12px;
+  padding: var(--pui-space-1-5) var(--pui-space-3);
   overflow: auto;
   color: var(--pui-text-secondary);
 }
@@ -469,7 +469,7 @@ div.stepHead {
 
 .changeBody {
   display: grid;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   min-width: 0;
 }
 
@@ -490,7 +490,7 @@ div.stepHead {
   display: flex;
   gap: 2px;
   min-width: 0;
-  padding: 6px;
+  padding: var(--pui-space-1-5);
   overflow: auto;
   border-bottom: 1px solid var(--pui-border);
   scrollbar-width: none;
@@ -500,10 +500,10 @@ div.stepHead {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 30px;
   margin: 0;
-  padding: 0 10px;
+  padding: 0 var(--pui-space-2-5);
   border: 0;
   border-radius: var(--pui-radius-md);
   background: transparent;
@@ -531,15 +531,15 @@ div.stepHead {
 .fileName {
   font-family: var(--pui-font-mono);
   font-size: var(--pui-text-xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: normal;
 }
 
 .diffCount {
   display: flex;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   font-size: var(--pui-text-xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   font-variant-numeric: tabular-nums;
 }
 
@@ -577,17 +577,17 @@ div.stepHead {
   display: grid;
   width: max-content;
   min-width: 100%;
-  padding: 6px 0;
+  padding: var(--pui-space-1-5) 0;
   font-family: var(--pui-font-mono);
   font-size: var(--pui-text-xs);
-  line-height: 20px;
+  line-height: var(--pui-leading-prose);
   letter-spacing: normal;
 }
 
 .line {
   display: grid;
   grid-template-columns: 3.4em 1.6em 1fr;
-  padding: 0 16px 0 0;
+  padding: 0 var(--pui-space-4) 0 0;
 }
 
 .line[data-type="add"] {
@@ -599,7 +599,7 @@ div.stepHead {
 }
 
 .num {
-  padding: 0 8px 0 0;
+  padding: 0 var(--pui-space-2) 0 0;
   color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -630,7 +630,7 @@ div.stepHead {
 .verdict {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   margin: 0;
   color: var(--pui-text-secondary);
 }
@@ -676,8 +676,8 @@ div.stepHead {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  padding: 10px 10px 10px 14px;
+  gap: var(--pui-space-2) var(--pui-space-3);
+  padding: var(--pui-space-2-5) var(--pui-space-2-5) var(--pui-space-2-5) var(--pui-space-3-5);
 }
 
 .decideNote {
@@ -687,15 +687,15 @@ div.stepHead {
 
 .decideActions {
   display: flex;
-  gap: 8px;
+  gap: var(--pui-space-2);
   margin-left: auto;
 }
 
 .reasonForm {
   display: grid;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   margin: 0;
-  padding: 12px 10px 10px 14px;
+  padding: var(--pui-space-3) var(--pui-space-2-5) var(--pui-space-2-5) var(--pui-space-3-5);
 }
 
 .reasonForm .decideActions {
@@ -707,7 +707,7 @@ div.stepHead {
 .fold {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   width: 100%;
   min-height: var(--pui-control-height-md);
   margin: 0;
@@ -731,15 +731,15 @@ div.stepHead {
 
 .startRow {
   display: flex;
-  padding: 6px 8px 10px;
+  padding: var(--pui-space-1-5) var(--pui-space-2) var(--pui-space-2-5);
 }
 
 .result {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--pui-space-4);
   min-width: 0;
-  padding: 16px 24px 20px;
+  padding: var(--pui-space-4) var(--pui-space-5);
   border-top: 1px solid var(--pui-border);
 }
 
@@ -756,11 +756,11 @@ div.stepHead {
 .failure {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   margin: 0;
-  padding: 10px 12px;
+  padding: var(--pui-space-2-5) var(--pui-space-3);
   border: 1px solid color-mix(in oklab, var(--pui-danger) 28%, var(--pui-border));
-  border-radius: var(--pui-radius-md);
+  border-radius: var(--pui-radius-content);
   background: color-mix(in oklab, var(--pui-danger) 7%, var(--pui-surface));
   text-wrap: pretty;
 }
@@ -778,14 +778,14 @@ div.stepHead {
 .files {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .filesHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
   margin: 0;
   color: var(--pui-text-secondary);
 }
@@ -801,15 +801,15 @@ div.stepHead {
   padding: 0;
   list-style: none;
   border: 1px solid var(--pui-border);
-  border-radius: var(--pui-radius-control);
+  border-radius: var(--pui-radius-content);
 }
 
 .fileRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   min-height: var(--pui-control-height-md);
-  padding: 0 14px;
+  padding: 0 var(--pui-space-3-5);
 }
 
 .fileRow + .fileRow {
@@ -828,7 +828,7 @@ div.stepHead {
   overflow: hidden;
   font-family: var(--pui-font-mono);
   font-size: var(--pui-text-xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: normal;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -859,7 +859,7 @@ div.stepHead {
 .checks {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  gap: var(--pui-space-1-5) var(--pui-space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -869,7 +869,7 @@ div.stepHead {
 .checks li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
 }
 
 .checks svg {
@@ -881,7 +881,7 @@ div.stepHead {
 .resultActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .ghMark {
@@ -908,7 +908,7 @@ div.stepHead {
   }
 
   .stepBody {
-    padding: 2px 8px 12px 12px;
+    padding: 2px var(--pui-space-2) var(--pui-space-3) var(--pui-space-3);
   }
 
   .stepTime,
@@ -930,7 +930,7 @@ div.stepHead {
   }
 
   .fileRow {
-    padding: 0 12px;
+    padding: 0 var(--pui-space-3);
   }
 }
 

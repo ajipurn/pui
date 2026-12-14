@@ -17,26 +17,26 @@ export function ButtonDemo() {
             setSaving(true);
             setTimeout(() => { setSaved(true); setSaving(false); }, 900);
           }}>
-            {saved ? <Check size="1em" aria-hidden /> : <Save size="1em" aria-hidden />} {saved ? "Saved" : "Save draft"}
+            {saved ? <Check aria-hidden /> : <Save aria-hidden />} {saved ? "Saved" : "Save draft"}
           </Button>
-          <Button variant="secondary" onClick={() => setCount((n) => n + 1)}><Copy size="1em" aria-hidden /> Duplicate</Button>
-          <Button variant="ghost" onClick={() => { setCount(1); setSaved(false); }}><RotateCcw size="1em" aria-hidden /> Reset</Button>
+          <Button variant="secondary" onClick={() => setCount((n) => n + 1)}><Copy aria-hidden /> Duplicate</Button>
+          <Button variant="ghost" onClick={() => { setCount(1); setSaved(false); }}><RotateCcw aria-hidden /> Reset</Button>
         </div>
       </section>
       <section className={s.section}>
         <strong className={s.caption}>Button sizes</strong>
         <div className={s.row}>
           {sizes.map((size) => <Button key={size} size={size} variant="secondary" onClick={() => setCount((n) => n + 1)}>
-            <Plus size="1em" aria-hidden /> Add
+            <Plus aria-hidden /> Add
           </Button>)}
         </div>
       </section>
       <section className={s.section}>
         <strong className={s.caption}>Remove drafts</strong>
         <div className={s.row}>
-          <Button variant="danger" disabled={!count} onClick={() => setCount(0)}><Trash2 size="1em" aria-hidden /> Clear {count} {count === 1 ? "draft" : "drafts"}</Button>
+          <Button variant="danger" disabled={!count} onClick={() => setCount(0)}><Trash2 aria-hidden /> Clear {count} {count === 1 ? "draft" : "drafts"}</Button>
           <IconButton variant="ghost-danger" aria-label="Remove last draft" disabled={!count} onClick={() => setCount((n) => n - 1)}>
-            <Trash2 size="1.15em" aria-hidden />
+            <Trash2 aria-hidden />
           </IconButton>
         </div>
       </section>

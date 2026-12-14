@@ -224,9 +224,9 @@ export function Examples() {
         minWidth: 0,
         padding: 8,
         color: "var(--pui-foreground)",
-        fontSize: 15,
+        fontSize: "var(--pui-text-md)",
         letterSpacing: "-0.15px",
-        lineHeight: 1.4,
+        lineHeight: "var(--pui-leading-compact)",
       }}
     >
       <SelectionExample />

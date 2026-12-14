@@ -41,7 +41,7 @@ function Preview({ state }: { state: State }) {
 export function AiWorkflowDemo() {
   const [state, setState] = useState<State>("passes");
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, width: "min(744px, 100%)", fontSize: 15, lineHeight: "21px", letterSpacing: "-0.15px" }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, width: "min(744px, 100%)", fontSize: "var(--pui-text-md)", lineHeight: "var(--pui-leading-compact)", letterSpacing: "-0.15px" }}>
       <SegmentedControl label="Preview state" options={STATES} value={state} onValueChange={setState} />
       <Preview key={state} state={state} />
     </div>

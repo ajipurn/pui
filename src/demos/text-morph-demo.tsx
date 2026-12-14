@@ -8,7 +8,7 @@ import { TextMorph } from "@/components/pui/text-morph/text-morph";
 import styles from "./text-morph-demo.module.css";
 
 // uiarc's page typography, which its preview inherits.
-const type: CSSProperties = { fontSize: 15, letterSpacing: "-0.15px", lineHeight: 1.4 };
+const type: CSSProperties = { fontSize: "var(--pui-text-md)", letterSpacing: "-0.15px", lineHeight: "var(--pui-leading-compact)" };
 const statuses = ["Publish", "Publishing", "Published"];
 const blurred = `blur(${motionTokens.blur.subtle}px)`;
 
@@ -34,7 +34,7 @@ export function TextMorphDemo() {
                   exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.6, filter: blurred, transition: { duration: motionTokens.duration.instant, ease: "easeOut" } }}
                   transition={reduced ? { duration: motionTokens.duration.instant, ease: "easeOut" } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: "easeOut" } }}
                 >
-                  {following ? <Check size={15} strokeWidth={1.75} /> : <Plus size={15} strokeWidth={1.75} />}
+                  {following ? <Check size={15} strokeWidth="var(--pui-icon-stroke, 2)" /> : <Plus size={15} strokeWidth="var(--pui-icon-stroke, 2)" />}
                 </motion.span>
               </AnimatePresence>
             </span>

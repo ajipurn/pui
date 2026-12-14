@@ -138,7 +138,7 @@ const px = (v: number | string) => (typeof v === "number" ? `${v}px` : v);
  * One piece of the layout: a size-matched skeleton while loading; on resolve the placeholder stretches to
  * the content's measured box and fades out under the content, in place.
  */
-export function MorphBlock({ children, width = "100%", height, radius = 6, lines, lineHeight = 20, as: Tag = "div", className, style }: MorphBlockProps) {
+export function MorphBlock({ children, width = "100%", height, radius = "var(--pui-radius-sm)", lines, lineHeight = 20, as: Tag = "div", className, style }: MorphBlockProps) {
   const region = useContext(RegionContext);
   const [resolved, setResolved] = useState(!region.loading);
   const block = useRef<HTMLElement>(null);

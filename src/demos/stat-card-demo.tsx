@@ -19,7 +19,7 @@ export function StatCardDemo() {
   return (
     <StatCard
       aria-label="Realtime"
-      icon={<Activity size={16} strokeWidth={1.75} aria-hidden="true" style={{ color: "var(--pui-success)" }} />}
+      icon={<Activity size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" style={{ color: "var(--pui-success)" }} />}
       label="Online now"
       value={online}
       bars={bars}

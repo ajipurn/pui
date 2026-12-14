@@ -3,7 +3,7 @@ import { Rabbit, Snail, Volume, Volume2 } from "lucide-react";
 import { ElasticSlider } from "@/components/pui/elastic-slider/elastic-slider";
 import styles from "./elastic-slider-demo.module.css";
 
-const icon = { size: 20, strokeWidth: 1.75 };
+const icon = { size: 20, strokeWidth: "var(--pui-icon-stroke, 2)" };
 // An episode that runs 42 minutes at 1×.
 const EPISODE_MINUTES = 42;
 const speedMarks = [0.5, 1, 1.5, 2].map((value) => ({

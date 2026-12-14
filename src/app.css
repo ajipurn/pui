@@ -8,6 +8,7 @@
   --g-line-2: var(--pui-border);
   --g-hover: color-mix(in oklab, var(--pui-foreground) 4.5%, transparent);
   --g-chip: light-dark(oklch(100% 0 0), oklch(23% .006 var(--pui-gray-hue)));
+  --g-frame-radius: var(--pui-radius-surface);
   --g-brand: var(--pui-detail);
   --g-ring: var(--pui-detail);
   /* The specimen canvas sits a step below the page in light mode and a step above it in dark mode. */
@@ -36,13 +37,13 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 /* The chrome reads at 14px; the root stays at 16px so every rem-based token keeps its whole-pixel value. */
-.shell { font-size: 14px; letter-spacing: var(--pui-tracking-body); }
+.shell { font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); }
 ::selection { background: color-mix(in oklab, var(--g-brand) 22%, transparent); }
 
 /* Shared demo card classes. Demos render these inside the preview stage. */
 .card {
   width: min(480px, 100%);
-  padding: var(--pui-space-5) var(--pui-space-5) var(--pui-space-4);
+  padding: var(--pui-panel-padding);
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
   background: var(--pui-surface);
@@ -54,23 +55,23 @@ body { margin: 0; }
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--pui-space-3);
-  margin-bottom: var(--pui-space-5);
+  margin-bottom: var(--pui-stack-gap);
 }
 .title {
   margin: 0;
-  font: 600 var(--pui-text-lg)/1.2 var(--g-display);
+  font: 600 var(--pui-text-lg)/var(--pui-leading-tight) var(--g-display);
   letter-spacing: -0.02em;
 }
 .meta { color: var(--pui-text-muted); font-size: var(--pui-text-sm); }
 .figure { color: var(--pui-foreground); font-weight: 500; font-variant-numeric: tabular-nums; }
-.periods { display: flex; padding: 2px; border-radius: var(--pui-radius-pill); background: var(--pui-surface-muted); }
+.periods { display: flex; padding: 2px; border-radius: var(--pui-radius-sm); background: var(--pui-surface-muted); }
 .period {
   display: inline-flex;
   align-items: center;
   height: var(--pui-control-height-xs);
   padding: 0 var(--pui-space-3);
   border: 0;
-  border-radius: var(--pui-radius-pill);
+  border-radius: max(0px, var(--pui-radius-sm) - 2px);
   background: none;
   color: var(--pui-text-secondary);
   font: 500 var(--pui-text-sm) var(--pui-font-body);
@@ -90,7 +91,7 @@ body { margin: 0; }
   border-top: 1px solid var(--pui-border-subtle);
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-sm);
-  line-height: 1.45;
+  line-height: var(--pui-leading-body);
 }
 .card-wide { display: grid; gap: var(--pui-space-4); width: min(522px, 100%); }
 .card-wide .head { align-items: center; margin-bottom: 0; }
@@ -151,16 +152,16 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     gap: 8px;
     padding-left: 20px;
     color: inherit;
-    font: 700 21px/1 var(--g-display);
+    font: 700 var(--pui-text-xl)/1 var(--g-display);
     letter-spacing: -.055em;
     text-decoration: none;
   }
   .brand span, .nav-count, kbd {
-    font: 500 11px/18px var(--pui-font-body);
+    font: 500 var(--pui-text-2xs)/var(--pui-leading-prose) var(--pui-font-body);
     letter-spacing: 0;
     color: var(--g-fg-3);
     padding-inline: 6px;
-    border-radius: 6px;
+    border-radius: var(--pui-radius-sm);
     box-shadow: inset 0 0 0 1px var(--g-line-2);
     font-variant-numeric: tabular-nums;
   }
@@ -177,7 +178,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     height: 100%;
     padding-inline: 10px;
     color: var(--g-fg-2);
-    font-size: 13.5px;
+    font-size: var(--pui-text-base);
     font-weight: 500;
     text-decoration: none;
     transition: color var(--g-fast);
@@ -202,7 +203,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     isolation: isolate;
     gap: 2px;
     padding: 2px;
-    border-radius: 9px;
+    border-radius: var(--pui-radius-md);
     background: var(--pui-surface-muted);
     box-shadow: inset 0 0 0 1px var(--g-line);
   }
@@ -214,7 +215,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     left: 2px;
     width: var(--w, 28px);
     height: calc(100% - 4px);
-    border-radius: 7px;
+    border-radius: max(0px, var(--pui-radius-md) - 2px);
     background: var(--g-chip);
     box-shadow: var(--pui-shadow-resting), 0 0 0 1px color-mix(in oklab, var(--g-line-2) 70%, transparent);
     translate: calc(var(--i, 0) * (var(--w, 28px) + 2px)) 0;
@@ -230,10 +231,10 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     height: 26px;
     padding: 0;
     border: 0;
-    border-radius: 7px;
+    border-radius: max(0px, var(--pui-radius-md) - 2px);
     background: none;
     color: var(--g-fg-3);
-    font: 500 12.5px/1 var(--pui-font-body);
+    font: 500 var(--pui-text-sm)/1 var(--pui-font-body);
     letter-spacing: inherit;
     cursor: pointer;
     transition: color var(--g-fast), scale var(--g-tap);
@@ -249,7 +250,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     height: 30px;
     padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--pui-radius-md);
     background: none;
     color: var(--g-fg-3);
     cursor: pointer;
@@ -279,7 +280,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     gap: 8px;
     height: 34px;
     padding: 0 6px 0 10px;
-    border-radius: 9px;
+    border-radius: var(--pui-radius-md);
     background: var(--pui-surface-muted);
     color: var(--g-fg-3);
     box-shadow: inset 0 0 0 1px var(--g-line);
@@ -297,7 +298,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     outline: none;
     background: none;
     color: var(--g-fg);
-    font: 400 13px var(--pui-font-body);
+    font: 400 var(--pui-text-sm) var(--pui-font-body);
     letter-spacing: inherit;
     appearance: none;
   }
@@ -313,7 +314,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     margin: 0 0 2px;
     padding: 0 2px 0 10px;
     color: var(--g-fg-3);
-    font-size: 12px;
+    font-size: var(--pui-text-xs);
     font-weight: 500;
   }
   .nav-kind-head .icon-btn { width: 26px; height: 26px; margin-left: auto; }
@@ -325,10 +326,10 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     padding: 0 10px;
     gap: 10px;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--pui-radius-md);
     background: none;
     color: var(--g-fg);
-    font: 500 13px var(--pui-font-body);
+    font: 500 var(--pui-text-sm) var(--pui-font-body);
     letter-spacing: inherit;
     cursor: pointer;
     text-decoration: none;
@@ -346,11 +347,11 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     width: 1px;
     background: var(--g-line-2);
   }
-  .nav-group .nav-link { scroll-margin-block: 32px; height: 30px; padding-left: 10px; font-weight: 450; color: var(--g-fg-2); }
+  .nav-group .nav-link { scroll-margin-block: 32px; height: 30px; padding-left: 10px; font-weight: 400; color: var(--g-fg-2); }
   .nav-link[aria-current="page"] {
     background: var(--g-chip);
     color: var(--g-fg);
-    font-weight: 550;
+    font-weight: 600;
     box-shadow: var(--pui-shadow-resting), 0 0 0 1px var(--g-line-2);
   }
   /* The active page marks its place on the guide line. */
@@ -362,7 +363,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     border-radius: 1px;
     background: var(--g-fg);
   }
-  .nav-empty { margin: 8px 10px; color: var(--g-fg-3); font-size: 13px; overflow-wrap: anywhere; }
+  .nav-empty { margin: 8px 10px; color: var(--g-fg-3); font-size: var(--pui-text-sm); overflow-wrap: anywhere; }
 
   /* Page */
   .doc {
@@ -375,7 +376,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     padding: 32px var(--g-gutter) 0;
   }
   .doc-main { min-width: 0; }
-  .crumbs { gap: 6px; color: var(--g-fg-3); font-size: 13px; line-height: 20px; }
+  .crumbs { gap: 6px; color: var(--g-fg-3); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); }
   .crumbs a { color: inherit; text-decoration: none; transition: color var(--g-fast); }
   .crumbs a:hover, .crumbs [aria-current] { color: var(--g-fg); }
   .crumbs svg { color: var(--g-line-2); }
@@ -391,22 +392,22 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     max-width: 62ch;
     margin: 10px 0 0;
     color: var(--g-fg-2);
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: var(--pui-text-md);
+    line-height: var(--pui-leading-prose);
     text-wrap: pretty;
   }
   .doc-title-row .doc-lead { margin: 0; }
   .doc-lead code, .source-path code {
     padding: 2px 6px;
-    border-radius: 6px;
+    border-radius: var(--pui-radius-sm);
     background: var(--pui-surface-muted);
     box-shadow: inset 0 0 0 1px var(--g-line);
     color: var(--g-fg-2);
-    font: 500 12px/1.5 var(--g-mono);
+    font: 500 var(--pui-text-xs)/var(--pui-leading-body) var(--g-mono);
     letter-spacing: 0;
     overflow-wrap: anywhere;
   }
-  .source-path { margin: 12px 0 0; color: var(--g-fg-3); font-size: 13px; }
+  .source-path { margin: 12px 0 0; color: var(--g-fg-3); font-size: var(--pui-text-sm); }
   .source-path code { margin-left: 6px; }
 
   .btn {
@@ -417,11 +418,11 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     height: 32px;
     padding: 0 12px;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--pui-radius-md);
     background: var(--g-chip);
     color: var(--g-fg);
     box-shadow: var(--pui-shadow-control), 0 0 0 1px var(--g-line-2);
-    font: 500 13px var(--pui-font-body);
+    font: 500 var(--pui-text-sm) var(--pui-font-body);
     letter-spacing: inherit;
     cursor: pointer;
     transition: background-color var(--g-fast), scale var(--g-tap);
@@ -439,7 +440,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
 
   /* The specimen: one framed canvas with a tool bar, registration marks and a live size readout. */
   .specimen {
-    border-radius: 16px;
+    border-radius: var(--g-frame-radius);
     background: var(--g-stage);
     box-shadow: 0 0 0 1px var(--g-line-2);
   }
@@ -451,7 +452,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     height: 48px;
     padding: 0 10px;
     box-shadow: inset 0 -1px var(--g-line);
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--pui-radius-surface) var(--pui-radius-surface) 0 0;
     background: var(--g-bg);
   }
   .specimen-bar [role="tablist"] { --w: 86px; }
@@ -466,9 +467,9 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     contain: strict;
     width: 10ch;
     height: 16px;
-    line-height: 16px;
+    line-height: var(--pui-leading-compact);
     color: var(--g-fg-3);
-    font-size: 12px;
+    font-size: var(--pui-text-xs);
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
@@ -483,13 +484,13 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     grid-template-columns: minmax(0, 1fr);
     min-height: 400px;
     padding: 56px clamp(16px, 3vw, 48px);
-    border-radius: 16px;
+    border-radius: var(--g-frame-radius);
     background: var(--g-stage);
     /* Demos inherit what a bare page gives them, not the chrome's 14px. */
     font-size: 1rem;
     letter-spacing: normal;
   }
-  #doc-panel > :is(.stage, .code) { border-radius: 0 0 16px 16px; }
+  #doc-panel > :is(.stage, .code) { border-radius: 0 0 var(--g-frame-radius) var(--g-frame-radius); }
   #doc-panel > .code { box-shadow: none; }
   #examples .stage { min-height: 260px; box-shadow: 0 0 0 1px var(--g-line-2); }
   /* Registration marks at the four corners: one paint, no extra nodes. */
@@ -538,7 +539,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
   .code {
     margin: 0;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: var(--pui-radius-panel);
     background: var(--g-code);
     box-shadow: 0 0 0 1px var(--g-line-2);
   }
@@ -551,12 +552,12 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     box-shadow: inset 0 -1px var(--g-line);
     background: var(--g-bg);
     color: var(--g-fg-2);
-    font: 500 12px var(--g-mono);
+    font: 500 var(--pui-text-xs) var(--g-mono);
     letter-spacing: 0;
   }
   .code figcaption span { gap: 8px; min-width: 0; overflow-wrap: anywhere; }
   .code figcaption svg { flex-shrink: 0; color: var(--g-fg-3); }
-  .code pre { margin: 0; padding: 14px 0; font: 12.5px/1.75 var(--g-mono); letter-spacing: 0; tab-size: 2; }
+  .code pre { margin: 0; padding: 14px 0; font: var(--pui-text-sm)/1.75 var(--g-mono); letter-spacing: 0; tab-size: 2; }
   .code[data-tall] pre { max-height: 620px; }
   .code code { display: grid; min-width: max-content; counter-reset: line; }
   .code-line { padding-right: 20px; white-space: pre; }
@@ -581,16 +582,16 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     display: grid;
     gap: 4px;
     padding: 14px 16px;
-    border-radius: 12px;
+    border-radius: var(--pui-radius-menu);
     color: var(--g-fg);
     box-shadow: 0 0 0 1px var(--g-line-2);
-    font-size: 14px;
-    font-weight: 550;
+    font-size: var(--pui-text-base);
+    font-weight: 600;
     text-decoration: none;
     transition: background-color var(--g-fast), box-shadow var(--g-fast);
   }
   .pager a:hover { background: var(--g-hover); box-shadow: 0 0 0 1px var(--pui-border-strong); }
-  .pager a span { display: inline-flex; align-items: center; gap: 4px; color: var(--g-fg-3); font-size: 12px; font-weight: 450; }
+  .pager a span { display: inline-flex; align-items: center; gap: 4px; color: var(--g-fg-3); font-size: var(--pui-text-xs); font-weight: 400; }
   .pager a svg { transition: translate var(--pui-duration-standard) var(--g-ease); }
   .pager a:hover span svg { translate: -2px 0; }
   .pager .pager-next:hover span svg { translate: 2px 0; }
@@ -602,13 +603,13 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     padding: 20px 0 32px;
     border-top: 1px solid var(--g-line);
     color: var(--g-fg-3);
-    font-size: 12.5px;
+    font-size: var(--pui-text-sm);
     font-variant-numeric: tabular-nums;
   }
 
   /* On this page */
   .toc { position: sticky; top: calc(var(--g-header) + 32px); align-self: start; }
-  .toc-title { margin: 0 0 10px; color: var(--g-fg-3); font-size: 12px; font-weight: 500; }
+  .toc-title { margin: 0 0 10px; color: var(--g-fg-3); font-size: var(--pui-text-xs); font-weight: 500; }
   .toc ul { position: relative; margin: 0; padding: 0; list-style: none; box-shadow: inset 1px 0 var(--g-line-2); }
   .toc ul::before {
     content: "";
@@ -632,7 +633,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     background: none;
     color: var(--g-fg-3);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--pui-text-sm);
     text-align: left;
     cursor: pointer;
     transition: color var(--g-fast);
@@ -648,7 +649,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     background: none;
     color: var(--g-fg-3);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--pui-text-xs);
     cursor: pointer;
     transition: color var(--g-fast);
   }

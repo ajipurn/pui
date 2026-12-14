@@ -4,9 +4,9 @@ import { Checkbox } from "@/components/pui/checkbox/checkbox";
 import { ConfirmDialog, Dialog, DialogContent } from "@/components/pui/dialog/dialog";
 import { Input } from "@/components/pui/input/input";
 
-const root: CSSProperties = { display: "grid", gap: 14, justifyItems: "center", width: "min(520px, 100%)", letterSpacing: "-0.15px", lineHeight: 1.4 };
+const root: CSSProperties = { display: "grid", gap: 14, justifyItems: "center", width: "min(520px, 100%)", letterSpacing: "-0.15px", lineHeight: "var(--pui-leading-compact)" };
 const row: CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 12 };
-const caption: CSSProperties = { minHeight: 18, color: "var(--pui-text-secondary)", fontSize: 13, textAlign: "center" };
+const caption: CSSProperties = { minHeight: 18, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)", textAlign: "center" };
 const form: CSSProperties = { display: "grid", gap: 14 };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

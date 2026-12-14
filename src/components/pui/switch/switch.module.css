@@ -3,7 +3,7 @@
   align-items: center;
   gap: var(--pui-space-2);
   min-height: var(--_pui-height);
-  font: 480 var(--_pui-type)/1.45 var(--pui-font-body);
+  font: 500 var(--_pui-type)/var(--pui-leading-body) var(--pui-font-body);
   color: var(--pui-foreground);
 }
 .row label { cursor: pointer; }

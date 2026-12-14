@@ -8,7 +8,7 @@ import { SegmentedControl } from "@/components/pui/segmented-control/segmented-c
 import { Account } from "./nav-sidebar-demo";
 import styles from "./nav-sidebar-demo.module.css";
 
-const icon = { size: 16, strokeWidth: 1.75 } as const;
+const icon = { size: "var(--pui-icon-md)", strokeWidth: "var(--pui-icon-stroke, 2)" } as const;
 
 /** A dashboard's navigation: a main list with a folder, titled groups, a badge, and no search or views. */
 const GROUPS: NavSidebarGroup[] = [

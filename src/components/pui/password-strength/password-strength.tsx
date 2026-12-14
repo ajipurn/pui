@@ -376,7 +376,7 @@ function EyeMorph({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth="var(--pui-icon-stroke, 2)"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -448,7 +448,7 @@ function RuleMark({
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.75}
+        strokeWidth="var(--pui-icon-stroke, 2)"
         strokeLinecap="round"
         strokeLinejoin="round"
       >

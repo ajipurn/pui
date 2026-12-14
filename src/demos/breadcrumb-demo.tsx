@@ -39,9 +39,9 @@ export function BreadcrumbDemo() {
             {here.pages.map((page) => (
               <li key={page.label}>
                 <button type="button" className={s.row} onClick={() => setTrail([...trail, page])}>
-                  {page.pages ? <Folder size={16} strokeWidth={1.75} aria-hidden /> : <FileText size={16} strokeWidth={1.75} aria-hidden />}
+                  {page.pages ? <Folder size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden /> : <FileText size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />}
                   <span>{page.label}</span>
-                  <ChevronRight size={16} strokeWidth={1.75} aria-hidden />
+                  <ChevronRight size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
                 </button>
               </li>
             ))}

@@ -550,7 +550,7 @@ export function SwipeActionsRow({
                 if (event.detail > 0) setMenuOpen((open) => !open);
               }}
             >
-              <MoreHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
+              <MoreHorizontal size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
             </Menu.Trigger>
             <Menu.Portal>
               <Menu.Content

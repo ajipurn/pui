@@ -35,12 +35,32 @@ export function Workspace() {
 | `appearance` | `system`, `light`, `dark` | Sets the scope's CSS color scheme. Omit it to inherit the host's scheme. |
 | `accent` | `graphite`, `iris`, `blue`, `jade`, `amber`, `rose` | Sets action, selection and focus colors. Graphite is the default with or without a theme provider. It uses the neutral ink, `oklch(25.5% .008 264)` in light mode and `oklch(93% .004 264)` in dark mode. |
 | `scale` | Number, default 1 | Clamps to 0.8–1.2. Multiplies tokenized type, spacing and dimensions. |
-| `density` | `compact`, `default`, `comfortable` | Changes control height by −4, 0 or +4 px before scaling, at a 16px root. |
-| `radius` | `none`, `small`, `medium`, `large`, `full` | Controls use 0, 4, 8, 12px or a pill at md. Menus, panels and surfaces scale from 12, 14 and 18px. |
+| `density` | `compact`, `default`, `comfortable` | Adjusts control height, field spacing, vertical stacks and panel padding before scaling. |
+| `radius` | `none`, `small`, `medium`, `large`, `full` | Controls use 0, 4, 8, 12px or a pill at md. Menus, panels and surfaces keep finite corners even with full controls. |
 | `motion` | `system`, `reduced` | Reduces movement within the scope. An OS preference for reduced motion takes priority. |
 | `tokens` | `PuiTokens` | Overrides named `--pui-*` variables in this scope, nested scopes and supported portals. |
 
 `PuiTheme` renders a div and accepts normal div props. `PuiProvider` renders this scope only when given a theme. Use the provider's `link` and `image` props for application adapters. The library has no dependency on application routes, data, fonts or storage.
+
+### Typography
+
+At scale 1 with a 16px root, use these defaults. Type scales independently of density. The line-height tokens are unitless so wrapped lines follow the local font size.
+
+| Role | Size | Weight | Line height |
+| --- | --- | ---: | --- |
+| Caption | `--pui-text-xs` (12px) | 400 | `--pui-leading-compact` (1.4) |
+| Field label and hint | `--pui-text-sm` (13px) | 500 and 400 | `--pui-leading-body` (1.5) |
+| Single-line control, xs to lg | xs, sm, base, lg (12, 13, 14, 16px) | 400 for values, 600 for buttons | `--pui-leading-tight` (1.25) |
+| Body copy | `--pui-text-base` (14px) | 400 | `--pui-leading-body` (1.5) |
+| Panel title | `--pui-text-md` (15px) | 600 | `--pui-leading-tight` (1.25) |
+
+Use `--pui-leading-prose` (1.6) for longer passages and `--pui-leading-display` (1.15) for large display text. Keep fixed line boxes only when they match animation or chart geometry.
+
+### Icons
+
+Use `--pui-icon-xs`, `-sm`, `-md` and `-lg` for control icons. At scale 1 with a 16px root they measure 14, 15, 16 and 18px. The `-xl` step (20px) is for larger standalone icons. Density changes the target area independently.
+
+Center line icons in their slot. Buttons size direct Lucide and PUI line icons automatically. Input adornments keep the field’s icon size even when the clear button has a smaller hit area. For 24-unit line icons, `--pui-icon-stroke` defaults to 2 in SVG coordinates. Preserve the original geometry for brand marks, filled artwork, charts and animated indicators.
 
 ### Geometry
 
@@ -55,7 +75,29 @@ At the default scale and a 16px root, the base spacing unit is 4px. Horizontal c
 
 Small controls have a 1.5rem floor. On narrow screens, Input keeps text at least 16px. Scale changes token values without modifying the document font size or applying a CSS transform. Check touch spacing when combining compact controls.
 
-Corners nest: a menu (12px) holds 8px items (`--pui-radius-menu-item`) at a 4px inset, a panel (14px) at 6px and a surface (18px) at 10px. Modal surfaces share one backdrop, `--pui-scrim`; `--pui-dialog-scrim` still overrides it.
+At scale 1 and a 16px root, the following spacing values are in pixels. Use the same panel inset for the header, body and footer. Narrow layouts can cap it to preserve room for content.
+
+| Spacing token | Compact | Default | Comfortable |
+| --- | ---: | ---: | ---: |
+| `--pui-field-gap` between a label, control and help text | 4 | 6 | 8 |
+| `--pui-stack-gap` between form rows | 12 | 16 | 20 |
+| `--pui-panel-padding` inside a panel | 16 | 20 | 24 |
+
+Menu rows use the small control height as a minimum. Their 8px horizontal padding and 8px icon gap scale with the theme and stay constant across densities. The same 8px gap separates checkboxes and switches from their labels.
+
+At scale 1, the radius presets use these corner sizes in pixels.
+
+| Preset | Control (md) | Content | Menu | Panel | Surface |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| none | 0 | 0 | 0 | 0 | 0 |
+| small | 4 | 4 | 8 | 10 | 14 |
+| medium | 8 | 8 | 12 | 14 | 18 |
+| large | 12 | 12 | 16 | 18 | 22 |
+| full | Pill | 12 | 16 | 18 | 22 |
+
+Use `--pui-radius-content` for code blocks and lists that can grow taller. Multiline fields cap their radius at half the single-line control height. Nested controls subtract the inset from the outer corner, down to zero. For example, a medium menu has a 12px corner and its items use 8px (`--pui-radius-menu-item`) at a 4px inset. Circles, switches and explicit pill variants keep their shape.
+
+Modal surfaces share one backdrop, `--pui-scrim`; `--pui-dialog-scrim` still overrides it.
 
 ### Color, elevation and motion
 
@@ -71,12 +113,11 @@ The closest PuiTheme with an explicit appearance takes precedence over the page 
 
 All foundation selectors have zero specificity. Use a plain `:root` rule for application defaults. For scoped overrides, use the typed `tokens` prop. Pair custom accent backgrounds with a foreground that has sufficient contrast in both schemes.
 
-Graphite pairs neutral primary actions with blue interactive details. Other presets reuse the accent for both roles. Override `--pui-detail` to choose the color of focused fields, calendar selections and chart highlights. The theme derives the pale surface (`--pui-wash`), edge (`--pui-line`) and focus ring from that color. Set `--pui-detail` to `var(--pui-accent)` to keep these details neutral in Graphite.
+All presets use the accent for primary actions, focused fields, calendar selections and chart highlights. The detail color (`--pui-detail`) follows `--pui-accent` unless explicitly overridden. The theme derives the pale surface (`--pui-wash`), edge (`--pui-line`) and focus ring from the detail color.
 
 ```tsx
 <PuiTheme tokens={{
   "--pui-accent": "#075b54",
-  "--pui-detail": "var(--pui-accent)",
   "--pui-accent-foreground": "white",
   "--pui-button-hover": "#064841",
   "--pui-field-border": "var(--pui-text-muted)",

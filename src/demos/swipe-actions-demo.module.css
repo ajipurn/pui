@@ -38,7 +38,7 @@
   color: var(--pui-foreground);
   font: inherit;
   font-size: var(--pui-text-sm);
-  font-weight: 580;
+  font-weight: 600;
   line-height: var(--pui-leading-body);
   letter-spacing: var(--pui-tracking-body);
   text-align: center;

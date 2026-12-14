@@ -3,6 +3,7 @@ import axe from "axe-core";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 import { checkControls } from "./check-controls.mjs";
+import { checkRadius } from "./check-radius.mjs";
 import { checkMotion } from "./check-motion.mjs";
 import { checkBlocks } from "./check-blocks.mjs";
 import { checkVirtualization } from "./check-virtualization.mjs";
@@ -84,6 +85,7 @@ try {
     await page.waitForFunction((gray) => getComputedStyle(document.querySelector('button[type="submit"]')).backgroundColor
       === gray, gray);
     const accent = await css(review, "background-color");
+    assert.equal(await css(input, "caret-color"), accent);
     assert.equal(await css(role("checkbox", "Add a README"), "background-color"), accent);
     assert.equal(await css(role("switch", "Email updates"), "background-color"), accent);
     await checkAccessibility("main");
@@ -93,12 +95,52 @@ try {
     }
   }
   await role("button", "System").click();
-  await role("radio", "iris").check();
+  for (const preset of ["blue", "jade", "amber", "rose", "iris"]) {
+    await role("radio", preset).check();
+    await settle("main");
+    const accent = await css(review, "background-color");
+    assert.equal(await css(input, "caret-color"), accent);
+    assert.ok((await css(scale, "background-image")).includes(accent));
+  }
   assert.equal(await studio.getAttribute("data-pui-accent"), "iris");
-  for (const [key, density, expected] of [["Home", "compact", 28.8], ["End", "comfortable", 52.8]]) {
+  for (const [key, density, factor, adjustment] of [
+    [null, "default", 1, 0], ["Home", "compact", .8, -4], ["End", "comfortable", 1.2, 4],
+  ]) {
     await role("radio", density).check();
-    await scale.press(key);
-    for (const item of [input, select, review]) assert.ok(Math.abs(await height(item) - expected) < .05);
+    if (key) await scale.press(key);
+    for (const item of [input, select, review]) assert.ok(Math.abs(await height(item) - (40 + adjustment) * factor) < .05);
+    for (const control of [select, review]) {
+      const { width, height, offset, stroke } = await control.evaluate((node) => {
+        const svg = node.querySelector("svg");
+        const icon = svg.getBoundingClientRect();
+        const box = node.getBoundingClientRect();
+        return {
+          width: icon.width, height: icon.height, stroke: parseFloat(getComputedStyle(svg).strokeWidth),
+          offset: (icon.top + icon.bottom - box.top - box.bottom) / 2,
+        };
+      });
+      assert.ok(Math.abs(width - 16 * factor) < .05 && Math.abs(height - width) < .05, density + " icon size");
+      assert.ok(Math.abs(offset) < .1, density + " icon alignment");
+      assert.equal(stroke, 2);
+    }
+    const label = input.locator('xpath=ancestor::*[@data-slot="field"][1]').locator('[data-slot="label"]');
+    for (const [element, size, weight, leading] of [
+      [label, 13, 500, 1.5], [input, 14, 400, 1.25], [select, 14, 400, 1.25], [review, 14, 600, 1.25],
+    ]) {
+      const actual = await element.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.fontSize, style.fontWeight, style.lineHeight].map(parseFloat);
+      });
+      const expected = [size * factor, weight, size * factor * leading];
+      assert.ok(actual.every((n, i) => Math.abs(n - expected[i]) < .05), density + " " + element + " typography " + actual);
+    }
+    const spacing = await input.evaluate((el) => {
+      const field = el.closest('[data-slot="field"]');
+      const group = field.parentElement;
+      return [getComputedStyle(field).rowGap, getComputedStyle(group).rowGap, getComputedStyle(group).paddingInlineStart].map(parseFloat);
+    });
+    const expected = [6 + adjustment / 2, 16 + adjustment, 20 + adjustment];
+    assert.ok(spacing.every((n, i) => Math.abs(n - expected[i] * factor) < .05), density + " spacing " + spacing);
   }
   await role("button", "Reset").click();
   assert.equal(await studio.getAttribute("data-pui-accent"), "graphite");
@@ -126,6 +168,7 @@ try {
   await role("button", "Apply").click();
   await report.getByText("1–4 of 30 days").waitFor();
   console.log("ok    usage report region, dates, cross-page sorting and pagination");
+  await checkRadius({ page, go });
   await checkFilters({ page, go, role, checkAccessibility, graphite });
   await checkVirtualization({ page, go, checkAccessibility });
   await checkTables({ page, go, checkAccessibility });
@@ -135,8 +178,14 @@ try {
   await input.waitFor();
   await settle('[aria-label="Live preview"]');
   for (const item of [input, select, review]) assert.equal(await height(item), 40);
-  await role("radio", "none").check();
-  assert.equal(await css(input, "border-top-left-radius"), "0px");
+  const projectForm = role("form", "Project preview");
+  for (const [preset, corner, surface] of [
+    ["small", 4, 14], ["medium", 8, 18], ["large", 12, 22], ["full", 9999, 22], ["none", 0, 0],
+  ]) {
+    await role("radio", preset).check();
+    for (const item of [input, select, review]) assert.equal(await css(item, "border-top-left-radius"), corner + "px");
+    assert.equal(await css(projectForm, "border-top-left-radius"), surface + "px");
+  }
   await role("radio", "jade").check();
   await role("switch", "Reduce motion").click();
   await role("button", "Dark").click();
@@ -277,6 +326,26 @@ try {
     await role("button", "Project").click();
   }
   assert.equal(await css(studio, "--pui-motion-distance"), "0");
+  await role("radio", "comfortable").check();
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const key of ["team-members", "usage-billing", "call-insights"]) {
+    await go(key);
+    const frame = page.locator("#preview .stage-frame");
+    assert.ok(await frame.evaluate((el) => el.scrollWidth <= el.clientWidth), key + " overflows at 320px");
+    if (key === "team-members") {
+      const member = frame.locator("[data-swap]").filter({ has: page.locator("[data-remove]") }).first();
+      assert.ok(await member.evaluate((el) => [...el.children].every((item) => item.scrollWidth <= item.clientWidth + 1)),
+        "member activity overlaps role controls");
+    }
+    if (key === "usage-billing") {
+      const remove = frame.getByRole("button", { name: /^Remove the .* alert$/ }).first();
+      assert.ok(await remove.evaluate((button) => button.getBoundingClientRect().right <= button.closest("li").getBoundingClientRect().right + 1),
+        "spend alert actions clipped");
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(url + "#theme");
+  await role("radio", "default").check();
   await role("button", "Light").click();
   await checkSDK(page);
   await page.evaluate(() => import("/scripts/ui-fixture.tsx").then(() => undefined));

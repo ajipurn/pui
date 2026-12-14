@@ -2,6 +2,7 @@
 .area.area {
   display: block;
   height: auto;
+  border-radius: min(var(--_pui-corner), var(--_pui-height) / 2);
   min-height: var(--_pui-height);
   max-width: 100%;
   line-height: var(--pui-leading-body);

@@ -28,7 +28,7 @@
   border: 1px solid var(--pui-border);
   color: var(--pui-foreground);
   border-radius: var(--pui-radius-menu);
-  font: 450 var(--pui-text-base)/1.4 var(--pui-font-body);
+  font: 400 var(--pui-text-base)/var(--pui-leading-compact) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   box-shadow: var(--pui-shadow-floating);
   transform-origin: var(--radix-select-content-transform-origin);
@@ -40,7 +40,7 @@
 .option {
   display: flex;
   box-sizing: border-box;
-  gap: var(--pui-space-4);
+  gap: var(--pui-space-2);
   min-height: var(--pui-control-height-sm);
   align-items: center;
   justify-content: space-between;
@@ -60,6 +60,9 @@
 .detail { font-size: var(--pui-text-xs); color: var(--pui-text-secondary); }
 .check {
   display: flex;
+  flex: none;
   color: var(--pui-detail);
 }
 @media (forced-colors: active) { .option[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+:is(.trigger, .check) :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }

@@ -12,3 +12,5 @@
   padding: var(--pui-space-2);
   border-top: 1px solid var(--pui-border-subtle);
 }
+
+.trigger :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }

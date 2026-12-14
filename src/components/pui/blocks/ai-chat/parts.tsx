@@ -81,7 +81,7 @@ export function CopyButton({ text, what, withLabel, className }: { text: string;
   };
   const glyph = (
     <Swap swapKey={copied ? "done" : "copy"} className={s.glyph} itemClassName={s.glyphItem}>
-      {copied ? <Check size={15} strokeWidth={2} aria-hidden /> : <Copy size={15} strokeWidth={1.8} aria-hidden />}
+      {copied ? <Check size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden /> : <Copy size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />}
     </Swap>
   );
   if (withLabel)

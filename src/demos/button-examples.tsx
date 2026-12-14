@@ -14,7 +14,7 @@ const root: CSSProperties = {
   gap: 28,
   width: "min(560px, 100%)",
   letterSpacing: "-0.15px",
-  lineHeight: 1.4,
+  lineHeight: "var(--pui-leading-compact)",
 };
 const example: CSSProperties = { display: "grid", gap: 10, justifyItems: "center" };
 const row: CSSProperties = {
@@ -26,7 +26,7 @@ const row: CSSProperties = {
 };
 const caption: CSSProperties = {
   color: "var(--pui-text-secondary)",
-  fontSize: 13,
+  fontSize: "var(--pui-text-sm)",
   textAlign: "center",
 };
 
@@ -72,7 +72,7 @@ export function Examples() {
         <div style={row}>
           {SIZES.map(({ size, label }) => (
             <IconButton key={size} size={size} variant="secondary" aria-label={`Add, ${label.toLowerCase()}`}>
-              <Plus size={size === "xs" ? 13 : 16} />
+              <Plus />
             </IconButton>
           ))}
         </div>
@@ -84,13 +84,13 @@ export function Examples() {
           <PuiProvider link={RouterLink}>
             <div style={row}>
               <ButtonLink href="/projects/new" size="sm">
-                New project <ArrowRight size={14} />
+                New project <ArrowRight />
               </ButtonLink>
               <ButtonLink href="/settings" variant="secondary" size="sm">
                 Settings
               </ButtonLink>
               <ButtonLink href="/settings/profile" variant="ghost" size="sm" icon aria-label="Profile settings">
-                <Settings size={15} />
+                <Settings />
               </ButtonLink>
             </div>
           </PuiProvider>
@@ -102,7 +102,7 @@ export function Examples() {
 
       <div style={example}>
         <a href={CSV} download="projects.csv" className={buttonClass({ variant: "ghost", size: "xs" })}>
-          <Download size={13} /> Export CSV
+          <Download /> Export CSV
         </a>
         <span style={caption}>buttonClass on a plain download anchor</span>
       </div>

@@ -4,7 +4,7 @@ import { PRODUCTS_CSV, PRODUCTS_NAME, PRODUCT_TARGETS } from "./data/import-wiza
 import { simulateImport } from "./import-wizard-simulation";
 
 const root: CSSProperties = { display: "grid", gap: 12, width: "min(560px, 100%)" };
-const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 13, lineHeight: 1.4 };
+const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)", lineHeight: "var(--pui-leading-compact)" };
 const productsFile = new File([PRODUCTS_CSV], PRODUCTS_NAME, { type: "text/csv" });
 
 /** A product catalog import with one row per batch. Its endpoint fails the second batch once, so the Retry state shows. */

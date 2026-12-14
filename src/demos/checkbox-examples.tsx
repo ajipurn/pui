@@ -6,7 +6,7 @@ const root: CSSProperties = {
   gap: 24,
   width: "min(360px, 100%)",
   letterSpacing: "var(--pui-tracking-body)",
-  lineHeight: 1.4,
+  lineHeight: "var(--pui-leading-compact)",
 };
 const group: CSSProperties = { display: "grid", justifyItems: "start" };
 const nested: CSSProperties = { display: "grid", justifyItems: "start", paddingLeft: 24 };

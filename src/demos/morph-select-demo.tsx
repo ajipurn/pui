@@ -14,7 +14,7 @@ import nathanCole from "@/components/pui/morph-select/avatars/nathan-cole.svg";
 import oliviaBennett from "@/components/pui/morph-select/avatars/olivia-bennett.svg";
 import styles from "./morph-select-demo.module.css";
 
-const icon = { size: 16, strokeWidth: 1.75 } as const;
+const icon = { size: "var(--pui-icon-md)", strokeWidth: "var(--pui-icon-stroke, 2)" } as const;
 const avatar = (src: string) => <img src={src} alt="" width={40} height={40} loading="lazy" decoding="async" />;
 
 const STATUS: MorphSelectItem[] = [

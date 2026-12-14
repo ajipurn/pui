@@ -25,7 +25,7 @@
   height: var(--_pui-height);
   border: 0;
   color: var(--pui-text-muted);
-  font: 500 var(--_pui-type)/1.25 var(--pui-font-body);
+  font: 500 var(--_pui-type)/var(--pui-leading-tight) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   cursor: pointer;
   transition: color var(--pui-duration-exit);

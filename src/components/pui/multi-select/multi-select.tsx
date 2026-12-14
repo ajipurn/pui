@@ -133,12 +133,12 @@ function CheckMark({ reduce }: { reduce: boolean }) {
   return (
     <svg
       className={styles.check}
-      width="16"
-      height="16"
+      width="var(--pui-icon-md)"
+      height="var(--pui-icon-md)"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth="var(--pui-icon-stroke, 2)"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -373,7 +373,7 @@ export function MultiSelect({
           </span>
           <ChevronDown
             className={styles.chevron}
-            size={16}
+            size="var(--pui-icon-md)"
             aria-hidden="true"
           />
         </button>
@@ -424,7 +424,7 @@ export function MultiSelect({
                 },
               }}
             >
-              <X size={14} aria-hidden="true" />
+              <X size="var(--pui-icon-xs)" aria-hidden="true" />
             </motion.button>
           )}
         </AnimatePresence>

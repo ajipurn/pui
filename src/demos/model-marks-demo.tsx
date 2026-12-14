@@ -18,12 +18,12 @@ const GROUPS: { label: string; marks: [ModelMarkKey, string][] }[] = [
 const grid: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(132px, 1fr))", gap: 8, margin: 0, padding: 0 };
 const tile: CSSProperties = {
   display: "grid", justifyItems: "center", gap: 8, padding: "16px 8px 12px", listStyle: "none",
-  border: "1px solid var(--pui-border)", borderRadius: 12, background: "var(--pui-surface)",
+  border: "1px solid var(--pui-border)", borderRadius: "var(--pui-radius-panel)", background: "var(--pui-surface)",
 };
 const mark: CSSProperties = { width: 28, height: 28 };
-const name: CSSProperties = { fontSize: 13, fontWeight: 500 };
-const key: CSSProperties = { fontFamily: "var(--pui-font-mono)", fontSize: 12, color: "var(--pui-text-secondary)" };
-const heading: CSSProperties = { margin: "0 0 8px", fontSize: 13, fontWeight: 500, color: "var(--pui-text-secondary)" };
+const name: CSSProperties = { fontSize: "var(--pui-text-sm)", fontWeight: 500 };
+const key: CSSProperties = { fontFamily: "var(--pui-font-mono)", fontSize: "var(--pui-text-xs)", color: "var(--pui-text-secondary)" };
+const heading: CSSProperties = { margin: "0 0 8px", fontSize: "var(--pui-text-sm)", fontWeight: 500, color: "var(--pui-text-secondary)" };
 
 /** Every mark pui/model-marks draws, then a model id read to its maker's mark. */
 export function ModelMarksDemo() {
@@ -50,7 +50,7 @@ export function ModelMarksDemo() {
       ))}
       <section aria-label="Lookup" style={{ display: "grid", gap: 8, maxWidth: 420 }}>
         <Input label="Model id" value={id} onChange={(event) => setId(event.target.value)} spellCheck={false} />
-        <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: 13 }} data-testid="mark-lookup">
+        <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontSize: "var(--pui-text-sm)" }} data-testid="mark-lookup">
           {Found ? <Found style={{ width: 18, height: 18 }} /> : null}
           {Found ? `Made by ${modelVendor(id)}` : "No mark for this id"}
         </p>

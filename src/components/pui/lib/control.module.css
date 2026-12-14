@@ -1,23 +1,27 @@
 /* The same metrics put a button and a field on one optical baseline. */
 .xs {
+  --_pui-icon: var(--pui-icon-xs);
   --_pui-height: var(--pui-control-height-xs);
   --_pui-corner: var(--pui-radius-xs);
   --_pui-type: var(--pui-text-xs);
   --_pui-inset: var(--pui-space-2);
 }
 .sm {
+  --_pui-icon: var(--pui-icon-sm);
   --_pui-height: var(--pui-control-height-sm);
   --_pui-corner: var(--pui-radius-sm);
   --_pui-type: var(--pui-text-sm);
   --_pui-inset: calc(2.5 * var(--pui-unit));
 }
 .md {
+  --_pui-icon: var(--pui-icon-md);
   --_pui-height: var(--pui-control-height-md);
   --_pui-corner: var(--pui-radius-md);
   --_pui-type: var(--pui-text-base);
   --_pui-inset: var(--pui-space-3);
 }
 .lg {
+  --_pui-icon: var(--pui-icon-lg);
   --_pui-height: var(--pui-control-height-lg);
   --_pui-corner: var(--pui-radius-lg);
   --_pui-type: var(--pui-text-lg);
@@ -32,7 +36,7 @@
   border: 1px solid transparent;
   border-radius: var(--_pui-corner);
   padding: 0 var(--_pui-inset);
-  font: 450 var(--_pui-type)/1.2 var(--pui-font-body);
+  font: 400 var(--_pui-type)/var(--pui-leading-tight) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   -webkit-tap-highlight-color: transparent;
   transition-property: background-color, border-color, box-shadow, color, transform, scale, translate;
@@ -55,13 +59,13 @@
   align-self: start;
   align-content: start;
   min-width: 0;
-  gap: calc(1.5 * var(--pui-unit));
+  gap: var(--pui-field-gap);
   font: 400 var(--pui-text-sm)/var(--pui-leading-body) var(--pui-font-body);
   text-align: start;
   color: var(--pui-foreground);
 }
 .label {
-  font-weight: 550;
+  font-weight: 500;
   letter-spacing: var(--pui-tracking-body);
 }
 .hidden {

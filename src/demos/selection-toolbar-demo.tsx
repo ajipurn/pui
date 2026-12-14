@@ -45,8 +45,8 @@ export function SelectionToolbarDemo() {
             noun="project"
             onClear={() => setSelected(new Set())}
             actions={[
-              { label: "Archive", icon: <Archive size={16} strokeWidth={1.75} />, onClick: () => apply("archived") },
-              { label: "Delete", icon: <Trash2 size={16} strokeWidth={1.75} />, onClick: () => apply("deleted"), destructive: true },
+              { label: "Archive", icon: <Archive size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: () => apply("archived") },
+              { label: "Delete", icon: <Trash2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: () => apply("deleted"), destructive: true },
             ]}
           />
         </div>

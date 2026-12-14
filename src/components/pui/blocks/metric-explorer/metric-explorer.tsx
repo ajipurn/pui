@@ -45,8 +45,6 @@ export interface MetricExplorerProps {
   className?: string;
 }
 
-const RADIUS = 16;
-
 const summary = (t: Timeline, metric: Metric, range: Range) =>
   `${metric.label}, last ${range.span}: ${spoken(metric, currentValue(t, metric, range))}, ${windowChange(t, metric, range).words} vs ${agoLabel(range, metric)}`;
 
@@ -63,7 +61,7 @@ function Figure({ metric, value }: { metric: Metric; value: number | null }) {
 
 function ArrowUpRight() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="var(--pui-icon-xs)" height="var(--pui-icon-xs)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M7 7h10v10" />
       <path d="M7 17 17 7" />
     </svg>
@@ -72,7 +70,7 @@ function ArrowUpRight() {
 
 function CloseIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="var(--pui-icon-md)" height="var(--pui-icon-md)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
     </svg>
@@ -229,6 +227,7 @@ export function MetricExplorer({
     const head = header.current;
     if (!surface || !head || reduced) return;
     const to = surface.getBoundingClientRect();
+    const radius = parseFloat(getComputedStyle(surface).borderTopLeftRadius);
     const headerShift = m.headerTop - head.getBoundingClientRect().top;
     const { from } = m;
     const frame = (p: number) => {
@@ -238,7 +237,7 @@ export function MetricExplorer({
       const sx = w / to.width;
       const sy = h / to.height;
       surface.style.transform = `translate(${(from.left - to.left) * q}px, ${(from.top - to.top) * q}px) scale(${sx}, ${sy})`;
-      surface.style.borderRadius = `${RADIUS / sx}px / ${RADIUS / sy}px`;
+      surface.style.borderRadius = `${radius / sx}px / ${radius / sy}px`;
       head.style.transform = headerShift ? `translateY(${headerShift * q}px)` : "";
     };
     const done = () => {

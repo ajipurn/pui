@@ -53,17 +53,17 @@ const themes: { value: ThemePreference; label: string; icon: ReactNode }[] = [
   {
     value: "light",
     label: "Light",
-    icon: <Sun size={14} strokeWidth={1.75} aria-hidden="true" />,
+    icon: <Sun size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
   },
   {
     value: "dark",
     label: "Dark",
-    icon: <Moon size={14} strokeWidth={1.75} aria-hidden="true" />,
+    icon: <Moon size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
   },
   {
     value: "system",
     label: "System",
-    icon: <Monitor size={14} strokeWidth={1.75} aria-hidden="true" />,
+    icon: <Monitor size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
   },
 ];
 
@@ -777,7 +777,7 @@ export function UserMenu({
             {showTheme && (
               <Segmented
                 label="Theme"
-                icon={<SunMoon size={16} strokeWidth={1.75} />}
+                icon={<SunMoon size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />}
                 value={theme}
                 onChange={changeTheme}
                 options={themes}
@@ -804,11 +804,11 @@ export function UserMenu({
             {signingOut ? (
               <LoaderCircle
                 className={styles.spinner}
-                size={16}
-                strokeWidth={1.75}
+                size="var(--pui-icon-md)"
+                strokeWidth="var(--pui-icon-stroke, 2)"
               />
             ) : (
-              <LogOut size={16} strokeWidth={1.75} />
+              <LogOut size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
             )}
           </span>
           <span className={styles.itemLabel}>
@@ -910,8 +910,8 @@ export function UserMenu({
             <span className={styles.triggerName}>{user.name}</span>
             <ChevronDown
               className={styles.chevron}
-              size={16}
-              strokeWidth={1.75}
+              size="var(--pui-icon-md)"
+              strokeWidth="var(--pui-icon-stroke, 2)"
               aria-hidden="true"
             />
           </>

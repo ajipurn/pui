@@ -156,7 +156,7 @@
 
 .workspaceName {
   overflow: hidden;
-  font-weight: 550;
+  font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -1344,7 +1344,7 @@
 .cardTitle {
   margin: 0;
   font-size: var(--pui-text-base);
-  font-weight: 550;
+  font-weight: 600;
   line-height: var(--pui-leading-tight);
 }
 
@@ -1801,7 +1801,7 @@
 .detailListTitle {
   margin: var(--pui-space-6) 0 var(--pui-space-3);
   font-size: var(--pui-text-base);
-  font-weight: 550;
+  font-weight: 600;
   line-height: var(--pui-leading-tight);
 }
 

@@ -3,9 +3,10 @@ import type { ReactNode, SVGProps } from "react";
 export type IconProps = { size?: number } & Omit<SVGProps<SVGSVGElement>, "children">;
 
 /** A Lucide-style stroke icon on a 24-unit grid, drawn inline at `size` px and hidden from assistive tech. */
-export function StrokeIcon({ size = 16, strokeWidth = 2, children, ...rest }: IconProps & { children: ReactNode }) {
+export function StrokeIcon({ size = 16, strokeWidth = "var(--pui-icon-stroke, 2)", children, ...rest }: IconProps & { children: ReactNode }) {
   return (
     <svg
+      data-pui-icon=""
       xmlns="http://www.w3.org/2000/svg"
       width={size}
       height={size}

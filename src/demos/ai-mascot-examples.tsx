@@ -16,10 +16,10 @@ const TEAM: Assistant[] = [
   { name: "Quartermaster of the quarterly reconciliation and audit preparation workflow", status: "error", tone: "ink", note: "Ledger locked" },
 ];
 
-const root: CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 20, width: "min(440px, 100%)", fontSize: 14, lineHeight: 1.4 };
+const root: CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 20, width: "min(440px, 100%)", fontSize: "var(--pui-text-base)", lineHeight: "var(--pui-leading-compact)" };
 const row: CSSProperties = { display: "flex", alignItems: "center", gap: 12, minWidth: 0 };
 const text: CSSProperties = { display: "grid", minWidth: 0, overflowWrap: "anywhere" };
-const note: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13 };
+const note: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 export function Examples() {
   return (

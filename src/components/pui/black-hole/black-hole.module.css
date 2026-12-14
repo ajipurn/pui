@@ -15,6 +15,6 @@
   height: 100%;
   pointer-events: none;
   visibility: hidden;
-  color: var(--accent, var(--pui-tone-violet));
+  color: var(--accent, var(--pui-detail));
   outline-color: light-dark(#000, #fff); /* token-ok: a theme flag the renderer thresholds, not a drawn colour */
 }

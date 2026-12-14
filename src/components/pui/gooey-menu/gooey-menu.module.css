@@ -117,7 +117,7 @@
   background: var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);
   color: var(--pui-foreground);
-  font: 450 var(--pui-text-sm)/1 var(--pui-font-body);
+  font: 400 var(--pui-text-sm)/1 var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   white-space: nowrap;
   pointer-events: none;

@@ -145,7 +145,7 @@ export function DateRangePicker({
       <Popover.Trigger render={
         <Button variant="secondary" size={size} disabled={disabled || !today} data-slot="date-range-picker"
           className={[s.trigger, className].filter(Boolean).join(" ")} aria-label={label + ": " + text}>
-          <CalendarRange aria-hidden size="1.15em" /><span>{text}</span>
+          <CalendarRange aria-hidden size="var(--_pui-icon)" /><span>{text}</span>
         </Button>
       } />
       <DatePopup label={label} boundary={limit} container={props.container ?? parent} className={s.popup}>

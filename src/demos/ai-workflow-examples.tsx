@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { AiWorkflow, type WorkflowStep } from "@/components/pui/ai-workflow/ai-workflow";
 import { BILLING_RUN, BILLING_STEPS, WORKFLOW_CATALOG } from "./data/ai-workflow";
 
-const root: CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 24, width: "min(520px, 100%)", fontSize: 15, lineHeight: "21px", letterSpacing: "-0.15px" };
+const root: CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 24, width: "min(520px, 100%)", fontSize: "var(--pui-text-md)", lineHeight: "var(--pui-leading-compact)", letterSpacing: "-0.15px" };
 
 /** A read-only flow showing a run the app reported, then an empty flow that starts from the catalog. */
 export function Examples() {

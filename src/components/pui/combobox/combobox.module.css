@@ -13,7 +13,7 @@
   border: 1px solid var(--pui-border);
   background: var(--pui-surface-raised);
   color: var(--pui-foreground);
-  font: 450 var(--pui-text-base)/1.4 var(--pui-font-body);
+  font: 400 var(--pui-text-base)/var(--pui-leading-compact) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   box-shadow: var(--pui-shadow-floating);
 }

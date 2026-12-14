@@ -92,7 +92,7 @@ export function DrawerContent({
           </div>
           {actions && <div data-slot="actions" className={s.actions}>{actions}</div>}
           <DrawerClose asChild>
-            <IconButton variant="ghost" size="sm" aria-label={closeLabel}><X size="1.2em" aria-hidden /></IconButton>
+            <IconButton variant="ghost" size="sm" aria-label={closeLabel}><X size="var(--_pui-icon)" aria-hidden /></IconButton>
           </DrawerClose>
         </header>
         <div data-slot="body" className={s.body}>

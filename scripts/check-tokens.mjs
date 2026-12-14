@@ -34,6 +34,15 @@ const RULES = {
     fix: "use var(--pui-radius-pill)",
     test: (decl) => /radius$/.test(decl.prop) && /\b9999px\b/.test(decl.value),
   },
+  "fixed-line-height": {
+    fix: "use unitless --pui-leading-* or document fixed geometry with token-ok",
+    test: (decl) => (decl.prop === "line-height" && /^[\d.]+(?:px|rem)$/.test(decl.value))
+      || (decl.prop === "font" && /\/\s*[\d.]+(?:px|rem)\b/.test(decl.value)),
+  },
+  "font-weight": {
+    fix: "use 400 for copy, 500 for labels, 600 for headings and actions, or 700 for bold emphasis",
+    test: (decl) => /^(font|font-weight)$/.test(decl.prop) && /^(?![4-7]00\b)\d{3}\b/.test(decl.value),
+  },
   "raw-font-size": {
     fix: "use a --pui-text-* step (2xs 11, xs 12, sm 13, base 14, md 15, lg 16, xl 20, 2xl 24, 3xl 28, 4xl 34, 5xl 40)",
     test: (decl) => (decl.prop === "font-size" && /\d(\.\d+)?px/.test(decl.value))

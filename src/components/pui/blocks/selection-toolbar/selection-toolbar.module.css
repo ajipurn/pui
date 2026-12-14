@@ -1,13 +1,13 @@
-/* A raised surface: its corner holds the buttons' corner concentrically at a 4px inset, at either size.
+/* A raised surface: its corner holds the buttons' corner concentrically inside the padding and border, at either size.
    The control size (see control.module.css) sets the buttons, the text and the divider. */
 .bar {
-  --pui-button-radius: var(--pui-radius-md);
   display: inline-flex;
   max-width: 100%;
   align-items: center;
   gap: var(--pui-space-2);
   border: 1px solid var(--pui-border-strong);
-  border-radius: calc(var(--pui-radius-md) + var(--pui-space-1));
+  border-radius: var(--pui-radius-menu);
+  --pui-button-radius: max(0px, var(--pui-radius-menu-item) - 1px);
   padding: var(--pui-space-1) var(--pui-space-1) var(--pui-space-1) var(--pui-space-3);
   background: var(--pui-panel-sheen) var(--pui-surface-raised);
   box-shadow: var(--pui-shadow-floating);

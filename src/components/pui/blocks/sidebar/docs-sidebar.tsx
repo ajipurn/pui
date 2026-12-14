@@ -833,7 +833,7 @@ function VersionMenu({ versions, version, reduced, onSelect }: { versions: strin
             <span className={s.versionLabel}>
               <TextSwap text={version} reduced={reduced} />
             </span>
-            <Icon name="chevron-down" size={15} strokeWidth={1.8} className={s.versionChevron} />
+            <Icon name="chevron-down" size={15} className={s.versionChevron} />
           </button>
         }
         items={[

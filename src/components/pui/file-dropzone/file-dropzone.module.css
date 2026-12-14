@@ -11,7 +11,7 @@
 
 /* The target: a 24px surface with a drawn dashed edge. A folded prompt steps down to the panel corner. */
 .zone {
-  --_radius: calc(6 * var(--pui-unit) * var(--pui-rounding));
+  --_radius: var(--pui-radius-surface);
   position: relative;
   display: grid;
   min-width: 0;
@@ -204,7 +204,7 @@
 .reason { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .bar { --pui-progress-height: var(--pui-unit); --pui-progress-color: var(--pui-accent); margin: calc(1.75 * var(--pui-unit)) 0 calc(.5 * var(--pui-unit)); }
 .actions { display: flex; align-items: center; gap: var(--pui-space-1); }
-.file .retry { --pui-button-radius: var(--pui-radius-pill); padding-inline: calc(2.5 * var(--pui-unit)) var(--pui-space-3); font-size: var(--pui-text-xs); font-weight: 500; }
+.file .retry { padding-inline: calc(2.5 * var(--pui-unit)) var(--pui-space-3); font-size: var(--pui-text-xs); font-weight: 500; }
 .file .remove { --pui-button-radius: var(--pui-radius-pill); --pui-button-color: var(--pui-text-secondary); }
 @media (hover: hover) and (pointer: fine) { .file .remove:hover { --pui-button-color: var(--pui-foreground); } }
 /* Narrow lists keep only Retry's icon, so the failure reason keeps room to be read. */

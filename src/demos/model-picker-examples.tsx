@@ -3,7 +3,7 @@ import { ModelPicker, type Effort, type MarkProps, type PickerModel, type Picker
 
 const root: CSSProperties = { display: "grid", gap: 8, width: "min(520px, 100%)" };
 const stack: CSSProperties = { display: "grid", gap: 48, width: "min(520px, 100%)" };
-const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 13, textAlign: "center" };
+const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)", textAlign: "center" };
 
 /** A lettered disc, for in-house models that have no logo. */
 const letter = (ch: string) =>
@@ -94,8 +94,8 @@ function CatalogPicker() {
   );
 }
 
-const field: CSSProperties = { display: "grid", gap: 6, width: "min(420px, 100%)", fontSize: 13 };
-const hint: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 12 };
+const field: CSSProperties = { display: "grid", gap: 6, width: "min(420px, 100%)", fontSize: "var(--pui-text-sm)" };
+const hint: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-xs)" };
 
 /** The picker as a form field: a label, a hint, no model chosen yet, and a lock that disables it. */
 function FieldPicker() {
@@ -154,7 +154,7 @@ function InHousePicker() {
 
 const headerRow: CSSProperties = {
   display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, width: "min(520px, 100%)",
-  padding: "12px 16px", border: "1px solid var(--pui-border)", borderRadius: 12, background: "var(--pui-surface)",
+  padding: "12px 16px", border: "1px solid var(--pui-border)", borderRadius: "var(--pui-radius-panel)", background: "var(--pui-surface)",
 };
 
 /** The pill alone at the end of a card's header, beside nothing but a title: as wide as its text, its menu at its end. */

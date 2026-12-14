@@ -657,7 +657,7 @@ function StepButton({
       onContextMenu={(event) => event.preventDefault()}
     >
       <span ref={iconRef} className={styles.icon}>
-        <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+        <Icon size={16} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
       </span>
     </button>
   );

@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { LeadScoring, type Lead, type LeadCrm } from "@/components/pui/blocks/lead-scoring/lead-scoring";
 
 const root: CSSProperties = { display: "grid", gap: 16, width: "min(480px, 100%)" };
-const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 13 };
+const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 const crms: LeadCrm[] = [{ id: "pipedrive", name: "Pipedrive" }];
 

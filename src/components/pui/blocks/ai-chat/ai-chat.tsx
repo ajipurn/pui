@@ -516,7 +516,7 @@ function ChatBlock({
               aria-label="Jump to latest"
               onClick={follow.stick}
             >
-              <ArrowDown size={16} strokeWidth={2} aria-hidden />
+              <ArrowDown size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </button>
           </div>
           <div className={s.dock}>

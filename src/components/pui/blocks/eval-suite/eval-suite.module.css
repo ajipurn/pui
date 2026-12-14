@@ -5,7 +5,7 @@
   --es-error-bg: color-mix(in oklab, var(--pui-warning) 20%, var(--pui-surface));
   --es-ghost: color-mix(in oklab, var(--pui-foreground) 55%, var(--pui-surface));
   --es-claude: rgb(217, 119, 87); /* token-ok: Claude brand mark */
-  --es-radius: calc(6 * var(--pui-unit) * var(--pui-rounding));
+  --es-radius: var(--pui-radius-surface);
 
   display: grid;
   max-width: 100%;
@@ -13,7 +13,7 @@
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   tab-size: 4;
 }
@@ -50,7 +50,7 @@
 }
 
 .card svg {
-  stroke-width: 1.75;
+  stroke-width: var(--pui-icon-stroke);
 }
 
 /* Sections are split by full-width hairlines. */
@@ -83,8 +83,8 @@
     "sub run"
     "meta meta";
   align-items: center;
-  column-gap: 16px;
-  padding: 18px 20px 16px 22px;
+  column-gap: var(--pui-space-4);
+  padding: var(--pui-stack-gap) var(--pui-panel-padding);
 }
 
 .title {
@@ -93,8 +93,8 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--pui-text-md);
-  font-weight: 500;
-  line-height: 1.1;
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-display);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -105,7 +105,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 6px;
+  column-gap: var(--pui-space-1-5);
   min-width: 0;
   margin: 2px 0 0;
   color: var(--pui-text-muted);
@@ -121,12 +121,11 @@
   grid-area: run;
 }
 
-/* Run is a flat dark pill. */
+/* Run uses the shared button corners. */
 .header .run {
-  --pui-button-radius: var(--pui-radius-pill);
   height: calc(9 * var(--pui-unit));
-  padding: 0 15px 0 13px;
-  gap: 7px;
+  padding: 0 var(--pui-space-3-5);
+  gap: var(--pui-space-2);
   background-image: none;
   box-shadow: none;
   font-weight: 500;
@@ -147,7 +146,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: var(--pui-space-1-5) var(--pui-space-2);
   min-width: 0;
   margin: var(--pui-space-3) 0 0;
   color: var(--pui-text-secondary);
@@ -157,7 +156,7 @@
 .metaItem {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
 }
 
@@ -174,10 +173,10 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   min-width: 0;
   height: 24px;
-  padding: 0 9px 0 7px;
+  padding: 0 var(--pui-space-2);
   border-radius: var(--pui-radius-pill);
   background: var(--pui-surface-muted);
   color: var(--pui-foreground);
@@ -229,8 +228,8 @@
 .summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 32px;
-  padding: 18px 20px 20px 22px;
+  gap: var(--pui-space-5) var(--pui-space-8);
+  padding: var(--pui-panel-padding);
 }
 
 .summary > .spark {
@@ -242,7 +241,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 20px;
   color: var(--pui-text-secondary);
   white-space: nowrap;
@@ -252,13 +251,13 @@
   display: flex;
   color: var(--pui-foreground);
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
 }
 
 .scoringCount {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--pui-space-1);
   color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -267,9 +266,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 10px;
+  gap: 2px var(--pui-space-2-5);
   min-height: 40px;
-  margin: 4px 0 0;
+  margin: var(--pui-space-1) 0 0;
 }
 
 .scoreEmpty {
@@ -343,8 +342,8 @@
 .deltaIcon {
   display: block;
   flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
 }
 
 .scoreDelta .delta {
@@ -359,8 +358,8 @@
 .baselineLine {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 4px 0 0;
+  gap: var(--pui-space-2);
+  margin: var(--pui-space-1) 0 0;
   color: var(--pui-text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -375,7 +374,8 @@
 
 .spark {
   display: grid;
-  grid-template-rows: 20px 52px auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--pui-space-5) auto auto;
   min-width: 0;
 }
 
@@ -391,7 +391,7 @@
 .sparkPlot {
   position: relative;
   height: 40px;
-  margin: 12px 5px 0;
+  margin: var(--pui-space-3) 5px 0;
   border-radius: var(--pui-radius-sm);
   cursor: default;
   touch-action: pan-y;
@@ -485,7 +485,7 @@
 .sparkAxis {
   display: flex;
   justify-content: space-between;
-  margin: 8px 0 0;
+  margin: var(--pui-space-2) 0 0;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
@@ -494,7 +494,7 @@
 .costStat {
   display: grid;
   align-content: start;
-  gap: 10px 16px;
+  gap: var(--pui-space-2-5) var(--pui-space-4);
   margin: 0;
 }
 
@@ -506,7 +506,7 @@
   margin: 2px 0 0;
   overflow: hidden;
   font-size: var(--pui-text-md);
-  font-weight: 580;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -520,12 +520,12 @@
 /* Category grid */
 
 .gridSection {
-  padding: var(--pui-space-5) var(--pui-space-5) var(--pui-space-4);
+  padding: var(--pui-panel-padding) var(--pui-panel-padding) var(--pui-stack-gap);
 }
 
 .rows {
   display: grid;
-  gap: 16px;
+  gap: var(--pui-space-4);
 }
 
 .catRow {
@@ -535,7 +535,7 @@
     "label stats"
     "cells cells";
   align-items: center;
-  gap: 8px 12px;
+  gap: var(--pui-space-2) var(--pui-space-3);
 }
 
 .catLabel {
@@ -578,7 +578,7 @@
 }
 
 .card .glyph {
-  stroke-width: 1.75;
+  stroke-width: var(--pui-icon-stroke);
 }
 
 .cell .glyph {
@@ -643,7 +643,7 @@
   display: grid;
   grid-template-columns: 60px 38px 50px;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
 }
 
 .bar {
@@ -697,7 +697,7 @@
 .readout {
   display: grid;
   min-height: 22px;
-  margin: 16px 0 0;
+  margin: var(--pui-space-4) 0 0;
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-xs);
 }
@@ -707,7 +707,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
+  gap: var(--pui-space-1-5) var(--pui-space-4);
   transition: opacity var(--pui-duration-instant) var(--pui-ease-enter);
 }
 
@@ -719,7 +719,7 @@
 .legendItem {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -747,7 +747,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-height: 22px;
   transition: opacity var(--pui-duration-instant) var(--pui-ease-enter);
 }
@@ -769,7 +769,7 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   white-space: nowrap;
 }
 
@@ -784,22 +784,20 @@
 /* Case list */
 
 .cases {
-  padding: 14px 20px 10px;
+  padding: var(--pui-stack-gap) var(--pui-panel-padding) var(--pui-space-3);
 }
 
-/* The filters are pills on a hairline track, with a grey highlight under the chosen one. */
+/* The filters sit on a hairline track, with a grey highlight under the chosen one. */
 .cases [data-slot="segments"] {
   height: calc(9 * var(--pui-unit));
-  padding: 2px;
+  --_pad: 2px;
   border-color: var(--pui-border);
-  border-radius: var(--pui-radius-pill);
   background: var(--pui-surface);
   box-shadow: none;
 }
 
 .cases [data-slot="segment"] {
   padding: 0 var(--pui-space-3);
-  border-radius: var(--pui-radius-pill);
   color: var(--pui-text-muted);
   font-size: var(--pui-text-sm);
   font-weight: 400;
@@ -823,8 +821,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  margin: 0 0 8px;
+  gap: var(--pui-space-2) var(--pui-space-3);
+  margin: 0 0 var(--pui-space-2);
 }
 
 .seg {
@@ -851,9 +849,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   margin: 0;
-  padding: 22px 8px 20px;
+  padding: var(--pui-space-5) var(--pui-space-2);
   color: var(--pui-text-muted);
   text-align: center;
   text-wrap: balance;
@@ -862,7 +860,7 @@
 
 .list {
   display: grid;
-  margin: 0 -8px;
+  margin: 0 calc(-1 * var(--pui-space-2));
   padding: 0;
   list-style: none;
 }
@@ -876,7 +874,7 @@
 }
 
 .item[data-open] + .item {
-  margin-top: 4px;
+  margin-top: var(--pui-space-1);
 }
 
 .rowButton,
@@ -884,14 +882,14 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--pui-space-3);
   width: 100%;
   min-height: 40px;
   margin: 0;
-  padding: 6px 8px;
+  padding: var(--pui-space-1-5) var(--pui-space-2);
   border: 0;
-  /* Concentric with the card: rows sit 12px inside its edge. */
-  border-radius: calc(var(--es-radius) - var(--pui-space-3));
+  /* Row backgrounds extend one text inset into the card gutter. */
+  border-radius: calc(var(--es-radius) - var(--pui-panel-padding) + var(--pui-space-2));
   background: none;
   color: inherit;
   font: inherit;
@@ -922,7 +920,7 @@
 .trans {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--pui-space-1);
 }
 
 /* Positioned, so the hidden summary after a long title is clipped with it instead of widening the page. */
@@ -943,9 +941,9 @@
 .rowTag {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--pui-space-1-5);
   height: 22px;
-  padding: 0 8px 0 7px;
+  padding: 0 var(--pui-space-2);
   border-radius: var(--pui-radius-pill);
   background: var(--pui-surface);
   color: var(--pui-text-secondary);
@@ -963,8 +961,8 @@
 .chevron {
   display: block;
   flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   color: var(--pui-text-muted);
   transition: transform var(--pui-duration-standard) var(--pui-ease-enter);
 }
@@ -981,14 +979,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   width: calc(100% + 16px);
   height: 36px;
-  margin: 4px -8px 0;
+  margin: var(--pui-space-1) calc(-1 * var(--pui-space-2)) 0;
   padding: 0;
   border: 0;
-  /* Concentric with the card: rows sit 12px inside its edge. */
-  border-radius: calc(var(--es-radius) - var(--pui-space-3));
+  /* Row backgrounds extend one text inset into the card gutter. */
+  border-radius: calc(var(--es-radius) - var(--pui-panel-padding) + var(--pui-space-2));
   background: none;
   color: var(--pui-text-secondary);
   font: inherit;
@@ -1008,8 +1006,8 @@
 
 .moreIcon {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   transition: transform var(--pui-duration-standard) var(--pui-ease-enter);
 }
 
@@ -1025,19 +1023,19 @@
 
 .detail {
   display: grid;
-  gap: 18px;
-  padding: 14px 8px 18px;
+  gap: var(--pui-stack-gap);
+  padding: var(--pui-stack-gap) var(--pui-space-2);
 }
 
 .defs {
   display: grid;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   margin: 0;
 }
 
 .def {
   display: grid;
-  gap: 4px;
+  gap: var(--pui-space-1);
 }
 
 .def dt {
@@ -1072,9 +1070,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 40px;
-  padding: 6px 8px 6px 12px;
+  padding: var(--pui-space-1-5) var(--pui-space-2) var(--pui-space-1-5) var(--pui-space-3);
   border-bottom: 1px solid var(--pui-border-subtle);
   background: color-mix(in oklab, var(--pui-surface-muted) 45%, var(--pui-surface));
 }
@@ -1082,7 +1080,7 @@
 .paneTitle {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   min-width: 0;
   font-weight: 500;
   white-space: nowrap;
@@ -1102,7 +1100,7 @@
   align-items: center;
   gap: 3px;
   height: 22px;
-  padding: 0 8px 0 5px;
+  padding: 0 var(--pui-space-2) 0 var(--pui-space-1-5);
   border-radius: var(--pui-radius-pill);
   font-size: var(--pui-text-xs);
   font-weight: 500;
@@ -1130,8 +1128,8 @@
 
 .paneBody {
   margin: 0;
-  padding: 10px 12px 12px;
-  line-height: 1.55;
+  padding: var(--pui-space-2-5) var(--pui-space-3) var(--pui-space-3);
+  line-height: var(--pui-leading-prose);
   overflow-wrap: anywhere;
 }
 
@@ -1157,18 +1155,18 @@
 .paneError {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--pui-space-2);
   margin: 0;
-  padding: 10px 12px 12px;
+  padding: var(--pui-space-2-5) var(--pui-space-3) var(--pui-space-3);
   color: var(--pui-text-secondary);
-  line-height: 1.55;
+  line-height: var(--pui-leading-prose);
 }
 
 .paneError > svg {
   display: block;
   flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   margin-top: 2px;
   color: var(--pui-warning);
 }
@@ -1185,14 +1183,14 @@
 
 .judgeBody {
   display: grid;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-width: 0;
 }
 
 .judgeModel {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   min-width: 0;
   margin: 0;
   color: var(--pui-text-secondary);
@@ -1212,7 +1210,7 @@
 .judgeLegend {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   margin-left: auto;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
@@ -1221,7 +1219,7 @@
 
 .rubric {
   display: grid;
-  gap: 8px;
+  gap: var(--pui-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1232,7 +1230,7 @@
   grid-template-columns: 100px minmax(0, 1fr) 36px 46px;
   grid-template-areas: "name bar score delta";
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
 }
 
 .rubricName {
@@ -1262,14 +1260,14 @@
 .rationale {
   margin: 0;
   color: var(--pui-text-secondary);
-  line-height: 1.55;
+  line-height: var(--pui-leading-prose);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 36px;
 }
 
@@ -1296,11 +1294,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
+  gap: 2px var(--pui-space-2);
   min-height: 36px;
   margin: 0;
   color: var(--pui-text-secondary);
-  line-height: 1.55;
+  line-height: var(--pui-leading-prose);
   animation: fadeIn var(--pui-duration-fast) var(--pui-ease-spring) both;
 }
 
@@ -1311,7 +1309,7 @@
 .triagedMain {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
 }
 
@@ -1347,13 +1345,13 @@
 
 @container (min-width: 680px) {
   .rows {
-    gap: 10px;
+    gap: var(--pui-space-2-5);
   }
 
   .catRow {
     grid-template-columns: 84px minmax(0, 1fr) auto;
     grid-template-areas: "label cells stats";
-    gap: 16px;
+    gap: var(--pui-space-4);
   }
 }
 
@@ -1386,7 +1384,7 @@
 @container (min-width: 560px) {
   .def {
     grid-template-columns: 84px minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--pui-space-4);
   }
 
   .compare {
@@ -1400,7 +1398,7 @@
 
   .judge {
     grid-template-columns: 84px minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--pui-space-4);
   }
 
   .judgeHead {
@@ -1413,7 +1411,7 @@
 
   .rubricRow {
     grid-template-columns: 104px minmax(0, 1fr) 40px 50px;
-    gap: 12px;
+    gap: var(--pui-space-3);
   }
 
   .actions {
@@ -1431,13 +1429,13 @@
   }
 
   .subtitle {
-    margin-top: 4px;
+    margin-top: var(--pui-space-1);
   }
 
   .meta {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 6px 14px;
+    gap: var(--pui-space-1-5) var(--pui-space-3-5);
   }
 
   .metaItem {
@@ -1468,16 +1466,17 @@
 
   .cells {
     grid-template-columns: repeat(var(--half), minmax(0, 28px));
-    gap: 4px;
+    gap: var(--pui-space-1);
   }
 
   .catStats {
     grid-template-columns: 44px 36px 48px;
-    gap: 8px;
+    gap: var(--pui-space-2);
   }
 
   .cases {
-    padding: var(--pui-space-4) var(--pui-space-4) var(--pui-space-3);
+    --pui-panel-padding: var(--pui-space-4);
+    padding: var(--pui-space-4) var(--pui-panel-padding) var(--pui-space-3);
   }
 
   .segCount,
@@ -1503,7 +1502,7 @@
   }
 
   .rubric {
-    gap: 12px;
+    gap: var(--pui-space-3);
   }
 
   .rubricRow {
@@ -1511,7 +1510,7 @@
     grid-template-areas:
       "name score delta"
       "bar bar bar";
-    gap: 6px 10px;
+    gap: var(--pui-space-1-5) var(--pui-space-2-5);
   }
 
   .rubricDelta {

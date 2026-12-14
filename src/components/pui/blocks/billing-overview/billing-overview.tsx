@@ -807,7 +807,7 @@ function InvoiceRow({
               aria-label={done ? `Invoice from ${date} downloaded` : `Download invoice from ${date}`}
               onClick={onDownload}
             >
-              {done ? <CheckIcon size={16} className={styles.done} /> : <DownloadIcon size={16} strokeWidth={1.75} />}
+              {done ? <CheckIcon size={16} className={styles.done} /> : <DownloadIcon size={16} strokeWidth="var(--pui-icon-stroke, 2)" />}
             </IconButton>
           )}
         </span>

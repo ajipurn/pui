@@ -263,7 +263,7 @@ export function DropdownMenu({
           <button type="button" className={s.trigger}>
             {icon != null && <span aria-hidden className={s.triggerIcon}>{icon}</span>}
             <span className={s.triggerLabel}>{label}</span>
-            <ChevronDown size={15} strokeWidth={1.8} aria-hidden className={s.chevron} />
+            <ChevronDown size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.chevron} />
           </button>
         )}
       </Menu.Trigger>

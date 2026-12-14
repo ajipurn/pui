@@ -413,7 +413,7 @@
 
 .word {
   font-size: var(--pui-text-xl);
-  font-weight: 580;
+  font-weight: 600;
   line-height: calc(7 * var(--pui-unit));
   letter-spacing: var(--pui-tracking-display);
   white-space: nowrap;

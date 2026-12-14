@@ -8,7 +8,7 @@
   color: var(--pui-button-color, var(--_pui-ink));
   border-color: var(--_pui-edge, transparent);
   border-radius: var(--pui-button-radius, var(--_pui-corner));
-  font-weight: 580;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
@@ -58,6 +58,14 @@
 .ghost-danger { --_pui-ink: var(--pui-danger); }
 .icon { width: var(--_pui-height); padding: 0; }
 .action :where(svg) { flex-shrink: 0; }
+/* Only standalone line icons participate. Leave artwork and nested content at their own dimensions. */
+.action > :where(svg:global(.lucide), svg[data-pui-icon]),
+.content > :where(svg:global(.lucide), svg[data-pui-icon]) {
+  display: block;
+  stroke-width: var(--pui-icon-stroke);
+  width: var(--_pui-icon);
+  height: var(--_pui-icon);
+}
 @media (hover: hover) and (pointer: fine) {
   .action:where(:hover:not(:disabled, [aria-disabled="true"])) {
     background-color: var(--pui-button-hover, var(--_pui-hover));

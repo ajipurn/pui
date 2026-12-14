@@ -30,7 +30,7 @@ export function ProjectPreview() {
       if (!invalid) setReview(true);
     }}>
       <div className={s.art} aria-hidden>
-        <span><Layers size="1.55em" strokeWidth={1.8} /></span>
+        <span><Layers size="var(--pui-icon-xl)" strokeWidth="var(--pui-icon-stroke, 2)" /></span>
       </div>
       <div className={s.projectBody}>
         <h2>{created ? "Project created" : "New project"}</h2>
@@ -49,7 +49,7 @@ export function ProjectPreview() {
               <label htmlFor="project-updates">Email updates</label>
               <Switch id="project-updates" size="sm" checked={updates} onCheckedChange={setUpdates} />
             </div>
-            <Button type="submit" disabled={invalid}>Review project <ArrowRight size="1.1em" aria-hidden /></Button>
+            <Button type="submit" disabled={invalid}>Review project <ArrowRight aria-hidden /></Button>
           </>
         )}
       </div>

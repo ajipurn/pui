@@ -11,7 +11,7 @@ const root: CSSProperties = {
   justifyItems: "center",
   width: "min(520px, 100%)",
   letterSpacing: "-0.15px",
-  lineHeight: 1.4,
+  lineHeight: "var(--pui-leading-compact)",
 };
 const row: CSSProperties = {
   display: "flex",
@@ -20,18 +20,18 @@ const row: CSSProperties = {
   justifyContent: "center",
   gap: 12,
 };
-const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13, minHeight: 18 };
+const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)", minHeight: 18 };
 const account: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   gap: 10,
   padding: "5px 12px 5px 5px",
   border: "1px solid var(--pui-border)",
-  borderRadius: 999,
+  borderRadius: "var(--pui-radius-md)",
   background: "var(--pui-surface)",
   color: "var(--pui-foreground)",
   font: "inherit",
-  fontSize: 13,
+  fontSize: "var(--pui-text-sm)",
   fontWeight: 500,
   letterSpacing: "inherit",
   cursor: "pointer",
@@ -44,7 +44,7 @@ const avatar: CSSProperties = {
   borderRadius: "50%",
   background: "var(--pui-surface-muted)",
   color: "var(--pui-text-secondary)",
-  fontSize: 11,
+  fontSize: "var(--pui-text-2xs)",
   fontWeight: 600,
 };
 

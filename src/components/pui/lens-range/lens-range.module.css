@@ -27,7 +27,7 @@
 
 .label {
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 /* Bubbles: every piece sits at the scale's origin and is placed by transform. */
@@ -90,7 +90,7 @@
   color: var(--pui-accent-foreground);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 28px;
+  line-height: 28px; /* token-ok: align text with fixed animation or chart geometry */
   white-space: nowrap;
 }
 

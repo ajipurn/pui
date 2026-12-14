@@ -321,7 +321,7 @@ function StarToggle({ name, on, onChange }: { name: string; on: boolean; onChang
     <button type="button" aria-pressed={on} aria-label={`Star ${name}`} onClick={() => onChange(!on)} className={cx(s.iconButton, s.star)}>
       <span aria-hidden className={s.starIcons}>
         <StarFill className={cx(s.swap, s.swapOver, s.starFill, !on && s.swapOut)} />
-        <Star className={cx(s.swap, on && s.swapOut)} strokeWidth={1.75} />
+        <Star className={cx(s.swap, on && s.swapOut)} strokeWidth="var(--pui-icon-stroke, 2)" />
       </span>
     </button>
   );

@@ -14,7 +14,7 @@
 .range {
   display: inline-grid;
   color: var(--pui-text-secondary);
-  font: 450 var(--pui-text-sm)/1.2 var(--pui-font-body);
+  font: 400 var(--pui-text-sm)/var(--pui-leading-tight) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

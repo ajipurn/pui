@@ -3,7 +3,7 @@ import type { CSSProperties, FormEvent } from "react";
 import { Button } from "@/components/pui/button/button";
 import { Select } from "@/components/pui/select/select";
 
-const root: CSSProperties = { display: "grid", gap: 32, width: "min(420px, 100%)", fontSize: "var(--pui-text-md)", letterSpacing: "var(--pui-tracking-body)", lineHeight: 1.4 };
+const root: CSSProperties = { display: "grid", gap: 32, width: "min(420px, 100%)", fontSize: "var(--pui-text-md)", letterSpacing: "var(--pui-tracking-body)", lineHeight: "var(--pui-leading-compact)" };
 const section: CSSProperties = { display: "grid", gap: 12 };
 const caption: CSSProperties = { margin: 0, color: "var(--pui-text-muted)", fontSize: "var(--pui-text-xs)" };
 const SIZES = ["xs", "sm", "md", "lg"] as const;

@@ -70,8 +70,8 @@
 }
 
 .railButton svg {
-  width: 18px;
-  height: 18px;
+  width: var(--pui-icon-lg);
+  height: var(--pui-icon-lg);
 }
 
 .railTop .railButton {
@@ -124,8 +124,8 @@
 }
 
 .workspace > svg {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   flex-shrink: 0;
   color: var(--pui-text-muted);
 }
@@ -154,8 +154,8 @@
 }
 
 .toggle svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 .commandRow {
@@ -184,8 +184,8 @@
 }
 
 .command > svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 .command > span {
@@ -380,8 +380,8 @@
 }
 
 .rowButton > svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   flex-shrink: 0;
   color: var(--pui-text-muted);
 }
@@ -436,8 +436,8 @@
 }
 
 .mini > svg {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
 }
 
 .chevron {
@@ -497,8 +497,8 @@
 }
 
 .iconItem > svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 /* Footer */
@@ -526,8 +526,8 @@
 }
 
 .upgrade > svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 /* States: one transition, one ghost hover, one press, one current page, for every control in the sidebar. */

@@ -9,6 +9,7 @@
 @media (prefers-reduced-transparency: reduce) { .shade { backdrop-filter: none; } }
 .shade[data-state="closed"] { animation: veilOut var(--pui-duration-exit) var(--pui-ease-exit) both; }
 .panel {
+  --_pui-gutter: min(6vw, var(--pui-panel-padding));
   --_gap: var(--pui-space-3);
   display: flex;
   flex-direction: column;
@@ -49,17 +50,17 @@
   align-items: center;
   gap: var(--pui-space-2);
   flex-wrap: wrap;
-  padding: var(--pui-space-4) var(--pui-space-5);
+  padding: var(--pui-stack-gap) var(--_pui-gutter);
   border-bottom: 1px solid var(--pui-border-subtle);
   background: var(--pui-panel-sheen);
 }
 .handle { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; cursor: grab; user-select: none; touch-action: none; }
 .handle:active { cursor: grabbing; }
 .title { margin: 0; font: 600 var(--pui-text-lg)/calc(6 * var(--pui-unit)) var(--pui-font-display); }
-.description { margin: 0; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); }
-.actions { display: flex; gap: var(--pui-space-1); flex-wrap: wrap; align-items: center; }
+.description { margin: var(--pui-space-1) 0 0; color: var(--pui-text-secondary); font-size: var(--pui-text-sm); }
+.actions { display: flex; gap: var(--pui-space-2); flex-wrap: wrap; align-items: center; }
 /* The body hosts the overlay scrollbar; OverlayScrollbars moves this padding onto the scrolling viewport. */
-.body { display: flex; flex-direction: column; overflow: hidden; padding: var(--pui-space-5); min-height: 0; flex: 1 1 auto; }
+.body { display: flex; flex-direction: column; overflow: hidden; padding: var(--_pui-gutter); min-height: 0; flex: 1 1 auto; }
 .viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes veilOut { to { opacity: 0; } }

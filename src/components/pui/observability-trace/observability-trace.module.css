@@ -11,7 +11,7 @@
   container-type: inline-size;
   color: var(--pui-foreground);
   font-family: var(--pui-font-body);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -61,7 +61,7 @@
 .meta {
   overflow: hidden;
   font-size: var(--pui-text-xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -407,7 +407,7 @@
   font-size: var(--pui-text-xs);
   font-weight: 500;
   letter-spacing: var(--pui-tracking-body);
-  line-height: 16px;
+  line-height: var(--pui-leading-compact);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -441,7 +441,7 @@
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-sm);
   letter-spacing: var(--pui-tracking-body);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   text-align: center;
   text-wrap: balance;
 }

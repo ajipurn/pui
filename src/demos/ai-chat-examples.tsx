@@ -11,7 +11,7 @@ const STORE = "pui-ai-chat-workbench";
 const ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
 
 const panel: CSSProperties = { display: "flex", flexDirection: "column", gap: 8, width: "min(864px, 100%)", height: 640 };
-const bar: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, color: "var(--pui-text-secondary)", fontSize: 13 };
+const bar: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 interface Saved {
   messages: AiChatMessage[];

@@ -25,7 +25,7 @@ interface HeaderProps {
   onModel: (id: string) => void;
 }
 
-const newChatIcon = <SquarePen size={16} strokeWidth={1.8} aria-hidden />;
+const newChatIcon = <SquarePen size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />;
 
 /** The chat menu: New chat, then the chats under their group labels, the open one checked. */
 function chatEntries(chats: ChatListing[], openId: string, onOpenChat: (id: string) => void, onNewChat: () => void): DropdownEntry[] {
@@ -57,7 +57,7 @@ export const Header = memo(function Header({ title, chats, openId, modelPicker, 
           trigger={
             <button type="button" className={s.chip} data-kind="title" aria-label={`Chats, current: ${title}`}>
               {label}
-              <ChevronDown size={14} strokeWidth={2} aria-hidden className={s.chipChevron} />
+              <ChevronDown size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.chipChevron} />
             </button>
           }
         />
@@ -67,7 +67,7 @@ export const Header = memo(function Header({ title, chats, openId, modelPicker, 
       <span className={s.spacer} />
       {modelPicker ?? (model && models?.length ? <ModelChip model={model} models={models} onModel={onModel} /> : null)}
       <Action label="New chat" className={s.headerButton} onClick={onNewChat}>
-        <SquarePen size={18} strokeWidth={1.8} aria-hidden />
+        <SquarePen size="var(--pui-icon-lg)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
       </Action>
     </header>
   );
@@ -92,7 +92,7 @@ function ModelChip({ model, models, onModel }: { model: ChatModel; models: ChatM
             {model.mark != null && <span className={s.chipMark}>{model.mark}</span>}
             <span className={s.modelName}>{model.name}</span>
           </Label>
-          <ChevronDown size={14} strokeWidth={2} aria-hidden className={s.chipChevron} />
+          <ChevronDown size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.chipChevron} />
         </button>
       }
     />

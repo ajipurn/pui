@@ -3,7 +3,7 @@ import { ListTodo } from "lucide-react";
 import { Button } from "@/components/pui/button/button";
 import { StatCard } from "@/components/pui/stat-card/stat-card";
 
-const root: CSSProperties = { display: "grid", gap: "var(--pui-space-8)", width: "min(248px, 100%)", lineHeight: 1.4, letterSpacing: "var(--pui-tracking-body)" };
+const root: CSSProperties = { display: "grid", gap: "var(--pui-space-8)", width: "min(248px, 100%)", lineHeight: "var(--pui-leading-compact)", letterSpacing: "var(--pui-tracking-body)" };
 const example: CSSProperties = { display: "grid", gap: "var(--pui-space-3)" };
 const row: CSSProperties = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--pui-space-2)" };
 const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
@@ -48,7 +48,7 @@ export function Examples() {
         <span style={caption}>A long label ends in an ellipsis. The value keeps its full width.</span>
       </div>
       <div style={example}>
-        <StatCard icon={<ListTodo size={16} strokeWidth={1.75} aria-hidden="true" />} label="Jobs queued" value={queued} />
+        <StatCard icon={<ListTodo size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />} label="Jobs queued" value={queued} />
         <div style={row}>
           <Button variant="secondary" size="sm" onClick={() => setQueued((n) => n + 97)}>
             Queue 97

@@ -7,7 +7,7 @@
   color: var(--pui-foreground);
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-md);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
 }

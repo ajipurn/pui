@@ -150,10 +150,10 @@ export function AttachmentChip({
         {image ? (
           <img src={image} alt="" className={s.attachmentThumb} onError={() => setBroken(true)} />
         ) : (
-          status === "ready" && <FileText size={14} strokeWidth={1.8} className={s.attachmentIcon} />
+          status === "ready" && <FileText size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={s.attachmentIcon} />
         )}
-        {status === "uploading" && <LoaderCircle size={14} strokeWidth={2} className={cx(s.spinner, image && s.attachmentBusy)} />}
-        {status === "failed" && <CircleAlert size={14} strokeWidth={2} className={s.attachmentError} />}
+        {status === "uploading" && <LoaderCircle size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={cx(s.spinner, image && s.attachmentBusy)} />}
+        {status === "failed" && <CircleAlert size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={s.attachmentError} />}
       </span>
       <span className={s.attachmentName}>{file.name}</span>
       {status === "uploading" && <span className={s.srOnly}>, uploading</span>}

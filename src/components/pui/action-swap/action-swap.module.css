@@ -3,6 +3,7 @@
    While an action runs without a pending label, --fold (0 to 1) eases the padding down until the pill is a circle around its spinner.
    The pill clips its own content, so letters that run ahead of the width are revealed by the growing shape rather than a hard inner edge. */
 .button {
+  --swap-corner: var(--pui-radius-md);
   --swap-height: var(--pui-control-height-md);
   --swap-pad: var(--pui-space-5);
   --swap-type: var(--pui-text-base);
@@ -15,12 +16,12 @@
   /* Folded, the padding leaves exactly the 16px icon plus the 1px border on each side. */
   padding: 0 calc(var(--swap-pad) + ((var(--swap-height) - 18px) / 2 - var(--swap-pad)) * var(--fold, 0));
   border: 1px solid var(--pui-foreground);
-  border-radius: var(--pui-radius-pill);
+  border-radius: min(var(--swap-height) / 2, var(--pui-button-radius, var(--swap-corner)) + var(--swap-height) * var(--fold, 0) / 2);
   background: var(--pui-foreground);
   color: var(--pui-background);
   font: inherit;
   font-size: var(--swap-type);
-  font-weight: 580;
+  font-weight: 600;
   line-height: var(--pui-leading-body);
   letter-spacing: var(--pui-tracking-body);
   overflow: clip;
@@ -31,8 +32,8 @@
   transition-duration: var(--pui-duration-standard);
   transition-timing-function: var(--pui-ease-standard);
 }
-.sm { --swap-height: var(--pui-control-height-sm); --swap-pad: var(--pui-space-4); --swap-type: var(--pui-text-sm); }
-.lg { --swap-height: var(--pui-control-height-lg); --swap-pad: var(--pui-space-6); --swap-type: var(--pui-text-lg); }
+.sm { --swap-corner: var(--pui-radius-sm); --swap-height: var(--pui-control-height-sm); --swap-pad: var(--pui-space-4); --swap-type: var(--pui-text-sm); }
+.lg { --swap-corner: var(--pui-radius-lg); --swap-height: var(--pui-control-height-lg); --swap-pad: var(--pui-space-6); --swap-type: var(--pui-text-lg); }
 .button:focus-visible {
   outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
   outline-offset: var(--pui-focus-outline-offset);

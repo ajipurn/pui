@@ -17,7 +17,7 @@
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
   font-weight: 400;
-  line-height: 20px;
+  line-height: var(--pui-leading-body);
   letter-spacing: var(--pui-tracking-body);
   text-align: left;
   -webkit-font-smoothing: antialiased;
@@ -49,7 +49,7 @@
   display: grid;
   gap: var(--pui-space-3);
   min-width: 0;
-  padding: var(--pui-space-4) var(--pui-space-5);
+  padding: var(--pui-space-4) var(--pui-panel-padding);
   border-bottom: 1px solid var(--pui-border-subtle);
   background-image: var(--pui-panel-sheen);
 }
@@ -58,7 +58,7 @@
   margin: 0;
   font-size: var(--pui-text-md);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--pui-leading-tight);
   text-wrap: pretty;
 }
 
@@ -66,14 +66,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-width: 0;
 }
 
 .limit {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   min-width: 0;
 }
 
@@ -97,9 +97,9 @@
 
   position: relative;
   display: grid;
-  gap: 16px;
+  gap: var(--pui-space-4);
   min-width: 0;
-  padding: var(--pui-space-5);
+  padding: var(--pui-panel-padding);
 }
 
 .swapBox {
@@ -116,14 +116,14 @@
 
 .node {
   display: grid;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   min-width: 0;
 }
 
 .nodeRow {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;
-  column-gap: 12px;
+  column-gap: var(--pui-space-3);
   align-items: center;
   min-height: 20px;
 }
@@ -165,17 +165,17 @@
 .nodeStatus {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   min-width: 0;
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-xs);
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 .statusInner {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   white-space: nowrap;
 }
 
@@ -189,15 +189,15 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
 }
 
 .activityIcon svg,
 .logIcon svg {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
 }
 
 .nodeBody {
@@ -229,7 +229,7 @@
 .planInner {
   display: grid;
   grid-template-columns: 6px minmax(0, 1fr);
-  column-gap: 10px;
+  column-gap: var(--pui-space-2-5);
   align-items: start;
   padding: 2px 0;
   color: var(--pui-text-secondary);
@@ -333,11 +333,11 @@
 .laneHead {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-xs);
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 .laneMark {
@@ -390,7 +390,7 @@
   color: var(--pui-foreground);
   font-size: var(--pui-text-sm);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--pui-leading-body);
   transition: color var(--pui-duration-fast) var(--pui-ease-enter);
 }
 
@@ -413,11 +413,11 @@
 .activity {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   min-width: 0;
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-xs);
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 .activityLabel {
@@ -433,7 +433,7 @@
   min-width: 0;
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-xs);
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 .output[data-tone="muted"] {
@@ -482,18 +482,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
   margin-top: 1px;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 .laneMetrics {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 0 var(--pui-space-1-5);
   min-width: 0;
   white-space: nowrap;
   transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
@@ -521,12 +522,12 @@
 
 .collapse {
   font-size: var(--pui-text-sm);
-  line-height: 20px;
+  line-height: var(--pui-leading-body);
 }
 
 .transcript {
-  margin: 0 14px;
-  padding: 10px 0 12px;
+  margin: 0 var(--pui-space-3-5);
+  padding: var(--pui-space-2-5) 0 var(--pui-space-3);
   border-top: 1px solid var(--pui-border);
 }
 
@@ -534,12 +535,12 @@
   margin: 0;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 .log {
   display: grid;
-  gap: 8px;
+  gap: var(--pui-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -548,10 +549,10 @@
 .logRow {
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr) auto;
-  column-gap: 8px;
+  column-gap: var(--pui-space-2);
   align-items: start;
   font-size: var(--pui-text-xs);
-  line-height: 18px;
+  line-height: var(--pui-leading-body);
 }
 
 .logIcon {
@@ -602,7 +603,7 @@
 
 .summaryText {
   display: grid;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   text-wrap: pretty;
 }
 
@@ -612,7 +613,7 @@
 
 .summaryText ul {
   display: grid;
-  gap: 4px;
+  gap: var(--pui-space-1);
   margin: 0;
   padding: 0 0 0 18px;
 }
@@ -623,16 +624,16 @@
 
 .totals {
   display: grid;
-  gap: 12px;
-  margin-top: 14px;
-  padding-top: 14px;
+  gap: var(--pui-space-3);
+  margin-top: var(--pui-space-3-5);
+  padding-top: var(--pui-space-3-5);
   border-top: 1px solid var(--pui-border);
 }
 
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--pui-space-3);
   margin: 0;
 }
 
@@ -644,7 +645,7 @@
 .stats dt {
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 16px;
+  line-height: var(--pui-leading-compact);
 }
 
 .stats dd {
@@ -657,13 +658,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 12px;
+  gap: var(--pui-space-1) var(--pui-space-3);
 }
 
 .speed {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   color: color-mix(in oklab, var(--pui-success) 80%, var(--pui-foreground));
 }
 
@@ -887,7 +888,7 @@
 
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 10px;
+    row-gap: var(--pui-space-2-5);
   }
 }
 

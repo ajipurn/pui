@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { Combobox } from "@/components/pui/combobox/combobox";
 import type { ComboboxOption } from "@/components/pui/combobox/combobox";
 
-const type: CSSProperties = { fontSize: "var(--pui-text-base)", letterSpacing: "var(--pui-tracking-body)", lineHeight: 1.4 };
+const type: CSSProperties = { fontSize: "var(--pui-text-base)", letterSpacing: "var(--pui-tracking-body)", lineHeight: "var(--pui-leading-compact)" };
 
 interface Model extends ComboboxOption {
   price: string;

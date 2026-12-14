@@ -70,13 +70,13 @@ export function RichTextEditorDemo() {
         <header className={styles.header}>
           <div className={styles.history}>
             <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Undo" title="Undo (⌘Z)" disabled={!history.canUndo} onClick={() => editor.current?.undo()}>
-              <Undo2 size={16} strokeWidth={1.75} aria-hidden />
+              <Undo2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </IconButton>
             <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Redo" title="Redo (⌘⇧Z)" disabled={!history.canRedo} onClick={() => editor.current?.redo()}>
-              <Redo2 size={16} strokeWidth={1.75} aria-hidden />
+              <Redo2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </IconButton>
             <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Reset sample" title="Reset sample" onClick={reset}>
-              <RotateCcw size={16} strokeWidth={1.75} aria-hidden />
+              <RotateCcw size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </IconButton>
           </div>
           <p className={styles.count} aria-live="polite">
@@ -100,7 +100,7 @@ export function RichTextEditorDemo() {
               <button type="button" className={styles.copy} data-state={copy} aria-label={`Copy ${formatLabel}`} onClick={copyOutput}>
                 <AnimatePresence initial={false}>
                   <motion.span key={copy} className={styles.copyFace} initial={hidden} animate={{ opacity: 1, filter: "blur(0px)", y: 0 }} exit={{ ...hidden, transition: fade }} transition={motionTokens.spring.snappy}>
-                    <face.icon size={16} strokeWidth={1.75} aria-hidden />
+                    <face.icon size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
                     {face.label}
                   </motion.span>
                 </AnimatePresence>

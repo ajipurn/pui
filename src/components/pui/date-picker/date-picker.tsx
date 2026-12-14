@@ -51,7 +51,7 @@ export function DatePicker({
           data-slot="date-picker" data-empty={!value || undefined}
           className={[control.control, control.input, control.focus, control[size], s.trigger, className].filter(Boolean).join(" ")}>
           <span>{value ? dateFormatter(locale, format).format(value) : placeholder}</span>
-          <CalendarDays size="1.12em" aria-hidden />
+          <CalendarDays size="var(--_pui-icon)" aria-hidden />
         </button>
       } />
       <DatePopup label={label} className={s.popup} container={container ?? modal}>

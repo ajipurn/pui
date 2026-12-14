@@ -6,7 +6,7 @@
 .root {
   color-scheme: var(--_pui-scheme, inherit);
   --cb-accent: var(--pui-accent);
-  --cb-accent-strong: var(--pui-foreground);
+  --cb-accent-strong: var(--pui-accent-strong);
   --cb-accent-soft: color-mix(in oklab, var(--cb-accent) 45%, white); /* token-ok: confetti tint, stays light on either scheme */
   --cb-accent-foreground: var(--pui-accent-foreground);
   --cb-ink: var(--pui-foreground);
@@ -21,8 +21,8 @@
   padding: 0 var(--pui-space-6);
   font: inherit;
   font-size: var(--pui-text-base);
-  font-weight: 580;
-  line-height: 1.4;
+  font-weight: 600;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   white-space: nowrap;
 }
@@ -49,16 +49,15 @@
   height: var(--pui-control-height-md);
   margin: 0;
   border: 0;
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-button-radius, var(--pui-radius-md));
   background-color: var(--cb-accent);
-  /* A violet sheen over the glaze, the same hue as the glow underneath. */
-  background-image: linear-gradient(115deg, color-mix(in oklab, var(--pui-tone-violet) 45%, transparent), transparent 58%), var(--pui-glaze);
+  background-image: linear-gradient(115deg, color-mix(in oklab, var(--cb-accent-strong) 45%, transparent), transparent 58%), var(--pui-glaze);
   color: var(--cb-accent-foreground);
   text-align: center;
   overflow: hidden;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: var(--pui-bevel), 0 4px 14px -4px color-mix(in oklab, var(--pui-tone-violet) 55%, transparent);
+  box-shadow: var(--pui-bevel), 0 4px 14px -4px color-mix(in oklab, var(--cb-accent) 55%, transparent);
   transition:
     background-color var(--pui-duration-standard) var(--pui-ease-enter),
     color var(--pui-duration-standard) var(--pui-ease-enter);

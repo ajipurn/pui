@@ -27,7 +27,7 @@ import { PuiProvider, type PuiLinkProps } from "@/components/pui/lib/pui-provide
 import { NavSidebar, NavSidebarSwitcher, type NavSidebarLink, type NavSidebarView } from "@/components/pui/nav-sidebar/nav-sidebar";
 import styles from "./nav-sidebar-demo.module.css";
 
-const icon = { size: 16, strokeWidth: 1.75 } as const;
+const icon = { size: "var(--pui-icon-md)", strokeWidth: "var(--pui-icon-stroke, 2)" } as const;
 
 const WORKSPACES = [
   { id: "relay", label: "Relay Support", description: "18 agents", mark: <span className={styles.tile} style={{ background: "oklch(0.55 0.17 262)" }}>R</span> },

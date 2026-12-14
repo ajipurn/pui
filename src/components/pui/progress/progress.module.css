@@ -1,7 +1,7 @@
 .progress {
   display: grid;
   gap: var(--pui-space-2);
-  font: 500 var(--pui-text-sm)/1.4 var(--pui-font-body);
+  font: 500 var(--pui-text-sm)/var(--pui-leading-compact) var(--pui-font-body);
   color: var(--pui-foreground);
   min-width: 0;
 }

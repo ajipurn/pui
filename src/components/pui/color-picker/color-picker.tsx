@@ -798,7 +798,7 @@ export function ColorPicker({
                     aria-label="Pick a color from the screen"
                     onClick={pickFromScreen}
                   >
-                    <Pipette size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <Pipette size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                   </button>
                 )}
                 <button
@@ -807,7 +807,7 @@ export function ColorPicker({
                   aria-label="Done"
                   onClick={() => hide()}
                 >
-                  <Check size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <Check size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                 </button>
               </motion.span>
             </div>
@@ -991,7 +991,7 @@ export function ColorPicker({
                   onClick={saveSwatch}
                   aria-label={`Save ${hex}`}
                 >
-                  <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <Plus size={16} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                 </button>
                 <Reorder.Group
                   as="div"

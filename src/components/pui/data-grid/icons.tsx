@@ -38,7 +38,7 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name, size = 16, strokeWidth = 1.75, ...rest }: { name: IconName; size?: number; strokeWidth?: number } & SVGProps<SVGSVGElement>) {
+export function Icon({ name, size = 16, strokeWidth, ...rest }: { name: IconName; size?: number; strokeWidth?: number } & SVGProps<SVGSVGElement>) {
   return (
     <svg
       width={size}
@@ -46,7 +46,7 @@ export function Icon({ name, size = 16, strokeWidth = 1.75, ...rest }: { name: I
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={strokeWidth}
+      strokeWidth={strokeWidth ?? "var(--pui-icon-stroke, 2)"}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden

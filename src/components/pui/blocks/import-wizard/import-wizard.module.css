@@ -64,7 +64,7 @@
   position: relative;
   display: inline-flex;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: var(--pui-leading-tight);
   white-space: nowrap;
 }
 
@@ -194,7 +194,7 @@
     scale var(--pui-duration-press) var(--pui-ease-standard);
 }
 
-/* Done marks take the same cobalt as the filled connectors and the current mark, one step quieter. */
+/* Done marks take the same accent as the filled connectors and the current mark, one step quieter. */
 .stepItem[data-state="current"] .stepMark {
   border-color: var(--pui-detail);
   color: var(--pui-accent-foreground);
@@ -366,7 +366,7 @@
 
 .dropTitle {
   font-size: var(--pui-text-base);
-  font-weight: 550;
+  font-weight: 600;
   line-height: var(--pui-leading-body);
 }
 
@@ -585,7 +585,7 @@
   white-space: nowrap;
 }
 
-/* Exact in green, Likely in the detail cobalt, Check in amber. */
+/* Exact in green, Likely in the detail color, Check in amber. */
 .score {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -597,7 +597,7 @@
   align-items: center;
   justify-content: flex-end;
   min-width: 4ch;
-  line-height: 1.2;
+  line-height: var(--pui-leading-tight);
 }
 
 .score[data-level="Exact"] {

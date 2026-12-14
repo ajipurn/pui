@@ -5,7 +5,7 @@
   min-height: var(--pui-control-height-sm);
   align-items: center;
   gap: var(--pui-space-2);
-  padding: 0 var(--pui-space-3);
+  padding: 0 var(--pui-space-2-5);
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-panel);
   background: var(--pui-surface);
@@ -58,11 +58,11 @@
 .search {
   flex: none;
   display: flex;
-  gap: calc(2.5 * var(--pui-unit));
+  gap: var(--pui-space-2);
   align-items: center;
-  min-height: calc(9 * var(--pui-unit));
+  min-height: var(--pui-control-height-sm);
   margin: 0 calc(-1 * var(--pui-space-1)) var(--pui-space-1);
-  padding: 0 calc(var(--pui-space-1) + 2.75 * var(--pui-unit));
+  padding: 0 calc(var(--pui-space-1) + var(--pui-space-2));
   border-bottom: 1px solid var(--pui-border-subtle);
 }
 .field {
@@ -95,14 +95,14 @@
   position: relative;
   display: flex;
   box-sizing: border-box;
-  gap: calc(2.5 * var(--pui-unit));
+  gap: var(--pui-space-2);
   align-items: center;
-  padding: calc(1.5 * var(--pui-unit)) calc(2.75 * var(--pui-unit));
+  padding: var(--pui-space-1) var(--pui-space-2);
   overflow-wrap: anywhere;
 }
 /* Rows rise in one after another as the menu opens, 35ms apart for the first five. */
 .row {
-  min-height: calc(9 * var(--pui-unit));
+  min-height: var(--pui-control-height-sm);
   border-radius: var(--_row);
   cursor: pointer;
   user-select: none;
@@ -124,6 +124,11 @@
 .label:has(.detail) { color: var(--pui-foreground); font-size: var(--pui-text-sm); line-height: calc(5 * var(--pui-unit)); }
 .end { font-variant-numeric: tabular-nums; }
 .copy { display: grid; flex: 1; min-width: 0; }
+.icon > svg, .triggerIcon > svg, .chevron, .checked, .arrow {
+  display: block;
+  width: var(--pui-icon-sm);
+  height: var(--pui-icon-sm);
+}
 .icon, .end { display: inline-flex; align-items: center; }
 .icon { justify-content: center; min-width: calc(4.25 * var(--pui-unit)); color: var(--pui-text-secondary); }
 .row[data-danger] .icon { color: inherit; }
@@ -133,3 +138,5 @@
 .arrow:dir(rtl) { transform: scaleX(-1); }
 .line { height: 1px; margin: var(--pui-space-1) calc(-1 * var(--pui-space-1)); background: var(--pui-border-subtle); }
 @media (forced-colors: active) { .row[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+:is(.icon, .triggerIcon, .row, .trigger) :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }

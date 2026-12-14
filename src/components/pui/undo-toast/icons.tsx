@@ -1,7 +1,7 @@
 import type { ReactNode, SVGProps } from "react";
 
 /** Lucide icons, drawn inline as the original renders them. */
-function Icon({ size, strokeWidth = 1.75, name, children, ...rest }: { size: number; strokeWidth?: number; name: string; children: ReactNode } & SVGProps<SVGSVGElement>) {
+function Icon({ size, strokeWidth, name, children, ...rest }: { size: number; strokeWidth?: number; name: string; children: ReactNode } & SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -10,7 +10,7 @@ function Icon({ size, strokeWidth = 1.75, name, children, ...rest }: { size: num
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={strokeWidth}
+      strokeWidth={strokeWidth ?? "var(--pui-icon-stroke, 2)"}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`lucide lucide-${name}`}

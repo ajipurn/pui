@@ -40,7 +40,7 @@
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
   letter-spacing: var(--pui-tracking-body);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 .surface {
@@ -81,7 +81,7 @@
 
 .surface[data-expanded="true"] {
   z-index: 30;
-  border-radius: calc(var(--pui-radius-lg) + var(--pui-space-3));
+  border-radius: var(--pui-radius-surface);
   box-shadow: var(--pui-shadow-floating);
 }
 
@@ -238,8 +238,8 @@
 }
 
 .glyph:is([data-glyph="check"], [data-glyph="cross"]) > svg {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
@@ -360,7 +360,7 @@
   color: var(--pui-foreground);
   font-size: var(--pui-text-sm);
   font-weight: 400;
-  line-height: 20px;
+  line-height: var(--pui-leading-body);
 }
 
 .labelUnit[data-tone="quiet"] .labelText {
@@ -395,7 +395,7 @@
   padding-left: 4px;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-sm);
-  line-height: 20px;
+  line-height: var(--pui-leading-body);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -483,7 +483,7 @@
   padding-inline: 2px;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 16px;
+  line-height: var(--pui-leading-compact);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -516,7 +516,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(110deg, var(--pui-detail), var(--pui-tone-teal));
+  background: linear-gradient(110deg, var(--pui-detail), var(--pui-accent-strong));
   transform-origin: left center;
   transition:
     transform var(--pui-duration-slow) var(--pui-ease-enter),
@@ -563,7 +563,7 @@
   min-width: 0;
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-sm);
-  line-height: 20px;
+  line-height: var(--pui-leading-body);
 }
 
 .stepLabel {
@@ -575,7 +575,7 @@
   min-width: 3ch;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 20px;
+  line-height: var(--pui-leading-prose);
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;

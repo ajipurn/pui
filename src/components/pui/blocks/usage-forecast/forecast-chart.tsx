@@ -571,7 +571,7 @@ export function ForecastChart({
         onPointerDown={onZoneDown}
       >
         <span className={styles.handle}>
-          <svg className={styles.grip} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg className={styles.grip} width="var(--pui-icon-xs)" height="var(--pui-icon-xs)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="9" r="1" />
             <circle cx="19" cy="9" r="1" />
             <circle cx="5" cy="9" r="1" />

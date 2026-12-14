@@ -1,22 +1,23 @@
 /* From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md. */
 /* pui: tokens carry the --pui- prefix; the label, shell and focus follow the field in control.module.css so every pui field reads alike. */
 /* No row gap: grid tracks clamp a negative margin at zero, so a closed message row would still pay the gap. Each row carries its own space instead. */
-/* Steps follow the control height so they keep an even inset; the value never drops below --text-field, so iOS never zooms on focus.
+/* Steps follow the control height so they keep an even inset; the value respects the mobile text floor, so iOS never zooms on focus.
    pui: each size takes its height and radius from the scale and its steps are the next size down, 4px clear of the outer edge all round. */
 /* pui: the rows keep their own height when a form grid stretches the field. */
 .field {
+  font-family: var(--pui-font-body);
   --nf-height: var(--pui-control-height-md); --nf-radius: var(--pui-radius-md); --nf-step: var(--pui-control-height-sm);
-  --nf-text: max(var(--pui-text-base), var(--pui-text-field)); --nf-width: var(--number-field-width, calc(49 * var(--pui-unit)));
+  --nf-text: var(--pui-text-field); --nf-width: var(--number-field-width, calc(49 * var(--pui-unit)));
   /* The steps sit an even inset inside the 1px border, whatever the density does to the two heights. */
   --nf-inset: calc((var(--nf-height) - 2px - var(--nf-step)) / 2);
   --nf-limit: light-dark(color-mix(in oklab, var(--pui-warning) 72%, var(--pui-foreground)), color-mix(in oklab, var(--pui-warning) 88%, var(--pui-foreground)));
   display: grid; align-content: start; min-width: 0;
 }
-.field[data-size="sm"] { --nf-height: var(--pui-control-height-sm); --nf-radius: var(--pui-radius-sm); --nf-step: var(--pui-control-height-xs); --nf-text: max(var(--pui-text-sm), var(--pui-text-field)); --nf-width: var(--number-field-width, calc(41 * var(--pui-unit))); }
-.field[data-size="lg"] { --nf-height: var(--pui-control-height-lg); --nf-radius: var(--pui-radius-lg); --nf-step: var(--pui-control-height-md); --nf-text: var(--pui-text-lg); --nf-width: var(--number-field-width, calc(57 * var(--pui-unit))); }
+.field[data-size="sm"] { --nf-height: var(--pui-control-height-sm); --nf-radius: var(--pui-radius-sm); --nf-step: var(--pui-control-height-xs); --nf-text: max(var(--pui-text-sm), var(--pui-text-field-floor)); --nf-width: var(--number-field-width, calc(41 * var(--pui-unit))); }
+.field[data-size="lg"] { --nf-height: var(--pui-control-height-lg); --nf-radius: var(--pui-radius-lg); --nf-step: var(--pui-control-height-md); --nf-text: max(var(--pui-text-lg), var(--pui-text-field-floor)); --nf-width: var(--number-field-width, calc(57 * var(--pui-unit))); }
 /* The label row matches the control's width, so the limit note sits over the stepper it answers. */
-.head { display: flex; width: min(100%, var(--nf-width)); align-items: baseline; justify-content: space-between; gap: var(--pui-space-3); margin-bottom: calc(1.5 * var(--pui-unit)); }
-.label { min-width: 0; color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 550; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
+.head { display: flex; width: min(100%, var(--nf-width)); align-items: baseline; justify-content: space-between; gap: var(--pui-space-3); margin-bottom: var(--pui-field-gap); }
+.label { min-width: 0; color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
 .limit { flex: none; color: var(--nf-limit); font-size: var(--pui-text-xs); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* A scrubbable label says so with its cursor. Vertical pans still scroll the page on touch. */
 .label[data-scrub] { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -51,7 +52,7 @@
   flex: 0 0 var(--nf-step);
   place-items: center;
   border: 0;
-  border-radius: max(2px, calc(var(--nf-radius) - var(--nf-inset) - 1px));
+  border-radius: max(0px, calc(var(--nf-radius) - var(--nf-inset) - 1px));
   padding: 0;
   background: var(--pui-wash);
   color: var(--pui-detail);
@@ -65,8 +66,10 @@
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard), opacity var(--pui-duration-standard) var(--pui-ease-standard);
 }
+.field[data-size="sm"] .icon svg { width: var(--pui-icon-sm); height: var(--pui-icon-sm); }
+.field[data-size="lg"] .icon svg { width: var(--pui-icon-lg); height: var(--pui-icon-lg); }
 .icon { display: grid; place-items: center; }
-.icon svg { transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
+.icon svg { width: var(--pui-icon-md); height: var(--pui-icon-md); transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
 /* Hover and press deepen the wash in the step's own hue. */
 @media (hover: hover) and (pointer: fine) { .step:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in oklab, var(--pui-detail) 14%, var(--pui-surface)); } }
 /* Quick press, spring release: the fill deepens and the glyph sinks. A held button stays pressed for as long as it repeats. */
@@ -79,7 +82,7 @@
 .valueWrap { position: relative; display: flex; min-width: 0; flex: 1; align-self: stretch; align-items: center; justify-content: center; cursor: text; }
 .control[data-disabled] .valueWrap { cursor: not-allowed; }
 /* The number, its prefix, and its suffix travel as one centered group. Tabular digits keep every column the same width. */
-.value { display: inline-flex; align-items: center; white-space: nowrap; color: var(--pui-foreground); font-size: var(--nf-text); transition: color var(--pui-duration-standard) var(--pui-ease-standard); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); font-variant-numeric: tabular-nums; }
+.value { display: inline-flex; align-items: center; white-space: nowrap; color: var(--pui-foreground); font-size: var(--nf-text); transition: color var(--pui-duration-standard) var(--pui-ease-standard); font-weight: 400; line-height: var(--pui-leading-tight); letter-spacing: var(--pui-tracking-body); font-variant-numeric: tabular-nums; }
 .affix { display: inline-flex; color: var(--pui-text-secondary); font-weight: 400; }
 .char { display: inline-block; overflow-x: clip; white-space: pre; }
 /* The rolling digits and the real input share one cell. The input only draws the caret and selection; its text is always painted by a span
@@ -100,7 +103,7 @@
 .symbol { display: inline-block; overflow-x: clip; white-space: pre; }
 /* The row's space is padding inside the clipped slot, so the height animates from a true zero. */
 .messageSlot { display: block; overflow: hidden; }
-.hint { display: block; padding-top: calc(1.5 * var(--pui-unit)); color: var(--pui-text-secondary); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); font-variant-numeric: tabular-nums; }
+.hint { display: block; padding-top: var(--pui-field-gap); color: var(--pui-text-secondary); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); font-variant-numeric: tabular-nums; }
 /* Words are measured against their slot when they pop out to leave, so the slot must be the positioned parent. */
 .words { position: relative; display: block; }
 .wordSlot { position: relative; display: inline-block; vertical-align: top; white-space: pre; }

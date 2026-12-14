@@ -8,10 +8,10 @@
   --ps-series-2: var(--series-2, var(--pui-series-4));
   --ps-series-3: var(--series-3, var(--pui-series-3));
   --ps-series-4: var(--series-4, var(--pui-series-2));
-  --ps-radius: calc(6 * var(--pui-unit) * var(--pui-rounding));
-  --ps-menu-radius: calc(5 * var(--pui-unit) * var(--pui-rounding));
+  --ps-radius: var(--pui-radius-surface);
+  --ps-menu-radius: var(--pui-radius-panel);
   /* Rows sit 6px inside the menu's 1px border, so their corner is the menu's less 7px. */
-  --ps-row-radius: calc(var(--ps-menu-radius) - 7px);
+  --ps-row-radius: max(0px, var(--ps-menu-radius) - var(--pui-space-1-5) - 1px);
 
   color: var(--pui-foreground);
   letter-spacing: var(--pui-tracking-body);
@@ -25,10 +25,10 @@
 .root {
   display: grid;
   max-width: 100%;
-  padding: 56px 16px;
+  padding: var(--pui-space-6) var(--pui-space-4);
   container-type: inline-size;
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 :where(.root, .layer) :where(button, input) {
@@ -78,15 +78,15 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  padding: 14px var(--pui-space-4) 14px 28px;
+  gap: var(--pui-space-2) var(--pui-space-3);
+  padding: var(--pui-stack-gap) var(--pui-space-4) var(--pui-stack-gap) calc(var(--pui-space-4) + var(--pui-space-3));
   border-bottom: 1px solid var(--pui-border);
 }
 
 .titleGroup {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--pui-space-2-5);
   min-width: 0;
 }
 
@@ -94,8 +94,8 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--pui-text-md);
-  font-weight: 500;
-  line-height: 1.1;
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-display);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -103,7 +103,7 @@
 
 .chip {
   flex: none;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
 }
 
 /* The version chip is a quiet small button: a hairline, no bevel, the label at body weight. Its corners are the theme's,
@@ -159,17 +159,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-width: 0;
 }
 
 .chevron {
   display: block;
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   color: var(--pui-text-muted);
-  stroke-width: 1.75;
+  stroke-width: var(--pui-icon-stroke);
 }
 
 /* Crossfading label: the box springs to the new width while the old text fades out under the new. */
@@ -186,7 +186,7 @@
   display: flex;
   grid-area: 1 / 1;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
 }
 
 .swapItem[data-phase="enter"] {
@@ -214,7 +214,7 @@
 /* Editor */
 
 .editor {
-  padding: 10px var(--pui-space-4) var(--pui-space-3);
+  padding: var(--pui-space-2-5) var(--pui-space-4) var(--pui-space-3);
   border-bottom: 1px solid var(--pui-border);
 }
 
@@ -250,7 +250,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 36px;
 }
 
@@ -271,7 +271,7 @@
   display: flex;
   grid-area: 1 / 1;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   white-space: nowrap;
   animation: fade-in var(--pui-duration-fast) var(--pui-ease-spring);
 }
@@ -285,7 +285,7 @@
 .tokens {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--pui-space-1);
   padding-right: 12px;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
@@ -317,7 +317,7 @@
 
 .diffStats {
   display: flex;
-  gap: 8px;
+  gap: var(--pui-space-2);
   font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -337,7 +337,7 @@
 .editorStack {
   display: grid;
   min-height: 128px;
-  padding-top: 6px;
+  padding-top: var(--pui-space-1-5);
 }
 
 .pane,
@@ -369,7 +369,7 @@
 .editable,
 .diffText {
   min-height: 100%;
-  padding: 2px 12px 6px;
+  padding: 2px var(--pui-space-3) var(--pui-space-1-5);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -471,19 +471,19 @@
 
 .hint {
   min-height: 22px;
-  padding: 6px 12px 0;
+  padding: var(--pui-space-1-5) var(--pui-space-3) 0;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
 }
 
 .hintKey {
-  padding: 0 4px;
+  padding: 0 var(--pui-space-1);
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-xs);
   color: var(--pui-text-secondary);
   font-family: var(--pui-font-mono);
   font-size: var(--pui-text-2xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 .hintVersions {
@@ -510,18 +510,18 @@
 /* Variables and the run row */
 
 .vars {
-  padding: 14px var(--pui-space-4) var(--pui-space-4);
+  padding: var(--pui-stack-gap) var(--pui-space-4);
 }
 
 .fields {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 10px;
+  gap: var(--pui-space-3);
 }
 
 .field {
   display: grid;
-  gap: 5px;
+  gap: var(--pui-field-gap);
   min-width: 0;
   cursor: default;
   transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
@@ -534,7 +534,7 @@
 .fieldLabel {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
   min-width: 0;
   padding-left: 12px;
   color: color-mix(in oklab, var(--tone) 68%, var(--pui-foreground));
@@ -564,7 +564,7 @@
 }
 
 .field [data-slot="field"] {
-  gap: 5px;
+  gap: var(--pui-space-1-5);
 }
 
 .field [data-slot="label"] {
@@ -613,20 +613,20 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-top: 14px;
+  gap: var(--pui-space-2-5);
+  margin-top: var(--pui-space-3-5);
 }
 
 .run {
   flex: none;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 /* Run is a flat dark button, as tall and as round as the cases beside it. */
 .runRow .run {
   --pui-button-radius: var(--pui-radius-md);
   height: calc(9 * var(--pui-unit));
-  padding: 0 14px 0 13px;
+  padding: 0 var(--pui-space-3-5);
   background-image: none;
   box-shadow: none;
   font-weight: 500;
@@ -684,14 +684,14 @@
 }
 
 .output:not([data-state="idle"]) {
-  padding-top: 10px;
+  padding-top: var(--pui-space-2-5);
 }
 
 .outputIdle {
   display: flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 12px;
+  padding: 0 var(--pui-space-3);
   color: var(--pui-text-muted);
 }
 
@@ -703,7 +703,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 32px;
   padding-left: 12px;
 }
@@ -715,14 +715,14 @@
 .outputStatusInner {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pui-space-1-5);
 }
 
 .statusIcon {
   display: block;
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   stroke-width: 2;
 }
 
@@ -785,7 +785,7 @@
 
 .outputBody {
   display: grid;
-  padding: 4px 12px 0;
+  padding: var(--pui-space-1) var(--pui-space-3) 0;
 }
 
 .outputBody > * {
@@ -796,7 +796,7 @@
 .reply {
   display: grid;
   gap: 0.75em;
-  line-height: 1.65;
+  line-height: var(--pui-leading-prose);
 }
 
 .reply:empty {
@@ -818,8 +818,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 2px 0 4px;
+  gap: var(--pui-space-2-5) var(--pui-space-4);
+  padding: 2px 0 var(--pui-space-1);
 }
 
 .errorText {
@@ -830,7 +830,7 @@
 
 .outputFoot {
   min-height: 26px;
-  padding: 8px 12px 0;
+  padding: var(--pui-space-2) var(--pui-space-3) 0;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
@@ -844,7 +844,7 @@
 
 .layer {
   font-size: var(--pui-text-md);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 .popper {
@@ -859,7 +859,7 @@
   box-sizing: border-box;
   min-width: 192px;
   max-width: 352px;
-  padding: 6px;
+  padding: var(--pui-space-1-5);
   border: 1px solid var(--pui-border);
   border-radius: var(--ps-menu-radius);
   outline: none;
@@ -905,10 +905,10 @@
 
 .publishForm {
   display: grid;
-  gap: 12px;
-  padding: 8px 8px 6px;
+  gap: var(--pui-space-3);
+  padding: var(--pui-space-2) var(--pui-space-2) var(--pui-space-1-5);
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 .publishTitle {
@@ -926,14 +926,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
   cursor: pointer;
 }
 
 .publishActions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 .versionList,
@@ -956,8 +956,8 @@
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   align-items: start;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: var(--pui-space-2-5);
+  padding: var(--pui-space-2) var(--pui-space-2-5);
   border-radius: var(--ps-row-radius);
 }
 
@@ -1009,7 +1009,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 22px;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
@@ -1037,7 +1037,7 @@
   align-items: center;
   height: 22px;
   box-sizing: border-box;
-  padding: 0 8px;
+  padding: 0 var(--pui-space-2);
   border: 1px dashed var(--pui-border-strong);
   border-radius: var(--pui-radius-pill);
   color: var(--pui-text-secondary);
@@ -1047,10 +1047,10 @@
 .prodMarker {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--pui-space-1-5);
   height: 22px;
   box-sizing: border-box;
-  padding: 0 8px;
+  padding: 0 var(--pui-space-2);
   border: 1px solid color-mix(in oklab, var(--pui-success) 26%, var(--pui-border));
   border-radius: var(--pui-radius-pill);
   background: var(--pui-surface);
@@ -1059,8 +1059,8 @@
 }
 
 .menuActions {
-  margin-top: 6px;
-  padding-top: 6px;
+  margin-top: var(--pui-space-1-5);
+  padding-top: var(--pui-space-1-5);
   border-top: 1px solid var(--pui-border-subtle);
 }
 
@@ -1072,7 +1072,7 @@
 .menuActions .menuAction {
   --pui-button-radius: var(--ps-row-radius);
   height: calc(9 * var(--pui-unit));
-  padding-inline: 10px;
+  padding-inline: var(--pui-space-2-5);
   gap: var(--pui-space-2);
   font-weight: 400;
 }
@@ -1080,20 +1080,20 @@
 /* The button wraps its children in a content span, so the icon is a descendant, not a child. */
 .menuAction svg {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   color: var(--pui-text-secondary);
-  stroke-width: 1.75;
+  stroke-width: var(--pui-icon-stroke);
 }
 
 .menuStatus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 40px;
-  margin-top: 6px;
-  padding: 2px 2px 0 10px;
+  margin-top: var(--pui-space-1-5);
+  padding: 2px 2px 0 var(--pui-space-2-5);
   border-top: 1px solid var(--pui-border-subtle);
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
@@ -1131,9 +1131,9 @@
 .suggestOption {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   height: 34px;
-  padding: 0 10px;
+  padding: 0 var(--pui-space-2-5);
   border-radius: var(--pui-radius-md);
   cursor: pointer;
 }
@@ -1149,10 +1149,10 @@
 
 .suggestIcon {
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   color: var(--pui-text-secondary);
-  stroke-width: 1.75;
+  stroke-width: var(--pui-icon-stroke);
 }
 
 .suggestOption:not([data-tone]) .suggestName {
@@ -1241,7 +1241,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: var(--pui-space-1) var(--pui-space-2-5);
 }
 
 /* pui's tab panels carry their own margin and type; the editor's panes stack without them. */

@@ -1,6 +1,6 @@
 /* The Rating preview on uiarc.dev, read from its computed styles (.re/rating/orig-*-dump.json, explore*.json): a 380px column that
    keeps room (376px) for the open note, holding one card whose follow-up row grows under the stars. Colours are Arc tokens. */
-.demo { display: grid; align-content: start; width: min(380px, 100%); min-height: 376px; color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: 1.4; }
+.demo { display: grid; align-content: start; width: min(380px, 100%); min-height: 376px; color: var(--pui-foreground); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-compact); }
 .card { display: grid; border: 1px solid var(--pui-border); border-radius: var(--pui-radius-panel); padding: var(--pui-space-5); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
 .from { display: flex; align-items: center; gap: var(--pui-space-2); margin-bottom: var(--pui-space-4); color: var(--pui-text-muted); font-size: var(--pui-text-xs); }
 .from strong { color: var(--pui-foreground); font-weight: 500; }

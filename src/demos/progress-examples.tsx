@@ -7,7 +7,7 @@ const root: CSSProperties = {
   gap: "var(--pui-space-8)",
   width: "min(380px, 100%)",
   letterSpacing: "var(--pui-tracking-body)",
-  lineHeight: 1.4,
+  lineHeight: "var(--pui-leading-compact)",
 };
 const example: CSSProperties = { display: "grid", gap: "var(--pui-space-3)" };
 const row: CSSProperties = { display: "flex", alignItems: "center", gap: "var(--pui-space-3)" };

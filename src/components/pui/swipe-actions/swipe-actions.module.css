@@ -92,7 +92,7 @@
 .layer[data-side="leading"] .anchor { right: 0; }
 .glyph { position: absolute; top: 0; bottom: 0; left: calc(var(--swipe-action-width) / -2); display: flex; width: var(--swipe-action-width); flex-direction: column; align-items: center; justify-content: center; gap: var(--pui-space-1); }
 .icon { display: grid; place-items: center; }
-.icon svg { width: 20px; height: 20px; } /* size-ok: action icon */
+.icon svg { width: var(--pui-icon-xl); height: var(--pui-icon-xl); } /* size-ok: action icon */
 .label { font-size: var(--pui-text-xs); font-weight: 500; letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); white-space: nowrap; }
 
 /* The menu grows from its trigger, matching the library dropdown, and follows the same menu scale. It renders in a portal on <body>, so it sets its own type. */

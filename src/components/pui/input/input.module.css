@@ -7,7 +7,7 @@
 .group {
   --_adornment: min(var(--_pui-height), calc(9 * var(--pui-unit)));
   /* One glyph size per field size, resolved here so a button in the end slot keeps the field's, not its own: 14, 15, 16, 18. */
-  --_glyph: round(calc(var(--_pui-type) * 1.15), 1px);
+  --_glyph: var(--_pui-icon);
   display: grid;
   position: relative;
   min-width: 0;
@@ -29,7 +29,11 @@
   pointer-events: none;
   transition: color var(--pui-duration-fast) var(--pui-ease-standard);
 }
-.start > svg, .end :where(button) svg { width: var(--_glyph); height: var(--_glyph); }
+.start > svg, .end > svg, .end button svg {
+  display: block;
+  width: var(--_glyph);
+  height: var(--_glyph);
+}
 /* A square slot, so a button in it sits as far from the end edge as from the top and bottom. Buttons in it are quiet round actions. */
 .end {
   inset-inline-end: 0;
@@ -45,3 +49,5 @@
 
 .group:focus-within .start { color: var(--pui-detail); animation: focusIcon var(--pui-duration-spring) var(--pui-ease-enter); }
 @keyframes focusIcon { from { scale: .9; } }
+
+:is(.start, .end) :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }

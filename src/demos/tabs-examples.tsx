@@ -8,11 +8,11 @@ const root: CSSProperties = {
   justifyItems: "center",
   width: "min(420px, 100%)",
   letterSpacing: "-0.15px",
-  lineHeight: 1.4,
+  lineHeight: "var(--pui-leading-compact)",
   textAlign: "center",
 };
-const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13 };
-const panel: CSSProperties = { margin: 0, fontSize: 12, lineHeight: 1.45 };
+const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
+const panel: CSSProperties = { margin: 0, fontSize: "var(--pui-text-xs)", lineHeight: "var(--pui-leading-body)" };
 const dot: CSSProperties = { width: 6, height: 6, borderRadius: "50%", background: "var(--pui-warning)" };
 
 type View = "runs" | "settings" | "danger";

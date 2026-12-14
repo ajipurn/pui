@@ -12,7 +12,7 @@
   background: var(--pui-surface);
   color: var(--pui-foreground);
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   container-type: inline-size;
 }
@@ -1213,7 +1213,7 @@
   color: var(--pui-foreground);
   font-family: inherit;
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   outline: none;
   animation: pop var(--pui-duration-slow) var(--pui-ease-smooth);
@@ -1369,8 +1369,8 @@
 .calendarTitle {
   margin: 0;
   font-size: var(--pui-text-md);
-  font-weight: 580;
-  line-height: 21px;
+  font-weight: 600;
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-body);
   font-variant-numeric: tabular-nums;
 }

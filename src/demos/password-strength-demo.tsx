@@ -134,7 +134,7 @@ export function PasswordStrengthDemo() {
           onValueChange={text => { clearInterval(typing.current); setValue(text); setError(undefined); }} />
         <div className={styles.actions}>
           <Button variant="secondary" className={styles.suggest} onClick={suggest}>
-            <WandSparkles size={16} strokeWidth={1.75} className={styles.suggestIcon} aria-hidden="true" />
+            <WandSparkles size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" className={styles.suggestIcon} aria-hidden="true" />
             <span className={styles.suggestLabel}>Suggest one</span>
           </Button>
           <div className={styles.save}><SaveButton state={save} /></div>

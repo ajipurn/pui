@@ -40,7 +40,7 @@
 /* The panel scales out of the avatar it belongs to; the component sets the origin once it is placed. */
 /* pui: the popover follows the menu scale: --pui-radius-menu around 4px of padding, rows --pui-control-height-sm tall, and
    every row, the header and the highlight rounded to the menu's radius less that inset (--corner), so the corners nest. */
-.panel { --presence-surface: var(--pui-surface-raised); --row: var(--pui-control-height-sm); --inset: var(--pui-space-1); --corner: calc(var(--pui-radius-menu) - var(--inset)); position: fixed; top: 0; left: 0; z-index: 60; box-sizing: border-box; width: 15.5rem; max-width: calc(100vw - var(--pui-space-6)); padding: var(--inset); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); color: var(--pui-foreground); font: 450 var(--pui-text-base)/calc(5 * var(--pui-unit)) var(--pui-font-body); letter-spacing: var(--pui-tracking-body); text-align: start; outline: none; transform-origin: var(--origin-x, 100%) var(--origin-y, 0px); }
+.panel { --presence-surface: var(--pui-surface-raised); --row: var(--pui-control-height-sm); --inset: var(--pui-space-1); --corner: calc(var(--pui-radius-menu) - var(--inset)); position: fixed; top: 0; left: 0; z-index: 60; box-sizing: border-box; width: 15.5rem; max-width: calc(100vw - var(--pui-space-6)); padding: var(--inset); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-menu); background: var(--pui-surface-raised); box-shadow: var(--pui-shadow-floating); color: var(--pui-foreground); font: 400 var(--pui-text-base)/calc(5 * var(--pui-unit)) var(--pui-font-body); letter-spacing: var(--pui-tracking-body); text-align: start; outline: none; transform-origin: var(--origin-x, 100%) var(--origin-y, 0px); }
 .panel[data-inline] { position: absolute; top: calc(100% + var(--pui-space-2)); left: auto; }
 .panel[data-inline][data-align="end"] { right: 0; }
 .panel[data-inline][data-align="start"] { left: 0; }
@@ -70,8 +70,8 @@
   padding: 0 calc(1.5 * var(--pui-unit));
   border: 1px solid color-mix(in oklab, currentColor 20%, transparent);
   border-radius: var(--pui-radius-pill);
-  background: color-mix(in oklab, var(--pui-tone-violet) 9%, transparent);
-  color: var(--pui-tone-violet);
+  background: color-mix(in oklab, var(--pui-detail) 9%, transparent);
+  color: var(--pui-detail);
   font-size: var(--pui-text-2xs);
   font-weight: 500;
   line-height: calc(4.5 * var(--pui-unit) - 2px);
@@ -97,6 +97,7 @@
 
 .item { position: relative; display: flex; width: 100%; height: var(--row); box-sizing: border-box; align-items: center; gap: var(--pui-space-2); margin: 0; padding: 0 var(--pui-space-2); border: 0; border-radius: var(--corner); background: transparent; color: var(--pui-foreground); font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 .icon { display: inline-grid; width: var(--pui-space-4); flex: none; place-items: center; color: var(--pui-text-secondary); transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.icon > svg { width: var(--pui-icon-md); height: var(--pui-icon-md); }
 .item:focus .icon { color: var(--pui-foreground); }
 .itemLabel { position: relative; display: inline-flex; min-width: 0; flex: 1; }
 .rise { display: inline-block; white-space: nowrap; }
@@ -112,8 +113,8 @@
 /* The thumb slides under the icons; the group owns the stacking context. */
 /* pui: the status picker is an xs control (a sm one in the sheet); thumb and segments take its radius minus the 2px inset. */
 .segments { --segment: calc(7 * var(--pui-unit)); --segments-radius: var(--pui-radius-xs); position: relative; isolation: isolate; display: inline-grid; height: var(--pui-control-height-xs); flex: none; grid-auto-columns: var(--segment); grid-auto-flow: column; padding: 2px; border-radius: var(--segments-radius); background: color-mix(in oklab, var(--pui-foreground) 5%, transparent); }
-.thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: var(--segment); border-radius: max(2px, calc(var(--segments-radius) - 2px)); background: light-dark(var(--pui-surface-raised), color-mix(in oklab, var(--pui-foreground) 16%, var(--pui-surface-raised))); box-shadow: var(--pui-shadow-control), 0 0 0 1px var(--pui-border); transform: translateX(calc(var(--index) * 100%)); transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
-.segment { display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: max(2px, calc(var(--segments-radius) - 2px)); background: transparent; color: var(--pui-text-muted); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
+.thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: var(--segment); border-radius: max(0px, calc(var(--segments-radius) - 2px)); background: light-dark(var(--pui-surface-raised), color-mix(in oklab, var(--pui-foreground) 16%, var(--pui-surface-raised))); box-shadow: var(--pui-shadow-control), 0 0 0 1px var(--pui-border); transform: translateX(calc(var(--index) * 100%)); transition: transform var(--pui-duration-spring) var(--pui-ease-spring); }
+.segment { display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: max(0px, calc(var(--segments-radius) - 2px)); background: transparent; color: var(--pui-text-muted); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: color var(--pui-duration-fast) var(--pui-ease-standard); }
 .segment .dot { --dot-size: 9px; --presence-surface: var(--pui-surface-raised); }
 @media (hover: hover) and (pointer: fine) { .segment:hover { color: var(--pui-text-secondary); } }
 .segment[aria-checked="true"] { color: var(--pui-foreground); }

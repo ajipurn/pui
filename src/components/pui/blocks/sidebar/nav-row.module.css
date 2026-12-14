@@ -62,16 +62,16 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
   color: var(--pui-text-muted);
   transition: color var(--pui-duration-fast) var(--pui-ease-standard);
 }
 
 .icon > svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 .row:is([aria-current="page"], [data-current]) .icon {

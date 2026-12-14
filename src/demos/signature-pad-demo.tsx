@@ -96,13 +96,13 @@ export function SignaturePadDemo() {
                 </div>
                 <div className={styles.footer}>
                   <p className={styles.done} role="status">
-                    <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <Check size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                     Signed
                   </p>
                   <Button variant="secondary" size="sm" onClick={signAgain}>
                     <RotateCcw
                       size={15}
-                      strokeWidth={1.75}
+                      strokeWidth="var(--pui-icon-stroke, 2)"
                       aria-hidden="true"
                     />
                     Sign again

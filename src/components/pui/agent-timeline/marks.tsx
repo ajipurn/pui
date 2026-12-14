@@ -93,7 +93,7 @@ export function toolMark(name: string): ReactNode {
   return null;
 }
 
-const Lucide = ({ children, strokeWidth = 1.75, fill = "none", ...props }: IconProps) => (
+const Lucide = ({ children, strokeWidth = "var(--pui-icon-stroke, 2)", fill = "none", ...props }: IconProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
     {children}
   </svg>

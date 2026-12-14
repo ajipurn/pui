@@ -9,15 +9,15 @@ const root: CSSProperties = {
   gap: 28,
   width: "min(460px, 100%)",
   letterSpacing: "-0.15px",
-  lineHeight: 1.4,
+  lineHeight: "var(--pui-leading-compact)",
 };
 // Columns that may shrink below their content, so the truncating title below cannot widen the page on phones.
 const example: CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 10 };
-const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: 13 };
+const caption: CSSProperties = { color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 const toolTitle: CSSProperties = { display: "flex", minWidth: 0, alignItems: "center", gap: 8 };
-const toolName: CSSProperties = { fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize: 12, letterSpacing: "normal" };
+const toolName: CSSProperties = { fontFamily: "var(--pui-font-mono)", fontSize: "var(--pui-text-xs)", letterSpacing: "normal" };
 const summary: CSSProperties = { minWidth: 0, overflow: "hidden", color: "var(--pui-text-muted)", fontWeight: 400, textOverflow: "ellipsis", whiteSpace: "nowrap" };
-const code: CSSProperties = { margin: 0, fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize: 12, letterSpacing: "normal", whiteSpace: "pre-wrap" };
+const code: CSSProperties = { margin: 0, fontFamily: "var(--pui-font-mono)", fontSize: "var(--pui-text-xs)", letterSpacing: "normal", whiteSpace: "pre-wrap" };
 const controls: CSSProperties = { display: "flex", alignItems: "center", gap: 10 };
 
 /** pui's Disclosure: one collapsible section with any content as its title, uncontrolled or controlled. */

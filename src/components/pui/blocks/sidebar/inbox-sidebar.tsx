@@ -933,19 +933,18 @@ function Composer({
   useLayoutEffect(() => {
     const el = card.current;
     to.current?.focus();
-    const from = el?.parentElement
-      ?.querySelector<HTMLElement>("[data-compose]")
-      ?.getBoundingClientRect();
-    if (!el || !from || reduced) return;
+    const trigger = el?.parentElement?.querySelector<HTMLElement>("[data-compose]");
+    if (!el || !trigger || reduced) return;
+    const from = trigger.getBoundingClientRect();
     const r = el.getBoundingClientRect();
     el.animate(
       [
         {
           transform: `translate(${from.left - r.left}px, ${from.top - r.top}px) scale(${from.width / r.width}, ${from.height / r.height})`,
-          borderRadius: "10px",
+          borderRadius: getComputedStyle(trigger).borderRadius,
           opacity: 0.4,
         },
-        { transform: "none", borderRadius: "16px", opacity: 1 },
+        { transform: "none", borderRadius: getComputedStyle(el).borderRadius, opacity: 1 },
       ],
       { duration: 380, easing: EASE },
     );

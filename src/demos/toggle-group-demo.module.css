@@ -1,8 +1,8 @@
 /* The Toggle group preview on uiarc.dev, rebuilt from its rendered DOM and computed styles: a formatting toolbar over a page of text it formats. */
-.demo { display: grid; width: 100%; max-width: 520px; gap: var(--pui-space-3); color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-md); letter-spacing: var(--pui-tracking-body); line-height: 1.4; }
+.demo { display: grid; width: 100%; max-width: 520px; gap: var(--pui-space-3); color: var(--pui-foreground); font-family: var(--pui-font-body); font-size: var(--pui-text-md); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-compact); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--pui-space-2); }
 .page { padding: var(--pui-space-5); border: 1px solid var(--pui-border); border-radius: var(--pui-radius-surface); background: var(--pui-surface); box-shadow: var(--pui-shadow-resting); }
-.text { margin: 0; font-size: var(--pui-text-md); font-weight: 400; line-height: 26px; text-wrap: pretty; }
+.text { margin: 0; font-size: var(--pui-text-md); font-weight: 400; line-height: var(--pui-leading-tight); text-wrap: pretty; }
 .text[data-bold] { font-weight: 600; }
 .text[data-italic] { font-style: italic; }
 

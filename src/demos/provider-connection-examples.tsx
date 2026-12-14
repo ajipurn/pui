@@ -10,7 +10,7 @@ const root: CSSProperties = { display: "grid", gap: 12, width: "min(560px, 100%)
 const list: CSSProperties = { display: "grid", gap: 8, margin: 0, padding: 0, listStyle: "none" };
 const row: CSSProperties = {
   display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", border: "1px solid var(--pui-border)",
-  borderRadius: "var(--pui-radius-panel)", background: "var(--pui-surface)", fontSize: 13,
+  borderRadius: "var(--pui-radius-panel)", background: "var(--pui-surface)", fontSize: "var(--pui-text-sm)",
 };
 const muted: CSSProperties = { color: "var(--pui-text-secondary)" };
 
@@ -54,12 +54,12 @@ export function Examples() {
         <ProviderConnectionDialog size="sm" kinds={KINDS} defaultKind="bedrock" extraFields={[PRICING]}
           onTest={sampleTest} onSave={(draft) => save(draft)}
           trigger={<DialogTrigger asChild><Button size="sm">Add connection</Button></DialogTrigger>} />
-        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "var(--pui-text-sm)" }}>
           <input type="checkbox" checked={failNext} onChange={(event) => setFailNext(event.target.checked)} />
           Make the next save fail
         </label>
       </div>
-      <p style={{ ...muted, margin: 0, fontSize: 13 }} role="status">{status}</p>
+      <p style={{ ...muted, margin: 0, fontSize: "var(--pui-text-sm)" }} role="status">{status}</p>
     </div>
   );
 }

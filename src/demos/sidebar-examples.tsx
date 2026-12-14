@@ -97,7 +97,7 @@ function DocsExample() {
 function Example({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section style={{ display: "grid", gap: 8 }}>
-      <h3 style={{ margin: 0, fontSize: 13, fontWeight: 500 }}>{title}</h3>
+      <h3 style={{ margin: 0, fontSize: "var(--pui-text-sm)", fontWeight: 500 }}>{title}</h3>
       {children}
     </section>
   );

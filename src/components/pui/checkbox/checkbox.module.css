@@ -1,8 +1,8 @@
 .row {
   display: inline-flex;
   align-items: flex-start;
-  gap: var(--pui-space-3);
-  font: 500 var(--pui-text-base)/1.5 var(--pui-font-body);
+  gap: var(--pui-space-2);
+  font: 500 var(--pui-text-base)/var(--pui-leading-body) var(--pui-font-body);
   letter-spacing: var(--pui-tracking-body);
   color: var(--pui-foreground);
   text-align: start;

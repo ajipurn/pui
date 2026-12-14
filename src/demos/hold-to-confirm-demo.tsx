@@ -90,7 +90,7 @@ export function HoldToConfirmDemo() {
                 delay: reduced ? 0 : motionTokens.duration.standard,
               }}
             >
-              <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
+              <RotateCcw size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
               Restore
             </motion.button>
           ) : (

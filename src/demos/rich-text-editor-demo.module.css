@@ -37,7 +37,7 @@
 .copy[data-state="failed"] { color: var(--pui-danger); }
 @media (hover: hover) and (pointer: fine) { .copy:hover { background: color-mix(in oklab, var(--pui-foreground) 8%, transparent); } }
 .copyFace { display: inline-flex; grid-area: 1 / 1; align-items: center; gap: calc(1.5 * var(--pui-unit)); }
-.source { min-height: 0; flex: 1; margin: 0; padding: var(--pui-space-2) var(--pui-space-4) var(--pui-space-5); overflow: auto; color: var(--pui-text-secondary); font-family: var(--pui-font-mono); font-size: var(--pui-text-xs); line-height: 1.65; white-space: pre-wrap; word-break: break-word; scrollbar-width: thin; }
+.source { min-height: 0; flex: 1; margin: 0; padding: var(--pui-space-2) var(--pui-space-4) var(--pui-space-5); overflow: auto; color: var(--pui-text-secondary); font-family: var(--pui-font-mono); font-size: var(--pui-text-xs); line-height: var(--pui-leading-prose); white-space: pre-wrap; word-break: break-word; scrollbar-width: thin; }
 @media (max-width: 420px) {
   .writer { padding: var(--pui-space-4) var(--pui-space-4) var(--pui-space-6); }
   .header { padding-inline: var(--pui-space-2) var(--pui-space-4); }

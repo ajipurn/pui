@@ -456,7 +456,7 @@ export function TagInput({
                   onClick={() => remove(tag)}
                   aria-label={`Remove ${tag}`}
                 >
-                  <Xmark width={14} height={14} aria-hidden="true" />
+                  <Xmark size="var(--pui-icon-xs)" aria-hidden="true" />
                 </button>
               </motion.span>
             ))}

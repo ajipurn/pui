@@ -4,7 +4,7 @@
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-sm);
   letter-spacing: var(--pui-tracking-body);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 /* Colours follow the inherited color-scheme; .dark / .light ancestors pin it. */
@@ -168,7 +168,7 @@
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   white-space: nowrap;
   pointer-events: none;
   transition: opacity var(--pui-duration-fast) var(--pui-ease-enter);
@@ -431,7 +431,7 @@
   font-size: var(--pui-text-xs);
   font-weight: 400;
   letter-spacing: normal;
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 @media (hover: none), (pointer: coarse) {

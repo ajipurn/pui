@@ -15,7 +15,7 @@
   color: var(--pui-foreground);
   font-family: var(--pui-font-body);
   font-size: var(--pui-text-base);
-  line-height: 1.5;
+  line-height: var(--pui-leading-body);
   letter-spacing: var(--pui-tracking-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -195,8 +195,8 @@
 }
 
 .chip svg {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   flex-shrink: 0;
 }
 
@@ -282,8 +282,8 @@
 }
 
 .token svg {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   flex-shrink: 0;
   color: var(--pui-text-muted);
 }
@@ -378,8 +378,8 @@
 
 .sectionTitle {
   font-size: var(--pui-text-base);
-  line-height: 1.25rem;
-  font-weight: 550;
+  line-height: var(--pui-leading-compact);
+  font-weight: 600;
   color: var(--pui-foreground);
 }
 
@@ -588,7 +588,7 @@
   align-items: center;
   gap: var(--pui-space-2);
   font-size: var(--pui-text-sm);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-body);
 }
 
 .crumb {
@@ -713,14 +713,14 @@
 
 .recordName {
   font-size: var(--pui-text-xl);
-  line-height: 1.75rem;
+  line-height: var(--pui-leading-tight);
   font-weight: 600;
   letter-spacing: var(--pui-tracking-display);
 }
 
 .recordMeta {
   font-size: var(--pui-text-sm);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-body);
   color: var(--pui-text-muted);
 }
 
@@ -837,7 +837,7 @@
 .accountText {
   min-width: 0;
   flex: 1;
-  line-height: 1rem;
+  line-height: var(--pui-leading-compact);
 }
 
 .accountName {
@@ -906,8 +906,8 @@
 }
 
 .tile svg {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
 }
 
 .actor {
@@ -951,8 +951,8 @@
 }
 
 .filterGlyph {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   flex-shrink: 0;
   color: var(--pui-text-muted);
 }
@@ -977,7 +977,7 @@
 
 .emptyTitle {
   font-size: var(--pui-text-base);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-compact);
   font-weight: 500;
 }
 
@@ -1139,7 +1139,7 @@
   column-gap: calc(1.5 * var(--pui-unit));
   row-gap: var(--pui-space-1);
   font-size: var(--pui-text-base);
-  line-height: 1.5rem;
+  line-height: var(--pui-leading-prose);
   color: var(--pui-text-secondary);
 }
 
@@ -1200,14 +1200,14 @@
 .eventTitle {
   margin-top: var(--pui-space-2);
   font-size: var(--pui-text-md);
-  line-height: 1.375rem;
+  line-height: var(--pui-leading-compact);
   font-weight: 500;
   color: var(--pui-foreground);
 }
 
 .eventTime {
   font-size: var(--pui-text-sm);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-body);
   color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1215,13 +1215,13 @@
 .commentCard {
   border-inline-start: 3px solid var(--pui-line);
   font-size: var(--pui-text-base);
-  line-height: 1.5rem;
+  line-height: var(--pui-leading-prose);
   color: var(--pui-text-secondary);
 }
 
 .noteTitle {
   font-size: var(--pui-text-base);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-compact);
   font-weight: 500;
   color: var(--pui-foreground);
 }
@@ -1233,14 +1233,14 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-size: var(--pui-text-sm);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-body);
   color: var(--pui-text-muted);
 }
 
 .noteReplies {
   margin-top: var(--pui-space-2);
   font-size: var(--pui-text-xs);
-  line-height: 1rem;
+  line-height: var(--pui-leading-compact);
   color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1275,14 +1275,14 @@
 
 .guestsTitle {
   font-size: var(--pui-text-sm);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-body);
   font-weight: 500;
   color: var(--pui-foreground);
 }
 
 .guestsTally {
   font-size: var(--pui-text-xs);
-  line-height: 1rem;
+  line-height: var(--pui-leading-compact);
   color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1303,14 +1303,14 @@
 
 .guestName {
   font-size: var(--pui-text-sm);
-  line-height: 1.125rem;
+  line-height: var(--pui-leading-compact);
   font-weight: 500;
   color: var(--pui-foreground);
 }
 
 .guestRole {
   font-size: var(--pui-text-xs);
-  line-height: 1rem;
+  line-height: var(--pui-leading-compact);
   color: var(--pui-text-muted);
 }
 
@@ -1324,8 +1324,8 @@
 }
 
 .rsvpIcon {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
 }
 
 .rsvpYes {
@@ -1358,7 +1358,7 @@
 
 .detailsTitle {
   font-size: var(--pui-text-md);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-tight);
   font-weight: 600;
 }
 
@@ -1389,8 +1389,8 @@
 }
 
 .factIcon {
-  width: 14px;
-  height: 14px;
+  width: var(--pui-icon-xs);
+  height: var(--pui-icon-xs);
   flex-shrink: 0;
 }
 
@@ -1431,7 +1431,7 @@
 
 .about {
   font-size: var(--pui-text-sm);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-body);
   color: var(--pui-text-secondary);
 }
 
@@ -1477,7 +1477,7 @@
 .dealName {
   display: block;
   font-size: var(--pui-text-sm);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-body);
   font-weight: 500;
   color: var(--pui-foreground);
 }
@@ -1485,7 +1485,7 @@
 .dealSub {
   display: block;
   font-size: var(--pui-text-xs);
-  line-height: 1rem;
+  line-height: var(--pui-leading-compact);
   color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1534,13 +1534,13 @@
 
 .teamName {
   font-size: var(--pui-text-base);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-compact);
   font-weight: 500;
 }
 
 .teamRole {
   font-size: var(--pui-text-sm);
-  line-height: 1.25rem;
+  line-height: var(--pui-leading-body);
   color: var(--pui-text-muted);
 }
 

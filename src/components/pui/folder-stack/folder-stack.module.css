@@ -155,7 +155,7 @@
   gap: 2px;
   margin: 0;
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   pointer-events: none;
 }
@@ -167,7 +167,7 @@
 .count {
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   font-variant-numeric: tabular-nums;
 }
 
@@ -201,7 +201,7 @@
   overflow: hidden;
   font-size: var(--pui-text-sm);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   text-align: center;
   text-overflow: ellipsis;

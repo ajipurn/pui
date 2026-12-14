@@ -12,11 +12,11 @@ const RECORDINGS: Recording[] = [
   { id: "r3", name: "Design review", source: "Upload", length: "58:03", size: "52.9 MB", created: "Oct 12, 11:15" },
 ];
 
-const root: CSSProperties = { display: "grid", gap: 12, width: "min(460px, 100%)", letterSpacing: "-0.15px", lineHeight: 1.4 };
+const root: CSSProperties = { display: "grid", gap: 12, width: "min(460px, 100%)", letterSpacing: "-0.15px", lineHeight: "var(--pui-leading-compact)" };
 const list: CSSProperties = { display: "grid", margin: 0, padding: 4, border: "1px solid var(--pui-border)", borderRadius: "var(--pui-radius-panel)", background: "var(--pui-surface)", listStyle: "none" };
-const rowStyle: CSSProperties = { display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 12px", border: 0, borderRadius: 14, background: "transparent", color: "var(--pui-foreground)", font: "inherit", fontSize: 13, letterSpacing: "inherit", textAlign: "left", cursor: "pointer" };
+const rowStyle: CSSProperties = { display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 12px", border: 0, borderRadius: "max(0px, var(--pui-radius-panel) - 5px)", background: "transparent", color: "var(--pui-foreground)", font: "inherit", fontSize: "var(--pui-text-sm)", letterSpacing: "inherit", textAlign: "left", cursor: "pointer" };
 const meta: CSSProperties = { color: "var(--pui-text-secondary)", fontVariantNumeric: "tabular-nums" };
-const caption: CSSProperties = { minHeight: 18, margin: 0, color: "var(--pui-text-secondary)", fontSize: 13, textAlign: "center" };
+const caption: CSSProperties = { minHeight: 18, margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)", textAlign: "center" };
 const facts: CSSProperties = { display: "grid", gap: 12, margin: 0 };
 const fact: CSSProperties = { display: "flex", justifyContent: "space-between", gap: 16 };
 

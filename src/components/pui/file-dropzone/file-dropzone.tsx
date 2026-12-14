@@ -135,7 +135,7 @@ function Thumbnail({ item }: { item: FileDropzoneItem }) {
   const src = item.preview || url;
   if (src && !broken) return <span className={s.thumb}><img alt="" src={src} onError={() => setBroken(true)} /></span>;
   const Icon = typeIcons.find(([pattern]) => pattern.test(item.name))?.[1] ?? FileIcon;
-  return <span className={s.fileIcon}><Icon size={20} strokeWidth={1.75} aria-hidden /></span>;
+  return <span className={s.fileIcon}><Icon size="var(--pui-icon-xl)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden /></span>;
 }
 
 function State({ item }: { item: FileDropzoneItem }) {
@@ -143,12 +143,12 @@ function State({ item }: { item: FileDropzoneItem }) {
     return <span className={s.state}>Uploading {Math.round(item.progress ?? 0)}%</span>;
   }
   if (item.status === "uploaded") {
-    return <span className={s.state} data-state="uploaded"><CircleCheck size={14} strokeWidth={2.25} aria-hidden />Uploaded</span>;
+    return <span className={s.state} data-state="uploaded"><CircleCheck size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />Uploaded</span>;
   }
   if (item.status === "failed") {
     return (
       <span className={s.state} data-state="failed">
-        <CircleAlert size={14} strokeWidth={2.25} aria-hidden />
+        <CircleAlert size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
         <span className={s.reason}><span className={s.srOnly}>Failed: </span>{item.error || "Upload failed"}</span>
       </span>
     );
@@ -264,7 +264,7 @@ export function FileDropzone({
             {row.status === "failed" && row.retryable !== false && onUpload && (
               <Button variant="secondary" size="sm" className={s.retry} aria-label={"Retry " + row.name}
                 onClick={() => upload(row)}>
-                <RotateCw size={14} strokeWidth={2} aria-hidden /><span className={s.retryLabel}>Retry</span>
+                <RotateCw size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden /><span className={s.retryLabel}>Retry</span>
               </Button>
             )}
             <IconButton variant="ghost" size="sm" className={s.remove} aria-label={"Remove " + row.name} onClick={() => {
@@ -273,7 +273,7 @@ export function FileDropzone({
               setError("");
               setNotice("Removed " + row.name);
             }}>
-              <X size={16} strokeWidth={1.75} aria-hidden />
+              <X size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </IconButton>
           </span>
         </motion.li>
@@ -316,7 +316,7 @@ export function FileDropzone({
                 <span className={s.sheets} aria-hidden>
                   <span className={s.sheet} data-sheet="back" />
                   <span className={s.sheet} data-sheet="side" />
-                  <span className={s.sheet} data-sheet="front"><ArrowUp size={14} strokeWidth={2} /></span>
+                  <span className={s.sheet} data-sheet="front"><ArrowUp size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" /></span>
                 </span>
               </span>
             </span>
@@ -330,7 +330,7 @@ export function FileDropzone({
           {inside && list}
         </div>
       )}
-      {error && <div className={s.error} role="alert"><CircleAlert size={14} strokeWidth={2} aria-hidden />{error}</div>}
+      {error && <div className={s.error} role="alert"><CircleAlert size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />{error}</div>}
       {!inside && list}
       <span className={s.srOnly} role="status">{notice}</span>
     </div>

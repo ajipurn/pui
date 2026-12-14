@@ -49,7 +49,7 @@
 
 .headline {
   font-size: var(--pui-text-xl);
-  font-weight: 550;
+  font-weight: 600;
   line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-display);
 }
@@ -210,7 +210,7 @@
 .preset,
 .confirm {
   height: var(--pui-control-height-sm);
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-radius-sm);
   font: inherit;
   font-size: var(--pui-text-sm);
   letter-spacing: inherit;

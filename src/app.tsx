@@ -1,6 +1,6 @@
 import { command } from "./components/pui/lib/keyboard";
 import { isComposing } from "@ui-sdk/core";
-import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Menu, Monitor, Moon, Sun, X, type LucideIcon } from "lucide-react";
 import { useOverlayScrollbars } from "overlayscrollbars-react";
 import { version } from "../package.json";
@@ -61,6 +61,15 @@ export function App() {
   const [theme, setTheme] = useTheme();
   const current = useDemo();
   const [settings, setSettings] = useState(studioDefaults);
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.dataset.puiAccent = settings.accent;
+    html.dataset.puiRadius = settings.radius;
+    return () => {
+      delete html.dataset.puiAccent;
+      delete html.dataset.puiRadius;
+    };
+  }, [settings.accent, settings.radius]);
   const entry = ENTRIES.find((e) => e.key === current)!;
   const [navOpen, setNavOpen] = useState(false);
   const closeNav = useCallback(() => setNavOpen(false), []);

@@ -193,7 +193,7 @@ const LINE = {
 
 export type IconName = keyof typeof LINE;
 
-export function Icon({ name, size = 16, stroke = 1.75, className }: { name: IconName; size?: number; stroke?: number; className?: string }) {
+export function Icon({ name, size = 16, stroke, className }: { name: IconName; size?: number; stroke?: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -201,7 +201,7 @@ export function Icon({ name, size = 16, stroke = 1.75, className }: { name: Icon
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={stroke}
+      strokeWidth={stroke ?? "var(--pui-icon-stroke, 2)"}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

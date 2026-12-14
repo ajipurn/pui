@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { CallInsights, type CallDetails, type CallMoment, type CallNextStep, type CallSpeaker } from "@/components/pui/blocks/call-insights/call-insights";
 
 const root: CSSProperties = { display: "grid", gap: 8, width: "min(523px, 100%)" };
-const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: 13 };
+const caption: CSSProperties = { margin: 0, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 const call: CallDetails = {
   title: "Quarterly renewal check-in with the procurement and platform engineering working group",

@@ -2,6 +2,7 @@
 // pui: tokens carry the --pui- prefix and dark selectors also match .dark and a dark system setting; the stylesheet restores button tracking and draws the keyboard focus outline.
 "use client";
 
+import { usePuiTheme } from "../theme/theme";
 import { focusGroup } from "../lib/keyboard";
 import {
   createContext,
@@ -60,6 +61,7 @@ export interface ToggleGroupItemProps extends Omit<
 }
 
 interface GroupContext {
+  size: ToggleGroupSize;
   type: "single" | "multiple";
   id: string;
   pressed: readonly string[];
@@ -145,6 +147,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
   return (
     <Context.Provider
       value={{
+        size,
         type,
         id,
         pressed,
@@ -199,10 +202,11 @@ export function ToggleGroupItem({
   // pui: the sliding fill takes the item's radius, which the stylesheet sets per size from the --pui-radius scale.
   // Motion keeps corners round under the slide's scale only for a radius in pixels, so the fill reads it off the item.
   const ref = useRef<HTMLButtonElement>(null);
+  const theme = usePuiTheme();
   const [radius, setRadius] = useState<number>();
   useLayoutEffect(() => {
     if (single && on && ref.current) setRadius(parseFloat(getComputedStyle(ref.current).borderTopLeftRadius));
-  }, [single, on]);
+  }, [single, on, group.size, theme.radius, theme.scale, theme.tokens]);
   return (
     <button
       {...rest}

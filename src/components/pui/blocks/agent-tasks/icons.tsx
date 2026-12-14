@@ -12,7 +12,7 @@ function Lucide({ name, className, children }: { name: string; className?: strin
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth="var(--pui-icon-stroke, 2)"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className ? `lucide lucide-${name} ${className}` : `lucide lucide-${name}`}

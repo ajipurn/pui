@@ -20,7 +20,7 @@
 .copyGlyph svg {
   display: block;
   flex: none;
-  stroke-width: 1.75;
+  stroke-width: var(--pui-icon-stroke);
 }
 
 .settingsAnchor {
@@ -78,27 +78,27 @@
   margin: 0;
   font-size: var(--pui-text-sm);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 .settingsGroup {
   display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  gap: var(--pui-space-3);
+  margin-top: var(--pui-space-4);
 }
 
 /* Slider */
 .slider {
   display: grid;
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
 }
 
 .sliderHeader {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--pui-space-4);
 }
 
 .sliderLabel {
@@ -213,7 +213,7 @@
   display: flex;
   align-items: center;
   min-height: 28px;
-  padding: 0 12px;
+  padding: 0 var(--pui-space-3);
   border: 1px solid color-mix(in oklab, var(--pui-foreground) 86%, var(--pui-surface));
   border-radius: var(--pui-radius-pill);
   background: var(--pui-foreground);
@@ -239,14 +239,14 @@
 .toggles {
   display: grid;
   gap: 2px;
-  margin-top: 16px;
+  margin-top: var(--pui-space-4);
 }
 
 .toggleRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--pui-space-3);
   min-height: 40px;
   cursor: pointer;
 }
@@ -255,7 +255,7 @@
   display: grid;
   gap: 1px;
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 .toggleHint {
@@ -265,7 +265,7 @@
 
 /* Model select */
 .field {
-  margin-top: 16px;
+  margin-top: var(--pui-space-4);
 }
 
 
@@ -276,14 +276,14 @@
 
 .reindex {
   display: grid;
-  gap: 10px;
-  margin-top: 16px;
+  gap: calc(2.5 * var(--pui-unit));
+  margin-top: var(--pui-space-4);
   padding: var(--pui-space-3);
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-lg);
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-xs);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
 }
 
 .reindex p {
@@ -339,8 +339,8 @@
 .copyGlyph {
   display: grid;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 .copyGlyph[data-state="copied"] {
@@ -354,8 +354,8 @@
 }
 
 .copyLayer svg {
-  width: 16px;
-  height: 16px;
+  width: var(--pui-icon-md);
+  height: var(--pui-icon-md);
 }
 
 @keyframes kbPop {

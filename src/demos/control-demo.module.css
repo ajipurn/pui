@@ -3,9 +3,9 @@
   width: min(100%, calc(26rem * var(--pui-scale)));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--pui-space-4);
+  gap: var(--pui-stack-gap);
   color: var(--pui-foreground);
-  font: 480 var(--pui-text-base)/1.5 var(--pui-font-body);
+  font: 500 var(--pui-text-base)/var(--pui-leading-body) var(--pui-font-body);
 }
 .actions { width: min(100%, 34rem); gap: var(--pui-space-5); }
 .stack.wide { width: min(100%, calc(34rem * var(--pui-scale))); }
@@ -26,7 +26,7 @@
 .row:nth-child(2) .item { --ink: var(--pui-tone-violet); }
 .row:nth-child(3) .item { --ink: var(--pui-tone-teal); }
 .section { display: grid; gap: var(--pui-space-3); }
-.section + .section { border-top: 1px solid var(--pui-border-subtle); padding-top: var(--pui-space-4); }
+.section + .section { border-top: 1px solid var(--pui-border-subtle); padding-top: var(--pui-stack-gap); }
 .section .row { justify-content: flex-start; }
 .caption { font-size: var(--pui-text-xs); color: var(--pui-text-muted); letter-spacing: var(--pui-tracking-body); }
 .section strong { font-weight: 500; }

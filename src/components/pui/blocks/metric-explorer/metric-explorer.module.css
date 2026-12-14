@@ -8,7 +8,7 @@
   container-type: inline-size;
   color: var(--pui-foreground);
   font-size: var(--pui-text-sm);
-  line-height: 1.4;
+  line-height: var(--pui-leading-compact);
   letter-spacing: var(--pui-tracking-body);
   -webkit-tap-highlight-color: transparent;
 }
@@ -18,15 +18,15 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 16px;
-  margin: 0 0 12px;
+  gap: var(--pui-space-1) var(--pui-space-4);
+  margin: 0 0 var(--pui-space-3);
 }
 
 .header h2 {
   margin: 0;
   font-size: var(--pui-text-md);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--pui-leading-tight);
 }
 
 .header p {
@@ -41,7 +41,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--pui-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -128,7 +128,7 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: var(--pui-space-4) var(--pui-space-5);
+  padding: var(--pui-space-4) var(--pui-panel-padding);
 }
 
 .cardLabel {
@@ -136,10 +136,10 @@
 }
 
 .cardValue {
-  margin-top: 4px;
+  margin-top: var(--pui-space-1);
   font-size: var(--pui-text-xl);
   font-weight: 500;
-  line-height: 1.25;
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-display);
   font-variant-numeric: tabular-nums;
 }
@@ -148,8 +148,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 6px;
-  margin: 4px 0 12px;
+  gap: 2px var(--pui-space-1-5);
+  margin: var(--pui-space-1) 0 var(--pui-space-3);
   font-size: var(--pui-text-xs);
 }
 
@@ -246,8 +246,8 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 32px;
-  gap: 20px 12px;
-  padding: 16px 20px 20px;
+  gap: var(--pui-space-5) var(--pui-space-3);
+  padding: var(--pui-stack-gap) var(--pui-panel-padding) var(--pui-panel-padding);
 }
 
 .tabs {
@@ -270,7 +270,7 @@
   bottom: 0;
   left: 0;
   z-index: -1;
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-radius-sm);
   background: var(--pui-surface-muted);
 }
 
@@ -278,12 +278,12 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   min-height: 32px;
   margin: 0;
-  padding: 0 12px;
+  padding: 0 var(--pui-space-3);
   border: 0;
-  border-radius: var(--pui-radius-pill);
+  border-radius: var(--pui-radius-sm);
   background: none;
   color: var(--pui-text-muted);
   font: inherit;
@@ -355,12 +355,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 16px;
+  gap: var(--pui-space-4);
 }
 
 .figures {
   display: grid;
-  gap: 4px;
+  gap: var(--pui-space-1);
   min-width: 0;
 }
 
@@ -376,7 +376,7 @@
   margin: 0;
   font-size: var(--pui-text-2xl);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-display);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -389,7 +389,7 @@
 .panelChange .layer {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
 }
 
 /* Layers: every option sits in one grid cell so the box keeps the widest size, and the active one
@@ -426,8 +426,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
-  margin: 20px 0 8px;
+  gap: var(--pui-space-1) var(--pui-space-4);
+  margin: var(--pui-space-5) 0 var(--pui-space-2);
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-xs);
   font-variant-numeric: tabular-nums;
@@ -436,7 +436,7 @@
 .key {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pui-space-2);
   white-space: nowrap;
 }
 
@@ -572,7 +572,7 @@
   box-sizing: border-box;
   top: 0;
   left: 0;
-  padding: 1px 8px 2px;
+  padding: 1px var(--pui-space-2) 2px;
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-pill);
   background: var(--pui-surface-raised);
@@ -583,7 +583,7 @@
 }
 
 .definition {
-  margin: 12px 0 0;
+  margin: var(--pui-space-3) 0 0;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
 }
@@ -604,8 +604,8 @@
 
 @container (max-width: 639.98px) {
   .panelBody {
-    gap: 16px 12px;
-    padding: 16px;
+    gap: var(--pui-space-4) var(--pui-space-3);
+    padding: var(--pui-space-4);
   }
 
   .tabValue {
@@ -617,13 +617,13 @@
   }
 
   .legend {
-    margin-top: 16px;
+    margin-top: var(--pui-space-4);
   }
 }
 
 @container (max-width: 439.98px) {
   .grid {
-    gap: 8px;
+    gap: var(--pui-space-2);
   }
 
   .cardBody {
@@ -645,7 +645,7 @@
   }
 
   .panelBody {
-    padding: 12px 14px 16px;
+    padding: var(--pui-space-3) var(--pui-space-4) var(--pui-space-4);
   }
 
   .panelValue {
@@ -660,7 +660,7 @@
   .tab {
     flex: 1 0 auto;
     justify-content: center;
-    padding: 8px;
+    padding: var(--pui-space-2);
     font-size: var(--pui-text-xs);
   }
 
