@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { ControlSize } from "@/components/pui/lib/field";
 import { useReducedMotion } from "@/components/pui/lib/use-reduced-motion";
 import { LiquidTabBar, liquidPanelId, liquidTabId, type LabelMode, type LiquidTab } from "@/components/pui/liquid-tab-bar/liquid-tab-bar";
 import { MORPH_EASING } from "@/components/pui/liquid-tab-bar/motion";
@@ -44,6 +45,12 @@ const TABS: LiquidTab[] = [
       </>,
     ),
   },
+];
+
+const SIZES: { value: ControlSize; label: string }[] = [
+  { value: "sm", label: "sm" },
+  { value: "md", label: "md" },
+  { value: "lg", label: "lg" },
 ];
 
 const NOTES: Record<string, string> = { home: "Your feed", saved: "3 saved places", inbox: "2 unread messages", profile: "Your profile" };
@@ -107,21 +114,23 @@ function PanelNote({ base, tab, reduced }: { base: string; tab: string; reduced:
   );
 }
 
-/** The docs preview at its own width: a four-tab bar, its panel note, and the label mode switch. */
+/** The docs preview at its own width: a four-tab bar, its panel note, and the label mode and size switches. */
 export function LiquidTabBarDemo() {
   const base = useId();
   const reduced = useReducedMotion();
   const [tab, setTab] = useState("home");
   const [mode, setMode] = useState<LabelMode>("active");
+  const [size, setSize] = useState<ControlSize>("lg");
 
   return (
     <div className={styles.demo}>
       <div className={styles.stage}>
-        <LiquidTabBar id={base} tabs={TABS} value={tab} onValueChange={setTab} labels={mode} />
+        <LiquidTabBar id={base} tabs={TABS} value={tab} onValueChange={setTab} labels={mode} size={size} />
         <PanelNote base={base} tab={tab} reduced={reduced} />
       </div>
       <div className={styles.modes}>
         <SegmentedControl label="Tab labels" options={MODES} value={mode} onValueChange={setMode} />
+        <SegmentedControl label="Bar size" options={SIZES} value={size} onValueChange={setSize} />
       </div>
     </div>
   );

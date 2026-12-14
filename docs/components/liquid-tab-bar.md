@@ -11,6 +11,7 @@ Horizontal navigation for a few peer sections. The selection is a lens that redr
 | `onValueChange` | `(value: string) => void` | required | Called when the user picks a tab by click, drag, or keyboard. |
 | `labels` | `LabelMode` | `"active"` | Which tabs show their label: the selected tab, every tab, or none. |
 | `label` | `string` | `"Sections"` | Accessible name of the tab list. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"lg"` | The bar is that control tall (`--pui-control-height-*`), so it lines up with a button or field of the same size. The pad, icon, label and badge scale with it. |
 | `id` | `string` | a generated id | Base for the tab and panel ids. Pass it when you render the panels. |
 | `className` | `string` | – | Added to the root. |
 
@@ -55,6 +56,11 @@ function AppNav({ unread, section, onNavigate }: { unread: number; section: stri
 	);
 }
 ```
+
+## Changed in v0.4.12
+
+- `size` sets the bar's height to a control height, so a `size="sm"` bar sits in a row of `sm` buttons. Every metric follows the theme's `--pui-scale` and `--pui-row-adjust`; before, the bar was a fixed 48px.
+- The default, `lg`, draws the same 48px bar as before at scale 1 with no row adjustment. Under another scale or density it now grows or shrinks with the rest of the controls.
 
 ## Breaking changes from v0.3.0
 

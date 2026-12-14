@@ -1,19 +1,45 @@
 /*
  * Liquid tab bar. Colours are tokens on the bar; the lens is an inverted copy of the row clipped to the selection,
  * so the engine only writes widths, label fades and the clip-path.
+ *
+ * The bar is one control tall (--_pui-height from the size class), and every metric below follows from it and three
+ * steps per size, so it tracks the theme's scale and density. The engine reads the resolved pad, gap, tab height and
+ * slot back from the probe in .measure. At lg and scale 1 these are the original 4 / 2 / 40 / 44 px.
  */
 .bar {
+  --liquid-pad: var(--pui-unit);
+  --liquid-icon: calc(5 * var(--pui-unit));
+  --liquid-label-gap: calc(2 * var(--pui-unit));
+  --liquid-height: calc(var(--_pui-height) - 2 * var(--liquid-pad));
+  --liquid-slot: calc(var(--liquid-height) + var(--liquid-pad));
+  --liquid-gap: calc(var(--liquid-pad) / 2);
+  --liquid-icon-left: calc((var(--liquid-slot) - var(--liquid-icon)) / 2);
+  --liquid-label-left: calc(var(--liquid-icon-left) + var(--liquid-icon) + var(--liquid-label-gap));
+  /* What an open label adds to its slot: the label's own width plus this. */
+  --liquid-open-extra: calc(var(--liquid-label-left) + var(--liquid-icon-left) + var(--liquid-gap) - var(--liquid-slot));
+  --liquid-badge: calc(.8 * var(--liquid-icon));
+  --liquid-badge-ring: 2px;
+  /*
+   * The badge's round end sits on the diagonal of the tab's end cap, as far out as it fits with its ring, so the tab's
+   * rounded clip and a lens hugging the tab never cut it at any size. A wider count grows leftwards over the icon.
+   */
+  --liquid-badge-reach: calc((var(--liquid-height) / 2 - var(--liquid-badge) / 2 - var(--liquid-badge-ring)) * .7071);
+  --liquid-badge-top: round(calc(var(--liquid-height) / 2 - var(--liquid-badge-reach) - var(--liquid-badge) / 2), 1px);
+  --liquid-badge-right: round(calc(var(--liquid-slot) - var(--liquid-height) / 2 + var(--liquid-badge-reach) + var(--liquid-badge) / 2), 1px);
+  --liquid-label-max: calc(36 * var(--pui-unit));
+  --liquid-badge-shift: calc(.375 * var(--liquid-badge));
   --lt-fg: var(--pui-detail);
   --lt-fill: var(--pui-surface);
   --lt-on-fg: var(--pui-accent-foreground);
   position: relative;
   flex: none;
   max-width: 100%;
-  height: calc(var(--liquid-height) + 2 * var(--liquid-pad));
+  height: var(--_pui-height);
   border-radius: var(--pui-radius-pill);
   background: var(--lt-fill);
   box-shadow: var(--pui-shadow-raised), inset 0 0 0 1px var(--pui-border);
   isolation: isolate;
+  will-change: transform; /* token-ok: the lens is its own layer; giving the bar one too makes both snap to the same device pixels, so the selection stays concentric at fractional positions */
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-sm);
   font-weight: 500;
@@ -22,6 +48,25 @@
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.bar[data-size="md"] {
+  --liquid-pad: calc(.75 * var(--pui-unit));
+  --liquid-icon: calc(4.5 * var(--pui-unit));
+  --liquid-label-gap: calc(1.75 * var(--pui-unit));
+}
+
+.bar[data-size="sm"] {
+  --liquid-pad: calc(.75 * var(--pui-unit));
+  --liquid-icon: calc(4 * var(--pui-unit));
+  --liquid-label-gap: calc(1.5 * var(--pui-unit));
+}
+
+.bar[data-size="xs"] {
+  --liquid-pad: calc(.5 * var(--pui-unit));
+  --liquid-icon: calc(3.5 * var(--pui-unit));
+  --liquid-label-gap: var(--pui-unit);
+  font-size: var(--pui-text-xs);
 }
 
 .row {
@@ -78,18 +123,18 @@
 .icon {
   position: absolute;
   top: 50%;
-  left: 12px;
+  left: var(--liquid-icon-left);
   display: grid;
-  width: 20px;
-  height: 20px;
-  margin-top: -10px;
+  width: var(--liquid-icon);
+  height: var(--liquid-icon);
+  margin-top: calc(var(--liquid-icon) / -2);
   place-items: center;
 }
 
 .icon svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: var(--liquid-icon);
+  height: var(--liquid-icon);
 }
 
 .filled {
@@ -100,18 +145,28 @@
   fill: currentColor;
 }
 
-/* A 14px line box, so the label centres on a whole pixel in the 40px tab. */
+/* A 3.5-unit line box centred in the tab: at lg and scale 1, 14px on a whole pixel of the 40px tab. */
+/* A long label stops at --liquid-label-max with an ellipsis, so the bar keeps to a sensible width. */
+.labelText {
+  display: block;
+  max-width: var(--liquid-label-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .label {
   position: absolute;
-  top: 50%;
-  left: 40px;
-  margin-top: -7px;
-  line-height: 14px;
+  top: 0;
+  left: var(--liquid-label-left);
+  display: flex;
+  align-items: center;
+  height: 100%;
+  line-height: calc(3.5 * var(--pui-unit));
   pointer-events: none;
 }
 
 .tab[data-badged] .label {
-  left: 46px;
+  left: calc(var(--liquid-label-left) + var(--liquid-badge-shift));
 }
 
 .lens {
@@ -139,26 +194,36 @@
 
 .measure .label {
   position: static;
-  margin: 0;
+  height: auto;
+  padding-left: var(--liquid-open-extra);
 }
 
 .measure .label[data-badged] {
-  padding-left: 6px;
+  padding-left: calc(var(--liquid-open-extra) + var(--liquid-badge-shift));
+}
+
+/* Resolves the metrics for the engine: content box slot × tab height, padding the bar's pad, margin the gap. */
+.probe {
+  flex: none;
+  width: var(--liquid-slot);
+  height: var(--liquid-height);
+  padding-left: var(--liquid-pad);
+  margin-left: var(--liquid-gap);
 }
 
 .badgeAnchor {
   position: absolute;
-  top: 5px;
-  left: 25px;
+  top: var(--liquid-badge-top);
+  left: var(--liquid-badge-right);
   display: flex;
   pointer-events: none;
-  /* pui: a badge wider than the 19px left in a 44px slot slides left over the icon instead of running into the next tab. */
-  transform: translateX(min(0px, calc(19px - 100%)));
+  /* Anchored by its right end, so a wider count grows over the icon instead of past the tab's rounded end. */
+  transform: translateX(-100%);
 }
 
 /* pui: "99+" takes a tighter padding so it covers less of the icon. */
 .badge[data-capped] {
-  padding: 0 3px;
+  padding: 0 calc(.1875 * var(--liquid-badge));
 }
 
 .plus {
@@ -168,16 +233,16 @@
 .badge {
   display: flex;
   justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 5px;
+  min-width: var(--liquid-badge);
+  height: var(--liquid-badge);
+  padding: 0 calc(.3125 * var(--liquid-badge));
   overflow: hidden;
   border-radius: var(--pui-radius-pill);
   background: var(--pui-danger);
   box-shadow: 0 0 0 2px var(--lt-fill);
   color: var(--lt-on-fg);
   font-size: var(--pui-text-2xs);
-  line-height: 16px;
+  line-height: var(--liquid-badge);
   font-variant-numeric: tabular-nums;
 }
 
@@ -189,7 +254,7 @@
 
 .digit {
   display: block;
-  height: 16px;
+  height: var(--liquid-badge);
   overflow: hidden;
 }
 
@@ -201,5 +266,5 @@
 
 .column > span {
   display: block;
-  height: 16px;
+  height: var(--liquid-badge);
 }

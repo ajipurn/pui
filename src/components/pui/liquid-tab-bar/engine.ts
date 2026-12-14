@@ -1,15 +1,22 @@
 import { Spring, Ticker } from "../lib/spring";
 import { DRAG_LEAD, DRAG_TRAIL, MORPH, SNAP, THROWN_TRAIL } from "./motion";
 
-export const PAD = 4;
-export const GAP = 2;
-export const HEIGHT = 40;
-export const SLOT = 44;
+/** The bar's metrics in px as its CSS resolves them for the size and theme: pad around the row, gap between tabs,
+ * tab height, and a closed tab's width. */
+export interface LiquidGeometry {
+  pad: number;
+  gap: number;
+  height: number;
+  slot: number;
+}
+
+/** The lg bar at scale 1, used until the bar is measured (and where nothing lays out, as in a test DOM). */
+export const DEFAULT_GEOMETRY: LiquidGeometry = { pad: 4, gap: 2, height: 40, slot: 44 };
 
 /** How far the lens leans toward a hovered tab, in tabs. */
 const LEAN = 0.14;
-/** How far the pressed lens draws in on every side, in px. */
-const PRESS = 2;
+/** How far the pressed lens draws in on every side, as a share of the tab height (2px at 40). */
+const PRESS = 0.05;
 /** Past either end the lens gives way like a rubber band: at most RUBBER_MAX tabs, RUBBER_K stiff. */
 const RUBBER_MAX = 0.45;
 const RUBBER_K = 0.55;
@@ -40,6 +47,7 @@ export interface LiquidConfig {
   reduced: boolean;
   /** Each label's open width: the measured label plus its padding, 0 when it never opens. */
   openWidths: number[];
+  geometry: LiquidGeometry;
 }
 
 interface Drag {
@@ -91,7 +99,7 @@ function stepOn(spring: Spring, dt: number, omega: number) {
 
 export class LiquidEngine {
   parts: LiquidParts | null = null;
-  config: LiquidConfig = { selected: 0, mode: "active", reduced: false, openWidths: [] };
+  config: LiquidConfig = { selected: 0, mode: "active", reduced: false, openWidths: [], geometry: DEFAULT_GEOMETRY };
   onSelect: (index: number) => void = () => {};
   private open: Spring[] = [];
   private left = new Spring(0, { omega: MORPH });
@@ -143,16 +151,17 @@ export class LiquidEngine {
   }
 
   private layout() {
-    const widths = this.open.map((o, i) => SLOT + o.x * this.config.openWidths[i]);
+    const { pad, gap, slot } = this.config.geometry;
+    const widths = this.open.map((o, i) => slot + o.x * this.config.openWidths[i]);
     const lefts: number[] = [];
-    let x = PAD;
+    let x = pad;
     for (const w of widths) {
       lefts.push(x);
-      x += w + GAP;
+      x += w + gap;
     }
     const rights = lefts.map((l, i) => l + widths[i]);
     const centers = lefts.map((l, i) => l + widths[i] / 2);
-    return { widths, lefts, rights, centers, barWidth: x - GAP + PAD };
+    return { widths, lefts, rights, centers, barWidth: x - gap + pad };
   }
 
   private frame(dt: number) {
@@ -203,8 +212,9 @@ export class LiquidEngine {
     const l = along(lefts, this.left.x + Math.min(0, lean));
     const r = along(rights, this.right.x + Math.max(0, lean));
     const d = this.press.x;
+    const { pad, height } = this.config.geometry;
     const f = (v: number) => `${Math.round(v * 100) / 100}px`;
-    p.lens.style.clipPath = `inset(${f(PAD + d)} ${f(barWidth - r + d)} ${f(PAD + d)} ${f(l + d)} round ${f(HEIGHT / 2 - d)})`;
+    p.lens.style.clipPath = `inset(${f(pad + d)} ${f(barWidth - r + d)} ${f(pad + d)} ${f(l + d)} round ${f(height / 2 - d)})`;
   }
 
   private barX(clientX: number) {
@@ -237,7 +247,7 @@ export class LiquidEngine {
     const s = (this.left.x + this.right.x) / 2;
     this.drag = { pointer, from: sel, offset: indexOf(centers, x) - s, startX: x, moved: false, samples: [{ t: performance.now(), x }] };
     this.lean.target = 0;
-    if (!this.config.reduced) this.press.target = PRESS;
+    if (!this.config.reduced) this.press.target = PRESS * this.config.geometry.height;
     this.ticker.kick();
     return true;
   }

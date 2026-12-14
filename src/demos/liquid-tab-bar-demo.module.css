@@ -37,6 +37,8 @@
 
 .modes {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--pui-space-2);
   max-width: 100%;
 }
