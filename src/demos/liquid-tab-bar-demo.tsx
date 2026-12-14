@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { IconBookmark, IconHome, IconMessageCircle, IconUser } from "@tabler/icons-react";
 import type { ControlSize } from "@/components/pui/lib/field";
 import { useReducedMotion } from "@/components/pui/lib/use-reduced-motion";
 import { LiquidTabBar, liquidPanelId, liquidTabId, type LabelMode, type LiquidTab } from "@/components/pui/liquid-tab-bar/liquid-tab-bar";
@@ -6,44 +7,28 @@ import { MORPH_EASING } from "@/components/pui/liquid-tab-bar/motion";
 import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
 import styles from "./liquid-tab-bar-demo.module.css";
 
-const icon = (children: ReactNode) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {children}
-  </svg>
-);
-
 const TABS: LiquidTab[] = [
   {
     value: "home",
     label: "Home",
-    icon: icon(
-      <>
-        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-        <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-      </>,
-    ),
+    icon: <IconHome stroke={1.75} aria-hidden="true" />,
   },
   {
     value: "saved",
     label: "Saved",
-    icon: icon(<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />),
+    icon: <IconBookmark stroke={1.75} aria-hidden="true" />,
   },
   {
     value: "inbox",
     label: "Inbox",
     badge: 2,
     badgeLabel: "2 unread",
-    icon: icon(<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />),
+    icon: <IconMessageCircle stroke={1.75} aria-hidden="true" />,
   },
   {
     value: "profile",
     label: "Profile",
-    icon: icon(
-      <>
-        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-        <circle cx="12" cy="7" r="4" />
-      </>,
-    ),
+    icon: <IconUser stroke={1.75} aria-hidden="true" />,
   },
 ];
 
