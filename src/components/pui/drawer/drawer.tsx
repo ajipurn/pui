@@ -3,7 +3,7 @@
 import { useDrag } from "../lib/use-drag";
 import { createContext, useContext, useEffect, useRef, type ComponentPropsWithRef, type ReactNode, type PointerEvent } from "react";
 import * as Panel from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { IconX } from "@tabler/icons-react";
 import { IconButton } from "../button/button";
 import { usePuiPortalProps } from "../theme/theme";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
@@ -92,7 +92,7 @@ export function DrawerContent({
           </div>
           {actions && <div data-slot="actions" className={s.actions}>{actions}</div>}
           <DrawerClose asChild>
-            <IconButton variant="ghost" size="sm" aria-label={closeLabel}><X size="var(--_pui-icon)" aria-hidden /></IconButton>
+            <IconButton variant="ghost" size="sm" aria-label={closeLabel}><IconX size="var(--_pui-icon)" aria-hidden /></IconButton>
           </DrawerClose>
         </header>
         <div data-slot="body" className={s.body}>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, FileText, Folder } from "lucide-react";
+import { IconChevronRight, IconFileText, IconFolder } from "@tabler/icons-react";
 import { Breadcrumb } from "@/components/pui/breadcrumb/breadcrumb";
 import s from "./breadcrumb-demo.module.css";
 
@@ -39,9 +39,9 @@ export function BreadcrumbDemo() {
             {here.pages.map((page) => (
               <li key={page.label}>
                 <button type="button" className={s.row} onClick={() => setTrail([...trail, page])}>
-                  {page.pages ? <Folder size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden /> : <FileText size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />}
+                  {page.pages ? <IconFolder size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden /> : <IconFileText size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />}
                   <span>{page.label}</span>
-                  <ChevronRight size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+                  <IconChevronRight size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
                 </button>
               </li>
             ))}

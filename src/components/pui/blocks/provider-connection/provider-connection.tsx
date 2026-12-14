@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { IconAlertCircle, IconCircleCheck } from "@tabler/icons-react";
 import { Button } from "../../button/button";
 import { Dialog, DialogClose, DialogContent } from "../../dialog/dialog";
 import { Input } from "../../input/input";
@@ -181,7 +181,7 @@ function GroupField({ id, label, description, error, children }: {
       {description && <span id={`${id}-hint`} className={control.message} data-slot="description">{description}</span>}
       {error && (
         <span id={`${id}-error`} role="alert" className={control.error} data-slot="error">
-          <CircleAlert size="1.1em" aria-hidden />{error}
+          <IconAlertCircle size="1.1em" aria-hidden />{error}
         </span>
       )}
     </div>
@@ -223,7 +223,7 @@ function FieldControl({ form, field, size, idBase }: { form: Form; field: Connec
           <TagInput id={id} label={field.label} size={size} description={field.description} placeholder={field.placeholder}
             value={Array.isArray(value) ? value : []} onValueChange={(next) => setValue(field.id, next)} />
           {error && (
-            <span role="alert" className={control.error} data-slot="error"><CircleAlert size="1.1em" aria-hidden />{error}</span>
+            <span role="alert" className={control.error} data-slot="error"><IconAlertCircle size="1.1em" aria-hidden />{error}</span>
           )}
         </div>
       );
@@ -292,14 +292,14 @@ function Body({ form, size, children, formId }: { form: Form; size: ControlSize;
         <p role="status" className={styles.result} data-tone={result ? (result.ok ? "ok" : "error") : undefined}>
           {result && (
             <>
-              {result.ok ? <CircleCheck size="1.1em" aria-hidden /> : <CircleAlert size="1.1em" aria-hidden />}
+              {result.ok ? <IconCircleCheck size="1.1em" aria-hidden /> : <IconAlertCircle size="1.1em" aria-hidden />}
               {result.message}
             </>
           )}
         </p>
       </section>
       {form.saveError && (
-        <p role="alert" className={styles.saveError}><CircleAlert size="1.1em" aria-hidden />{form.saveError}</p>
+        <p role="alert" className={styles.saveError}><IconAlertCircle size="1.1em" aria-hidden />{form.saveError}</p>
       )}
     </form>
   );

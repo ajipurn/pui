@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, Redo2, RotateCcw, Undo2, X } from "lucide-react";
+import { IconArrowBackUp, IconArrowForwardUp, IconCheck, IconCopy, IconRotate, IconX } from "@tabler/icons-react";
 import { IconButton } from "@/components/pui/button/button";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import { RichTextEditor, type RichTextEditorHandle, type RichTextValue } from "@/components/pui/rich-text-editor/rich-text-editor";
@@ -25,10 +25,10 @@ const FORMATS = [
 type Format = (typeof FORMATS)[number]["id"];
 type CopyState = "idle" | "done" | "failed";
 
-const FACES: Record<CopyState, { icon: typeof Copy; label: string }> = {
-  idle: { icon: Copy, label: "Copy" },
-  done: { icon: Check, label: "Copied" },
-  failed: { icon: X, label: "Failed" },
+const FACES: Record<CopyState, { icon: typeof IconCopy; label: string }> = {
+  idle: { icon: IconCopy, label: "Copy" },
+  done: { icon: IconCheck, label: "Copied" },
+  failed: { icon: IconX, label: "Failed" },
 };
 const hidden = { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)`, y: 6 };
 const fade = { duration: motionTokens.duration.fast, ease: "easeOut" } as const;
@@ -70,13 +70,13 @@ export function RichTextEditorDemo() {
         <header className={styles.header}>
           <div className={styles.history}>
             <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Undo" title="Undo (⌘Z)" disabled={!history.canUndo} onClick={() => editor.current?.undo()}>
-              <Undo2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+              <IconArrowBackUp size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </IconButton>
             <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Redo" title="Redo (⌘⇧Z)" disabled={!history.canRedo} onClick={() => editor.current?.redo()}>
-              <Redo2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+              <IconArrowForwardUp size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </IconButton>
             <IconButton variant="ghost" size="sm" className={styles.icon} aria-label="Reset sample" title="Reset sample" onClick={reset}>
-              <RotateCcw size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+              <IconRotate size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </IconButton>
           </div>
           <p className={styles.count} aria-live="polite">

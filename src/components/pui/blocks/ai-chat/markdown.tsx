@@ -178,7 +178,7 @@ function Cite({ n, source }: { n: number; source?: ChatSource }) {
       <Hint.Portal>
         <Hint.Content {...portal} side="top" align="center" sideOffset={6} collisionPadding={12} className={s.sourceCard} aria-label={source.title}>
           <span className={s.sourceHead}>
-            {source.mark != null && <span className={s.sourceMark}>{source.mark}</span>}
+            {source.mark != null && <span className={s.sourceMark} aria-hidden="true">{source.mark}</span>}
             <span className={s.sourceDomain}>{domain}</span>
             <span className={s.sourceIndex}>{n}</span>
           </span>

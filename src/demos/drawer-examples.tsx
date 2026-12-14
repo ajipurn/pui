@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Download, Trash2 } from "lucide-react";
+import { IconDownload, IconTrash } from "@tabler/icons-react";
 import { Button } from "@/components/pui/button/button";
 import { ConfirmDialog } from "@/components/pui/dialog/dialog";
 import { Drawer, DrawerContent, useDrawerItem } from "@/components/pui/drawer/drawer";
@@ -51,8 +51,8 @@ export function Examples() {
           description={shown ? `${shown.source} · ${shown.length} · ${shown.size}` : undefined}
           width="36rem"
           actions={<>
-            <Button size="sm" variant="ghost" onClick={() => setStatus(`Downloading ${shown?.name}…`)}><Download size={15} aria-hidden="true" />Download</Button>
-            <Button size="sm" variant="ghost" onClick={() => setDeleting(true)}><Trash2 size={15} aria-hidden="true" />Delete</Button>
+            <Button size="sm" variant="ghost" onClick={() => setStatus(`Downloading ${shown?.name}…`)}><IconDownload size={15} aria-hidden="true" />Download</Button>
+            <Button size="sm" variant="ghost" onClick={() => setDeleting(true)}><IconTrash size={15} aria-hidden="true" />Delete</Button>
           </>}
         >
           {shown ? (

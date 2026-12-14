@@ -1,4 +1,4 @@
-import { ChartColumn } from "lucide-react";
+import { IconChartBar } from "@tabler/icons-react";
 import { useState } from "react";
 import { addDays } from "@/components/pui/calendar/calendar";
 import { DateRangePicker, useToday, type DateRange } from "@/components/pui/date-range-picker/date-range-picker";
@@ -12,7 +12,7 @@ export function DateRangePickerDemo() {
   return (
     <div className={`${s.stack} ${s.surface}`}>
       <div className={s.row}>
-        <span className={s.item}><ChartColumn size="1em" aria-hidden />Usage report</span>
+        <span className={s.item}><IconChartBar size="1em" aria-hidden />Usage report</span>
         <DateRangePicker value={period} onChange={setRange} label="Report period" maxDate={today} weekStartsOn={1} />
       </div>
       <span role="status">{days} {days === 1 ? "day" : "days"} selected</span>

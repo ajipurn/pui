@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, Trash2 } from "lucide-react";
+import { IconArchive, IconTrash } from "@tabler/icons-react";
 import { Checkbox } from "@/components/pui/checkbox/checkbox";
 import { SelectionToolbar } from "@/components/pui/blocks/selection-toolbar/selection-toolbar";
 import { PROJECTS } from "./data/selection-toolbar";
@@ -45,8 +45,8 @@ export function SelectionToolbarDemo() {
             noun="project"
             onClear={() => setSelected(new Set())}
             actions={[
-              { label: "Archive", icon: <Archive size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: () => apply("archived") },
-              { label: "Delete", icon: <Trash2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: () => apply("deleted"), destructive: true },
+              { label: "Archive", icon: <IconArchive aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: () => apply("archived") },
+              { label: "Delete", icon: <IconTrash aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: () => apply("deleted"), destructive: true },
             ]}
           />
         </div>

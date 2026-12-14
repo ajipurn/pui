@@ -21,7 +21,7 @@ import type {
   MotionValue,
   TargetAndTransition,
 } from "motion/react";
-import { Trash2 } from "lucide-react";
+import { IconTrash } from "@tabler/icons-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./hold-to-confirm.module.css";
@@ -227,7 +227,7 @@ export function HoldToConfirm({
   confirmedLabel = "Done",
   onConfirm,
   duration = 1200,
-  icon = <Trash2 strokeWidth="var(--pui-icon-stroke, 2)" />,
+  icon = <IconTrash aria-hidden="true" strokeWidth="var(--pui-icon-stroke, 2)" />,
   tone = "accent",
   confirmed,
   onHoldChange,

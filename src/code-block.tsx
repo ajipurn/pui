@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import { Check, Copy, FileCode2, TriangleAlert } from "lucide-react";
+import { IconAlertTriangle, IconCheck, IconCopy, IconFileCode2 } from "@tabler/icons-react";
 import { OverlayScrollbarsComponent } from "overlayscrollbars-react";
 import { SCROLLBARS } from "./scrollbars";
 
@@ -26,7 +26,7 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
     const id = setTimeout(() => setStatus(""), 1600);
     return () => clearTimeout(id);
   }, [status]);
-  const Icon = !status ? Copy : status === "Copied" ? Check : TriangleAlert;
+  const Icon = !status ? IconCopy : status === "Copied" ? IconCheck : IconAlertTriangle;
   return (
     <button
       type="button"
@@ -57,7 +57,7 @@ export const CodeBlock = memo(function CodeBlock({ title, code, tall }: { title:
   return (
     <figure className="code" data-tall={tall || undefined}>
       <figcaption>
-        <span><FileCode2 size={16} aria-hidden /> {title}</span>
+        <span><IconFileCode2 size={16} aria-hidden /> {title}</span>
         <CopyButton key={code} text={code} />
       </figcaption>
       <OverlayScrollbarsComponent element="pre" options={SCROLLBARS} defer>

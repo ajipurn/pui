@@ -1,5 +1,8 @@
 import { useState, type CSSProperties } from "react";
-import { ChevronDown, Copy, Ellipsis, LogOut, Pencil, Plug, Settings, SlidersHorizontal, Trash2, User } from "lucide-react";
+import {
+  IconAdjustmentsHorizontal, IconChevronDown, IconCopy, IconDots, IconLogout, IconPencil, IconPlug, IconSettings,
+  IconTrash, IconUser,
+} from "@tabler/icons-react";
 import { Button, IconButton } from "@/components/pui/button/button";
 import { Dialog, DialogContent } from "@/components/pui/dialog/dialog";
 import { DropdownMenu, type DropdownItem } from "@/components/pui/dropdown-menu/dropdown-menu";
@@ -68,9 +71,9 @@ export function Examples() {
     { value: "dark", label: "Dark" },
   ];
   const actions = (scope: string): DropdownItem[] => [
-    { label: "Rename", icon: <Pencil size={16} />, onSelect: () => setLast(`${scope}: Rename`) },
-    { label: "Duplicate", icon: <Copy size={16} />, onSelect: () => setLast(`${scope}: Duplicate`) },
-    { label: "Delete", icon: <Trash2 size={16} />, destructive: true, separatorBefore: true, onSelect: () => setLast(`${scope}: Delete`) },
+    { label: "Rename", icon: <IconPencil aria-hidden="true" size={16} />, onSelect: () => setLast(`${scope}: Rename`) },
+    { label: "Duplicate", icon: <IconCopy aria-hidden="true" size={16} />, onSelect: () => setLast(`${scope}: Duplicate`) },
+    { label: "Delete", icon: <IconTrash aria-hidden="true" size={16} />, destructive: true, separatorBefore: true, onSelect: () => setLast(`${scope}: Delete`) },
   ];
   return (
     <div style={root}>
@@ -78,7 +81,7 @@ export function Examples() {
         <DropdownMenu
           trigger={
             <IconButton variant="ghost" size="sm" aria-label="Row actions">
-              <Ellipsis size={16} />
+              <IconDots aria-hidden="true" size={16} />
             </IconButton>
           }
           items={actions("Row")}
@@ -87,7 +90,7 @@ export function Examples() {
           align="start"
           trigger={
             <Button variant="secondary" size="sm">
-              Actions <ChevronDown size={14} />
+              Actions <IconChevronDown aria-hidden="true" size={14} />
             </Button>
           }
           items={actions("Project")}
@@ -114,20 +117,20 @@ export function Examples() {
                 </span>
               ),
             },
-            { label: "Profile", icon: <User size={16} />, separatorBefore: true, onSelect: () => setLast("Account: Profile") },
-            { label: "Settings", icon: <Settings size={16} />, onSelect: () => setLast("Account: Settings") },
-            { label: "Sign out", icon: <LogOut size={16} />, separatorBefore: true, onSelect: () => setLast("Account: Sign out") },
+            { label: "Profile", icon: <IconUser aria-hidden="true" size={16} />, separatorBefore: true, onSelect: () => setLast("Account: Profile") },
+            { label: "Settings", icon: <IconSettings aria-hidden="true" size={16} />, onSelect: () => setLast("Account: Settings") },
+            { label: "Sign out", icon: <IconLogout aria-hidden="true" size={16} />, separatorBefore: true, onSelect: () => setLast("Account: Sign out") },
           ]}
         />
         <DropdownMenu
           trigger={
             <IconButton variant="secondary" size="sm" aria-label="Connection actions">
-              <Plug size={16} />
+              <IconPlug aria-hidden="true" size={16} />
             </IconButton>
           }
           items={[
-            { label: "Edit connection", icon: <Pencil size={16} />, onSelect: () => setEditing(true) },
-            { label: "Disconnect", icon: <LogOut size={16} />, destructive: true, separatorBefore: true, onSelect: () => setLast("Connection: Disconnect") },
+            { label: "Edit connection", icon: <IconPencil aria-hidden="true" size={16} />, onSelect: () => setEditing(true) },
+            { label: "Disconnect", icon: <IconLogout aria-hidden="true" size={16} />, destructive: true, separatorBefore: true, onSelect: () => setLast("Connection: Disconnect") },
           ]}
         />
         <DropdownMenu
@@ -136,7 +139,7 @@ export function Examples() {
           trigger={
             <Tooltip content="View options" disabled={viewOpen}>
               <IconButton variant="secondary" size="sm" aria-label="View options">
-                <SlidersHorizontal size={16} />
+                <IconAdjustmentsHorizontal aria-hidden="true" size={16} />
               </IconButton>
             </Tooltip>
           }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity } from "lucide-react";
+import { IconActivity } from "@tabler/icons-react";
 import { StatCard } from "@/components/pui/stat-card/stat-card";
 
 /** Visitors per minute over the last 30 minutes, as a share of the busiest minute. */
@@ -19,7 +19,7 @@ export function StatCardDemo() {
   return (
     <StatCard
       aria-label="Realtime"
-      icon={<Activity size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" style={{ color: "var(--pui-success)" }} />}
+      icon={<IconActivity size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" style={{ color: "var(--pui-success)" }} />}
       label="Online now"
       value={online}
       bars={bars}

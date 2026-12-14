@@ -6,7 +6,7 @@ import {
   type TargetAndTransition,
   type Transition,
 } from "motion/react";
-import { Archive, Clock3, RotateCcw, Trash2, Undo2 } from "lucide-react";
+import { IconArchive, IconArrowBackUp, IconClock, IconRotate, IconTrash } from "@tabler/icons-react";
 import {
   SwipeActions,
   SwipeActionsRow,
@@ -260,7 +260,7 @@ export function SwipeActionsDemo() {
               leading={[
                 {
                   label: "Archive",
-                  icon: <Archive strokeWidth="var(--pui-icon-stroke, 2)" />,
+                  icon: <IconArchive aria-hidden="true" strokeWidth="var(--pui-icon-stroke, 2)" />,
                   tone: "accent",
                   onSelect: remove(message, `Archived “${message.subject}”`),
                 },
@@ -268,7 +268,7 @@ export function SwipeActionsDemo() {
               trailing={[
                 {
                   label: "Snooze",
-                  icon: <Clock3 strokeWidth="var(--pui-icon-stroke, 2)" />,
+                  icon: <IconClock aria-hidden="true" strokeWidth="var(--pui-icon-stroke, 2)" />,
                   onSelect: remove(
                     message,
                     `Snoozed “${message.subject}” until tomorrow, 9:00`,
@@ -276,7 +276,7 @@ export function SwipeActionsDemo() {
                 },
                 {
                   label: "Delete",
-                  icon: <Trash2 strokeWidth="var(--pui-icon-stroke, 2)" />,
+                  icon: <IconTrash aria-hidden="true" strokeWidth="var(--pui-icon-stroke, 2)" />,
                   tone: "danger",
                   onSelect: remove(message, `Deleted “${message.subject}”`),
                 },
@@ -333,7 +333,7 @@ export function SwipeActionsDemo() {
                 Every message is archived, snoozed, or deleted.
               </p>
               <button type="button" className={styles.button} onClick={restore}>
-                <RotateCcw size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                <IconRotate size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                 Restore messages
               </button>
             </motion.div>
@@ -367,7 +367,7 @@ export function SwipeActionsDemo() {
               exit={buttonOut}
               transition={buttonEnter}
             >
-              <Undo2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+              <IconArrowBackUp size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
               Undo
             </motion.button>
           )}

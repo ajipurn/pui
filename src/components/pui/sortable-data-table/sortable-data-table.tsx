@@ -9,7 +9,7 @@ import {
   useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent, type ReactNode,
 } from "react";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconSelector } from "@tabler/icons-react";
 import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
 import { useControllable } from "../lib/use-controllable";
@@ -46,7 +46,7 @@ export interface SortableDataTableProps<T extends Record<string, unknown>> {
 const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 function SortGlyph({ active, descending }: { active: boolean; descending: boolean }) {
-  const Glyph = !active ? ChevronsUpDown : descending ? ArrowDown : ArrowUp;
+  const Glyph = !active ? IconSelector : descending ? IconArrowDown : IconArrowUp;
   return <Glyph aria-hidden size="1.1em" className={styles.arrow} />;
 }
 

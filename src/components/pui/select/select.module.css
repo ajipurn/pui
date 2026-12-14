@@ -65,4 +65,4 @@
 }
 @media (forced-colors: active) { .option[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; } }
 
-:is(.trigger, .check) :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }
+:is(.trigger, .check) :where(svg:global(.tabler-icon)) { stroke-width: var(--pui-icon-stroke); }

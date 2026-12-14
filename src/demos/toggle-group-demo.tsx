@@ -1,6 +1,8 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Bold, Italic, TextAlignCenter, TextAlignEnd, TextAlignJustify, TextAlignStart, Underline } from "lucide-react";
+import {
+  IconAlignCenter, IconAlignJustified, IconAlignLeft, IconAlignRight, IconBold, IconItalic, IconUnderline,
+} from "@tabler/icons-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/pui/toggle-group/toggle-group";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import styles from "./toggle-group-demo.module.css";
@@ -45,15 +47,15 @@ export function ToggleGroupDemo() {
     <div className={styles.demo}>
       <div className={styles.toolbar}>
         <ToggleGroup type="multiple" label="Text style" value={marks} onValueChange={setMarks}>
-          <ToggleGroupItem value="bold" label="Bold"><Bold /></ToggleGroupItem>
-          <ToggleGroupItem value="italic" label="Italic"><Italic /></ToggleGroupItem>
-          <ToggleGroupItem value="underline" label="Underline"><Underline /></ToggleGroupItem>
+          <ToggleGroupItem value="bold" label="Bold"><IconBold aria-hidden="true" /></ToggleGroupItem>
+          <ToggleGroupItem value="italic" label="Italic"><IconItalic aria-hidden="true" /></ToggleGroupItem>
+          <ToggleGroupItem value="underline" label="Underline"><IconUnderline aria-hidden="true" /></ToggleGroupItem>
         </ToggleGroup>
         <ToggleGroup label="Alignment" value={align} onValueChange={value => setAlign(value as Align)}>
-          <ToggleGroupItem value="left" label="Align left"><TextAlignStart /></ToggleGroupItem>
-          <ToggleGroupItem value="center" label="Align center"><TextAlignCenter /></ToggleGroupItem>
-          <ToggleGroupItem value="right" label="Align right"><TextAlignEnd /></ToggleGroupItem>
-          <ToggleGroupItem value="justify" label="Justify"><TextAlignJustify /></ToggleGroupItem>
+          <ToggleGroupItem value="left" label="Align left"><IconAlignLeft aria-hidden="true" /></ToggleGroupItem>
+          <ToggleGroupItem value="center" label="Align center"><IconAlignCenter aria-hidden="true" /></ToggleGroupItem>
+          <ToggleGroupItem value="right" label="Align right"><IconAlignRight aria-hidden="true" /></ToggleGroupItem>
+          <ToggleGroupItem value="justify" label="Justify"><IconAlignJustified aria-hidden="true" /></ToggleGroupItem>
         </ToggleGroup>
       </div>
       <div className={styles.page}>

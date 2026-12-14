@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useRef, useState, type ComponentPropsWithoutRef, type ReactNode, type Ref } from "react";
 import * as Modal from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { IconX } from "@tabler/icons-react";
 import { Button, IconButton, type ButtonSize } from "../button/button";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useOverlayFocus } from "../lib/use-overlay-focus";
@@ -62,7 +62,7 @@ export function DialogContent({
         <Modal.Close asChild>
           <IconButton size="sm" variant="ghost" aria-label={closeLabel} className={styles.close}
             disabled={content["aria-busy"] === true}>
-            <X size="var(--_pui-icon)" aria-hidden />
+            <IconX size="var(--_pui-icon)" aria-hidden />
           </IconButton>
         </Modal.Close>
       </Modal.Content>

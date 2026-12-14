@@ -26,7 +26,7 @@ import {
   useMotionValue,
 } from "motion/react";
 import type { TargetAndTransition, Variants } from "motion/react";
-import { Check, CircleAlert, Pencil, X } from "lucide-react";
+import { IconAlertCircle, IconCheck, IconPencil, IconX } from "@tabler/icons-react";
 import { buttonClass } from "../button/button";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
@@ -530,7 +530,7 @@ export function InlineEdit({
         tone: "error" as const,
         node: (
           <>
-            <CircleAlert
+            <IconAlertCircle
               className={styles.messageIcon}
               size="var(--pui-icon-xs)"
               strokeWidth="var(--pui-icon-stroke, 2)"
@@ -546,7 +546,7 @@ export function InlineEdit({
           tone: "failed" as const,
           node: (
             <>
-              <CircleAlert
+              <IconAlertCircle
                 className={styles.messageIcon}
                 size="var(--pui-icon-xs)"
                 strokeWidth="var(--pui-icon-stroke, 2)"
@@ -681,7 +681,7 @@ export function InlineEdit({
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={() => submit("button")}
                       >
-                        <Check size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                        <IconCheck size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -690,7 +690,7 @@ export function InlineEdit({
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={cancel}
                       >
-                        <X size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                        <IconX size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                       </button>
                     </span>
                   ) : slot === "saving" ? (
@@ -700,14 +700,14 @@ export function InlineEdit({
                       <DrawnCheck reduced={reduced} />
                     </span>
                   ) : slot === "failed" ? (
-                    <CircleAlert
+                    <IconAlertCircle
                       className={styles.failedIcon}
                       size="var(--pui-icon-md)"
                       strokeWidth="var(--pui-icon-stroke, 2)"
                       aria-hidden="true"
                     />
                   ) : (
-                    <Pencil
+                    <IconPencil
                       className={styles.pencil}
                       size="var(--pui-icon-xs)"
                       strokeWidth="var(--pui-icon-stroke, 2)"

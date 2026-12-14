@@ -1,5 +1,8 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Activity, BookOpen, Database, House, KeyRound, Layers, Menu, PanelLeftOpen, Rocket, Server, Settings, Users, Workflow } from "lucide-react";
+import {
+  IconActivity, IconBook, IconDatabase, IconHome, IconKey, IconLayoutSidebarLeftExpand, IconMenu, IconRocket,
+  IconServer, IconSettings, IconSitemap, IconStack2, IconUsers,
+} from "@tabler/icons-react";
 import { Badge } from "@/components/pui/badge/badge";
 import { IconButton } from "@/components/pui/button/button";
 import { PuiProvider, type PuiLinkProps } from "@/components/pui/lib/pui-provider";
@@ -14,39 +17,39 @@ const icon = { size: "var(--pui-icon-md)", strokeWidth: "var(--pui-icon-stroke, 
 const GROUPS: NavSidebarGroup[] = [
   {
     items: [
-      { label: "Overview", href: "/", icon: <House {...icon} /> },
+      { label: "Overview", href: "/", icon: <IconHome {...icon} /> },
       {
         label: "Projects",
-        icon: <Layers {...icon} />,
+        icon: <IconStack2 {...icon} />,
         children: [
           { label: "All projects", href: "/projects", badge: 14 },
           { label: "Archived", href: "/projects/archived" },
         ],
       },
-      { label: "Deployments", href: "/deployments", icon: <Rocket {...icon} />, badge: 3, unread: true },
-      { label: "Activity", href: "/activity", icon: <Activity {...icon} /> },
+      { label: "Deployments", href: "/deployments", icon: <IconRocket {...icon} />, badge: 3, unread: true },
+      { label: "Activity", href: "/activity", icon: <IconActivity {...icon} /> },
     ],
   },
   {
     title: "Infrastructure",
     items: [
-      { label: "Workers", href: "/workers", icon: <Server {...icon} />, badge: <Badge size="sm" tone="success">Live</Badge> },
-      { label: "Queues", href: "/queues", icon: <Workflow {...icon} />, badge: 12 },
-      { label: "Databases", href: "/databases", icon: <Database {...icon} /> },
+      { label: "Workers", href: "/workers", icon: <IconServer {...icon} />, badge: <Badge size="sm" tone="success">Live</Badge> },
+      { label: "Queues", href: "/queues", icon: <IconSitemap {...icon} />, badge: 12 },
+      { label: "Databases", href: "/databases", icon: <IconDatabase {...icon} /> },
     ],
   },
   {
     title: "Team",
     items: [
-      { label: "Members", href: "/team", icon: <Users {...icon} /> },
-      { label: "API keys", href: "/api-keys", icon: <KeyRound {...icon} /> },
+      { label: "Members", href: "/team", icon: <IconUsers {...icon} /> },
+      { label: "API keys", href: "/api-keys", icon: <IconKey {...icon} /> },
     ],
   },
 ];
 
 const SECONDARY: NavSidebarLink[] = [
-  { label: "Settings", href: "/settings", icon: <Settings {...icon} /> },
-  { label: "Docs", href: "/docs", icon: <BookOpen {...icon} /> },
+  { label: "Settings", href: "/settings", icon: <IconSettings {...icon} /> },
+  { label: "Docs", href: "/docs", icon: <IconBook {...icon} /> },
 ];
 
 const TITLES = new Map([...GROUPS.flatMap((g) => g.items.flatMap((i) => ("children" in i ? i.children : [i]))), ...SECONDARY].map((l) => [l.href, l.label]));
@@ -173,11 +176,11 @@ export function Examples() {
               <div className={styles.bar}>
                 {!wide ? (
                   <IconButton variant="ghost" size="sm" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => setSheet(true)}>
-                    <Menu size={18} aria-hidden />
+                    <IconMenu size={18} aria-hidden />
                   </IconButton>
                 ) : !column ? (
                   <IconButton ref={showRef} variant="ghost" size="sm" aria-label="Show sidebar" onClick={() => fold(true)}>
-                    <PanelLeftOpen size={16} aria-hidden />
+                    <IconLayoutSidebarLeftExpand size={16} aria-hidden />
                   </IconButton>
                 ) : null}
                 Northwind

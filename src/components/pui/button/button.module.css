@@ -59,8 +59,8 @@
 .icon { width: var(--_pui-height); padding: 0; }
 .action :where(svg) { flex-shrink: 0; }
 /* Only standalone line icons participate. Leave artwork and nested content at their own dimensions. */
-.action > :where(svg:global(.lucide), svg[data-pui-icon]),
-.content > :where(svg:global(.lucide), svg[data-pui-icon]) {
+.action > :where(svg:global(.tabler-icon), svg[data-pui-icon]),
+.content > :where(svg:global(.tabler-icon), svg[data-pui-icon]) {
   display: block;
   stroke-width: var(--pui-icon-stroke);
   width: var(--_pui-icon);

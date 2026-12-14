@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import { useReducedMotion } from "../lib/use-reduced-motion";
-import { ChevronRight } from "lucide-react";
+import { IconChevronRight } from "@tabler/icons-react";
 import type { MouseEvent } from "react";
 import { PuiLink } from "../lib/pui-provider";
 import "../lib/pui-foundation.css";
@@ -31,7 +31,7 @@ export function Breadcrumb({ items, ariaLabel = "Breadcrumb", className }: Bread
           return (
             <motion.li key={index} className={s.crumb} layout={reduced ? false : "position"}
               transition={motionTokens.spring.morph}>
-              {index > 0 && <ChevronRight aria-hidden size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" className={s.arrow} />}
+              {index > 0 && <IconChevronRight aria-hidden size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" className={s.arrow} />}
               {href != null ? (
                 <PuiLink href={href} aria-current={current} onClick={onClick} data-label={label} className={s.link}>{label}</PuiLink>
               ) : onClick ? (

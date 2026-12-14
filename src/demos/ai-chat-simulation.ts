@@ -1,6 +1,6 @@
 // The preview's model: scripted replies streamed the way a real API sends them (reasoning, tool updates, sources, then
 // text in uneven deltas), stopping as soon as the block aborts the signal.
-import { Ban, Rocket } from "lucide-react";
+import { IconBan, IconRocket } from "@tabler/icons-react";
 import { createElement } from "react";
 import type { ChatAttachment, ChatRespond, ChatStreamEvent, ChatTool } from "@/components/pui/blocks/ai-chat/ai-chat";
 import type { GenerationUsage } from "@/components/pui/generation-stats/generation-stats";
@@ -140,8 +140,8 @@ export interface Workbench {
   decide: (toolId: string, decision: Decision) => void;
 }
 
-const rocket = createElement(Rocket, { size: 14, strokeWidth: 1.8 });
-const denied = createElement(Ban, { size: 14, strokeWidth: 1.8 });
+const rocket = createElement(IconRocket, { size: 14, strokeWidth: 1.8 });
+const denied = createElement(IconBan, { size: 14, strokeWidth: 1.8 });
 
 const DEPLOYED = `Deployed \`web@4f2c1a9\` to staging. The health checks passed and the error rate is flat.
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, Plus } from "lucide-react";
+import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { Button } from "@/components/pui/button/button";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import { TextMorph } from "@/components/pui/text-morph/text-morph";
@@ -34,7 +34,7 @@ export function TextMorphDemo() {
                   exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.6, filter: blurred, transition: { duration: motionTokens.duration.instant, ease: "easeOut" } }}
                   transition={reduced ? { duration: motionTokens.duration.instant, ease: "easeOut" } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: "easeOut" } }}
                 >
-                  {following ? <Check size={15} strokeWidth="var(--pui-icon-stroke, 2)" /> : <Plus size={15} strokeWidth="var(--pui-icon-stroke, 2)" />}
+                  {following ? <IconCheck aria-hidden="true" size={15} strokeWidth="var(--pui-icon-stroke, 2)" /> : <IconPlus aria-hidden="true" size={15} strokeWidth="var(--pui-icon-stroke, 2)" />}
                 </motion.span>
               </AnimatePresence>
             </span>

@@ -50,4 +50,4 @@
 .group:focus-within .start { color: var(--pui-detail); animation: focusIcon var(--pui-duration-spring) var(--pui-ease-enter); }
 @keyframes focusIcon { from { scale: .9; } }
 
-:is(.start, .end) :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }
+:is(.start, .end) :where(svg:global(.tabler-icon)) { stroke-width: var(--pui-icon-stroke); }

@@ -1,6 +1,6 @@
 import { usePuiPortalProps } from "../../theme/theme";
 import { Dialog } from "@base-ui/react/dialog";
-import { Play } from "lucide-react";
+import { IconPlayerPlay } from "@tabler/icons-react";
 import { useState } from "react";
 import p from "./popup.module.css";
 import theme from "./theme.module.css";
@@ -50,7 +50,7 @@ export function Tour({ workspace }: { workspace: string }) {
         </span>
         <span className={t.overlay}>
           <span className={t.play}>
-            <Play fill="currentColor" />
+            <IconPlayerPlay aria-hidden="true" fill="currentColor" />
           </span>
         </span>
       </button>

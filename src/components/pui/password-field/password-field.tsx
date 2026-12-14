@@ -2,7 +2,7 @@
 
 import { inputHints } from "@ui-sdk/core";
 import { forwardRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { Input, type InputProps } from "../input/input";
 import { IconButton } from "../button/button";
 import type { ControlSize } from "../lib/field";
@@ -25,7 +25,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
 ) {
   const [shown, setShown] = useState(false);
   const text = { ...defaultPasswordFieldMessages, ...messages };
-  const Icon = shown ? EyeOff : Eye;
+  const Icon = shown ? IconEyeOff : IconEye;
   return (
     <Input {...inputHints("current-password")} {...props} ref={ref}
       type={shown ? "text" : "password"}

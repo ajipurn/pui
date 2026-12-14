@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Rabbit, Snail, Volume, Volume2 } from "lucide-react";
+import { IconRun, IconSnail, IconVolume, IconVolume2 } from "@tabler/icons-react";
 import { ElasticSlider } from "@/components/pui/elastic-slider/elastic-slider";
 import styles from "./elastic-slider-demo.module.css";
 
@@ -20,8 +20,8 @@ export function ElasticSliderDemo() {
         label="Volume"
         defaultValue={64}
         format={(value) => `${value}%`}
-        startIcon={<Volume {...icon} />}
-        endIcon={<Volume2 {...icon} />}
+        startIcon={<IconVolume2 {...icon} />}
+        endIcon={<IconVolume {...icon} />}
       />
       <div className={styles.section}>
         <ElasticSlider
@@ -34,8 +34,8 @@ export function ElasticSliderDemo() {
           largeStep={0.25}
           marks={speedMarks}
           format={(value) => `${value}×`}
-          startIcon={<Snail {...icon} />}
-          endIcon={<Rabbit {...icon} />}
+          startIcon={<IconSnail {...icon} />}
+          endIcon={<IconRun {...icon} />}
         />
         <p className={styles.result}>
           Episode 118 plays in{" "}

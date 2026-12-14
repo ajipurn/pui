@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { motion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import { useReducedMotion } from "../lib/use-reduced-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { Button, IconButton, type ButtonSize } from "../button/button";
 import { Select } from "../select/select";
 import { useScrollStrip } from "../lib/scroll-strip";
@@ -101,9 +101,9 @@ export function Pagination({ page, pageCount, onPageChange, total, label = "Pagi
     if (strip.current) observer?.observe(strip.current);
     return () => observer?.disconnect();
   }, [pages > 0]);
-  const step = (by: number, name: string, Icon: typeof ChevronLeft) => (
+  const step = (by: number, name: string, Icon: typeof IconChevronLeft) => (
     <IconButton variant="ghost" size={size} aria-label={name} disabled={disabled || clamp(active + by) === active}
-      onClick={() => onPageChange(clamp(active + by))}><Icon size="var(--_pui-icon)" /></IconButton>
+      onClick={() => onPageChange(clamp(active + by))}><Icon size="var(--_pui-icon)" aria-hidden="true" /></IconButton>
   );
   function jump(event: KeyboardEvent<HTMLInputElement>, gap: Gap) {
     if (event.key !== "Enter" && event.key !== "Escape") return;
@@ -149,7 +149,7 @@ export function Pagination({ page, pageCount, onPageChange, total, label = "Pagi
           </div>
         )}
         <div className={s.pager}>
-          {step(-1, messages?.previous ?? "Previous page", ChevronLeft)}
+          {step(-1, messages?.previous ?? "Previous page", IconChevronLeft)}
           <motion.div layoutScroll className={s.numbers} ref={strip}>
             <span ref={marker} aria-hidden className={`${s.marker} ${control[size]}`} />
             {slots(active, pages).map((slot, i) => "gap" in slot
@@ -168,7 +168,7 @@ export function Pagination({ page, pageCount, onPageChange, total, label = "Pagi
                   aria-label={messages?.page?.(slot.page) ?? "Page " + slot.page}
                   onClick={() => { if (slot.page !== active) onPageChange(slot.page); }}>{slot.page}</PageButton>)}
           </motion.div>
-          {step(1, messages?.next ?? "Next page", ChevronRight)}
+          {step(1, messages?.next ?? "Next page", IconChevronRight)}
         </div>
       </>}
     </nav>

@@ -61,4 +61,4 @@
 .group[data-type="multiple"] .item[data-state="on"] + .item[data-state="on"] .fill { border-inline-start-color: transparent; border-start-start-radius: 0; border-end-start-radius: 0; }
 .group[data-type="multiple"] .item[data-state="on"] + .item[data-state="on"] .fill::before { transform: none; }
 
-.content :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }
+.content :where(svg:global(.tabler-icon)) { stroke-width: var(--pui-icon-stroke); }

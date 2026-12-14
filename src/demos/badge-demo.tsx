@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, CircleAlert, CircleDashed, Info, TriangleAlert } from "lucide-react";
+import { IconAlertCircle, IconAlertTriangle, IconCheck, IconCircleDashed, IconInfoCircle } from "@tabler/icons-react";
 import { Badge, type BadgeColor, type BadgeTone } from "@/components/pui/badge/badge";
 import { Button } from "@/components/pui/button/button";
 import s from "./badge-demo.module.css";
@@ -20,11 +20,11 @@ export function BadgeDemo() {
       <div className={s.rows}>
         <div className={s.row}>{plans.map(([tone, label]) => <Badge key={label} size="lg" tone={tone}>{label}</Badge>)}</div>
         <div className={s.row}>
-          <Badge icon={<CircleDashed />}>Draft</Badge>
-          {approved ? <Badge tone="success" icon={<Check />}>Approved</Badge> : <Badge tone="info" icon={<Info />}>In review</Badge>}
-          <Badge tone="success" icon={<Check />}>Ready</Badge>
-          <Badge tone="warning" icon={<TriangleAlert />}>Needs attention</Badge>
-          <Badge tone="danger" icon={<CircleAlert />}>Failed</Badge>
+          <Badge icon={<IconCircleDashed aria-hidden="true" />}>Draft</Badge>
+          {approved ? <Badge tone="success" icon={<IconCheck aria-hidden="true" />}>Approved</Badge> : <Badge tone="info" icon={<IconInfoCircle aria-hidden="true" />}>In review</Badge>}
+          <Badge tone="success" icon={<IconCheck aria-hidden="true" />}>Ready</Badge>
+          <Badge tone="warning" icon={<IconAlertTriangle aria-hidden="true" />}>Needs attention</Badge>
+          <Badge tone="danger" icon={<IconAlertCircle aria-hidden="true" />}>Failed</Badge>
         </div>
         <div className={s.row}>{services.map(([tone, label]) => <Badge key={label} size="sm" tone={tone} dot>{label}</Badge>)}</div>
         <div className={s.row}>{methods.map(([color, label]) => <Badge key={label} color={color} className={s.method}>{label}</Badge>)}</div>

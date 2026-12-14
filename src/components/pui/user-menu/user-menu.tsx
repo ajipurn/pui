@@ -26,14 +26,8 @@ import { useReducedMotion } from "../lib/use-reduced-motion";
 import { AnimatePresence, motion } from "motion/react";
 import type { PanInfo, Transition, Variants } from "motion/react";
 import {
-  ChevronDown,
-  LoaderCircle,
-  LogOut,
-  Monitor,
-  Moon,
-  Sun,
-  SunMoon,
-} from "lucide-react";
+  IconChevronDown, IconDeviceDesktop, IconLoader2, IconLogout, IconMoon, IconSun, IconSunMoon,
+} from "@tabler/icons-react";
 import { motionTokens } from "../lib/motion-tokens";
 import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
@@ -53,17 +47,17 @@ const themes: { value: ThemePreference; label: string; icon: ReactNode }[] = [
   {
     value: "light",
     label: "Light",
-    icon: <Sun size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
+    icon: <IconSun size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
   },
   {
     value: "dark",
     label: "Dark",
-    icon: <Moon size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
+    icon: <IconMoon size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
   },
   {
     value: "system",
     label: "System",
-    icon: <Monitor size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
+    icon: <IconDeviceDesktop size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />,
   },
 ];
 
@@ -777,7 +771,7 @@ export function UserMenu({
             {showTheme && (
               <Segmented
                 label="Theme"
-                icon={<SunMoon size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />}
+                icon={<IconSunMoon aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />}
                 value={theme}
                 onChange={changeTheme}
                 options={themes}
@@ -802,13 +796,13 @@ export function UserMenu({
         >
           <span className={styles.icon} aria-hidden="true">
             {signingOut ? (
-              <LoaderCircle
+              <IconLoader2 aria-hidden="true"
                 className={styles.spinner}
                 size="var(--pui-icon-md)"
                 strokeWidth="var(--pui-icon-stroke, 2)"
               />
             ) : (
-              <LogOut size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
+              <IconLogout aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
             )}
           </span>
           <span className={styles.itemLabel}>
@@ -908,7 +902,7 @@ export function UserMenu({
         {showName && (
           <>
             <span className={styles.triggerName}>{user.name}</span>
-            <ChevronDown
+            <IconChevronDown
               className={styles.chevron}
               size="var(--pui-icon-md)"
               strokeWidth="var(--pui-icon-stroke, 2)"

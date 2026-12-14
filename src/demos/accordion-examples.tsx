@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Wrench } from "lucide-react";
+import { IconTool } from "@tabler/icons-react";
 import { Disclosure } from "@/components/pui/accordion/accordion";
 import { Badge } from "@/components/pui/badge/badge";
 import { Button } from "@/components/pui/button/button";
@@ -36,7 +36,7 @@ export function Examples() {
           defaultOpen
           title={
             <span style={toolTitle}>
-              <Wrench size={14} aria-hidden="true" />
+              <IconTool size={14} aria-hidden="true" />
               <span style={toolName}>search_docs</span>
               <Badge tone="success" size="sm">ran</Badge>
               <span style={summary}>query “refund policy for annual plans”, 3 results</span>

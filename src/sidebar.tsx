@@ -1,21 +1,21 @@
 import { ariaKeyshortcuts, formatShortcut, inputHints, isComposing } from "@ui-sdk/core";
 import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import {
-  Box, Boxes, BrainCircuit, CalendarDays, ChartNoAxesColumn, ChartPie, ChevronDown, ChevronsDownUp, ChevronsUpDown,
-  CreditCard, Folder, GalleryVerticalEnd, LayoutPanelLeft, ListFilter, Loader, MousePointerClick, PanelLeft,
-  Palette, Search, SlidersHorizontal, Sparkles, SquareDashedMousePointer, TextCursorInput, ToggleLeft, Upload, X,
-  type LucideIcon,
-} from "lucide-react";
+  IconAdjustmentsHorizontal, IconBox, IconBrainCircuit, IconCalendarEvent, IconChartBar, IconChartPie, IconChevronDown,
+  IconClick, IconCreditCard, IconFilter, IconFold, IconFolder, IconForms, IconLayoutSidebar, IconLoader, IconMarquee2,
+  IconPackages, IconPalette, IconSearch, IconSelector, IconSparkles, IconStack2, IconToggleLeft, IconUpload, IconX,
+  type TablerIcon,
+} from "@tabler/icons-react";
 import { OverlayScrollbarsComponent } from "overlayscrollbars-react";
 import { ENTRIES, GROUPS, type DemoKey, type Entry } from "./catalog";
 import { SCROLLBARS } from "./scrollbars";
 
-const categoryIcons: Record<string, LucideIcon> = {
-  Buttons: MousePointerClick, "Text fields": TextCursorInput, Selects: ListFilter, "Toggles and choices": ToggleLeft,
-  Sliders: SlidersHorizontal, Pickers: CalendarDays, Inputs: Upload, "Menus and navigation": PanelLeft,
-  Overlays: SquareDashedMousePointer, Disclosure: GalleryVerticalEnd, Feedback: Loader, "Data and charts": ChartPie,
-  AI: BrainCircuit, "Characters and effects": Sparkles, Analytics: ChartNoAxesColumn, "AI and agents": Boxes,
-  Billing: CreditCard, Navigation: LayoutPanelLeft, Workspace: Folder,
+const categoryIcons: Record<string, TablerIcon> = {
+  Buttons: IconClick, "Text fields": IconForms, Selects: IconFilter, "Toggles and choices": IconToggleLeft,
+  Sliders: IconAdjustmentsHorizontal, Pickers: IconCalendarEvent, Inputs: IconUpload, "Menus and navigation": IconLayoutSidebar,
+  Overlays: IconMarquee2, Disclosure: IconStack2, Feedback: IconLoader, "Data and charts": IconChartPie,
+  AI: IconBrainCircuit, "Characters and effects": IconSparkles, Analytics: IconChartBar, "AI and agents": IconPackages,
+  Billing: IconCreditCard, Navigation: IconLayoutSidebar, Workspace: IconFolder,
 };
 
 /** Every foldable category in the sidebar, as `kind/category`. */
@@ -88,7 +88,7 @@ export const Sidebar = memo(function Sidebar({ current, open, searchRef, onNavig
             onClick={navigate}
             aria-current={e.key === current ? "page" : undefined}
           >
-            {e.key === "theme" && <Palette size={17} aria-hidden />}
+            {e.key === "theme" && <IconPalette size={17} aria-hidden />}
             {e.label}
           </a>
         </li>
@@ -100,7 +100,7 @@ export const Sidebar = memo(function Sidebar({ current, open, searchRef, onNavig
     <aside className="sidebar" data-open={open}>
       <div className="sidebar-tools">
         <div className="sidebar-search">
-          <Search size={16} aria-hidden="true" />
+          <IconSearch size={16} aria-hidden="true" />
           <input
             ref={searchRef}
             {...inputHints("search")}
@@ -123,7 +123,7 @@ export const Sidebar = memo(function Sidebar({ current, open, searchRef, onNavig
               }
             }}
           />
-          {query ? <button className="icon-btn" type="button" aria-label="Clear search" onClick={() => { setQuery(""); searchRef.current?.focus(); }}><X size={14} /></button> : <kbd>{formatShortcut("mod+k")}</kbd>}
+          {query ? <button className="icon-btn" type="button" aria-label="Clear search" onClick={() => { setQuery(""); searchRef.current?.focus(); }}><IconX aria-hidden="true" size={14} /></button> : <kbd>{formatShortcut("mod+k")}</kbd>}
         </div>
       </div>
       <OverlayScrollbarsComponent element="nav" aria-label="Components" className="sidebar-scroll" options={SCROLLBARS}>
@@ -138,21 +138,21 @@ export const Sidebar = memo(function Sidebar({ current, open, searchRef, onNavig
                 {group.kind === "component" && !q && (
                   <button type="button" className="icon-btn" aria-label={foldLabel} title={foldLabel}
                     onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(CATEGORY_IDS))}>
-                    {allCollapsed ? <ChevronsUpDown size={16} /> : <ChevronsDownUp size={16} />}
+                    {allCollapsed ? <IconSelector aria-hidden="true" size={16} /> : <IconFold aria-hidden="true" size={16} />}
                   </button>
                 )}
               </h2>
               {byCategory(items).map(({ category, entries }) => {
                 if (!category) return <div key="all">{links(entries)}</div>;
                 const id = `${group.kind}/${category}`;
-                const Icon = categoryIcons[category] ?? Box;
+                const Icon = categoryIcons[category] ?? IconBox;
                 const expanded = q !== "" || !collapsed.has(id);
                 return (
                   <div key={id} className="nav-group" data-category={id}>
                     <button type="button" className="nav-group-head" aria-label={`${category} (${entries.length})`} aria-expanded={expanded} onClick={() => toggle(id)}>
                       <Icon size={16} aria-hidden />
                       {category}
-                      <ChevronDown size={14} className="nav-chevron" aria-hidden />
+                      <IconChevronDown size={14} className="nav-chevron" aria-hidden />
                     </button>
                     <div hidden={!expanded}>{links(entries)}</div>
                   </div>

@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Circle, CircleCheck, CircleDashed, CircleDot, CircleDotDashed, CircleX, Minus, OctagonExclamationPoint, SignalHigh, SignalLow, SignalMedium, UserRound } from "lucide-react";
+import {
+  IconAlertOctagon, IconAntennaBars2, IconAntennaBars3, IconAntennaBars4, IconCircle, IconCircleCheck, IconCircleDashed,
+  IconCircleDot, IconCircleX, IconMinus, IconUser,
+} from "@tabler/icons-react";
 import { MorphSelect, type MorphSelectItem, type MorphSelectOption } from "@/components/pui/morph-select/morph-select";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import danielKim from "@/components/pui/morph-select/avatars/daniel-kim.svg";
@@ -19,19 +22,19 @@ const avatar = (src: string) => <img src={src} alt="" width={40} height={40} loa
 
 const STATUS: MorphSelectItem[] = [
   { label: "Open", options: [
-    { value: "backlog", label: "Backlog", icon: <CircleDashed {...icon} /> },
-    { value: "todo", label: "Todo", icon: <Circle {...icon} /> },
-    { value: "in-progress", label: "In progress", icon: <CircleDotDashed {...icon} /> },
-    { value: "in-review", label: "In review", icon: <CircleDot {...icon} /> },
+    { value: "backlog", label: "Backlog", icon: <IconCircleDashed {...icon} /> },
+    { value: "todo", label: "Todo", icon: <IconCircle {...icon} /> },
+    { value: "in-progress", label: "In progress", icon: <IconCircleDashed {...icon} /> },
+    { value: "in-review", label: "In review", icon: <IconCircleDot {...icon} /> },
   ] },
   { label: "Closed", options: [
-    { value: "done", label: "Done", icon: <CircleCheck {...icon} /> },
-    { value: "canceled", label: "Canceled", icon: <CircleX {...icon} /> },
+    { value: "done", label: "Done", icon: <IconCircleCheck {...icon} /> },
+    { value: "canceled", label: "Canceled", icon: <IconCircleX {...icon} /> },
   ] },
 ];
 
 const ASSIGNEE: MorphSelectItem[] = [
-  { value: "unassigned", label: "Unassigned", icon: <UserRound {...icon} /> },
+  { value: "unassigned", label: "Unassigned", icon: <IconUser {...icon} /> },
   { label: "Design", options: [
     { value: "emma-collins", label: "Emma Collins", icon: avatar(emmaCollins), keywords: "product designer" },
     { value: "jasmine-brooks", label: "Jasmine Brooks", icon: avatar(jasmineBrooks), keywords: "design lead" },
@@ -50,11 +53,11 @@ const ASSIGNEE: MorphSelectItem[] = [
 ];
 
 const PRIORITY: MorphSelectItem[] = [
-  { value: "none", label: "No priority", icon: <Minus {...icon} /> },
-  { value: "urgent", label: "Urgent", icon: <OctagonExclamationPoint {...icon} /> },
-  { value: "high", label: "High", icon: <SignalHigh {...icon} /> },
-  { value: "medium", label: "Medium", icon: <SignalMedium {...icon} /> },
-  { value: "low", label: "Low", icon: <SignalLow {...icon} /> },
+  { value: "none", label: "No priority", icon: <IconMinus {...icon} /> },
+  { value: "urgent", label: "Urgent", icon: <IconAlertOctagon {...icon} /> },
+  { value: "high", label: "High", icon: <IconAntennaBars4 {...icon} /> },
+  { value: "medium", label: "Medium", icon: <IconAntennaBars3 {...icon} /> },
+  { value: "low", label: "Low", icon: <IconAntennaBars2 {...icon} /> },
 ];
 
 type Entry = { id: number; text: string };

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUp, Paperclip, Upload, X } from "lucide-react";
+import { IconArrowUp, IconPaperclip, IconUpload, IconX } from "@tabler/icons-react";
 import { Button, IconButton } from "@/components/pui/button/button";
 import { FileButton, FileDropzone, formatFileSize } from "@/components/pui/file-dropzone/file-dropzone";
 import { Textarea } from "@/components/pui/textarea/textarea";
@@ -45,7 +45,7 @@ function Composer() {
                 <li key={id} className={styles.attachment}>
                   <span className={styles.attachmentName} title={file.name}>{file.name}</span>
                   <IconButton size="xs" variant="ghost" aria-label={`Remove ${file.name}`} onClick={() => setAttached((current) => current.filter((item) => item.id !== id))}>
-                    <X size={12} aria-hidden="true" />
+                    <IconX size={12} aria-hidden="true" />
                   </IconButton>
                 </li>
               ))}
@@ -54,11 +54,11 @@ function Composer() {
           <Textarea label="Message" hideLabel rows={3} placeholder="Write a message. Drop or attach images." />
           <div className={styles.toolbar}>
             <FileButton accept="image/*" multiple onFiles={attach} size="sm" variant="ghost" disabled={attached.length >= MAX_IMAGES}>
-              <Paperclip size={16} aria-hidden="true" /> Attach
+              <IconPaperclip size={16} aria-hidden="true" /> Attach
             </FileButton>
             <span className={styles.count}>{attached.length ? `${attached.length} of ${MAX_IMAGES} images` : null}</span>
             <Button size="sm">
-              <ArrowUp size={16} aria-hidden="true" /> Send
+              <IconArrowUp size={16} aria-hidden="true" /> Send
             </Button>
           </div>
         </div>
@@ -78,13 +78,13 @@ function FileButtons() {
           Choose file
         </FileButton>
         <FileButton onFiles={setPicked} size="sm" variant="ghost" accept="image/*" multiple>
-          <Paperclip size={16} aria-hidden="true" /> Attach images
+          <IconPaperclip size={16} aria-hidden="true" /> Attach images
         </FileButton>
         <FileButton onFiles={setPicked} variant="secondary" accept="audio/*,video/*" multiple>
           Upload audio
         </FileButton>
         <FileButton onFiles={setPicked} size="lg" multiple>
-          <Upload size={16} aria-hidden="true" /> Upload files
+          <IconUpload size={16} aria-hidden="true" /> Upload files
         </FileButton>
       </div>
       <p className={styles.received}>{picked.length ? `onFiles got ${describe(picked)}` : "Nothing picked yet."}</p>

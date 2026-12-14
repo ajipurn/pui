@@ -22,7 +22,7 @@ import {
   type Transition,
   type Variants,
 } from "motion/react";
-import { CircleAlert } from "lucide-react";
+import { IconAlertCircle } from "@tabler/icons-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./action-swap.module.css";
@@ -395,7 +395,7 @@ export function ActionSwap({
         ? {
             key: "failed",
             label: failureLabel,
-            icon: <CircleAlert size={ICON} strokeWidth="var(--pui-icon-stroke, 2)" />,
+            icon: <IconAlertCircle aria-hidden="true" size={ICON} strokeWidth="var(--pui-icon-stroke, 2)" />,
             tone: "danger",
           }
         : {

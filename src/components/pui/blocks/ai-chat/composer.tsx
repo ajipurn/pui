@@ -1,5 +1,5 @@
 import { isComposing } from "@ui-sdk/core";
-import { ArrowUp, Paperclip, Square } from "lucide-react";
+import { IconArrowUp, IconPaperclip, IconSquare } from "@tabler/icons-react";
 import { memo, useRef, useState, type DragEvent, type KeyboardEvent, type Ref } from "react";
 import { Swap } from "../../lib/swap";
 import { AttachmentChip, isImage, useDrafts } from "./attachments";
@@ -133,7 +133,7 @@ export const Composer = memo(function Composer({ placeholder, busy, onSend, onSt
       </Fold>
       <div className={s.composerRow}>
         <Action label="Attach files" className={s.roundButton} onClick={() => picker.current?.click()}>
-          <Paperclip size="var(--pui-icon-lg)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+          <IconPaperclip size="var(--pui-icon-lg)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
         </Action>
         <input
           ref={picker}
@@ -173,7 +173,7 @@ export const Composer = memo(function Composer({ placeholder, busy, onSend, onSt
           onClick={busy ? onStop : undefined}
         >
           <Swap swapKey={busy ? "stop" : "send"} className={s.glyph} itemClassName={s.glyphItem}>
-            {busy ? <Square size={13} fill="currentColor" strokeWidth={0} aria-hidden /> : <ArrowUp size="var(--pui-icon-lg)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />}
+            {busy ? <IconSquare size={13} fill="currentColor" strokeWidth={0} aria-hidden /> : <IconArrowUp size="var(--pui-icon-lg)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />}
           </Swap>
         </button>
       </div>

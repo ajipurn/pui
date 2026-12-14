@@ -17,7 +17,7 @@
   scrollbar-width: none;
   box-shadow: inset 0 1px 2px color-mix(in oklab, var(--pui-shadow-ink) 5%, transparent);
 }
-.option > :where(svg:global(.lucide), svg[data-pui-icon]) {
+.option > :where(svg:global(.tabler-icon), svg[data-pui-icon]) {
   flex: none;
   stroke-width: var(--pui-icon-stroke);
   width: var(--_pui-icon);

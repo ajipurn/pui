@@ -1,6 +1,10 @@
 // Sample data for the sidebar gallery entry: the people every variant draws from, then one section per variant.
 import { createElement } from "react";
-import { BookOpen, Boxes, Code, CreditCard, FileText, FlaskConical, Folder, Frame, House, Inbox, LayoutGrid, LifeBuoy, Map as MapIcon, MessageSquareText, Mountain, Rocket, Route, Settings, Webhook, type LucideIcon } from "lucide-react";
+import {
+  IconBook, IconCode, IconCreditCard, IconFileText, IconFlask, IconFolder, IconFrame, IconHome, IconInbox,
+  IconLayoutGrid, IconLifebuoy, IconMap as MapIcon, IconMessage, IconMountain, IconPackages, IconRocket, IconRoute,
+  IconSettings, IconWebhook, type TablerIcon,
+} from "@tabler/icons-react";
 import type { BadgeTone } from "@/components/pui/badge/badge";
 import type { DocsGroup, DocsPage, DocsSidebarProps, InboxEmptyState, InboxLabel, InboxMessage, InboxViewId, SidebarPerson, SidebarRailItem, SidebarRailProps, SidebarRailSection, SidebarUser, Workspace } from "@/components/pui/blocks/sidebar/sidebar";
 import avaMitchell from "../sidebar-avatars/ava-mitchell.svg";
@@ -10,7 +14,7 @@ import marcusJohnson from "../sidebar-avatars/marcus-johnson.svg";
 import sofiaRamirez from "../sidebar-avatars/sofia-ramirez.svg";
 
 /** An icon at the sidebar's own size and stroke. */
-export const icon = (Glyph: LucideIcon) => createElement(Glyph, { size: 16, strokeWidth: 1.75, "aria-hidden": true });
+export const icon = (Glyph: TablerIcon) => createElement(Glyph, { size: 16, strokeWidth: 1.75, "aria-hidden": true });
 
 export const PEOPLE = {
   ava: { name: "Ava Mitchell", avatar: avaMitchell },
@@ -33,7 +37,7 @@ export interface RailPage {
 }
 
 export const RAIL_SECTIONS: SidebarRailSection[] = [
-  { id: "main", entries: [{ id: "home", label: "Home", icon: icon(House) }, { id: "inbox", label: "Inbox", icon: icon(Inbox), count: 4 }] },
+  { id: "main", entries: [{ id: "home", label: "Home", icon: icon(IconHome) }, { id: "inbox", label: "Inbox", icon: icon(IconInbox), count: 4 }] },
   {
     id: "workspace",
     heading: "Workspace",
@@ -41,28 +45,28 @@ export const RAIL_SECTIONS: SidebarRailSection[] = [
       {
         id: "projects",
         label: "Projects",
-        icon: icon(Folder),
+        icon: icon(IconFolder),
         items: [
           { id: "checkout", label: "Checkout redesign" },
           { id: "onboarding", label: "Mobile onboarding" },
           { id: "system", label: "Design system 2.0" },
         ],
       },
-      { id: "roadmap", label: "Roadmap", icon: icon(Route) },
-      { id: "research", label: "Research", icon: icon(FlaskConical) },
+      { id: "roadmap", label: "Roadmap", icon: icon(IconRoute) },
+      { id: "research", label: "Research", icon: icon(IconFlask) },
     ],
   },
   {
     id: "pinned",
     heading: "Pinned",
     entries: [
-      { id: "launch", label: "Q4 launch plan", icon: icon(FileText) },
-      { id: "critique", label: "Critique notes", icon: icon(MessageSquareText) },
+      { id: "launch", label: "Q4 launch plan", icon: icon(IconFileText) },
+      { id: "critique", label: "Critique notes", icon: icon(IconMessage) },
     ],
   },
 ];
 
-export const RAIL_FOOTER: SidebarRailItem[] = [{ id: "settings", label: "Settings", icon: icon(Settings) }];
+export const RAIL_FOOTER: SidebarRailItem[] = [{ id: "settings", label: "Settings", icon: icon(IconSettings) }];
 
 export const RAIL = {
   brand: { name: "Northline", description: "Product design" },
@@ -184,7 +188,7 @@ export const RAIL_SMALL = {
   brand: { name: "Harbor Clinic", description: "Front desk" },
   user: { name: "Noor Haddad", detail: "Reception lead" },
   sections: [
-    { id: "day", entries: [{ id: "today", label: "Today", icon: icon(House), count: 12 }] },
+    { id: "day", entries: [{ id: "today", label: "Today", icon: icon(IconHome), count: 12 }] },
     {
       id: "patients",
       heading: "Patients",
@@ -192,7 +196,7 @@ export const RAIL_SMALL = {
         {
           id: "waiting",
           label: "Waiting room",
-          icon: icon(Inbox),
+          icon: icon(IconInbox),
           items: [
             { id: "walk-ins", label: "Walk-ins" },
             { id: "follow-ups", label: "Follow-up appointments for the cardiology and pulmonology departments" },
@@ -236,10 +240,10 @@ export const WORKSPACES: Workspace[] = [
     members: "24 members",
     logo: { icon: wind, color: "rgb(47, 91, 234)" },
     favorites: [
-      { id: "checkout-flows", name: "Checkout flows", icon: icon(Frame) },
-      { id: "critique-notes", name: "Critique notes", icon: icon(FileText) },
+      { id: "checkout-flows", name: "Checkout flows", icon: icon(IconFrame) },
+      { id: "critique-notes", name: "Critique notes", icon: icon(IconFileText) },
       { id: "q4-roadmap", name: "Q4 roadmap", icon: icon(MapIcon) },
-      { id: "component-audit", name: "Component audit", icon: icon(LayoutGrid) },
+      { id: "component-audit", name: "Component audit", icon: icon(IconLayoutGrid) },
     ],
     projects: [
       { id: "checkout-redesign", name: "Checkout redesign", tone: "blue" },
@@ -258,9 +262,9 @@ export const WORKSPACES: Workspace[] = [
     members: "8 members",
     logo: { icon: leaf, color: "rgb(29, 127, 85)" },
     favorites: [
-      { id: "interview-synthesis", name: "Interview synthesis", icon: icon(FileText) },
+      { id: "interview-synthesis", name: "Interview synthesis", icon: icon(IconFileText) },
       { id: "patient-journey", name: "Patient journey", icon: icon(MapIcon) },
-      { id: "booking-prototype", name: "Booking prototype", icon: icon(Frame) },
+      { id: "booking-prototype", name: "Booking prototype", icon: icon(IconFrame) },
     ],
     projects: [
       { id: "clinic-scheduling", name: "Clinic scheduling", tone: "green" },
@@ -277,8 +281,8 @@ export const WORKSPACES: Workspace[] = [
     members: "Just you",
     logo: { image: PEOPLE.emma.avatar },
     favorites: [
-      { id: "case-study", name: "Case study draft", icon: icon(FileText) },
-      { id: "type-explorations", name: "Type explorations", icon: icon(LayoutGrid) },
+      { id: "case-study", name: "Case study draft", icon: icon(IconFileText) },
+      { id: "type-explorations", name: "Type explorations", icon: icon(IconLayoutGrid) },
     ],
     projects: [
       { id: "portfolio", name: "Portfolio 2026", tone: "coral" },
@@ -298,8 +302,8 @@ export const WORKSPACE_EXAMPLES: Workspace[] = [
     name: "Summit Outdoor Cooperative Regional Operations",
     plan: "Enterprise",
     members: "1,240 members",
-    logo: { icon: icon(Mountain), color: "rgb(180, 83, 9)" },
-    favorites: [{ id: "trail-permits", name: "Trail permits and seasonal access agreements for 2027", icon: icon(FileText) }],
+    logo: { icon: icon(IconMountain), color: "rgb(180, 83, 9)" },
+    favorites: [{ id: "trail-permits", name: "Trail permits and seasonal access agreements for 2027", icon: icon(IconFileText) }],
     projects: [
       { id: "gear-rental", name: "Gear rental", tone: "amber", unread: true },
       { id: "member-portal", name: "Member portal redesign across web, iOS and Android", tone: "slate" },
@@ -311,7 +315,7 @@ export const WORKSPACE_EXAMPLES: Workspace[] = [
     name: "Sandbox",
     plan: "Free",
     members: "Just you",
-    logo: { icon: icon(LayoutGrid), color: "rgb(82, 82, 91)" },
+    logo: { icon: icon(IconLayoutGrid), color: "rgb(82, 82, 91)" },
     favorites: [],
     projects: [],
   },
@@ -839,11 +843,11 @@ const PAGES: Record<string, Omit<DocsPage, "id" | "isNew">> = {
 const page = (id: string, isNew?: boolean): DocsPage => ({ id, ...PAGES[id], ...(isNew && { isNew }) });
 
 export const DOCS_GROUPS: DocsGroup[] = [
-  { id: "start", title: "Getting started", icon: icon(Rocket), defaultOpen: true, pages: [page("introduction"), page("quickstart"), page("authentication"), page("rate-limits")] },
-  { id: "resources", title: "Resources", icon: icon(Boxes), pages: [page("products"), page("orders"), page("customers")] },
-  { id: "payments", title: "Payments", icon: icon(CreditCard), pages: [page("payment-intents"), page("refunds"), page("disputes", true)] },
-  { id: "webhooks", title: "Webhooks", icon: icon(Webhook), pages: [page("webhooks-overview"), page("verify-signatures"), page("retries"), page("event-types")] },
-  { id: "sdks", title: "SDKs", icon: icon(Code), pages: [page("node"), page("python"), page("go", true)] },
+  { id: "start", title: "Getting started", icon: icon(IconRocket), defaultOpen: true, pages: [page("introduction"), page("quickstart"), page("authentication"), page("rate-limits")] },
+  { id: "resources", title: "Resources", icon: icon(IconPackages), pages: [page("products"), page("orders"), page("customers")] },
+  { id: "payments", title: "Payments", icon: icon(IconCreditCard), pages: [page("payment-intents"), page("refunds"), page("disputes", true)] },
+  { id: "webhooks", title: "Webhooks", icon: icon(IconWebhook), pages: [page("webhooks-overview"), page("verify-signatures"), page("retries"), page("event-types")] },
+  { id: "sdks", title: "SDKs", icon: icon(IconCode), pages: [page("node"), page("python"), page("go", true)] },
 ];
 
 /** Halden's docs as the gallery preview shows them, opened on Verify signatures. */
@@ -863,7 +867,7 @@ export const DOCS_SMALL_GROUPS: DocsGroup[] = [
   {
     id: "handbook",
     title: "Handbook",
-    icon: icon(BookOpen),
+    icon: icon(IconBook),
     defaultOpen: true,
     pages: [
       {
@@ -893,7 +897,7 @@ export const DOCS_SMALL_GROUPS: DocsGroup[] = [
   {
     id: "support",
     title: "Support",
-    icon: icon(LifeBuoy),
+    icon: icon(IconLifebuoy),
     pages: [
       {
         id: "on-call",

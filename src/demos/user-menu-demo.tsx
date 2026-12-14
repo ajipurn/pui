@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CreditCard, Settings, UserRound } from "lucide-react";
+import { IconCreditCard, IconSettings, IconUser } from "@tabler/icons-react";
 import emmaCollins from "./sidebar-avatars/emma-collins.svg";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import { Button } from "@/components/pui/button/button";
@@ -37,9 +37,9 @@ export function UserMenuDemo() {
   const signOut = () => wait(900).then(() => void wait(150).then(() => show(true, "You signed out")));
 
   const items = [
-    { label: "Profile", icon: <UserRound size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, keys: ["⌘", "P"], onSelect: () => setNote("Opened profile") },
-    { label: "Settings", icon: <Settings size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, keys: ["⌘", ","], onSelect: () => setNote("Opened settings") },
-    { label: "Billing", icon: <CreditCard size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onSelect: () => setNote("Opened billing") },
+    { label: "Profile", icon: <IconUser aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, keys: ["⌘", "P"], onSelect: () => setNote("Opened profile") },
+    { label: "Settings", icon: <IconSettings aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, keys: ["⌘", ","], onSelect: () => setNote("Opened settings") },
+    { label: "Billing", icon: <IconCreditCard aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onSelect: () => setNote("Opened billing") },
   ];
 
   return (

@@ -1,14 +1,8 @@
 import { useState } from "react";
 import { Switch } from "@/components/pui/switch/switch";
-import { Check, Plus, UserPlus, createLucideIcon } from "lucide-react";
+import { IconCheck, IconPlus, IconSend, IconUserPlus } from "@tabler/icons-react";
 import { ActionSwap, type ActionSwapState } from "@/components/pui/action-swap/action-swap";
 import styles from "./action-swap-demo.module.css";
-
-// The paper plane the uiarc preview draws: lucide's Send before v1 redrew it.
-const Send = createLucideIcon("send", [
-  ["path", { d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z", key: "plane" }],
-  ["path", { d: "m21.854 2.147-10.94 10.939", key: "fold" }],
-]);
 
 /** One row of the demo. `request` makes the move into one state a network call that fails while the connection is lost. */
 interface Row {
@@ -25,8 +19,8 @@ const ROWS: Row[] = [
     title: "Emma Collins",
     detail: "Design lead at Arc",
     states: [
-      { id: "follow", label: "Follow", icon: <UserPlus size={16} /> },
-      { id: "following", label: "Following", icon: <Check size={16} />, tone: "quiet" },
+      { id: "follow", label: "Follow", icon: <IconUserPlus aria-hidden="true" size={16} /> },
+      { id: "following", label: "Following", icon: <IconCheck aria-hidden="true" size={16} />, tone: "quiet" },
     ],
     announce: { following: "You’re following Emma Collins", follow: "You unfollowed Emma Collins" },
   },
@@ -34,8 +28,8 @@ const ROWS: Row[] = [
     title: "Designing calm interfaces",
     detail: "Article · 8 min read",
     states: [
-      { id: "add", label: "Add to library", icon: <Plus size={16} />, tone: "quiet" },
-      { id: "added", label: "Added", icon: <Check size={16} />, tone: "success" },
+      { id: "add", label: "Add to library", icon: <IconPlus aria-hidden="true" size={16} />, tone: "quiet" },
+      { id: "added", label: "Added", icon: <IconCheck aria-hidden="true" size={16} />, tone: "success" },
     ],
     announce: { added: "Saved to your library", add: "Removed from your library" },
     request: { into: "added", ms: 1100, failure: "Couldn’t save the article. Try again" },
@@ -44,8 +38,8 @@ const ROWS: Row[] = [
     title: "Ava Mitchell",
     detail: "ava@example.com",
     states: [
-      { id: "send", label: "Send invite", icon: <Send size={16} />, tone: "accent" },
-      { id: "sent", label: "Sent", icon: <Check size={16} />, tone: "success", pendingLabel: "Sending", holdFor: 2200 },
+      { id: "send", label: "Send invite", icon: <IconSend aria-hidden="true" size={16} />, tone: "accent" },
+      { id: "sent", label: "Sent", icon: <IconCheck aria-hidden="true" size={16} />, tone: "success", pendingLabel: "Sending", holdFor: 2200 },
     ],
     announce: { sent: "Invite sent to Ava Mitchell" },
     request: { into: "sent", ms: 1300, failure: "Couldn’t send the invite. Try again" },

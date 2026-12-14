@@ -13,7 +13,7 @@ import {
   type MotionValue,
   type Variants,
 } from "motion/react";
-import { Minus, Plus } from "lucide-react";
+import { IconMinus, IconPlus } from "@tabler/icons-react";
 import {
   Fragment,
   useEffect,
@@ -632,7 +632,7 @@ function StepButton({
   onRelease: () => void;
   onActivate: () => void;
 }) {
-  const Icon = toward > 0 ? Plus : Minus;
+  const Icon = toward > 0 ? IconPlus : IconMinus;
   // A limit dims the button but keeps it focusable, so a press there strains the value instead of dropping focus.
   // Mouse presses keep focus where it was: an open draft commits with the step, and the stepper never steals the ring.
   return (

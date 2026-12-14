@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type CSSProperties } from "react";
-import { ArrowRight, Download, Plus, Settings } from "lucide-react";
+import { IconArrowRight, IconDownload, IconPlus, IconSettings } from "@tabler/icons-react";
 import {
   Button,
   ButtonLink,
@@ -72,7 +72,7 @@ export function Examples() {
         <div style={row}>
           {SIZES.map(({ size, label }) => (
             <IconButton key={size} size={size} variant="secondary" aria-label={`Add, ${label.toLowerCase()}`}>
-              <Plus />
+              <IconPlus aria-hidden="true" />
             </IconButton>
           ))}
         </div>
@@ -84,13 +84,13 @@ export function Examples() {
           <PuiProvider link={RouterLink}>
             <div style={row}>
               <ButtonLink href="/projects/new" size="sm">
-                New project <ArrowRight />
+                New project <IconArrowRight aria-hidden="true" />
               </ButtonLink>
               <ButtonLink href="/settings" variant="secondary" size="sm">
                 Settings
               </ButtonLink>
               <ButtonLink href="/settings/profile" variant="ghost" size="sm" icon aria-label="Profile settings">
-                <Settings />
+                <IconSettings aria-hidden="true" />
               </ButtonLink>
             </div>
           </PuiProvider>
@@ -102,7 +102,7 @@ export function Examples() {
 
       <div style={example}>
         <a href={CSV} download="projects.csv" className={buttonClass({ variant: "ghost", size: "xs" })}>
-          <Download /> Export CSV
+          <IconDownload aria-hidden="true" /> Export CSV
         </a>
         <span style={caption}>buttonClass on a plain download anchor</span>
       </div>

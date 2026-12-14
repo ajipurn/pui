@@ -1,5 +1,5 @@
 import * as Hint from "@radix-ui/react-tooltip";
-import { ArrowDown } from "lucide-react";
+import { IconArrowDown } from "@tabler/icons-react";
 import "../../lib/pui-foundation.css";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -497,7 +497,7 @@ function ChatBlock({
                                 api.send(suggestion.prompt ?? suggestion.label, []);
                               }}
                             >
-                              {suggestion.icon != null && <span className={s.suggestionIcon}>{suggestion.icon}</span>}
+                              {suggestion.icon != null && <span className={s.suggestionIcon} aria-hidden="true">{suggestion.icon}</span>}
                               {suggestion.label}
                             </button>
                           ))}
@@ -516,7 +516,7 @@ function ChatBlock({
               aria-label="Jump to latest"
               onClick={follow.stick}
             >
-              <ArrowDown size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+              <IconArrowDown size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </button>
           </div>
           <div className={s.dock}>

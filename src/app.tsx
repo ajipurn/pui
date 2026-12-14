@@ -1,7 +1,7 @@
 import { command } from "./components/pui/lib/keyboard";
 import { isComposing } from "@ui-sdk/core";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { Menu, Monitor, Moon, Sun, X, type LucideIcon } from "lucide-react";
+import { IconDeviceDesktop, IconMenu, IconMoon, IconSun, IconX, type TablerIcon } from "@tabler/icons-react";
 import { useOverlayScrollbars } from "overlayscrollbars-react";
 import { version } from "../package.json";
 import { DEMOS, ENTRIES, GROUPS, ThemeStudio, type DemoKey } from "./catalog";
@@ -13,10 +13,10 @@ import { studioDefaults } from "./studio-settings";
 
 type Theme = "system" | "light" | "dark";
 
-const THEMES: { value: Theme; label: string; Icon: LucideIcon }[] = [
-  { value: "system", label: "System", Icon: Monitor },
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
+const THEMES: { value: Theme; label: string; Icon: TablerIcon }[] = [
+  { value: "system", label: "System", Icon: IconDeviceDesktop },
+  { value: "light", label: "Light", Icon: IconSun },
+  { value: "dark", label: "Dark", Icon: IconMoon },
 ];
 
 function readTheme(): Theme {
@@ -111,7 +111,7 @@ export function App() {
     <div className="shell">
       <header className="topbar">
         <button type="button" className="icon-btn menu-btn" aria-label="Navigation" aria-expanded={navOpen} onClick={() => setNavOpen((open) => !open)}>
-          {navOpen ? <X size={16} /> : <Menu size={16} />}
+          {navOpen ? <IconX aria-hidden="true" size={16} /> : <IconMenu aria-hidden="true" size={16} />}
         </button>
         <a className="brand" href={`#${ENTRIES[0].key}`}>
           <BrandDuck />

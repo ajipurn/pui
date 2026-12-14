@@ -2,7 +2,7 @@
 
 import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import * as List from "@radix-ui/react-select";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { IconCheck, IconSelector } from "@tabler/icons-react";
 import { useField, type FieldProps } from "../lib/field";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useControllable } from "../lib/use-controllable";
@@ -35,7 +35,7 @@ function Option({ label, value, disabled, description }: SelectOption) {
         <List.ItemText>{label}</List.ItemText>
         {description != null && <span className={styles.detail}>{description}</span>}
       </span>
-      <List.ItemIndicator className={styles.check}><Check size="var(--pui-icon-md)" aria-hidden /></List.ItemIndicator>
+      <List.ItemIndicator className={styles.check}><IconCheck size="var(--pui-icon-md)" aria-hidden /></List.ItemIndicator>
     </List.Item>
   );
 }
@@ -61,7 +61,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       <List.Trigger {...field.attributes} ref={ref} data-slot="trigger" data-size={size} data-variant={variant}
         className={[control.control, control.focus, control.input, control[size], styles.trigger, className].filter(Boolean).join(" ")}>
         <span className={styles.value}>{selected?.label ?? placeholder}</span>
-        <List.Icon asChild><ChevronsUpDown size="var(--_pui-icon)" aria-hidden /></List.Icon>
+        <List.Icon asChild><IconSelector size="var(--_pui-icon)" aria-hidden /></List.Icon>
       </List.Trigger>
       {hasEmpty && name && <input type="hidden" name={name} form={root.form} disabled={root.disabled} value={selected?.value ?? ""} />}
       <List.Portal>

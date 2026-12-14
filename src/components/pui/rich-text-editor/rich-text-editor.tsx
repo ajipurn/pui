@@ -33,24 +33,9 @@ import {
 } from "motion/react";
 import type { Transition, Variants } from "motion/react";
 import {
-  ArrowLeft,
-  Bold,
-  Check,
-  Code,
-  Heading1,
-  Heading2,
-  Heading3,
-  Italic,
-  Link,
-  List,
-  ListOrdered,
-  Minus,
-  Pilcrow,
-  Quote,
-  SquareCode,
-  Strikethrough,
-  Unlink,
-} from "lucide-react";
+  IconArrowLeft, IconBold, IconCheck, IconCode, IconH1, IconH2, IconH3, IconItalic, IconLink, IconList, IconListNumbers,
+  IconMinus, IconPilcrow, IconQuote, IconSourceCode, IconStrikethrough, IconUnlink,
+} from "@tabler/icons-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./rich-text-editor.module.css";
@@ -1047,63 +1032,63 @@ const SLASH_ITEMS: SlashItem[] = [
     label: "Text",
     hint: "",
     keywords: "paragraph plain body",
-    icon: <Pilcrow {...icon} />,
+    icon: <IconPilcrow {...icon} />,
   },
   {
     type: "h1",
     label: "Heading 1",
     hint: "#",
     keywords: "title h1 large",
-    icon: <Heading1 {...icon} />,
+    icon: <IconH1 {...icon} />,
   },
   {
     type: "h2",
     label: "Heading 2",
     hint: "##",
     keywords: "subtitle h2 section",
-    icon: <Heading2 {...icon} />,
+    icon: <IconH2 {...icon} />,
   },
   {
     type: "h3",
     label: "Heading 3",
     hint: "###",
     keywords: "h3 small",
-    icon: <Heading3 {...icon} />,
+    icon: <IconH3 {...icon} />,
   },
   {
     type: "ul",
     label: "Bulleted list",
     hint: "-",
     keywords: "bullet unordered ul points",
-    icon: <List {...icon} />,
+    icon: <IconList {...icon} />,
   },
   {
     type: "ol",
     label: "Numbered list",
     hint: "1.",
     keywords: "ordered ol steps numbers",
-    icon: <ListOrdered {...icon} />,
+    icon: <IconListNumbers {...icon} />,
   },
   {
     type: "blockquote",
     label: "Quote",
     hint: ">",
     keywords: "blockquote citation callout",
-    icon: <Quote {...icon} />,
+    icon: <IconQuote {...icon} />,
   },
   {
     type: "pre",
     label: "Code block",
     hint: "```",
     keywords: "pre snippet monospace",
-    icon: <SquareCode {...icon} />,
+    icon: <IconSourceCode {...icon} />,
   },
   {
     type: "hr",
     label: "Divider",
     hint: "---",
     keywords: "rule hr line separator",
-    icon: <Minus {...icon} />,
+    icon: <IconMinus {...icon} />,
   },
 ];
 
@@ -2658,7 +2643,7 @@ export const RichTextEditor = forwardRef<
                       shortcut="⌘B"
                       onPress={() => toggleMark("bold")}
                     >
-                      <Bold {...icon} />
+                      <IconBold {...icon} />
                     </ToolButton>
                     <ToolButton
                       label="Italic"
@@ -2666,7 +2651,7 @@ export const RichTextEditor = forwardRef<
                       shortcut="⌘I"
                       onPress={() => toggleMark("italic")}
                     >
-                      <Italic {...icon} />
+                      <IconItalic {...icon} />
                     </ToolButton>
                     <ToolButton
                       label="Strikethrough"
@@ -2674,7 +2659,7 @@ export const RichTextEditor = forwardRef<
                       shortcut="⌘⇧X"
                       onPress={() => toggleMark("strike")}
                     >
-                      <Strikethrough {...icon} />
+                      <IconStrikethrough {...icon} />
                     </ToolButton>
                     <ToolButton
                       label="Inline code"
@@ -2682,7 +2667,7 @@ export const RichTextEditor = forwardRef<
                       shortcut="⌘E"
                       onPress={() => toggleMark("code")}
                     >
-                      <Code {...icon} />
+                      <IconCode {...icon} />
                     </ToolButton>
                     <ToolButton
                       label={formats.link ? "Edit link" : "Link"}
@@ -2690,7 +2675,7 @@ export const RichTextEditor = forwardRef<
                       shortcut="⌘K"
                       onPress={openLink}
                     >
-                      <Link {...icon} />
+                      <IconLink {...icon} />
                     </ToolButton>
                     <span className={styles.blockTools}>
                       <span className={styles.divider} aria-hidden="true" />
@@ -2699,21 +2684,21 @@ export const RichTextEditor = forwardRef<
                         pressed={formats.block === "h1"}
                         onPress={() => run(() => applyBlock("h1"))}
                       >
-                        <Heading1 {...icon} />
+                        <IconH1 {...icon} />
                       </ToolButton>
                       <ToolButton
                         label="Heading 2"
                         pressed={formats.block === "h2"}
                         onPress={() => run(() => applyBlock("h2"))}
                       >
-                        <Heading2 {...icon} />
+                        <IconH2 {...icon} />
                       </ToolButton>
                       <ToolButton
                         label="Quote"
                         pressed={formats.block === "blockquote"}
                         onPress={() => run(() => applyBlock("blockquote"))}
                       >
-                        <Quote {...icon} />
+                        <IconQuote {...icon} />
                       </ToolButton>
                     </span>
                   </div>
@@ -2738,7 +2723,7 @@ export const RichTextEditor = forwardRef<
                       aria-label="Back to formatting"
                       onClick={() => closeLink()}
                     >
-                      <ArrowLeft {...icon} />
+                      <IconArrowLeft {...icon} />
                     </button>
                     <input
                       ref={linkInputRef}
@@ -2766,7 +2751,7 @@ export const RichTextEditor = forwardRef<
                         aria-label="Remove link"
                         onClick={() => applyLink(true)}
                       >
-                        <Unlink {...icon} />
+                        <IconUnlink {...icon} />
                       </button>
                     )}
                     <button
@@ -2775,7 +2760,7 @@ export const RichTextEditor = forwardRef<
                       aria-label="Apply link"
                       data-ready={!!linkDraft.trim() || undefined}
                     >
-                      <Check size={16} strokeWidth={2} aria-hidden="true" />
+                      <IconCheck size={16} strokeWidth={2} aria-hidden="true" />
                     </button>
                   </form>
                 </Face>

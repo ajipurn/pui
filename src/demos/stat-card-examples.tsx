@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { ListTodo } from "lucide-react";
+import { IconListCheck } from "@tabler/icons-react";
 import { Button } from "@/components/pui/button/button";
 import { StatCard } from "@/components/pui/stat-card/stat-card";
 
@@ -48,7 +48,7 @@ export function Examples() {
         <span style={caption}>A long label ends in an ellipsis. The value keeps its full width.</span>
       </div>
       <div style={example}>
-        <StatCard icon={<ListTodo size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />} label="Jobs queued" value={queued} />
+        <StatCard icon={<IconListCheck size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />} label="Jobs queued" value={queued} />
         <div style={row}>
           <Button variant="secondary" size="sm" onClick={() => setQueued((n) => n + 97)}>
             Queue 97

@@ -2,7 +2,7 @@
 
 import { inputHints, isComposing } from "@ui-sdk/core";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { IconSearch, IconX } from "@tabler/icons-react";
 import { Input, type InputProps } from "../input/input";
 import { IconButton } from "../button/button";
 import s from "./search-field.module.css";
@@ -68,10 +68,10 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           clear();
         }
       }}
-      startAdornment={<Search aria-hidden />}
+      startAdornment={<IconSearch aria-hidden />}
       endAdornment={clearable ?
         <IconButton size="xs" variant="ghost" aria-label={clearLabel} onClick={clear} className={s.clear}>
-          <X aria-hidden />
+          <IconX aria-hidden />
         </IconButton> : undefined}
     />
   );

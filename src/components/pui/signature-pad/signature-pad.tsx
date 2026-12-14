@@ -25,15 +25,8 @@ import {
 } from "motion/react";
 import type { Transition } from "motion/react";
 import {
-  Check,
-  Download,
-  Eraser,
-  Play,
-  Redo2,
-  Square,
-  Undo2,
-  X,
-} from "lucide-react";
+  IconArrowBackUp, IconArrowForwardUp, IconCheck, IconDownload, IconEraser, IconPlayerPlay, IconSquare, IconX,
+} from "@tabler/icons-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./signature-pad.module.css";
@@ -730,7 +723,7 @@ export function SignaturePad({
         onKeyDown={onKeyDown}
       >
         <div className={styles.guide} aria-hidden="true">
-          <X className={styles.mark} size={14} strokeWidth="var(--pui-icon-stroke, 2)" />
+          <IconX aria-hidden="true" className={styles.mark} size={14} strokeWidth="var(--pui-icon-stroke, 2)" />
           <span className={styles.baseline} />
           {signer && <span className={styles.signer}>{signer}</span>}
           <AnimatePresence initial={false}>
@@ -860,14 +853,14 @@ export function SignaturePad({
             onClick={() => travel(false)}
             disabled={!history.canUndo() || wiping}
           >
-            <Undo2 size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+            <IconArrowBackUp size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
           </IconButton>
           <IconButton
             label="Redo"
             onClick={() => travel(true)}
             disabled={!history.canRedo() || wiping}
           >
-            <Redo2 size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+            <IconArrowForwardUp size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
           </IconButton>
           <IconButton
             label={replaying ? "Stop replay" : "Replay signature"}
@@ -885,9 +878,9 @@ export function SignaturePad({
                 transition={t}
               >
                 {replaying ? (
-                  <Square size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                  <IconSquare size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                 ) : (
-                  <Play size={17} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                  <IconPlayerPlay size={17} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                 )}
               </motion.span>
             </AnimatePresence>
@@ -897,7 +890,7 @@ export function SignaturePad({
             onClick={clear}
             disabled={empty || wiping}
           >
-            <Eraser size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+            <IconEraser size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
           </IconButton>
         </div>
       </div>
@@ -942,12 +935,12 @@ export function SignaturePad({
               >
                 {saved === kind ? (
                   <>
-                    <Check size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                    <IconCheck size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                     Saved
                   </>
                 ) : (
                   <>
-                    <Download size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                    <IconDownload size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                     {kind.toUpperCase()}
                   </>
                 )}

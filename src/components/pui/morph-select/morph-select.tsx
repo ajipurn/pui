@@ -26,7 +26,7 @@ import {
   useMotionValue,
 } from "motion/react";
 import type { MotionStyle, Transition, Variants } from "motion/react";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { IconCheck, IconChevronDown, IconSearch, IconX } from "@tabler/icons-react";
 import { useOptionLayout } from "../lib/use-option-window";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { indexMenu, sectionsOf, visibleGroups } from "./menu";
@@ -716,7 +716,7 @@ export function MorphSelect({
                       }
                 }
               >
-                <Search
+                <IconSearch
                   className={styles.searchIcon}
                   size="var(--pui-icon-md)"
                   strokeWidth="var(--pui-icon-stroke, 2)"
@@ -766,7 +766,7 @@ export function MorphSelect({
                       }}
                       transition={reduced ? { duration: 0 } : GLIDE}
                     >
-                      <X size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                      <IconX size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                     </motion.button>
                   )}
                 </AnimatePresence>
@@ -786,7 +786,7 @@ export function MorphSelect({
               animate={{ rotate: open ? 180 : 0 }}
               transition={reduced ? { duration: 0 } : GLIDE}
             >
-              <ChevronDown size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
+              <IconChevronDown aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
             </motion.span>
           </div>
 
@@ -886,7 +886,7 @@ export function MorphSelect({
                           data-on={isSelected || undefined}
                           aria-hidden="true"
                         >
-                          <Check size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
+                          <IconCheck aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />
                         </span>
                       </div>
                     );

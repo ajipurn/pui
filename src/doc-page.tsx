@@ -1,6 +1,9 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type RefObject } from "react";
 import { version } from "../package.json";
-import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, Code, Eye, Monitor, RotateCcw, Smartphone } from "lucide-react";
+import {
+  IconArrowLeft, IconArrowRight, IconArrowUp, IconChevronRight, IconCode, IconDeviceDesktop, IconDeviceMobile, IconEye,
+  IconRotate,
+} from "@tabler/icons-react";
 import { PuiTheme, type PuiThemeOptions } from "./components/pui/theme/theme";
 import { ENTRIES, type Entry } from "./catalog";
 import { CodeBlock, CopyButton } from "./code-block";
@@ -21,8 +24,8 @@ function sectionsFor(hasExamples: boolean): Section[] {
 }
 
 const TABS = [
-  { id: "preview", label: "Preview", Icon: Eye },
-  { id: "code", label: "Code", Icon: Code },
+  { id: "preview", label: "Preview", Icon: IconEye },
+  { id: "code", label: "Code", Icon: IconCode },
 ] as const;
 
 export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo: ComponentType; settings: PuiThemeOptions }) {
@@ -46,11 +49,11 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
       <main className="doc-main">
         <nav className="crumbs" aria-label="Breadcrumb">
           <a href={`#${ENTRIES.find((e) => e.kind === entry.kind)!.key}`}>{entry.group}</a>
-          <ChevronRight size={14} aria-hidden="true" />
+          <IconChevronRight size={14} aria-hidden="true" />
           {entry.category && (
             <>
               <a href={`#${ENTRIES.find((e) => e.kind === entry.kind && e.category === entry.category)!.key}`}>{entry.category}</a>
-              <ChevronRight size={14} aria-hidden="true" />
+              <IconChevronRight size={14} aria-hidden="true" />
             </>
           )}
           <span aria-current="page">{entry.label}</span>
@@ -100,14 +103,14 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
               <div className="doc-tools">
                 <span className="measure" ref={measureRef} title="Rendered size of the demo" />
                 <button type="button" className="icon-btn" aria-label="Replay" title="Replay" onClick={() => setRun((n) => n + 1)}>
-                  <RotateCcw size={16} />
+                  <IconRotate aria-hidden="true" size={16} />
                 </button>
                 <div className="seg" role="group" aria-label="Preview width" style={{ "--i": viewport === "full" ? 0 : 1 } as CSSProperties}>
                   <button type="button" aria-label="Full width" title="Full width" aria-pressed={viewport === "full"} onClick={() => setViewport("full")}>
-                    <Monitor size={16} />
+                    <IconDeviceDesktop aria-hidden="true" size={16} />
                   </button>
                   <button type="button" aria-label="Phone width" title="Phone width" aria-pressed={viewport === "mobile"} onClick={() => setViewport("mobile")}>
-                    <Smartphone size={16} />
+                    <IconDeviceMobile aria-hidden="true" size={16} />
                   </button>
                 </div>
               </div>
@@ -153,7 +156,7 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
           {prev ? (
             <a href={`#${prev.key}`}>
               <span>
-                <ArrowLeft size={13} aria-hidden="true" /> Previous
+                <IconArrowLeft size={13} aria-hidden="true" /> Previous
               </span>
               {prev.label}
             </a>
@@ -163,7 +166,7 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
           {next && (
             <a href={`#${next.key}`} className="pager-next">
               <span>
-                Next <ArrowRight size={13} aria-hidden="true" />
+                Next <IconArrowRight size={13} aria-hidden="true" />
               </span>
               {next.label}
             </a>
@@ -279,7 +282,7 @@ function Toc({ sections }: { sections: Section[] }) {
         ))}
       </ul>
       <button type="button" className="toc-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-        Back to top <ArrowUp size={12} aria-hidden="true" />
+        Back to top <IconArrowUp size={12} aria-hidden="true" />
       </button>
     </aside>
   );

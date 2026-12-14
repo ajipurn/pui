@@ -5,7 +5,7 @@ import {
   useReducedMotion,
   type TargetAndTransition,
 } from "motion/react";
-import { Check, RotateCcw } from "lucide-react";
+import { IconCheck, IconRotate } from "@tabler/icons-react";
 import { Button } from "@/components/pui/button/button";
 import {
   SignaturePad,
@@ -96,11 +96,11 @@ export function SignaturePadDemo() {
                 </div>
                 <div className={styles.footer}>
                   <p className={styles.done} role="status">
-                    <Check size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                    <IconCheck size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                     Signed
                   </p>
                   <Button variant="secondary" size="sm" onClick={signAgain}>
-                    <RotateCcw
+                    <IconRotate
                       size={15}
                       strokeWidth="var(--pui-icon-stroke, 2)"
                       aria-hidden="true"

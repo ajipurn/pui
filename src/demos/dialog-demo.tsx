@@ -1,4 +1,4 @@
-import { Layers, Pencil } from "lucide-react";
+import { IconPencil, IconStack2 } from "@tabler/icons-react";
 import { useState } from "react";
 import { Button } from "@/components/pui/button/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/pui/dialog/dialog";
@@ -13,9 +13,9 @@ export function DialogDemo() {
   return (
     <div className={`${s.stack} ${s.surface}`}>
       <div className={s.row}>
-        <span className={s.item}><Layers size="1.1em" aria-hidden />{name} · {access === "team" ? "Team" : "Private"}</span>
+        <span className={s.item}><IconStack2 size="1.1em" aria-hidden />{name} · {access === "team" ? "Team" : "Private"}</span>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button variant="secondary" size="sm"><Pencil size="1em" aria-hidden /> Edit project</Button></DialogTrigger>
+          <DialogTrigger asChild><Button variant="secondary" size="sm"><IconPencil size="1em" aria-hidden /> Edit project</Button></DialogTrigger>
           <DialogContent title="Edit project" description="Manage the project name and visibility."
             footer={<>
               <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>

@@ -1,4 +1,4 @@
-import { Bug, Rocket, ScrollText } from "lucide-react";
+import { IconBug, IconRocket, IconScript } from "@tabler/icons-react";
 import { createElement, isValidElement, useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AiChat, type AiChatMessage, type ChatModel, type ChatSuggestion } from "@/components/pui/blocks/ai-chat/ai-chat";
 import { ModelPicker } from "@/components/pui/blocks/model-picker/model-picker";
@@ -94,9 +94,9 @@ export function Examples() {
   // Each suggestion picks the model that suits it before its prompt is sent.
   const suggestions = useMemo<ChatSuggestion[]>(
     () => [
-      { label: "Deploy the fix to staging", icon: createElement(Rocket, { strokeWidth: 1.8 }), onSelect: () => setModelId("claude-opus-5-5") },
-      { label: "Draft release notes for 0.4.8", icon: createElement(ScrollText, { strokeWidth: 1.8 }), onSelect: () => setModelId("claude-haiku-5-5") },
-      { label: "Why does the build cache miss?", icon: createElement(Bug, { strokeWidth: 1.8 }), onSelect: () => setModelId("gpt-6.1-sol") },
+      { label: "Deploy the fix to staging", icon: createElement(IconRocket, { strokeWidth: 1.8 }), onSelect: () => setModelId("claude-opus-5-5") },
+      { label: "Draft release notes for 0.4.8", icon: createElement(IconScript, { strokeWidth: 1.8 }), onSelect: () => setModelId("claude-haiku-5-5") },
+      { label: "Why does the build cache miss?", icon: createElement(IconBug, { strokeWidth: 1.8 }), onSelect: () => setModelId("gpt-6.1-sol") },
     ],
     [],
   );

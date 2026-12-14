@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { IconDownload } from "@tabler/icons-react";
 import { useState } from "react";
 import { Button } from "@/components/pui/button/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from "@/components/pui/drawer/drawer";
@@ -19,7 +19,7 @@ export function DrawerDemo() {
     <div className={`${s.stack} ${s.surface}`}>
       <SegmentedControl fullWidth label="Drawer edge" size="sm" value={side} options={edges} onValueChange={setSide} />
       <Drawer>
-        <DrawerTrigger asChild><Button variant="secondary"><Download size="1em" aria-hidden />Export options</Button></DrawerTrigger>
+        <DrawerTrigger asChild><Button variant="secondary"><IconDownload size="1em" aria-hidden />Export options</Button></DrawerTrigger>
         <DrawerContent side={side} title="Export project" description="Choose what goes in the archive."
           actions={<DrawerClose asChild><Button size="sm">Done</Button></DrawerClose>}>
           <div className={s.list}>

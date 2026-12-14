@@ -5,7 +5,7 @@ import {
   useReducedMotion,
   type TargetAndTransition,
 } from "motion/react";
-import { RotateCcw } from "lucide-react";
+import { IconRotate } from "@tabler/icons-react";
 import { HoldToConfirm } from "@/components/pui/hold-to-confirm/hold-to-confirm";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
 import styles from "./hold-to-confirm-demo.module.css";
@@ -90,7 +90,7 @@ export function HoldToConfirmDemo() {
                 delay: reduced ? 0 : motionTokens.duration.standard,
               }}
             >
-              <RotateCcw size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+              <IconRotate size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
               Restore
             </motion.button>
           ) : (

@@ -2,7 +2,7 @@
 
 import { isRTL } from "@ui-sdk/core";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { Button, IconButton } from "../button/button";
 import { addDays, addMonths, clampDay, dateFormatter, moveMonth, sameDay, startOfDay } from "./dates";
 import { motionTokens } from "./motion-tokens";
@@ -250,7 +250,7 @@ export function DayGrid({
       <div className={s.nav}>
         <IconButton variant="ghost" size="sm" aria-label={shown.previous} disabled={!!min && shown.start <= min}
           onClick={() => zoom && unit ? zoomTo(zoom.view, zoom.at - unit.step, zoom.panel) : browse(-1)}>
-          <ChevronLeft size="var(--_pui-icon)" />
+          <IconChevronLeft aria-hidden="true" size="var(--_pui-icon)" />
         </IconButton>
         <div aria-live="polite" className={s.titles}>
           {zoom ? <span>{shown.label}</span>
@@ -280,7 +280,7 @@ export function DayGrid({
         )}
         <IconButton variant="ghost" size="sm" aria-label={shown.next} disabled={!!max && shown.end > max}
           onClick={() => zoom && unit ? zoomTo(zoom.view, zoom.at + unit.step, zoom.panel) : browse(1)}>
-          <ChevronRight size="var(--_pui-icon)" />
+          <IconChevronRight aria-hidden="true" size="var(--_pui-icon)" />
         </IconButton>
       </div>
       <div className={s.months} onPointerLeave={() => onPreview?.()}>

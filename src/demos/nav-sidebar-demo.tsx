@@ -1,25 +1,9 @@
 import { createContext, useContext, useState } from "react";
 import {
-  AtSign,
-  Bookmark,
-  CalendarClock,
-  ChartColumn,
-  CircleQuestionMark,
-  CreditCard,
-  Ellipsis,
-  FilePen,
-  Flame,
-  Gauge,
-  Inbox,
-  LifeBuoy,
-  LogOut,
-  Settings,
-  ThumbsUp,
-  Ticket,
-  Timer,
-  UserRound,
-  Users,
-} from "lucide-react";
+  IconAt, IconBookmark, IconCalendarClock, IconChartBar, IconCreditCard, IconDots, IconFilePencil, IconFlame, IconGauge,
+  IconHelpCircle, IconInbox, IconLifebuoy, IconLogout, IconSettings, IconStopwatch, IconThumbUp, IconTicket, IconUser,
+  IconUsers,
+} from "@tabler/icons-react";
 import { Badge } from "@/components/pui/badge/badge";
 import { IconButton } from "@/components/pui/button/button";
 import { DropdownMenu } from "@/components/pui/dropdown-menu/dropdown-menu";
@@ -42,10 +26,10 @@ const VIEWS: NavSidebarView[] = [
     groups: [
       {
         items: [
-          { label: "Inbox", href: "/inbox", icon: <Inbox {...icon} />, badge: 12, unread: true },
-          { label: "My tickets", href: "/my-tickets", icon: <Ticket {...icon} />, badge: 5 },
-          { label: "Mentions", href: "/mentions", icon: <AtSign {...icon} />, unread: true },
-          { label: "Drafts", href: "/drafts", icon: <FilePen {...icon} /> },
+          { label: "Inbox", href: "/inbox", icon: <IconInbox {...icon} />, badge: 12, unread: true },
+          { label: "My tickets", href: "/my-tickets", icon: <IconTicket {...icon} />, badge: 5 },
+          { label: "Mentions", href: "/mentions", icon: <IconAt {...icon} />, unread: true },
+          { label: "Drafts", href: "/drafts", icon: <IconFilePencil {...icon} /> },
         ],
       },
       {
@@ -53,7 +37,7 @@ const VIEWS: NavSidebarView[] = [
         items: [
           {
             label: "Support",
-            icon: <LifeBuoy {...icon} />,
+            icon: <IconLifebuoy {...icon} />,
             children: [
               { label: "Open", href: "/queues/support/open", badge: 48 },
               { label: "Pending", href: "/queues/support/pending", badge: 17 },
@@ -62,29 +46,29 @@ const VIEWS: NavSidebarView[] = [
           },
           {
             label: "Billing",
-            icon: <CreditCard {...icon} />,
+            icon: <IconCreditCard {...icon} />,
             children: [
               { label: "Open", href: "/queues/billing/open", badge: 9 },
               { label: "Refunds", href: "/queues/billing/refunds", badge: 3, unread: true },
             ],
           },
-          { label: "Escalations", href: "/queues/escalations", icon: <Flame {...icon} />, badge: <Badge size="sm" tone="danger">2 at risk</Badge> },
+          { label: "Escalations", href: "/queues/escalations", icon: <IconFlame {...icon} />, badge: <Badge size="sm" tone="danger">2 at risk</Badge> },
         ],
       },
       {
         title: "Teams",
         items: [
-          { label: "Tier 1", href: "/teams/tier-1", icon: <Users {...icon} /> },
-          { label: "Tier 2", href: "/teams/tier-2", icon: <Users {...icon} /> },
+          { label: "Tier 1", href: "/teams/tier-1", icon: <IconUsers {...icon} /> },
+          { label: "Tier 2", href: "/teams/tier-2", icon: <IconUsers {...icon} /> },
         ],
       },
       {
         title: "Saved views",
         defaultOpen: false,
         items: [
-          { label: "Waiting on customer", href: "/views/waiting", icon: <Bookmark {...icon} /> },
-          { label: "VIP accounts", href: "/views/vip", icon: <Bookmark {...icon} /> },
-          { label: "Breaching SLA", href: "/views/breaching", icon: <Bookmark {...icon} /> },
+          { label: "Waiting on customer", href: "/views/waiting", icon: <IconBookmark {...icon} /> },
+          { label: "VIP accounts", href: "/views/vip", icon: <IconBookmark {...icon} /> },
+          { label: "Breaching SLA", href: "/views/breaching", icon: <IconBookmark {...icon} /> },
         ],
       },
     ],
@@ -95,17 +79,17 @@ const VIEWS: NavSidebarView[] = [
     groups: [
       {
         items: [
-          { label: "Overview", href: "/reports/overview", icon: <ChartColumn {...icon} /> },
-          { label: "Response times", href: "/reports/response-times", icon: <Timer {...icon} /> },
-          { label: "Satisfaction", href: "/reports/satisfaction", icon: <ThumbsUp {...icon} /> },
-          { label: "Agent performance", href: "/reports/agents", icon: <Gauge {...icon} /> },
+          { label: "Overview", href: "/reports/overview", icon: <IconChartBar {...icon} /> },
+          { label: "Response times", href: "/reports/response-times", icon: <IconStopwatch {...icon} /> },
+          { label: "Satisfaction", href: "/reports/satisfaction", icon: <IconThumbUp {...icon} /> },
+          { label: "Agent performance", href: "/reports/agents", icon: <IconGauge {...icon} /> },
         ],
       },
       {
         title: "Scheduled",
         items: [
-          { label: "Weekly digest", href: "/reports/weekly-digest", icon: <CalendarClock {...icon} /> },
-          { label: "Monthly SLA", href: "/reports/monthly-sla", icon: <CalendarClock {...icon} /> },
+          { label: "Weekly digest", href: "/reports/weekly-digest", icon: <IconCalendarClock {...icon} /> },
+          { label: "Monthly SLA", href: "/reports/monthly-sla", icon: <IconCalendarClock {...icon} /> },
         ],
       },
     ],
@@ -113,8 +97,8 @@ const VIEWS: NavSidebarView[] = [
 ];
 
 const SECONDARY: NavSidebarLink[] = [
-  { label: "Settings", href: "/settings", icon: <Settings {...icon} /> },
-  { label: "Help & docs", href: "/help", icon: <CircleQuestionMark {...icon} /> },
+  { label: "Settings", href: "/settings", icon: <IconSettings {...icon} /> },
+  { label: "Help & docs", href: "/help", icon: <IconHelpCircle {...icon} /> },
 ];
 
 const LABELS = new Map([...VIEWS.flatMap((v) => v.groups.flatMap((g) => g.items.flatMap((i) => ("children" in i ? i.children.map((c) => [c.href, `${i.label} · ${c.label}`] as const) : [[i.href, i.label] as const])))), ...SECONDARY.map((l) => [l.href, l.label] as const)]);
@@ -157,12 +141,12 @@ export function Account({ name, email }: { name: string; email: string }) {
         align="end"
         trigger={
           <IconButton variant="ghost" size="sm" aria-label="Account">
-            <Ellipsis size={16} aria-hidden />
+            <IconDots size={16} aria-hidden />
           </IconButton>
         }
         items={[
-          { label: "Your profile", icon: <UserRound size={16} /> },
-          { label: "Sign out", icon: <LogOut size={16} />, separatorBefore: true },
+          { label: "Your profile", icon: <IconUser aria-hidden="true" size={16} /> },
+          { label: "Sign out", icon: <IconLogout aria-hidden="true" size={16} />, separatorBefore: true },
         ]}
       />
     </div>
@@ -186,7 +170,7 @@ export function NavSidebarDemo() {
                 onValueChange={setWorkspace}
                 onCreate={() => {}}
                 menuHeader={<>Signed in as livia@relay.app</>}
-                actions={[{ label: "Workspace settings", icon: <Settings {...icon} />, onSelect: () => setCurrent("/settings") }]}
+                actions={[{ label: "Workspace settings", icon: <IconSettings {...icon} />, onSelect: () => setCurrent("/settings") }]}
               />
             }
             search={{ hotkey: true }}

@@ -5,7 +5,7 @@
 import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
-import { Star } from "lucide-react";
+import { IconStar } from "@tabler/icons-react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import {
   AnimatePresence,
@@ -187,13 +187,13 @@ function StarGlyph({
     >
       <motion.span className={styles.pop} style={{ scale }}>
         <span className={styles.base}>
-          <Star strokeWidth={1.75} />
+          <IconStar aria-hidden="true" strokeWidth={1.75} />
         </span>
         <motion.span className={styles.kept} style={{ clipPath: keptClip }}>
-          <Star strokeWidth={1.75} />
+          <IconStar aria-hidden="true" strokeWidth={1.75} />
         </motion.span>
         <motion.span className={styles.fill} style={{ clipPath: fillClip }}>
-          <Star strokeWidth={1.75} />
+          <IconStar aria-hidden="true" strokeWidth={1.75} />
         </motion.span>
       </motion.span>
     </motion.span>

@@ -7,7 +7,7 @@ import { command } from "../lib/keyboard";
 import { ariaKeyshortcuts, formatShortcut, inputHints, isComposing } from "@ui-sdk/core";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
-import { ChevronDown, PanelLeftClose, Search, X } from "lucide-react";
+import { IconChevronDown, IconLayoutSidebarLeftCollapse, IconSearch, IconX } from "@tabler/icons-react";
 import { Badge } from "../badge/badge";
 import { PuiLink } from "../lib/pui-provider";
 import { SegmentedControl } from "../segmented-control/segmented-control";
@@ -172,11 +172,11 @@ export function NavSidebar(props: NavSidebarProps) {
 
   const button = onClose ? (
     <button type="button" aria-label="Close navigation" onClick={onClose} className={s.iconButton}>
-      <X aria-hidden />
+      <IconX aria-hidden />
     </button>
   ) : onHide ? (
     <button ref={hideButtonRef} type="button" aria-label="Hide sidebar" onClick={onHide} className={`${s.iconButton} ${s.hide}`}>
-      <PanelLeftClose aria-hidden />
+      <IconLayoutSidebarLeftCollapse aria-hidden />
     </button>
   ) : null;
 
@@ -191,7 +191,7 @@ export function NavSidebar(props: NavSidebarProps) {
 
       {search ? (
         <div className={s.search}>
-          <Search aria-hidden className={s.searchIcon} />
+          <IconSearch aria-hidden className={s.searchIcon} />
           <input
             ref={input}
             type="search"
@@ -215,7 +215,7 @@ export function NavSidebar(props: NavSidebarProps) {
           />
           {query ? (
             <button type="button" aria-label="Clear search" onClick={clear} className={`${s.iconButton} ${s.searchClear}`}>
-              <X aria-hidden />
+              <IconX aria-hidden />
             </button>
           ) : hotkey ? (
             <kbd dir="ltr" className={s.searchKbd}>
@@ -305,7 +305,7 @@ function Section({ title, defaultOpen, holdsCurrent, children }: { title: string
     <Collapsible.Root open={open} onOpenChange={setOpen} className={s.group}>
       <Collapsible.Trigger className={s.sectionTrigger}>
         {title}
-        <ChevronDown aria-hidden className={s.chevron} />
+        <IconChevronDown aria-hidden className={s.chevron} />
       </Collapsible.Trigger>
       <Collapsible.Panel className={s.fold}>{children}</Collapsible.Panel>
     </Collapsible.Root>
@@ -325,7 +325,7 @@ function Folder({ folder, current }: { folder: NavSidebarFolder; current?: strin
         ) : null}
         <span className={s.label}>{folder.label}</span>
         <span aria-hidden className={s.chevronBox}>
-          <ChevronDown className={s.chevron} />
+          <IconChevronDown aria-hidden="true" className={s.chevron} />
         </span>
       </Collapsible.Trigger>
       <Collapsible.Panel className={s.fold}>

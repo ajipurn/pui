@@ -139,4 +139,4 @@
 .line { height: 1px; margin: var(--pui-space-1) calc(-1 * var(--pui-space-1)); background: var(--pui-border-subtle); }
 @media (forced-colors: active) { .row[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; } }
 
-:is(.icon, .triggerIcon, .row, .trigger) :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }
+:is(.icon, .triggerIcon, .row, .trigger) :where(svg:global(.tabler-icon)) { stroke-width: var(--pui-icon-stroke); }

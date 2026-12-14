@@ -1,19 +1,9 @@
 import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Menu } from "@base-ui/react/menu";
 import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  Check,
-  Download,
-  EllipsisVertical,
-  Eye,
-  EyeOff,
-  ListFilter,
-  RotateCcw,
-  Upload,
-  X,
-} from "lucide-react";
+  IconArrowDown, IconArrowsSort, IconArrowUp, IconCheck, IconDotsVertical, IconDownload, IconEye, IconEyeOff,
+  IconFilter, IconRotate, IconUpload, IconX,
+} from "@tabler/icons-react";
 import type { BadgeColor } from "../badge/badge";
 import { Button, IconButton, type ButtonVariant } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
@@ -189,7 +179,7 @@ export function Table<Row extends { id: string }>({
                 title="Clear selection"
                 onClick={() => commitSelection(new Set())}
               >
-                <X aria-hidden="true" />
+                <IconX aria-hidden="true" />
               </IconButton>
             )}
           </span>
@@ -212,21 +202,21 @@ export function Table<Row extends { id: string }>({
           ))}
           <Menu.Root>
             <Menu.Trigger render={<Button variant="secondary" size="sm" className={s.collapsible} title={onImport ? "Import / Export" : "Export"} />}>
-              <ToolLabel icon={onImport ? <Upload /> : <Download />} label={onImport ? "Import / Export" : "Export"} />
+              <ToolLabel icon={onImport ? <IconUpload aria-hidden="true" /> : <IconDownload aria-hidden="true" />} label={onImport ? "Import / Export" : "Export"} />
             </Menu.Trigger>
             <MenuPopup label="Import and export" align="end">
-              <MenuItem icon={<Download />} onClick={() => exportCsv(shown)}>
+              <MenuItem icon={<IconDownload aria-hidden="true" />} onClick={() => exportCsv(shown)}>
                 Export CSV
               </MenuItem>
               {selectedRows.length > 0 && (
-                <MenuItem icon={<Download />} onClick={() => exportCsv(visibleRows(selectedRows, columns, {}, view.sort))}>
+                <MenuItem icon={<IconDownload aria-hidden="true" />} onClick={() => exportCsv(visibleRows(selectedRows, columns, {}, view.sort))}>
                   Export {selectedRows.length} selected
                 </MenuItem>
               )}
               {onImport && (
                 <>
                   <Menu.Separator className={s.separator} />
-                  <MenuItem icon={<Upload />} onClick={() => fileInput.current?.click()}>
+                  <MenuItem icon={<IconUpload aria-hidden="true" />} onClick={() => fileInput.current?.click()}>
                     Import CSV…
                   </MenuItem>
                 </>
@@ -290,7 +280,7 @@ export function Table<Row extends { id: string }>({
                         onClick={() => changeView({ sort: nextSort(view.sort, column.id) })}
                       >
                         {column.header}
-                        <ArrowUp className={s.sortIcon} aria-hidden="true" />
+                        <IconArrowUp className={s.sortIcon} aria-hidden="true" />
                       </button>
                     ) : (
                       column.header
@@ -504,7 +494,7 @@ function ItemCheck({ radio }: { radio?: boolean }) {
   const Indicator = radio ? Menu.RadioItemIndicator : Menu.CheckboxItemIndicator;
   return (
     <span className={s.itemIcon}>
-      <Indicator className={s.itemCheck} render={<Check aria-hidden="true" />} />
+      <Indicator className={s.itemCheck} render={<IconCheck aria-hidden="true" />} />
     </span>
   );
 }
@@ -533,7 +523,7 @@ function FilterMenu<Row>({
         aria-label={active > 0 ? `Filter, ${active} active` : "Filter"}
         render={<Button variant="secondary" size="sm" className={s.collapsible} title="Filter" />}
       >
-        <ToolLabel icon={<ListFilter />} label="Filter" count={active} />
+        <ToolLabel icon={<IconFilter aria-hidden="true" />} label="Filter" count={active} />
       </Menu.Trigger>
       <MenuPopup label="Filter rows">
         {columns
@@ -560,7 +550,7 @@ function FilterMenu<Row>({
         {active > 0 && (
           <>
             <Menu.Separator className={s.separator} />
-            <MenuItem icon={<X />} onClick={() => onChange({})}>
+            <MenuItem icon={<IconX aria-hidden="true" />} onClick={() => onChange({})}>
               Clear filters
             </MenuItem>
           </>
@@ -585,7 +575,7 @@ function SortMenu<Row>({
         aria-label={sort ? "Sort, 1 active" : "Sort"}
         render={<Button variant="secondary" size="sm" className={s.collapsible} title="Sort" />}
       >
-        <ToolLabel icon={<ArrowUpDown />} label="Sort" count={sort ? 1 : 0} />
+        <ToolLabel icon={<IconArrowsSort aria-hidden="true" />} label="Sort" count={sort ? 1 : 0} />
       </Menu.Trigger>
       <MenuPopup label="Sort rows">
         <Menu.Group>
@@ -612,7 +602,7 @@ function SortMenu<Row>({
             onValueChange={(direction: TableSort["direction"]) => sort && onChange({ ...sort, direction })}
           >
             {(["asc", "desc"] as const).map((direction) => {
-              const Icon = direction === "asc" ? ArrowUp : ArrowDown;
+              const Icon = direction === "asc" ? IconArrowUp : IconArrowDown;
               return (
                 <Menu.RadioItem key={direction} value={direction} disabled={!sort} className={s.item}>
                   <ItemCheck radio />
@@ -626,7 +616,7 @@ function SortMenu<Row>({
         {sort && (
           <>
             <Menu.Separator className={s.separator} />
-            <MenuItem icon={<X />} onClick={() => onChange(null)}>
+            <MenuItem icon={<IconX aria-hidden="true" />} onClick={() => onChange(null)}>
               Clear sort
             </MenuItem>
           </>
@@ -659,7 +649,7 @@ function ColumnsMenu<Row>({
   return (
     <Menu.Root>
       <Menu.Trigger render={<IconButton variant="secondary" size="sm" aria-label={label} title={label} />}>
-        {hiddenCount > 0 ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+        {hiddenCount > 0 ? <IconEyeOff aria-hidden="true" /> : <IconEye aria-hidden="true" />}
       </Menu.Trigger>
       <MenuPopup label="Columns" align="end">
         <Menu.Group>
@@ -683,7 +673,7 @@ function ColumnsMenu<Row>({
             })}
         </Menu.Group>
         <Menu.Separator className={s.separator} />
-        <MenuItem icon={<Eye />} disabled={hiddenCount === 0} onClick={() => onChange(new Set())}>
+        <MenuItem icon={<IconEye aria-hidden="true" />} disabled={hiddenCount === 0} onClick={() => onChange(new Set())}>
           Show all columns
         </MenuItem>
       </MenuPopup>
@@ -708,7 +698,7 @@ function MoreMenu({
   return (
     <Menu.Root>
       <Menu.Trigger render={<IconButton variant="secondary" size="sm" aria-label="More actions" title="More actions" />}>
-        <EllipsisVertical aria-hidden="true" />
+        <IconDotsVertical aria-hidden="true" />
       </Menu.Trigger>
       <MenuPopup label="More actions" align="end">
         <Menu.Group>
@@ -723,7 +713,7 @@ function MoreMenu({
           </Menu.RadioGroup>
         </Menu.Group>
         <Menu.Separator className={s.separator} />
-        <MenuItem icon={<RotateCcw />} onClick={onReset}>
+        <MenuItem icon={<IconRotate aria-hidden="true" />} onClick={onReset}>
           Reset view
         </MenuItem>
       </MenuPopup>

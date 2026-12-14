@@ -1,27 +1,9 @@
 import { useState } from "react";
 import {
-  Bell,
-  BellDot,
-  CalendarDays,
-  ClipboardCheck,
-  ClipboardList,
-  FileText,
-  Folder,
-  Grid2x2,
-  House,
-  Inbox,
-  Layers,
-  LayoutGrid,
-  MessageCircleMore,
-  NotebookText,
-  Puzzle,
-  ReceiptText,
-  Search,
-  StickyNote,
-  UsersRound,
-  WalletCards,
-  Workflow,
-} from "lucide-react";
+  IconBell, IconBellRinging, IconCalendarEvent, IconClipboardCheck, IconClipboardList, IconFileText, IconFolder,
+  IconHome, IconInbox, IconLayoutGrid, IconMessageCircle, IconNote, IconNotebook, IconPuzzle, IconReceipt, IconSearch,
+  IconSitemap, IconStack2, IconUsers, IconWallet,
+} from "@tabler/icons-react";
 import {
   AppSidebar,
   type AppSidebarLayout,
@@ -35,64 +17,64 @@ import theme from "@/components/pui/blocks/app-sidebar/theme.module.css";
 const WORKSPACES = ["Lumen™ AI", "Personal"] as const;
 
 const SPACES: AppSidebarSpace[] = [
-  { id: "home", label: "Home", icon: House },
-  { id: "search", label: "Search", icon: Search, command: true },
-  { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "files", label: "Files", icon: Folder },
-  { id: "messages", label: "Messages", icon: MessageCircleMore },
-  { id: "docs", label: "Docs", icon: NotebookText },
-  { id: "people", label: "People", icon: UsersRound },
-  { id: "integrations", label: "Integrations", icon: Puzzle },
+  { id: "home", label: "Home", icon: IconHome },
+  { id: "search", label: "Search", icon: IconSearch, command: true },
+  { id: "notifications", label: "Notifications", icon: IconBell },
+  { id: "files", label: "Files", icon: IconFolder },
+  { id: "messages", label: "Messages", icon: IconMessageCircle },
+  { id: "docs", label: "Docs", icon: IconNotebook },
+  { id: "people", label: "People", icon: IconUsers },
+  { id: "integrations", label: "Integrations", icon: IconPuzzle },
 ];
 
 const PAGES: AppSidebarPage[] = [
-  { id: "home", label: "Home", icon: House },
-  { id: "updates", label: "Updates", icon: BellDot, count: 44 },
-  { id: "inbox", label: "Inbox", icon: Inbox, count: 20 },
-  { id: "my-tasks", label: "My tasks", icon: ClipboardList, add: true },
+  { id: "home", label: "Home", icon: IconHome },
+  { id: "updates", label: "Updates", icon: IconBellRinging, count: 44 },
+  { id: "inbox", label: "Inbox", icon: IconInbox, count: 20 },
+  { id: "my-tasks", label: "My tasks", icon: IconClipboardList, add: true },
 ];
 
 const WORKSPACE_PAGES: AppSidebarPage[] = [
   {
     id: "projects",
     label: "Projects",
-    icon: Layers,
+    icon: IconStack2,
     children: [
       { id: "projects-active", label: "Active" },
       { id: "projects-archived", label: "Archived" },
       { id: "projects-templates", label: "Templates" },
     ],
   },
-  { id: "tasks", label: "Tasks", icon: ClipboardCheck, add: true },
+  { id: "tasks", label: "Tasks", icon: IconClipboardCheck, add: true },
   {
     id: "views",
     label: "Views",
-    icon: Grid2x2,
+    icon: IconLayoutGrid,
     children: [
       { id: "views-board", label: "Board" },
       { id: "views-timeline", label: "Timeline" },
       { id: "views-calendar", label: "Calendar" },
     ],
   },
-  { id: "teams", label: "Teams", icon: UsersRound, count: 48 },
-  { id: "reports", label: "Reports", icon: FileText },
+  { id: "teams", label: "Teams", icon: IconUsers, count: 48 },
+  { id: "reports", label: "Reports", icon: IconFileText },
 ];
 
 const month = (project: string, label: string, count: number) => ({ id: `${project}-${label.toLowerCase()}`, label, count });
 
 const PROJECTS: AppSidebarProject[] = [
-  { id: "orbit", label: "Orbit™", icon: CalendarDays, tone: "blue", children: [month("orbit", "March", 23), month("orbit", "April", 99)] },
-  { id: "notely", label: "Notely™", icon: StickyNote, tone: "purple", children: [month("notely", "March", 12), month("notely", "April", 31)] },
-  { id: "gridline", label: "Gridline™ AI", icon: LayoutGrid, tone: "green", children: [month("gridline", "March", 99), month("gridline", "April", 99)] },
+  { id: "orbit", label: "Orbit™", icon: IconCalendarEvent, tone: "blue", children: [month("orbit", "March", 23), month("orbit", "April", 99)] },
+  { id: "notely", label: "Notely™", icon: IconNote, tone: "purple", children: [month("notely", "March", 12), month("notely", "April", 31)] },
+  { id: "gridline", label: "Gridline™ AI", icon: IconLayoutGrid, tone: "green", children: [month("gridline", "March", 99), month("gridline", "April", 99)] },
   {
     id: "tidewell",
     label: "Tidewell™",
-    icon: WalletCards,
+    icon: IconWallet,
     tone: "cyan",
     children: [month("tidewell", "January", 12), month("tidewell", "February", 23), month("tidewell", "March", 23), month("tidewell", "April", 23)],
   },
-  { id: "flowstate", label: "Flowstate™", icon: Workflow, tone: "orange", children: [month("flowstate", "April", 8)] },
-  { id: "ledgerly", label: "Ledgerly™", icon: ReceiptText, tone: "pink", children: [month("ledgerly", "April", 5)] },
+  { id: "flowstate", label: "Flowstate™", icon: IconSitemap, tone: "orange", children: [month("flowstate", "April", 8)] },
+  { id: "ledgerly", label: "Ledgerly™", icon: IconReceipt, tone: "pink", children: [month("ledgerly", "April", 5)] },
 ];
 
 type Scheme = "light" | "dark";

@@ -1,6 +1,6 @@
 // Sample data for the AI chat preview: a Postgres migration conversation, earlier chats, models and suggestions.
 // The copy is written for pui; model names and marks are sample content.
-import { Activity, BookOpen, Database, GitBranch, Search, Timer } from "lucide-react";
+import { IconActivity, IconBook, IconDatabase, IconGitBranch, IconSearch, IconStopwatch } from "@tabler/icons-react";
 import { createElement } from "react";
 import type { AiChatHistoryItem, AiChatMessage, ChatModel, ChatSource, ChatSuggestion, ChatTool } from "@/components/pui/blocks/ai-chat/ai-chat";
 import { ClaudeMark, GeminiMark, MistralMark, OpenAIMark } from "@/components/pui/model-marks/model-marks";
@@ -13,8 +13,8 @@ export const sampleModels: ChatModel[] = [
   { id: "mistral-large-4", name: "Mistral Large 4", note: "Mistral", mark: createElement(MistralMark) },
 ];
 
-const docsMark = createElement(BookOpen, { strokeWidth: 2, style: { color: "var(--pui-tone-sky)" } });
-const repoMark = createElement(GitBranch, { strokeWidth: 2, style: { color: "var(--pui-foreground)" } });
+const docsMark = createElement(IconBook, { strokeWidth: 2, style: { color: "var(--pui-tone-sky)" } });
+const repoMark = createElement(IconGitBranch, { strokeWidth: 2, style: { color: "var(--pui-foreground)" } });
 
 export const migrationSources: ChatSource[] = [
   {
@@ -47,8 +47,8 @@ export const migrationSources: ChatSource[] = [
   },
 ];
 
-const searchIcon = createElement(Search, { size: 14, strokeWidth: 1.8 });
-const queryIcon = createElement(Database, { size: 14, strokeWidth: 1.8 });
+const searchIcon = createElement(IconSearch, { size: 14, strokeWidth: 1.8 });
+const queryIcon = createElement(IconDatabase, { size: 14, strokeWidth: 1.8 });
 
 export const searchTool: ChatTool = {
   id: "search",
@@ -208,7 +208,7 @@ Create next month's partition ahead of time with a scheduled job, so inserts nev
 ];
 
 export const sampleSuggestions: ChatSuggestion[] = [
-  { label: "Add a NOT NULL column without downtime", icon: createElement(Database, { strokeWidth: 1.8 }) },
-  { label: "Estimate a backfill for 40M rows", icon: createElement(Timer, { strokeWidth: 1.8 }) },
-  { label: "Check replication lag on replica-eu-2", icon: createElement(Activity, { strokeWidth: 1.8 }) },
+  { label: "Add a NOT NULL column without downtime", icon: createElement(IconDatabase, { strokeWidth: 1.8 }) },
+  { label: "Estimate a backfill for 40M rows", icon: createElement(IconStopwatch, { strokeWidth: 1.8 }) },
+  { label: "Check replication lag on replica-eu-2", icon: createElement(IconActivity, { strokeWidth: 1.8 }) },
 ];

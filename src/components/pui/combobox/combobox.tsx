@@ -10,7 +10,7 @@ import { overlayScrollbars } from "../lib/overlay-scrollbars";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { createPortal } from "react-dom";
 import { useOptionPosition } from "../lib/option-position";
-import { Check, ChevronsUpDown, Search, X } from "lucide-react";
+import { IconCheck, IconSearch, IconSelector, IconX } from "@tabler/icons-react";
 import { IconButton } from "../button/button";
 import { Input } from "../input/input";
 import type { ControlSize } from "../lib/field";
@@ -159,7 +159,7 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
         }}
         onClick={() => choose(option)}>
         <span>{renderOption ? renderOption(option, state) : option.label}</span>
-        {state.selected && <Check size="var(--pui-icon-md)" aria-hidden />}
+        {state.selected && <IconCheck size="var(--pui-icon-md)" aria-hidden />}
       </div>
     );
   }
@@ -175,13 +175,13 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
         onClick={(event) => { onClick?.(event); if (!event.defaultPrevented && !open) edit(""); }}
         onBlur={(event) => { onBlur?.(event); setSearch(null); }}
         onChange={(event) => edit(event.currentTarget.value)} onKeyDown={keydown}
-        startAdornment={<Search aria-hidden size="var(--_pui-icon)" onMouseDown={(e) => { e.preventDefault(); input.current?.focus(); }} />}
+        startAdornment={<IconSearch aria-hidden size="var(--_pui-icon)" onMouseDown={(e) => { e.preventDefault(); input.current?.focus(); }} />}
         endAdornment={current && !disabled && !readOnly ?
           <IconButton size="xs" variant="ghost" aria-label={clearLabel} onMouseDown={(e) => e.preventDefault()}
             onClick={() => { select(""); input.current?.focus(); edit(""); }}>
-            <X size="var(--_pui-icon)" aria-hidden />
+            <IconX size="var(--_pui-icon)" aria-hidden />
           </IconButton> :
-          <ChevronsUpDown aria-hidden size="var(--_pui-icon)" onMouseDown={(e) => { e.preventDefault(); input.current?.focus(); edit(""); }} />}
+          <IconSelector aria-hidden size="var(--_pui-icon)" onMouseDown={(e) => { e.preventDefault(); input.current?.focus(); edit(""); }} />}
       />
       {name && <input type="hidden" name={name} form={props.form} value={choice} disabled={disabled} />}
       {elements.reference && createPortal(

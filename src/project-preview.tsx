@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Layers } from "lucide-react";
+import { IconArrowRight, IconStack2 } from "@tabler/icons-react";
 import { Button } from "./components/pui/button/button";
 import { Checkbox } from "./components/pui/checkbox/checkbox";
 import { Dialog, DialogClose, DialogContent } from "./components/pui/dialog/dialog";
@@ -30,7 +30,7 @@ export function ProjectPreview() {
       if (!invalid) setReview(true);
     }}>
       <div className={s.art} aria-hidden>
-        <span><Layers size="var(--pui-icon-xl)" strokeWidth="var(--pui-icon-stroke, 2)" /></span>
+        <span><IconStack2 aria-hidden="true" size="var(--pui-icon-xl)" strokeWidth="var(--pui-icon-stroke, 2)" /></span>
       </div>
       <div className={s.projectBody}>
         <h2>{created ? "Project created" : "New project"}</h2>
@@ -49,7 +49,7 @@ export function ProjectPreview() {
               <label htmlFor="project-updates">Email updates</label>
               <Switch id="project-updates" size="sm" checked={updates} onCheckedChange={setUpdates} />
             </div>
-            <Button type="submit" disabled={invalid}>Review project <ArrowRight aria-hidden /></Button>
+            <Button type="submit" disabled={invalid}>Review project <IconArrowRight aria-hidden /></Button>
           </>
         )}
       </div>

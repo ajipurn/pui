@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { ArrowDownAZ, Ellipsis, FileText, Folder, Settings2 } from "lucide-react";
+import {
+  IconAdjustmentsHorizontal, IconDots, IconFileText, IconFolder, IconSortAscendingLetters,
+} from "@tabler/icons-react";
 import { Badge } from "./components/pui/badge/badge";
 import { Breadcrumb } from "./components/pui/breadcrumb/breadcrumb";
 import { IconButton } from "./components/pui/button/button";
@@ -32,17 +34,17 @@ export function WorkspacePreview() {
   return (
     <section className={s.workspace} aria-label="Workspace preview">
       <div className={s.workspaceHead}>
-        <Folder size="1.2em" aria-hidden />
+        <IconFolder size="1.2em" aria-hidden />
         <Breadcrumb ariaLabel="Current folder" items={[{ label: "Projects" }, { label: "Orbit" }]} />
         <DropdownMenu open={menu} onOpenChange={setMenu}
           trigger={
             <Tooltip content="Folder actions" disabled={menu}>
-              <IconButton variant="ghost" size="sm" aria-label="Folder actions"><Ellipsis size="1.3em" /></IconButton>
+              <IconButton variant="ghost" size="sm" aria-label="Folder actions"><IconDots aria-hidden="true" size="1.3em" /></IconButton>
             </Tooltip>
           }
           items={[
-            { type: "checkbox", label: "Sort by name", icon: <ArrowDownAZ size={16} />, checked: sort, onCheckedChange: setSort },
-            { label: "Access settings", icon: <Settings2 size={16} />, onSelect: () => setSettings(true) },
+            { type: "checkbox", label: "Sort by name", icon: <IconSortAscendingLetters aria-hidden="true" size={16} />, checked: sort, onCheckedChange: setSort },
+            { label: "Access settings", icon: <IconAdjustmentsHorizontal aria-hidden="true" size={16} />, onSelect: () => setSettings(true) },
           ]}
         />
       </div>
@@ -54,7 +56,7 @@ export function WorkspacePreview() {
         <TabsContent value="files" forceMount>
           <SearchField label="Find files" placeholder="Find files" hideLabel size="sm" value={query} onValueChange={setQuery} />
           <ul className={s.files} aria-label="Files">
-            {visible.map((file) => <li key={file}><FileText size="1.1em" aria-hidden /><span>{file}</span></li>)}
+            {visible.map((file) => <li key={file}><IconFileText size="1.1em" aria-hidden /><span>{file}</span></li>)}
             {!visible.length && <li>No matching files</li>}
           </ul>
           <Progress label="File slots" max={8} value={files.length} showValue valueLabel={files.length + " of 8"} />

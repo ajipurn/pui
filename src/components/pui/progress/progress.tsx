@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
-import { Check } from "lucide-react";
+import { IconCheck } from "@tabler/icons-react";
 import "../lib/pui-foundation.css";
 import s from "./progress.module.css";
 
@@ -24,7 +24,7 @@ export function Progress({ value = 0, max = 100, label, showValue, valueLabel, c
       {(label || (showValue && text)) && (
         <div className={s.row}>
           <span>{label}</span>
-          {showValue && text && <span className={s.value}>{now === total && <Check size="1em" aria-hidden />}{text}</span>}
+          {showValue && text && <span className={s.value}>{now === total && <IconCheck size="1em" aria-hidden />}{text}</span>}
         </div>
       )}
       <div className={s.track} data-slot="track">

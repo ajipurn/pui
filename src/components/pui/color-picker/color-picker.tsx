@@ -29,7 +29,7 @@ import {
   useTransform,
 } from "motion/react";
 import type { Transition } from "motion/react";
-import { Check, Pipette, Plus } from "lucide-react";
+import { IconCheck, IconColorPicker, IconPlus } from "@tabler/icons-react";
 import { TextMorph } from "../text-morph/text-morph";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
@@ -798,7 +798,7 @@ export function ColorPicker({
                     aria-label="Pick a color from the screen"
                     onClick={pickFromScreen}
                   >
-                    <Pipette size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                    <IconColorPicker size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                   </button>
                 )}
                 <button
@@ -807,7 +807,7 @@ export function ColorPicker({
                   aria-label="Done"
                   onClick={() => hide()}
                 >
-                  <Check size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                  <IconCheck size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                 </button>
               </motion.span>
             </div>
@@ -991,7 +991,7 @@ export function ColorPicker({
                   onClick={saveSwatch}
                   aria-label={`Save ${hex}`}
                 >
-                  <Plus size={16} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                  <IconPlus size={16} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                 </button>
                 <Reorder.Group
                   as="div"

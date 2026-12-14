@@ -1,5 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Atom, BoxIcon, CircleDot, Cloud, Compass, Flower2, Gem, Globe, Hexagon, InfinityIcon, Layers, Leaf, Orbit, Plus, RefreshCw, Rocket, Shapes, Sparkles, Sun, Trash2, Triangle, WavesHorizontal, Zap } from "lucide-react";
+import {
+  IconAtom, IconBolt, IconBox, IconCategory, IconCircleDot, IconCloud, IconCompass, IconDiamond, IconFlower,
+  IconHexagon, IconInfinity, IconLeaf, IconPlanet, IconPlus, IconRefresh, IconRipple, IconRocket, IconSparkles,
+  IconStack2, IconSun, IconTrash, IconTriangle, IconWorld,
+} from "@tabler/icons-react";
 import { Badge, type BadgeColor, type BadgeProps } from "@/components/pui/badge/badge";
 import {
   parseCsv,
@@ -46,31 +50,31 @@ type Deal = {
 
 // The 25 deals on Panelo's Business Partner CRM preview, read from its rendered table.
 const DEALS: Deal[] = [
-  { id: "daniel-carter", priority: 4, client: "Daniel Carter", company: { name: "Peregrin", icon: <Triangle />, color: "teal" }, price: 15_900_000, address: "987 Tech Way, Seattle, WA", status: "In Negotiation", date: "2024-03-12", next: "Start implementation", owner: "Ava Moore" },
-  { id: "sophia-bennett", priority: 3, client: "Sophia Bennett", company: { name: "Pollinate", icon: <Sun />, color: "amber" }, price: 8_500_000, address: "123 Tech Blvd, San Francisco, CA", status: "Rejected", date: "2024-02-02", next: "Reassess and re-approach", owner: "Leo Park" },
-  { id: "rachel-whitman", priority: "high", client: "Rachel Whitman", company: { name: "Eclipseful", icon: <CircleDot />, color: "violet" }, price: 3_000_000, address: "456 Media St, New York, NY", status: "Follow-Up Required", date: "2024-01-21", next: "Set up initial meeting", owner: "Noah Ellis" },
-  { id: "marcus-hale", priority: 2, client: "Marcus Hale", company: { name: "Solaris Energy", icon: <Zap />, color: "teal" }, price: 10_000_000, address: "789 Green Ave, Austin, TX", status: "Prospecting", date: "2024-04-22", next: "Discuss collaboration...", owner: "Mia Torres" },
-  { id: "olivia-grant", priority: 2, client: "Olivia Grant", company: { name: "Spherule", icon: <Globe />, color: "violet" }, price: 9_850_000, address: "123 Green Rd, Miami, FL", status: "Under Review", date: "2024-12-11", next: "Negotiate final terms", owner: "Ivy Chen" },
-  { id: "ethan-brooks", priority: 4, client: "Ethan Brooks", company: { name: "Sisyphus", icon: <Leaf />, color: "teal" }, price: 10_700_000, address: "555 Horizon Way, New York, NY", status: "Prospecting", date: "2024-09-12", next: "Set follow-up meeting", owner: "Ava Moore" },
-  { id: "alexander-reid", priority: 2, client: "Alexander Reid", company: { name: "Railspeed", icon: <Rocket />, color: "rose" }, price: 4_270_000, address: "111 Infinity Dr, Chicago, IL", status: "Accepted", date: "2024-05-23", next: "Kick-off project", owner: "Leo Park" },
-  { id: "nadia-khan", priority: 3, client: "Nadia Khan", company: { name: "Magnolia", icon: <Flower2 />, color: "rose" }, price: 12_200_000, address: "666 Nova Ave, San Francisco, CA", status: "Accepted", date: "2024-06-12", next: "Finalize payment schedule", owner: "Noah Ellis" },
-  { id: "maya-patel", priority: 2, client: "Maya Patel", company: { name: "Leapyears", icon: <Compass />, color: "amber" }, price: 51_800_000, address: "222 GreenTech Blvd, Denver, CO", status: "Under Review", date: "2024-03-21", next: "Negotiate final terms", owner: "Mia Torres" },
-  { id: "liam-foster", priority: 3, client: "Liam Foster", company: { name: "Goodwell", icon: <Hexagon />, color: "teal" }, price: 25_000_000, address: "333 TechSavvy Ln, Miami, FL", status: "Rejected", date: "2024-02-24", next: "Reassess and re-approach", owner: "Ivy Chen" },
-  { id: "muriel-castro", priority: 2, client: "Muriel Castro", company: { name: "Fourpoints", icon: <Shapes /> }, price: 30_500_000, address: "444 Horizon St, Seattle, WA", status: "Follow-Up Required", date: "2024-05-03", next: "Arrange demo presentation", owner: "Ava Moore" },
-  { id: "gabriel-cruz", priority: 3, client: "Gabriel Cruz", company: { name: "Flora&Fauna", icon: <Leaf />, color: "amber" }, price: 22_800_000, address: "999 UrbanTech Rd, Austin, TX", status: "In Negotiation", date: "2024-09-04", next: "Send contract for review", owner: "Leo Park" },
-  { id: "priya-nair", priority: "high", client: "Priya Nair", company: { name: "Synergy", icon: <Orbit />, color: "sky" }, price: 5_500_000, address: "222 Horizon Dr, Denver, CO", status: "Under Review", date: "2024-06-09", next: "Send updated proposal", owner: "Noah Ellis" },
-  { id: "aaron-cole", priority: 2, client: "Aaron Cole", company: { name: "Dynamic", icon: <Atom /> }, price: 12_800_000, address: "789 Sky Blvd, Denver, CO", status: "Accepted", date: "2024-10-06", next: "Finalize agreement", owner: "Mia Torres" },
-  { id: "kenji-tanaka", priority: 2, client: "Kenji Tanaka", company: { name: "Ascend", icon: <Sparkles />, color: "sky" }, price: 5_000_000, address: "234 Tech St, San Francisco, CA", status: "Follow-Up Required", date: "2024-11-08", next: "Arrange intro meeting", owner: "Ivy Chen" },
-  { id: "chelsea-morgan", priority: 3, client: "Chelsea Morgan", company: { name: "Vertex", icon: <Triangle />, color: "teal" }, price: 2_200_000, address: "567 Innovate Ln, Boston, MA", status: "In Negotiation", date: "2024-01-04", next: "Discuss contract terms", owner: "Ava Moore" },
-  { id: "freya-lindqvist", priority: "high", client: "Freya Lindqvist", company: { name: "Zenith", icon: <Gem />, color: "teal" }, price: 12_000_000, address: "321 Quantum Ave, New York, NY", status: "Accepted", date: "2024-12-03", next: "Begin project planning", owner: "Leo Park" },
-  { id: "dean-walsh", priority: 3, client: "Dean Walsh", company: { name: "Apex Dynamics", icon: <Layers /> }, price: 10_110_000, address: "432 Eco Blvd, Seattle, WA", status: "Prospecting", date: "2024-10-02", next: "Schedule Follow-Up", owner: "Noah Ellis" },
-  { id: "patrick-donovan", priority: 3, client: "Patrick Donovan", company: { name: "Vanguard", icon: <BoxIcon />, color: "amber" }, price: 8_800_000, address: "654 Wave St, Chicago, IL", status: "Under Review", date: "2024-08-01", next: "Send Proposal", owner: "Mia Torres" },
-  { id: "ryan-sato", priority: 2, client: "Ryan Sato", company: { name: "Horizon", icon: <WavesHorizontal /> }, price: 12_100_000, address: "987 Alpha Rd, Houston, TX", status: "Prospecting", date: "2024-07-20", next: "Schedule Call", owner: "Ivy Chen" },
-  { id: "john-mercer", priority: 3, client: "John Mercer", company: { name: "Echo Tech", icon: <Cloud />, color: "sky" }, price: 1_000_000, address: "321 Beta Ave, Los Angeles, CA", status: "In Negotiation", date: "2024-09-24", next: "Negotiate Terms", owner: "Ava Moore" },
-  { id: "keith-almeida", priority: "high", client: "Keith Almeida", company: { name: "Orion", icon: <Hexagon /> }, price: 3_000_000, address: "654 Synergy St, Orlando, FL", status: "Under Review", date: "2024-07-29", next: "Demo Preparation", owner: "Leo Park" },
-  { id: "juan-herrera", priority: 3, client: "Juan Herrera", company: { name: "Infinity Ventures", icon: <InfinityIcon />, color: "violet" }, price: 7_700_000, address: "432 Nova Ave, Boston, MA", status: "Accepted", date: "2024-10-12", next: "Prepare Contract", owner: "Noah Ellis" },
-  { id: "adrian-novak", priority: 2, client: "Adrian Novak", company: { name: "Aurora", icon: <Sun /> }, price: 5_000_000, address: "567 Titan Blvd, San Diego, CA", status: "In Negotiation", date: "2024-12-19", next: "Review Agreement", owner: "Mia Torres" },
-  { id: "hannah-lowe", priority: 2, client: "Hannah Lowe", company: { name: "Spectrum", icon: <Shapes /> }, price: 12_000_000, address: "234 Crest Ln, Phoenix, AZ", status: "Accepted", date: "2024-02-23", next: "Final Approval", owner: "Ivy Chen" },
+  { id: "daniel-carter", priority: 4, client: "Daniel Carter", company: { name: "Peregrin", icon: <IconTriangle aria-hidden="true" />, color: "teal" }, price: 15_900_000, address: "987 Tech Way, Seattle, WA", status: "In Negotiation", date: "2024-03-12", next: "Start implementation", owner: "Ava Moore" },
+  { id: "sophia-bennett", priority: 3, client: "Sophia Bennett", company: { name: "Pollinate", icon: <IconSun aria-hidden="true" />, color: "amber" }, price: 8_500_000, address: "123 Tech Blvd, San Francisco, CA", status: "Rejected", date: "2024-02-02", next: "Reassess and re-approach", owner: "Leo Park" },
+  { id: "rachel-whitman", priority: "high", client: "Rachel Whitman", company: { name: "Eclipseful", icon: <IconCircleDot aria-hidden="true" />, color: "violet" }, price: 3_000_000, address: "456 Media St, New York, NY", status: "Follow-Up Required", date: "2024-01-21", next: "Set up initial meeting", owner: "Noah Ellis" },
+  { id: "marcus-hale", priority: 2, client: "Marcus Hale", company: { name: "Solaris Energy", icon: <IconBolt aria-hidden="true" />, color: "teal" }, price: 10_000_000, address: "789 Green Ave, Austin, TX", status: "Prospecting", date: "2024-04-22", next: "Discuss collaboration...", owner: "Mia Torres" },
+  { id: "olivia-grant", priority: 2, client: "Olivia Grant", company: { name: "Spherule", icon: <IconWorld aria-hidden="true" />, color: "violet" }, price: 9_850_000, address: "123 Green Rd, Miami, FL", status: "Under Review", date: "2024-12-11", next: "Negotiate final terms", owner: "Ivy Chen" },
+  { id: "ethan-brooks", priority: 4, client: "Ethan Brooks", company: { name: "Sisyphus", icon: <IconLeaf aria-hidden="true" />, color: "teal" }, price: 10_700_000, address: "555 Horizon Way, New York, NY", status: "Prospecting", date: "2024-09-12", next: "Set follow-up meeting", owner: "Ava Moore" },
+  { id: "alexander-reid", priority: 2, client: "Alexander Reid", company: { name: "Railspeed", icon: <IconRocket aria-hidden="true" />, color: "rose" }, price: 4_270_000, address: "111 Infinity Dr, Chicago, IL", status: "Accepted", date: "2024-05-23", next: "Kick-off project", owner: "Leo Park" },
+  { id: "nadia-khan", priority: 3, client: "Nadia Khan", company: { name: "Magnolia", icon: <IconFlower aria-hidden="true" />, color: "rose" }, price: 12_200_000, address: "666 Nova Ave, San Francisco, CA", status: "Accepted", date: "2024-06-12", next: "Finalize payment schedule", owner: "Noah Ellis" },
+  { id: "maya-patel", priority: 2, client: "Maya Patel", company: { name: "Leapyears", icon: <IconCompass aria-hidden="true" />, color: "amber" }, price: 51_800_000, address: "222 GreenTech Blvd, Denver, CO", status: "Under Review", date: "2024-03-21", next: "Negotiate final terms", owner: "Mia Torres" },
+  { id: "liam-foster", priority: 3, client: "Liam Foster", company: { name: "Goodwell", icon: <IconHexagon aria-hidden="true" />, color: "teal" }, price: 25_000_000, address: "333 TechSavvy Ln, Miami, FL", status: "Rejected", date: "2024-02-24", next: "Reassess and re-approach", owner: "Ivy Chen" },
+  { id: "muriel-castro", priority: 2, client: "Muriel Castro", company: { name: "Fourpoints", icon: <IconCategory aria-hidden="true" /> }, price: 30_500_000, address: "444 Horizon St, Seattle, WA", status: "Follow-Up Required", date: "2024-05-03", next: "Arrange demo presentation", owner: "Ava Moore" },
+  { id: "gabriel-cruz", priority: 3, client: "Gabriel Cruz", company: { name: "Flora&Fauna", icon: <IconLeaf aria-hidden="true" />, color: "amber" }, price: 22_800_000, address: "999 UrbanTech Rd, Austin, TX", status: "In Negotiation", date: "2024-09-04", next: "Send contract for review", owner: "Leo Park" },
+  { id: "priya-nair", priority: "high", client: "Priya Nair", company: { name: "Synergy", icon: <IconPlanet aria-hidden="true" />, color: "sky" }, price: 5_500_000, address: "222 Horizon Dr, Denver, CO", status: "Under Review", date: "2024-06-09", next: "Send updated proposal", owner: "Noah Ellis" },
+  { id: "aaron-cole", priority: 2, client: "Aaron Cole", company: { name: "Dynamic", icon: <IconAtom aria-hidden="true" /> }, price: 12_800_000, address: "789 Sky Blvd, Denver, CO", status: "Accepted", date: "2024-10-06", next: "Finalize agreement", owner: "Mia Torres" },
+  { id: "kenji-tanaka", priority: 2, client: "Kenji Tanaka", company: { name: "Ascend", icon: <IconSparkles aria-hidden="true" />, color: "sky" }, price: 5_000_000, address: "234 Tech St, San Francisco, CA", status: "Follow-Up Required", date: "2024-11-08", next: "Arrange intro meeting", owner: "Ivy Chen" },
+  { id: "chelsea-morgan", priority: 3, client: "Chelsea Morgan", company: { name: "Vertex", icon: <IconTriangle aria-hidden="true" />, color: "teal" }, price: 2_200_000, address: "567 Innovate Ln, Boston, MA", status: "In Negotiation", date: "2024-01-04", next: "Discuss contract terms", owner: "Ava Moore" },
+  { id: "freya-lindqvist", priority: "high", client: "Freya Lindqvist", company: { name: "Zenith", icon: <IconDiamond aria-hidden="true" />, color: "teal" }, price: 12_000_000, address: "321 Quantum Ave, New York, NY", status: "Accepted", date: "2024-12-03", next: "Begin project planning", owner: "Leo Park" },
+  { id: "dean-walsh", priority: 3, client: "Dean Walsh", company: { name: "Apex Dynamics", icon: <IconStack2 aria-hidden="true" /> }, price: 10_110_000, address: "432 Eco Blvd, Seattle, WA", status: "Prospecting", date: "2024-10-02", next: "Schedule Follow-Up", owner: "Noah Ellis" },
+  { id: "patrick-donovan", priority: 3, client: "Patrick Donovan", company: { name: "Vanguard", icon: <IconBox aria-hidden="true" />, color: "amber" }, price: 8_800_000, address: "654 Wave St, Chicago, IL", status: "Under Review", date: "2024-08-01", next: "Send Proposal", owner: "Mia Torres" },
+  { id: "ryan-sato", priority: 2, client: "Ryan Sato", company: { name: "Horizon", icon: <IconRipple aria-hidden="true" /> }, price: 12_100_000, address: "987 Alpha Rd, Houston, TX", status: "Prospecting", date: "2024-07-20", next: "Schedule Call", owner: "Ivy Chen" },
+  { id: "john-mercer", priority: 3, client: "John Mercer", company: { name: "Echo Tech", icon: <IconCloud aria-hidden="true" />, color: "sky" }, price: 1_000_000, address: "321 Beta Ave, Los Angeles, CA", status: "In Negotiation", date: "2024-09-24", next: "Negotiate Terms", owner: "Ava Moore" },
+  { id: "keith-almeida", priority: "high", client: "Keith Almeida", company: { name: "Orion", icon: <IconHexagon aria-hidden="true" /> }, price: 3_000_000, address: "654 Synergy St, Orlando, FL", status: "Under Review", date: "2024-07-29", next: "Demo Preparation", owner: "Leo Park" },
+  { id: "juan-herrera", priority: 3, client: "Juan Herrera", company: { name: "Infinity Ventures", icon: <IconInfinity aria-hidden="true" />, color: "violet" }, price: 7_700_000, address: "432 Nova Ave, Boston, MA", status: "Accepted", date: "2024-10-12", next: "Prepare Contract", owner: "Noah Ellis" },
+  { id: "adrian-novak", priority: 2, client: "Adrian Novak", company: { name: "Aurora", icon: <IconSun aria-hidden="true" /> }, price: 5_000_000, address: "567 Titan Blvd, San Diego, CA", status: "In Negotiation", date: "2024-12-19", next: "Review Agreement", owner: "Mia Torres" },
+  { id: "hannah-lowe", priority: 2, client: "Hannah Lowe", company: { name: "Spectrum", icon: <IconCategory aria-hidden="true" /> }, price: 12_000_000, address: "234 Crest Ln, Phoenix, AZ", status: "Accepted", date: "2024-02-23", next: "Final Approval", owner: "Ivy Chen" },
 ];
 
 const PRIORITIES: readonly TablePriorityLevel[] = [1, 2, 3, 4, "high"];
@@ -108,9 +112,9 @@ const columns: TableColumn<Deal>[] = [
 const COMPANIES = new Map(DEALS.map((deal) => [deal.company.name, deal.company]));
 
 const SAMPLES: Omit<Deal, "id" | "date">[] = [
-  { priority: 2, client: "Elena Ruiz", company: { name: "Northwind", icon: <Compass />, color: "sky" }, price: 6_400_000, address: "88 Harbor St, Portland, OR", status: "Prospecting", next: "Schedule intro call", owner: "Ava Moore" },
-  { priority: 3, client: "Tomás Silva", company: { name: "Lumen", icon: <Sparkles />, color: "amber" }, price: 9_200_000, address: "17 Market Sq, Boston, MA", status: "Prospecting", next: "Send capabilities deck", owner: "Leo Park" },
-  { priority: 1, client: "Grace Okafor", company: { name: "Tidewater", icon: <WavesHorizontal />, color: "teal" }, price: 2_750_000, address: "402 Bay Rd, San Diego, CA", status: "Prospecting", next: "Qualify budget", owner: "Ivy Chen" },
+  { priority: 2, client: "Elena Ruiz", company: { name: "Northwind", icon: <IconCompass aria-hidden="true" />, color: "sky" }, price: 6_400_000, address: "88 Harbor St, Portland, OR", status: "Prospecting", next: "Schedule intro call", owner: "Ava Moore" },
+  { priority: 3, client: "Tomás Silva", company: { name: "Lumen", icon: <IconSparkles aria-hidden="true" />, color: "amber" }, price: 9_200_000, address: "17 Market Sq, Boston, MA", status: "Prospecting", next: "Send capabilities deck", owner: "Leo Park" },
+  { priority: 1, client: "Grace Okafor", company: { name: "Tidewater", icon: <IconRipple aria-hidden="true" />, color: "teal" }, price: 2_750_000, address: "402 Bay Rd, San Diego, CA", status: "Prospecting", next: "Qualify budget", owner: "Ivy Chen" },
 ];
 
 // `en-CA` writes the local date as YYYY-MM-DD.
@@ -128,7 +132,7 @@ function dealsFromCsv(text: string): Deal[] {
       id: crypto.randomUUID(),
       priority: PRIORITIES.find((level) => priorityText(level) === field("priority")) ?? 1,
       client: field("client") || "Unnamed client",
-      company: COMPANIES.get(company) ?? { name: company || "Unknown", icon: <BoxIcon /> },
+      company: COMPANIES.get(company) ?? { name: company || "Unknown", icon: <IconBox aria-hidden="true" /> },
       price: Number(field("price").replace(/[^\d.-]/g, "")) || 0,
       address: field("address"),
       status: isStatus(status) ? status : "Prospecting",
@@ -154,7 +158,7 @@ export function TableDemo() {
   const bulkActions: TableAction<Deal>[] = [
     {
       label: "Update",
-      icon: <RefreshCw />,
+      icon: <IconRefresh aria-hidden="true" />,
       items: STATUSES.map(({ label }) => ({
         label,
         onClick: updateSelected((current, ids) => current.map((deal) => (ids.has(deal.id) ? { ...deal, status: label } : deal))),
@@ -162,7 +166,7 @@ export function TableDemo() {
     },
     {
       label: "Delete",
-      icon: <Trash2 />,
+      icon: <IconTrash aria-hidden="true" />,
       destructive: true,
       onClick: updateSelected((current, ids) => current.filter((deal) => !ids.has(deal.id))),
     },
@@ -171,7 +175,7 @@ export function TableDemo() {
   const actions: TableAction<Deal>[] = [
     {
       label: "Add new",
-      icon: <Plus />,
+      icon: <IconPlus aria-hidden="true" />,
       primary: true,
       onClick: () => setDeals((current) => [{ ...SAMPLES[current.length % SAMPLES.length]!, id: crypto.randomUUID(), date: today() }, ...current]),
     },

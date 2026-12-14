@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type Transition, type Variants } from "motion/react";
-import { ArrowRight, WandSparkles } from "lucide-react";
+import { IconArrowRight, IconWand } from "@tabler/icons-react";
 import { Button, buttonClass } from "@/components/pui/button/button";
 import { PasswordStrength, estimateStrength } from "@/components/pui/password-strength/password-strength";
 import { motionTokens } from "@/components/pui/lib/motion-tokens";
@@ -71,7 +71,7 @@ function SaveButton({ state }: { state: SaveState }) {
         <span className={styles.iconSlot}>
           <AnimatePresence initial={false}>
             <motion.span key={state} className={styles.phase} variants={reduced ? fade : phase[state === "idle" ? "arrow" : "grow"]} initial="enter" animate="center" exit="exit">
-              {state === "idle" ? <ArrowRight size={16} strokeWidth={2} aria-hidden="true" /> : state === "pending" ? <span className={styles.spinner} /> : (
+              {state === "idle" ? <IconArrowRight size={16} strokeWidth={2} aria-hidden="true" /> : state === "pending" ? <span className={styles.spinner} /> : (
                 <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                   <motion.path d="M4 12l5 5L20 6" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={reduced ? { duration: 0 } : { pathLength: { duration: motionTokens.duration.standard, ease: enter, delay: .05 }, opacity: { duration: .05, delay: .05 } }} />
                 </svg>
@@ -134,7 +134,7 @@ export function PasswordStrengthDemo() {
           onValueChange={text => { clearInterval(typing.current); setValue(text); setError(undefined); }} />
         <div className={styles.actions}>
           <Button variant="secondary" className={styles.suggest} onClick={suggest}>
-            <WandSparkles size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" className={styles.suggestIcon} aria-hidden="true" />
+            <IconWand size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" className={styles.suggestIcon} aria-hidden="true" />
             <span className={styles.suggestLabel}>Suggest one</span>
           </Button>
           <div className={styles.save}><SaveButton state={save} /></div>

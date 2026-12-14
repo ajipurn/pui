@@ -22,7 +22,7 @@ import {
   useMotionValueEvent,
 } from "motion/react";
 import type { MotionValue } from "motion/react";
-import { Search, X } from "lucide-react";
+import { IconSearch, IconX } from "@tabler/icons-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./expanding-search.module.css";
@@ -584,7 +584,7 @@ export function ExpandingSearch({
           hidden={expanded}
           onClick={expand}
         />
-        <Search
+        <IconSearch
           className={styles.icon}
           size="var(--pui-icon-lg)"
           strokeWidth="var(--pui-icon-stroke, 2)"
@@ -670,7 +670,7 @@ export function ExpandingSearch({
                     }
               }
             >
-              <X size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+              <IconX size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
             </motion.button>
           )}
         </AnimatePresence>

@@ -1,4 +1,7 @@
-import { ChevronLeft, ChevronRight, CircleAlert, Clock, LoaderCircle, Pencil, RotateCcw, ShieldQuestion, ThumbsDown, ThumbsUp, Wrench } from "lucide-react";
+import {
+  IconAlertCircle, IconChevronLeft, IconChevronRight, IconClock, IconLoader2, IconPencil, IconRotate,
+  IconShieldQuestion, IconThumbDown, IconThumbUp, IconTool,
+} from "@tabler/icons-react";
 import { Fragment, memo, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../button/button";
 import { TextShimmer } from "../../lib/text-shimmer";
@@ -123,7 +126,7 @@ function UserMessage({ turnId, message, editing }: { turnId: string; message: Ai
         <div className={cx(s.userActions, s.hoverable)}>
           <CopyButton text={message.content} what="Message" />
           <Action label="Edit" ref={editButton} onClick={() => api.setEditing(turnId)}>
-            <Pencil size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+            <IconPencil size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
           </Action>
         </div>
         <div className={s.bubble}>
@@ -169,15 +172,15 @@ function ToolChip({ tool, reply, approvable }: { tool: ChatTool; reply: AiChatMe
   const detail = Boolean(tool.sources?.length || tool.input || tool.output);
   const body = (
     <>
-      <Swap swapKey={tool.status} className={cx(s.glyph, s.toolIcon)} itemClassName={s.glyphItem}>
+      <Swap swapKey={tool.status} className={cx(s.glyph, s.toolIcon)} itemClassName={s.glyphItem} aria-hidden="true">
         {running ? (
-          <LoaderCircle size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.spinner} />
+          <IconLoader2 size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.spinner} />
         ) : waiting ? (
-          <ShieldQuestion size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.toolWaiting} />
+          <IconShieldQuestion size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.toolWaiting} />
         ) : tool.status === "error" ? (
-          <CircleAlert size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.toolError} />
+          <IconAlertCircle size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.toolError} />
         ) : (
-          (tool.icon ?? <Wrench size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />)
+          (tool.icon ?? <IconTool size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />)
         )}
       </Swap>
       <Label swapKey={label} className={s.toolName}>
@@ -224,7 +227,7 @@ function ToolChip({ tool, reply, approvable }: { tool: ChatTool; reply: AiChatMe
                   <li key={i}>
                     <a className={s.sourceRow} href={source.url} target="_blank" rel="noreferrer">
                       <span className={s.sourceRowIndex}>{i + 1}</span>
-                      {source.mark != null && <span className={s.sourceMark}>{source.mark}</span>}
+                      {source.mark != null && <span className={s.sourceMark} aria-hidden="true">{source.mark}</span>}
                       <span className={s.sourceRowTitle}>{source.title}</span>
                       <span className={s.sourceRowDomain}>{domainOf(source)}</span>
                     </a>
@@ -281,7 +284,7 @@ function StatusLine({ text }: { text?: string }) {
   return (
     <Fold open={Boolean(text)}>
       <p className={s.statusLine}>
-        <Clock size={13} strokeWidth={2} aria-hidden className={s.statusIcon} />
+        <IconClock size={13} strokeWidth={2} aria-hidden className={s.statusIcon} />
         {shown && <Label swapKey={shown}>{shown}</Label>}
       </p>
     </Fold>
@@ -313,7 +316,7 @@ function ReplyHead({ reply }: { reply: AiChatMessage }) {
         {reply.reasoning ? (
           <button type="button" className={s.thought} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
             {text}
-            <ChevronRight size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.thoughtChevron} />
+            <IconChevronRight size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.thoughtChevron} />
           </button>
         ) : (
           text && <span className={s.thoughtStatic}>{text}</span>
@@ -346,13 +349,13 @@ function ReplyActions({
       {count > 1 && (
         <div role="group" aria-label={`Version ${active + 1} of ${count}`} className={s.versions}>
           <Action label="Previous version" disabled={active === 0} onClick={() => api.switchVersion(turnId, active - 1)}>
-            <ChevronLeft size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+            <IconChevronLeft size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
           </Action>
           <span className={s.versionCount} aria-hidden>
             {active + 1} / {count}
           </span>
           <Action label="Next version" disabled={active === count - 1} onClick={() => api.switchVersion(turnId, active + 1)}>
-            <ChevronRight size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+            <IconChevronRight size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
           </Action>
         </div>
       )}
@@ -360,15 +363,15 @@ function ReplyActions({
         <div className={cx(s.actionGroup, s.hoverable)}>
           <CopyButton text={reply.content} what="Reply" />
           <Action label="Retry" onClick={() => api.retry(turnId)}>
-            <RotateCcw size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+            <IconRotate size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
           </Action>
           {rateable && (
             <>
               <Action label="Good response" aria-pressed={feedback === "up"} onClick={() => rate("up")}>
-                <ThumbsUp size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+                <IconThumbUp size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
               </Action>
               <Action label="Bad response" aria-pressed={feedback === "down"} onClick={() => rate("down")}>
-                <ThumbsDown size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
+                <IconThumbDown size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
               </Action>
             </>
           )}
@@ -400,7 +403,7 @@ function Reply({ turnId, active, count, reply, reveal, feedback, options }: Repl
       {text && <Markdown text={text} sources={reply.sources} cuts={live ? live.cuts : null} />}
       {reply.status === "error" && (
         <div className={s.error}>
-          <CircleAlert size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.errorIcon} />
+          <IconAlertCircle size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.errorIcon} />
           <div className={s.errorText}>
             <span className={s.errorTitle}>Reply failed</span>
             {reply.error && <span className={s.errorMessage}>{reply.error}</span>}

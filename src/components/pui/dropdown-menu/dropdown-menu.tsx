@@ -2,7 +2,7 @@
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { motion } from "motion/react";
-import { Check, ChevronDown, ChevronRight, Search } from "lucide-react";
+import { IconCheck, IconChevronDown, IconChevronRight, IconSearch } from "@tabler/icons-react";
 import {
   Fragment, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject,
 } from "react";
@@ -88,7 +88,7 @@ function Caption({ row, children }: { row: Row | DropdownLabel; children?: React
   );
 }
 
-const check = <Check size="1.05em" aria-hidden className={s.checked} />;
+const check = <IconCheck size="1.05em" aria-hidden className={s.checked} />;
 type Defer = (action: () => void) => void;
 const attributes = (row: Row, order: number) => ({
   className: s.row, disabled: row.disabled, textValue: row.label, "data-slot": "menu-item", style: { "--i": order } as CSSProperties,
@@ -106,7 +106,7 @@ function Branch({ entry, order, defer }: { entry: DropdownSubmenu; order: number
       setOffset(Math.max(rect.left, window.innerWidth - rect.right) < 216 ? -rect.width + 12 : 4);
     }}>
       <Menu.SubTrigger ref={anchor} {...attributes(entry, order)}>
-        <Caption row={entry}><ChevronRight className={s.arrow} size="1.05em" aria-hidden /></Caption>
+        <Caption row={entry}><IconChevronRight className={s.arrow} size="1.05em" aria-hidden /></Caption>
       </Menu.SubTrigger>
       <Menu.Portal>
         <Menu.SubContent {...portal} data-slot="submenu" className={s.popup} sideOffset={offset}
@@ -226,7 +226,7 @@ function SearchField({ search, field }: { search: DropdownSearch; field: RefObje
   }
   return (
     <div className={s.search}>
-      <span aria-hidden className={s.icon}><Search size="1.05em" /></span>
+      <span aria-hidden className={s.icon}><IconSearch aria-hidden="true" size="1.05em" /></span>
       <input ref={field} type="text" aria-label={search.label} placeholder={search.placeholder} value={search.value}
         autoComplete="off" spellCheck={false} className={s.field} data-slot="menu-search"
         onChange={(event) => search.onValueChange(event.target.value)} onKeyDown={keys} />
@@ -263,7 +263,7 @@ export function DropdownMenu({
           <button type="button" className={s.trigger}>
             {icon != null && <span aria-hidden className={s.triggerIcon}>{icon}</span>}
             <span className={s.triggerLabel}>{label}</span>
-            <ChevronDown size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.chevron} />
+            <IconChevronDown size={15} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden className={s.chevron} />
           </button>
         )}
       </Menu.Trigger>

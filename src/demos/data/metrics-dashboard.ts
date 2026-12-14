@@ -15,7 +15,7 @@ import type {
   SavedView,
   Site,
 } from "@/components/pui/screens/metrics-dashboard/metrics-dashboard";
-import { Mail, ShieldCheck } from "lucide-react";
+import { IconMail, IconShieldCheck } from "@tabler/icons-react";
 import { createElement } from "react";
 import avatar from "./metrics-dashboard-chloe-nguyen.svg";
 
@@ -407,8 +407,8 @@ export const SITES: Site[] = SAMPLE_SITES.map(({ id, name, detail }) => ({ id, n
 export const USER: MetricsUser = { name: "Chloe Nguyen", email: "chloe@halden.io", avatar };
 
 export const ACCOUNT_OPTIONS: AccountOption[] = [
-  { id: "email", label: "Weekly email report", icon: createElement(Mail, { size: 16, strokeWidth: 1.75 }), checked: true },
-  { id: "internal", label: "Exclude internal traffic", icon: createElement(ShieldCheck, { size: 16, strokeWidth: 1.75 }), checked: true },
+  { id: "email", label: "Weekly email report", icon: createElement(IconMail, { size: 16, strokeWidth: 1.75 }), checked: true },
+  { id: "internal", label: "Exclude internal traffic", icon: createElement(IconShieldCheck, { size: 16, strokeWidth: 1.75 }), checked: true },
 ];
 
 export const VIEWS: SavedView[] = [

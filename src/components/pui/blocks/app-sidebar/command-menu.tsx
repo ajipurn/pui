@@ -2,7 +2,7 @@ import { useOptionWindow } from "../../lib/use-option-window";
 import { inputHints, isComposing } from "@ui-sdk/core";
 import { usePuiPortalProps } from "../../theme/theme";
 import { Dialog } from "@base-ui/react/dialog";
-import { CornerDownLeft, FolderPlus, Search } from "lucide-react";
+import { IconCornerDownLeft, IconFolderPlus, IconSearch } from "@tabler/icons-react";
 import { useMemo, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import p from "./popup.module.css";
 import theme from "./theme.module.css";
@@ -72,7 +72,7 @@ function CommandList({ id, rows, selected, setActive, run }: {
               {row.icon}
               <span className={p.text}>{row.label}</span>
               {row.kbd && <kbd>{row.kbd}</kbd>}
-              {slot === selected && <CornerDownLeft className={p.enter} />}
+              {slot === selected && <IconCornerDownLeft aria-hidden="true" className={p.enter} />}
             </div>
           );
         })}
@@ -95,7 +95,7 @@ export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: C
     const needle = typed.toLowerCase();
     return [
       ...entries.filter(entry => entry.label.toLowerCase().includes(needle)),
-      { key: "create", group: "Create", label: `Create project “${typed}”`, icon: <FolderPlus />, run: () => onCreate(typed) },
+      { key: "create", group: "Create", label: `Create project “${typed}”`, icon: <IconFolderPlus aria-hidden="true" />, run: () => onCreate(typed) },
     ];
   }, [entries, typed, onCreate]);
   const selected = Math.min(active, rows.length - 1);
@@ -139,7 +139,7 @@ export function CommandMenu({ open, onOpenChange, entries, onCreate, opener }: C
         >
           <Dialog.Title className={p.srOnly}>Command menu</Dialog.Title>
           <div className={p.search}>
-            <Search />
+            <IconSearch aria-hidden="true" />
             <input
               ref={input}
               className={p.input}

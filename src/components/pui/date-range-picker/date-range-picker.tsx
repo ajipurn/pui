@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Popover } from "@base-ui/react/popover";
-import { CalendarRange } from "lucide-react";
+import { IconCalendarWeek } from "@tabler/icons-react";
 import { Button, type ButtonSize } from "../button/button";
 import { DayGrid, type CalendarMessages } from "../lib/day-grid";
 import { DatePopup } from "../lib/date-popup";
@@ -145,7 +145,7 @@ export function DateRangePicker({
       <Popover.Trigger render={
         <Button variant="secondary" size={size} disabled={disabled || !today} data-slot="date-range-picker"
           className={[s.trigger, className].filter(Boolean).join(" ")} aria-label={label + ": " + text}>
-          <CalendarRange aria-hidden size="var(--_pui-icon)" /><span>{text}</span>
+          <IconCalendarWeek aria-hidden size="var(--_pui-icon)" /><span>{text}</span>
         </Button>
       } />
       <DatePopup label={label} boundary={limit} container={props.container ?? parent} className={s.popup}>

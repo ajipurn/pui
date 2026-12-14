@@ -31,7 +31,7 @@ import {
   useTransform,
 } from "motion/react";
 import type { AnimationPlaybackControls, MotionValue } from "motion/react";
-import { MoreHorizontal } from "lucide-react";
+import { IconDots } from "@tabler/icons-react";
 import { motionTokens } from "../lib/motion-tokens";
 import { usePuiPortalProps } from "../theme/theme";
 import "../lib/pui-foundation.css";
@@ -550,7 +550,7 @@ export function SwipeActionsRow({
                 if (event.detail > 0) setMenuOpen((open) => !open);
               }}
             >
-              <MoreHorizontal size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+              <IconDots size={18} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
             </Menu.Trigger>
             <Menu.Portal>
               <Menu.Content

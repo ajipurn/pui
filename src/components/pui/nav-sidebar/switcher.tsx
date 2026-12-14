@@ -4,7 +4,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Check, ChevronsUpDown, Plus } from "lucide-react";
+import { IconCheck, IconPlus, IconSelector } from "@tabler/icons-react";
 import { Menu, MenuContent, MenuGroup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from "./menu";
 import "../lib/pui-foundation.css";
 import s from "./nav-sidebar.module.css";
@@ -52,7 +52,7 @@ export function NavSidebarSwitcher({ items, value, onValueChange, onCreate, menu
           </span>
         ) : null}
         <span className={s.switcherName}>{selected.label}</span>
-        <ChevronsUpDown aria-hidden className={s.switcherChevron} />
+        <IconSelector aria-hidden className={s.switcherChevron} />
       </MenuTrigger>
       <MenuContent align="start" sideOffset={6} className={s.menu}>
         {menuHeader ? (
@@ -77,7 +77,7 @@ export function NavSidebarSwitcher({ items, value, onValueChange, onCreate, menu
                   <span className={s.workspaceName}>{item.label}</span>
                   {item.description ? <span className={s.workspaceDescription}>{item.description}</span> : null}
                 </span>
-                <Check aria-hidden className={s.workspaceCheck} />
+                <IconCheck aria-hidden className={s.workspaceCheck} />
               </MenuRadioItem>
             ))}
           </MenuRadioGroup>
@@ -85,7 +85,7 @@ export function NavSidebarSwitcher({ items, value, onValueChange, onCreate, menu
         {onCreate || actions.length ? <MenuSeparator className={s.menuSeparator} /> : null}
         {onCreate ? (
           <MenuItem onSelect={() => onCreate()} className={s.menuItem}>
-            <Plus aria-hidden />
+            <IconPlus aria-hidden />
             New workspace
           </MenuItem>
         ) : null}

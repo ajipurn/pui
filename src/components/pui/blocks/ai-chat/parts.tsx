@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react";
+import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Swap } from "../../lib/swap";
 import { Tooltip } from "../../tooltip/tooltip";
@@ -81,7 +81,7 @@ export function CopyButton({ text, what, withLabel, className }: { text: string;
   };
   const glyph = (
     <Swap swapKey={copied ? "done" : "copy"} className={s.glyph} itemClassName={s.glyphItem}>
-      {copied ? <Check size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden /> : <Copy size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />}
+      {copied ? <IconCheck size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden /> : <IconCopy size="var(--pui-icon-sm)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />}
     </Swap>
   );
   if (withLabel)

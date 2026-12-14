@@ -8,7 +8,7 @@ import { useTypeahead } from "../lib/use-typeahead";
 import { useDismissLayer } from "../lib/use-dismiss-layer";
 import { AnimatePresence, motion } from "motion/react";
 import type { Variants } from "motion/react";
-import { ChevronDown, X } from "lucide-react";
+import { IconChevronDown, IconX } from "@tabler/icons-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { motionTokens } from "../lib/motion-tokens";
 import { overlayScrollbars } from "../lib/overlay-scrollbars";
@@ -371,7 +371,7 @@ export function MultiSelect({
               )}
             </AnimatePresence>
           </span>
-          <ChevronDown
+          <IconChevronDown
             className={styles.chevron}
             size="var(--pui-icon-md)"
             aria-hidden="true"
@@ -424,7 +424,7 @@ export function MultiSelect({
                 },
               }}
             >
-              <X size="var(--pui-icon-xs)" aria-hidden="true" />
+              <IconX size="var(--pui-icon-xs)" aria-hidden="true" />
             </motion.button>
           )}
         </AnimatePresence>

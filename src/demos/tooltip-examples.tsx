@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import { IconArrowDown, IconArrowLeft, IconArrowRight, IconArrowUp } from "@tabler/icons-react";
 import { IconButton } from "@/components/pui/button/button";
 import { Tooltip, type TooltipProps } from "@/components/pui/tooltip/tooltip";
 
@@ -26,11 +26,11 @@ const pill: CSSProperties = {
 };
 const dot: CSSProperties = { width: 6, height: 6, borderRadius: "50%", background: "var(--pui-success)" };
 
-const SIDES: { side: NonNullable<TooltipProps["side"]>; label: string; Icon: typeof ArrowUp }[] = [
-  { side: "top", label: "Above", Icon: ArrowUp },
-  { side: "right", label: "To the right", Icon: ArrowRight },
-  { side: "bottom", label: "Below", Icon: ArrowDown },
-  { side: "left", label: "To the left", Icon: ArrowLeft },
+const SIDES: { side: NonNullable<TooltipProps["side"]>; label: string; Icon: typeof IconArrowUp }[] = [
+  { side: "top", label: "Above", Icon: IconArrowUp },
+  { side: "right", label: "To the right", Icon: IconArrowRight },
+  { side: "bottom", label: "Below", Icon: IconArrowDown },
+  { side: "left", label: "To the left", Icon: IconArrowLeft },
 ];
 
 export function Examples() {

@@ -13,4 +13,4 @@
   border-top: 1px solid var(--pui-border-subtle);
 }
 
-.trigger :where(svg:global(.lucide)) { stroke-width: var(--pui-icon-stroke); }
+.trigger :where(svg:global(.tabler-icon)) { stroke-width: var(--pui-icon-stroke); }

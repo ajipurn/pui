@@ -11,7 +11,7 @@ import {
   type AnimationPlaybackControls,
   type Variants,
 } from "motion/react";
-import { X } from "lucide-react";
+import { IconX } from "@tabler/icons-react";
 import { Button, IconButton } from "../../button/button";
 import { motionTokens } from "../../lib/motion-tokens";
 import { usePuiPortalProps } from "../../theme/theme";
@@ -213,7 +213,7 @@ export function SelectionToolbar({
           </div>
           <Tooltip content="Clear selection">
             <IconButton variant="ghost" size={size} className={styles.clear} aria-label="Clear selection" onClick={onClear}>
-              <X size={16} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+              <IconX size={16} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
             </IconButton>
           </Tooltip>
         </motion.div>

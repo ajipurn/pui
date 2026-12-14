@@ -2,18 +2,9 @@ import { command } from "../../lib/keyboard";
 import { isComposing } from "@ui-sdk/core";
 import { ScrollArea } from "@base-ui/react/scroll-area";
 import {
-  ChevronDown,
-  CircleArrowUp,
-  CircleUserRound,
-  Command,
-  Ellipsis,
-  Layers,
-  Moon,
-  PanelLeft,
-  Plus,
-  SlidersHorizontal,
-  Sun,
-} from "lucide-react";
+  IconAdjustmentsHorizontal, IconChevronDown, IconCircleArrowUp, IconCommand, IconDots, IconLayoutSidebar, IconMoon,
+  IconPlus, IconStack2, IconSun, IconUserCircle,
+} from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { CommandMenu, type CommandEntry } from "./command-menu";
 import { Dropdown, Hint, type DropdownEntry } from "./hint";
@@ -22,7 +13,8 @@ import "../../lib/pui-foundation.css";
 import s from "./app-sidebar.module.css";
 import theme from "./theme.module.css";
 
-type Icon = ComponentType<{ className?: string }>;
+/** An icon component, such as a Tabler icon. The sidebar draws it beside a visible label and hides it from assistive tech. */
+type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
 /**
  * The five arrangements: the icon rail with the full panel, the panel alone, the rail with the panel folded to icons,
@@ -122,7 +114,7 @@ const isTyping = (target: EventTarget | null) =>
 function Swatch({ project }: { project: Pick<AppSidebarProject, "icon" | "tone"> }) {
   return (
     <span className={s.swatch} style={{ "--tone": TONES[project.tone] } as CSSProperties} aria-hidden="true">
-      <project.icon />
+      <project.icon aria-hidden="true" />
     </span>
   );
 }
@@ -219,7 +211,7 @@ export function AppSidebar({
   };
   // A new project borrows the look of the starting project at its position, cycling through them.
   const createProject = (label: string) => {
-    const look = projects[list.length % projects.length] ?? { icon: Layers, tone: "blue" };
+    const look = projects[list.length % projects.length] ?? { icon: IconStack2, tone: "blue" };
     const project: AppSidebarProject = { id: `${id}-new-${created.current++}`, label, icon: look.icon, tone: look.tone };
     setList([...list, project]);
     goTo(project.id);
@@ -255,7 +247,7 @@ export function AppSidebar({
       key: entry.id,
       group: "Go to",
       label: entry.label,
-      icon: <entry.icon />,
+      icon: <entry.icon aria-hidden="true" />,
       run: () => goTo(entry.id),
     })),
     ...list.map((project): CommandEntry => ({
@@ -265,14 +257,14 @@ export function AppSidebar({
       icon: <Swatch project={project} />,
       run: () => goTo(project.id),
     })),
-    { key: "theme", group: "Actions", label: `Switch to ${dark ? "light" : "dark"} mode`, icon: dark ? <Sun /> : <Moon />, run: toggleTheme },
+    { key: "theme", group: "Actions", label: `Switch to ${dark ? "light" : "dark"} mode`, icon: dark ? <IconSun aria-hidden="true" /> : <IconMoon aria-hidden="true" />, run: toggleTheme },
   ];
   if (shape.toggle) {
     commands.push({
       key: "panel",
       group: "Actions",
       label: icons ? "Expand sidebar" : "Collapse sidebar",
-      icon: <PanelLeft />,
+      icon: <IconLayoutSidebar aria-hidden="true" />,
       kbd: "[",
       run: togglePanel,
     });
@@ -306,7 +298,7 @@ export function AppSidebar({
             aria-expanded={entry.children ? open : undefined}
             onClick={entry.children ? toggle : () => goTo(entry.id)}
           >
-            <entry.icon />
+            <entry.icon aria-hidden="true" />
             <span className={s.label}>{entry.label}</span>
           </button>
           {entry.count !== undefined && (
@@ -317,14 +309,14 @@ export function AppSidebar({
           {entry.add && (
             <span className={s.trail}>
               <button type="button" className={s.mini} aria-label={`New in ${entry.label}`} onClick={openCommand}>
-                <Plus />
+                <IconPlus aria-hidden="true" />
               </button>
             </span>
           )}
           {entry.children && (
             <span className={s.trail}>
               <button type="button" className={s.mini} aria-label={`${open ? "Fold" : "Unfold"} ${entry.label}`} onClick={toggle}>
-                <ChevronDown className={s.chevron} />
+                <IconChevronDown aria-hidden="true" className={s.chevron} />
               </button>
             </span>
           )}
@@ -351,7 +343,7 @@ export function AppSidebar({
               aria-label={`${open ? "Fold" : "Unfold"} ${project.label}`}
               onClick={() => setOpenProjects(flip(openProjects, project.id))}
             >
-              <ChevronDown className={s.chevron} />
+              <IconChevronDown aria-hidden="true" className={s.chevron} />
             </button>
           )}
         </div>
@@ -369,14 +361,14 @@ export function AppSidebar({
           aria-expanded={sections[key]}
           onClick={() => setSections({ ...sections, [key]: !sections[key] })}
         >
-          <ChevronDown />
+          <IconChevronDown aria-hidden="true" />
           <span id={`${id}-${key}`}>{title}</span>
         </button>
         <span className={s.sectionActions}>
           <Dropdown
             trigger={
               <button type="button" className={s.mini} aria-label={`${title} options`}>
-                <Ellipsis />
+                <IconDots aria-hidden="true" />
               </button>
             }
             entries={menu}
@@ -385,7 +377,7 @@ export function AppSidebar({
             width={160}
           />
           <button type="button" className={s.mini} aria-label={`Add to ${title}`} onClick={onAdd}>
-            <Plus />
+            <IconPlus aria-hidden="true" />
           </button>
         </span>
       </div>
@@ -455,7 +447,7 @@ export function AppSidebar({
     </li>
   );
   const pageIcon = (entry: AppSidebarPage) =>
-    iconButton(entry.id, entry.label, entry.count === undefined ? entry.label : `${entry.label} · ${entry.count}`, <entry.icon />);
+    iconButton(entry.id, entry.label, entry.count === undefined ? entry.label : `${entry.label} · ${entry.count}`, <entry.icon aria-hidden="true" />);
 
   const iconLists = (
     <>
@@ -475,13 +467,13 @@ export function AppSidebar({
             {shape.panel === "none" ? (
               <Hint label="Show panel">
                 <button type="button" className={s.railButton} aria-label="Show panel" onClick={() => changeLayout("rail-panel")}>
-                  <Layers />
+                  <IconStack2 aria-hidden="true" />
                 </button>
               </Hint>
             ) : (
               <Hint label={workspace}>
                 <button type="button" className={s.railButton} aria-label="Workspace home" onClick={() => spaces[0] && chooseSpace(spaces[0].id)}>
-                  <Layers />
+                  <IconStack2 aria-hidden="true" />
                 </button>
               </Hint>
             )}
@@ -497,7 +489,7 @@ export function AppSidebar({
                     aria-current={!entry.command && space === entry.id ? "page" : undefined}
                     onClick={entry.command ? openCommand : () => chooseSpace(entry.id)}
                   >
-                    <entry.icon />
+                    <entry.icon aria-hidden="true" />
                   </button>
                 </Hint>
               </li>
@@ -506,13 +498,13 @@ export function AppSidebar({
           <div className={s.railFoot}>
             <Hint label={dark ? "Light mode" : "Dark mode"}>
               <button type="button" className={s.railButton} aria-label={`Switch to ${dark ? "light" : "dark"} mode`} onClick={toggleTheme}>
-                {dark ? <Moon /> : <Sun />}
+                {dark ? <IconMoon aria-hidden="true" /> : <IconSun aria-hidden="true" />}
               </button>
             </Hint>
             <Dropdown
               trigger={
                 <button type="button" className={s.railButton} aria-label="Account">
-                  <CircleUserRound />
+                  <IconUserCircle aria-hidden="true" />
                 </button>
               }
               hint="Account"
@@ -523,7 +515,7 @@ export function AppSidebar({
             />
             <Hint label="Preferences">
               <a href="#preferences" className={s.railButton} aria-label="Preferences">
-                <SlidersHorizontal />
+                <IconAdjustmentsHorizontal aria-hidden="true" />
               </a>
             </Hint>
             <span className={s.railAvatar} aria-hidden="true" />
@@ -539,7 +531,7 @@ export function AppSidebar({
                   <button type="button" className={s.workspace}>
                     <span className={s.avatar} aria-hidden="true" />
                     <span className={s.label}>{workspace}</span>
-                    <ChevronDown />
+                    <IconChevronDown aria-hidden="true" />
                   </button>
                 }
                 entries={[...workspaces.map((name) => ({ label: name })), "separator", { label: "Create workspace" }]}
@@ -550,7 +542,7 @@ export function AppSidebar({
             )}
             <Hint label={`${icons ? "Expand" : "Collapse"} sidebar · [`}>
               <button type="button" className={s.toggle} aria-label={`${icons ? "Expand" : "Collapse"} sidebar`} aria-expanded={!icons} onClick={togglePanel}>
-                <PanelLeft />
+                <IconLayoutSidebar aria-hidden="true" />
               </button>
             </Hint>
           </div>
@@ -558,12 +550,12 @@ export function AppSidebar({
             {icons ? (
               <Hint label="Command · /">
                 <button type="button" className={`${s.iconItem} ${s.commandIcon}`} aria-label="Open command menu" onClick={openCommand}>
-                  <Command />
+                  <IconCommand aria-hidden="true" />
                 </button>
               </Hint>
             ) : (
               <button type="button" className={s.command} onClick={openCommand}>
-                <Command />
+                <IconCommand aria-hidden="true" />
                 <span>Command</span>
                 <kbd>/</kbd>
               </button>
@@ -576,7 +568,7 @@ export function AppSidebar({
             <div className={s.footer}>
               <Tour workspace={workspace} />
               <a href="#upgrade" className={s.upgrade}>
-                <CircleArrowUp />
+                <IconCircleArrowUp aria-hidden="true" />
                 Upgrade Plan
               </a>
             </div>

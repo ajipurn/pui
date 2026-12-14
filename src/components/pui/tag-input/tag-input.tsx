@@ -11,7 +11,7 @@ import {
   motion,
   useAnimate,
 } from "motion/react";
-import { X as Xmark } from "lucide-react";
+import { IconX as Xmark } from "@tabler/icons-react";
 import { motionTokens } from "../lib/motion-tokens";
 import "../lib/pui-foundation.css";
 import styles from "./tag-input.module.css";

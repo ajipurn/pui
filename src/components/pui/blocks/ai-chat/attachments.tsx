@@ -1,4 +1,4 @@
-import { CircleAlert, FileText, LoaderCircle, X } from "lucide-react";
+import { IconAlertCircle, IconFileText, IconLoader2, IconX } from "@tabler/icons-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "./parts";
 import type { ChatAttachment } from "./types";
@@ -150,10 +150,10 @@ export function AttachmentChip({
         {image ? (
           <img src={image} alt="" className={s.attachmentThumb} onError={() => setBroken(true)} />
         ) : (
-          status === "ready" && <FileText size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={s.attachmentIcon} />
+          status === "ready" && <IconFileText aria-hidden="true" size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={s.attachmentIcon} />
         )}
-        {status === "uploading" && <LoaderCircle size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={cx(s.spinner, image && s.attachmentBusy)} />}
-        {status === "failed" && <CircleAlert size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={s.attachmentError} />}
+        {status === "uploading" && <IconLoader2 aria-hidden="true" size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={cx(s.spinner, image && s.attachmentBusy)} />}
+        {status === "failed" && <IconAlertCircle aria-hidden="true" size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" className={s.attachmentError} />}
       </span>
       <span className={s.attachmentName}>{file.name}</span>
       {status === "uploading" && <span className={s.srOnly}>, uploading</span>}
@@ -161,7 +161,7 @@ export function AttachmentChip({
       {size && status !== "failed" && <span className={s.attachmentSize}>{size}</span>}
       {onRemove && (
         <button type="button" className={s.attachmentRemove} aria-label={`Remove ${file.name}`} onClick={onRemove}>
-          <X size={13} strokeWidth={2} aria-hidden />
+          <IconX size={13} strokeWidth={2} aria-hidden />
         </button>
       )}
     </span>

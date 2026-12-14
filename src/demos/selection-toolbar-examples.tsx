@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from "react";
-import { Archive, Download, Share2, Trash2 } from "lucide-react";
+import { IconArchive, IconDownload, IconShare, IconTrash } from "@tabler/icons-react";
 import { Checkbox } from "@/components/pui/checkbox/checkbox";
 import { SelectionToolbar } from "@/components/pui/blocks/selection-toolbar/selection-toolbar";
 import { FILES } from "./data/selection-toolbar";
@@ -50,8 +50,8 @@ function FloatingOverTable() {
         noun="model"
         onClear={clear}
         actions={[
-          { label: "Disable", icon: <Archive size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
-          { label: "Delete", icon: <Trash2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear, destructive: true },
+          { label: "Disable", icon: <IconArchive aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
+          { label: "Delete", icon: <IconTrash aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear, destructive: true },
         ]}
       />
     </div>
@@ -93,9 +93,9 @@ export function Examples() {
           noun="file"
           onClear={clear}
           actions={[
-            { label: "Download", icon: <Download size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
-            { label: "Share", icon: <Share2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
-            { label: "Delete forever", icon: <Trash2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear, destructive: true },
+            { label: "Download", icon: <IconDownload aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
+            { label: "Share", icon: <IconShare aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear },
+            { label: "Delete forever", icon: <IconTrash aria-hidden="true" size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" />, onClick: clear, destructive: true },
           ]}
         />
       </div>

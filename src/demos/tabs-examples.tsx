@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { History, Settings } from "lucide-react";
+import { IconHistory, IconSettings } from "@tabler/icons-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/pui/tabs/tabs";
 
 const root: CSSProperties = {
@@ -24,11 +24,11 @@ export function Examples() {
       <Tabs value={view} onValueChange={(next) => setView(next as View)} style={{ width: "100%" }}>
         <TabsList aria-label="Agent">
           <TabsTrigger value="runs">
-            <History size={15} aria-hidden="true" />
+            <IconHistory size={15} aria-hidden="true" />
             Runs
           </TabsTrigger>
           <TabsTrigger value="settings">
-            <Settings size={15} aria-hidden="true" />
+            <IconSettings size={15} aria-hidden="true" />
             Settings
             <span style={dot} aria-label="Unsaved changes" role="img" />
           </TabsTrigger>

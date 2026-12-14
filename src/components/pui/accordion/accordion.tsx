@@ -1,7 +1,7 @@
 "use client";
 
 import * as Expand from "@radix-ui/react-accordion";
-import { ChevronDown } from "lucide-react";
+import { IconChevronDown } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import "../lib/pui-foundation.css";
 import s from "./accordion.module.css";
@@ -29,7 +29,7 @@ function Section({ title, children, value, disabled }: {
       <Expand.Header className={s.heading}>
         <Expand.Trigger className={s.toggle} data-slot="trigger">
           <span className={s.title}>{title}</span>
-          <ChevronDown className={s.chevron} aria-hidden size={17} strokeWidth={2} />
+          <IconChevronDown className={s.chevron} aria-hidden size={17} strokeWidth={2} />
         </Expand.Trigger>
       </Expand.Header>
       <Expand.Content forceMount className={s.panel} data-slot="panel">
