@@ -6,51 +6,75 @@ import { useReducedMotion } from "../../lib/use-reduced-motion";
 import { SearchField } from "../../search-field/search-field";
 import { InviteForm } from "./invite-form";
 import { SPRING } from "./motion";
-import { failure, roleLabel, text, type Invite, type Member, type RoleOption } from "./model";
+import { failure, MODES, roleLabel, text, type Invite, type Member, type MemberAction, type RoleOption, type TeamMembersMode } from "./model";
 import { useMounted, usePresence } from "./presence";
 import { EmptyRow, MemberRow, PendingRow, launchFlight, type Flight } from "./rows";
 import { TextSwap } from "./swap";
 import styles from "./team-members.module.css";
 
-export type { Invite, Member, RoleOption } from "./model";
+export type { Invite, Member, MemberAction, RoleOption, TeamMembersMode } from "./model";
 
 /** How long a resent invite's "Sent" confirmation stays. */
 const SENT_MS = 1800;
 
 const EMPTY = "empty";
-type MemberItem = Member | typeof EMPTY;
+type MemberItem<Mode extends TeamMembersMode> = Member<Mode> | typeof EMPTY;
 type InviteItem = Invite | typeof EMPTY;
 
 /** An action your app runs. It may return a Promise: the control shows it pending until it settles, and a rejection's message goes to the status line. */
 type Action = void | Promise<void>;
 
-export interface TeamMembersProps {
+interface SharedProps<Mode extends TeamMembersMode> {
+  /** "invite" (the default) sends invites to typed email addresses. "add" adds typed names as members right away. */
+  mode?: Mode;
   /** The workspace's name, used in the copy ("Manage who can work in the Fieldnote workspace"). */
   workspace: string;
   /** Seats on the plan. Members and pending invites both take one; invites past the limit are refused. Without it there is no seat meter and no limit. */
   seats?: number;
   /** The roles a member or invite can hold, in menu order. */
   roles: RoleOption[];
-  members: Member[];
-  invites: Invite[];
-  /** Sends invites. On success the chips fly into the pending list once your `invites` holds them; on rejection the chips stay. */
-  onInvite: (emails: string[], role: string) => Action;
+  members: Member<Mode>[];
   /** The select shows the new role while this is pending, and the member's own role again if it rejects. */
-  onRoleChange: (member: Member, role: string) => Action;
+  onRoleChange: (member: Member<Mode>, role: string) => Action;
   /** Called by Remove in the row's confirmation. Remove the member from `members` to let the row leave. */
-  onRemove: (member: Member) => Action;
-  /** "Sent" shows once it settles. */
-  onResend: (invite: Invite) => Action;
-  /** Remove the invite from `invites` to let the row leave. */
-  onRevoke: (invite: Invite) => Action;
-  /** The role the invite row starts on. Defaults to the first role. */
+  onRemove: (member: Member<Mode>) => Action;
+  /** A button of your app's on every member row but the owner's, pending while it runs. */
+  memberAction?: MemberAction<Mode>;
+  /** The role the invite or add row starts on. Defaults to the first role. */
   defaultInviteRole?: string;
-  /** The line under the invite row while nothing is wrong. */
+  /** The line under the invite or add row while nothing is wrong. */
   inviteHint?: string;
   /** The status line before anything changes. */
   idleStatus?: string;
   className?: string;
 }
+
+/** Mode "invite": people join by accepting an invite sent to their address, and wait in the pending list until then. */
+interface InviteProps {
+  mode?: "invite";
+  invites: Invite[];
+  /** Sends invites. On success the chips fly into the pending list once your `invites` holds them; on rejection the chips stay. */
+  onInvite: (emails: string[], role: string) => Action;
+  /** "Sent" shows once it settles. */
+  onResend: (invite: Invite) => Action;
+  /** Remove the invite from `invites` to let the row leave. */
+  onRevoke: (invite: Invite) => Action;
+  onAdd?: never;
+}
+
+/** Mode "add": there is nothing to accept, so there are no invites. */
+interface AddProps {
+  mode: "add";
+  /** Adds members by name. On success the chips fly into the members list once your `members` holds them; on rejection the chips stay. */
+  onAdd: (names: string[], role: string) => Action;
+  invites?: never;
+  onInvite?: never;
+  onResend?: never;
+  onRevoke?: never;
+}
+
+/** The props for inviting by email. `TeamMembersProps<"add">` is the props for adding by name. */
+export type TeamMembersProps<Mode extends TeamMembersMode = "invite"> = SharedProps<Mode> & (Mode extends "add" ? AddProps : InviteProps);
 
 const without = (set: ReadonlySet<string>, key: string) => new Set([...set].filter((k) => k !== key));
 const omit = <T,>(record: Record<string, T>, key: string) => Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
@@ -58,30 +82,24 @@ const omit = <T,>(record: Record<string, T>, key: string) => Object.fromEntries(
 /**
  * A workspace's members and pending invites. Typed emails turn into chips and, when sent, fly into the pending
  * list while the seat count, if there is one, rolls; roles change through a select; removing a member asks first.
+ * With `mode="add"`, typed names fly straight into the members list and there are no invites.
  * Every change goes to your app through a callback and is announced in a status region.
  */
-export function TeamMembers({
-  workspace,
-  seats,
-  roles,
-  members,
-  invites,
-  onInvite,
-  onRoleChange,
-  onRemove,
-  onResend,
-  onRevoke,
-  defaultInviteRole = roles[0]?.value ?? "",
-  inviteHint = "Separate addresses with commas or press Enter",
-  idleStatus = "Changes apply right away",
-  className,
-}: TeamMembersProps) {
+export function TeamMembers<Mode extends TeamMembersMode = "invite">(props: TeamMembersProps<Mode>) {
+  const { workspace, seats, roles, members, onRoleChange, onRemove, memberAction, className } = props;
+  const way: InviteProps | AddProps = props;
+  const inviting = way.mode === "add" ? null : way;
+  const rules = MODES[way.mode ?? "invite"];
+  const { defaultInviteRole = roles[0]?.value ?? "", inviteHint = rules.hint, idleStatus = "Changes apply right away" } = props;
+  const invites = inviting?.invites ?? [];
   const id = useId();
   const reduced = useReducedMotion();
   const mounted = useMounted();
   const [confirming, setConfirming] = useState<string | null>(null);
   const [removing, setRemoving] = useState<ReadonlySet<string>>(new Set());
   const [revoking, setRevoking] = useState<ReadonlySet<string>>(new Set());
+  /** Members whose `memberAction` is running, by id. */
+  const [acting, setActing] = useState<ReadonlySet<string>>(new Set());
   /** Roles picked while their onRoleChange is pending, by member id. */
   const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
   const [resending, setResending] = useState<Record<string, "busy" | "sent">>({});
@@ -94,12 +112,13 @@ export function TeamMembers({
 
   const used = members.length + invites.length;
   const q = query.trim().toLowerCase();
-  const shownMembers = members.filter((m) => !q || m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q));
-  const shownInvites = invites.filter((i) => !q || i.email.toLowerCase().includes(q));
-  const [memberRows, memberGone] = usePresence<MemberItem>(shownMembers.length ? shownMembers : q ? [EMPTY] : [], (m) =>
+  const matches = (...fields: (string | undefined)[]) => !q || fields.some((field) => field?.toLowerCase().includes(q));
+  const shownMembers = members.filter((m) => matches(m.name, m.email));
+  const shownInvites = invites.filter((i) => matches(i.email));
+  const [memberRows, memberGone] = usePresence<MemberItem<Mode>>(shownMembers.length ? shownMembers : q ? [EMPTY] : [], (m) =>
     m === EMPTY ? EMPTY : m.id,
   );
-  const [inviteRows, inviteGone] = usePresence<InviteItem>(shownInvites.length ? shownInvites : [EMPTY], (i) =>
+  const [inviteRows, inviteGone] = usePresence<InviteItem>(inviting ? (shownInvites.length ? shownInvites : [EMPTY]) : [], (i) =>
     i === EMPTY ? EMPTY : i.id,
   );
 
@@ -113,13 +132,13 @@ export function TeamMembers({
   }, [used, seats, reduced]);
 
   // Runs after every row's own entrance has started, so each flight measures where its row really stands. A flight
-  // waits until your invites hold its address. Focus moves once the rows it points at exist.
+  // waits until your invites hold its address, or your members its name. Focus moves once the rows it points at exist.
   useLayoutEffect(() => {
-    for (const [email, flight] of flights.current) {
-      const li = root.current?.querySelector<HTMLElement>(`li[data-invite="${CSS.escape(email)}"]`);
+    for (const [entry, flight] of flights.current) {
+      const li = root.current?.querySelector<HTMLElement>(`li[${rules.lands}="${CSS.escape(entry)}"]`);
       if (!li) continue;
       if (!reduced) launchFlight(li, flight);
-      flights.current.delete(email);
+      flights.current.delete(entry);
     }
     const target = focusNext.current;
     focusNext.current = null;
@@ -144,15 +163,15 @@ export function TeamMembers({
     focusNext.current = next ? `[${attr}="${CSS.escape(next.id)}"]` : "input[data-draft]";
   };
 
-  const invited = (emails: string[], role: string, from: Map<string, DOMRect>) => {
-    emails.forEach((email, order) => {
-      const rect = from.get(email);
-      if (rect) flights.current.set(email, { from: rect, order });
+  const sent = (entries: string[], role: string, from: Map<string, DOMRect>) => {
+    entries.forEach((entry, order) => {
+      const rect = from.get(entry);
+      if (rect) flights.current.set(entry, { from: rect, order });
     });
-    setStatus(text.invited(emails, roleLabel(roles, role)));
+    setStatus(rules.done(entries, roleLabel(roles, role)));
   };
 
-  const removeMember = async (member: Member, list: Member[]) => {
+  const removeMember = async (member: Member<Mode>, list: Member<Mode>[]) => {
     setRemoving((s) => new Set(s).add(member.id));
     const ok = await attempt(() => onRemove(member), text.removeFailed(member.name));
     setRemoving((s) => without(s, member.id));
@@ -166,14 +185,20 @@ export function TeamMembers({
     setStatus(text.memberRemoved(member.name, workspace));
   };
 
-  const changeRole = async (member: Member, role: string) => {
+  const changeRole = async (member: Member<Mode>, role: string) => {
     setRoleDrafts((d) => ({ ...d, [member.id]: role }));
     const ok = await attempt(() => onRoleChange(member, role), text.roleFailed(member.name));
     setRoleDrafts((d) => omit(d, member.id));
     if (ok) setStatus(text.roleChanged(member.name, roleLabel(roles, role)));
   };
 
-  const resend = async (invite: Invite) => {
+  const runAction = async (action: MemberAction<Mode>, member: Member<Mode>) => {
+    setActing((s) => new Set(s).add(member.id));
+    await attempt(() => action.onAction(member), text.actionFailed(action.label, member.name));
+    setActing((s) => without(s, member.id));
+  };
+
+  const resend = async (invite: Invite, onResend: InviteProps["onResend"]) => {
     if (resending[invite.id]) return;
     setResending((s) => ({ ...s, [invite.id]: "busy" }));
     const ok = await attempt(() => onResend(invite), text.resendFailed(invite.email));
@@ -186,7 +211,7 @@ export function TeamMembers({
     window.setTimeout(() => setResending((s) => omit(s, invite.id)), SENT_MS);
   };
 
-  const revoke = async (invite: Invite, list: Invite[]) => {
+  const revoke = async (invite: Invite, list: Invite[], onRevoke: InviteProps["onRevoke"]) => {
     setRevoking((s) => new Set(s).add(invite.id));
     const ok = await attempt(() => onRevoke(invite), text.revokeFailed(invite.email));
     setRevoking((s) => without(s, invite.id));
@@ -228,6 +253,7 @@ export function TeamMembers({
 
       <InviteForm
         id={id}
+        rules={rules}
         members={members}
         invites={invites}
         seats={seats === undefined ? undefined : { total: seats, left: seats - used }}
@@ -236,8 +262,8 @@ export function TeamMembers({
         hint={inviteHint}
         reduced={reduced}
         onStatus={setStatus}
-        onInvite={onInvite}
-        onInvited={invited}
+        onSend={way.mode === "add" ? way.onAdd : way.onInvite}
+        onSent={sent}
       />
 
       <div className={styles.lists}>
@@ -249,7 +275,7 @@ export function TeamMembers({
             </span>
           </h3>
           <div className={styles.search}>
-            <SearchField label="Search people" hideLabel size="sm" placeholder="Search by name or email" value={query} onValueChange={setQuery} />
+            <SearchField label="Search people" hideLabel size="sm" placeholder={rules.search} value={query} onValueChange={setQuery} />
           </div>
         </div>
         <ul className={styles.list} aria-labelledby={`${id}-members`}>
@@ -288,43 +314,54 @@ export function TeamMembers({
                 onAskRemove={() => setConfirming(item.id)}
                 onCancel={() => setConfirming(null)}
                 onConfirm={() => removeMember(item, shownMembers)}
+                action={
+                  memberAction && {
+                    label: memberAction.label,
+                    busy: acting.has(item.id),
+                    onRun: () => runAction(memberAction, item),
+                  }
+                }
               />
             );
           })}
         </ul>
 
-        <div className={styles.sectionHead}>
-          <h3 id={`${id}-pending`} className={styles.sectionTitle}>
-            Pending invites{" "}
-            <span className={styles.count}>
-              <AnimatedCounter value={String(shownInvites.length)} reduced={reduced} />
-            </span>
-          </h3>
-        </div>
-        <ul className={styles.list} aria-labelledby={`${id}-pending`}>
-          {inviteRows.map(({ key, item, leaving }) => {
-            const presence = { leaving, appear, reduced, onGone: () => inviteGone(key) };
-            if (item === EMPTY) {
-              return (
-                <EmptyRow key={key} {...presence}>
-                  <p className={styles.emptyLine}>{q ? "No invites match your search" : "No pending invites"}</p>
-                </EmptyRow>
-              );
-            }
-            return (
-              <PendingRow
-                key={key}
-                {...presence}
-                invite={item}
-                roles={roles}
-                resend={resending[item.id]}
-                revoking={revoking.has(item.id)}
-                onResend={() => resend(item)}
-                onRevoke={() => revoke(item, shownInvites)}
-              />
-            );
-          })}
-        </ul>
+        {inviting && (
+          <>
+            <div className={styles.sectionHead}>
+              <h3 id={`${id}-pending`} className={styles.sectionTitle}>
+                Pending invites{" "}
+                <span className={styles.count}>
+                  <AnimatedCounter value={String(shownInvites.length)} reduced={reduced} />
+                </span>
+              </h3>
+            </div>
+            <ul className={styles.list} aria-labelledby={`${id}-pending`}>
+              {inviteRows.map(({ key, item, leaving }) => {
+                const presence = { leaving, appear, reduced, onGone: () => inviteGone(key) };
+                if (item === EMPTY) {
+                  return (
+                    <EmptyRow key={key} {...presence}>
+                      <p className={styles.emptyLine}>{q ? "No invites match your search" : "No pending invites"}</p>
+                    </EmptyRow>
+                  );
+                }
+                return (
+                  <PendingRow
+                    key={key}
+                    {...presence}
+                    invite={item}
+                    roles={roles}
+                    resend={resending[item.id]}
+                    revoking={revoking.has(item.id)}
+                    onResend={() => resend(item, inviting.onResend)}
+                    onRevoke={() => revoke(item, shownInvites, inviting.onRevoke)}
+                  />
+                );
+              })}
+            </ul>
+          </>
+        )}
       </div>
 
       <footer className={styles.footer}>

@@ -3,17 +3,19 @@ import { useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent,
 import { Button } from "../../button/button";
 import { Select } from "../../select/select";
 import { CircleAlert, X } from "./icons";
-import { failure, isEmail, text, type Invite, type Member, type RoleOption } from "./model";
+import { failure, text, type ModeRules, type RoleOption } from "./model";
 import { EASE_OUT, SPRING } from "./motion";
 import { useAutoHeight, useSwap } from "./swap";
 import styles from "./team-members.module.css";
 
-type Check = { email: string } | { error: string; keep: boolean } | { skip: true };
+type Check = { entry: string } | { error: string; keep: boolean } | { skip: true };
 
 interface InviteFormProps {
   id: string;
-  members: Member[];
-  invites: Invite[];
+  /** Inviting by email or adding by name. */
+  rules: ModeRules;
+  members: { name: string; email?: string }[];
+  invites: { email: string }[];
   /** The plan's seats and how many are free. Without it no send is refused for lack of seats. */
   seats?: { total: number; left: number };
   roles: RoleOption[];
@@ -21,18 +23,18 @@ interface InviteFormProps {
   hint: string;
   reduced: boolean;
   onStatus: (status: string) => void;
-  /** The app's send; the button is busy until it settles. */
-  onInvite: (emails: string[], role: string) => void | Promise<void>;
-  /** Called once onInvite went through, with where each chip stood so its address can fly from there. */
-  onInvited: (emails: string[], role: string, from: Map<string, DOMRect>) => void;
+  /** The app's invite or add; the button is busy until it settles. */
+  onSend: (entries: string[], role: string) => void | Promise<void>;
+  /** Called once onSend went through, with where each chip stood so its entry can fly from there. */
+  onSent: (entries: string[], role: string, from: Map<string, DOMRect>) => void;
 }
 
 /**
- * The invite row: typed addresses turn into chips on Enter, comma, semicolon or space; Backspace on an empty
- * field takes the last chip back; Enter on an empty field sends. Validation and seat warnings sit in a polite
- * live region under the row.
+ * The invite row: typed addresses turn into chips on Enter, comma, semicolon or space (names on all but space);
+ * Backspace on an empty field takes the last chip back; Enter on an empty field sends. Validation and seat
+ * warnings sit in a polite live region under the row.
  */
-export function InviteForm({ id, members, invites, seats, roles, defaultRole, hint, reduced, onStatus, onInvite, onInvited }: InviteFormProps) {
+export function InviteForm({ id, rules, members, invites, seats, roles, defaultRole, hint, reduced, onStatus, onSend, onSent }: InviteFormProps) {
   const [chips, setChips] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -51,14 +53,15 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
     ? null
     : seats.left <= 0
       ? chips.length
-        ? text.fullWithChips(seats.total)
+        ? rules.fullWithChips(seats.total)
         : text.full(seats.total)
       : over > 0
-        ? text.overSeats(seats.left, over)
+        ? rules.overSeats(seats.left, over)
         : null;
   const tone = error ? "error" : warning ? "warning" : "hint";
   const note = error ?? warning ?? hint;
-  const count = chips.length + (isEmail(draft.trim().toLowerCase()) ? 1 : 0);
+  const typed = rules.read(draft);
+  const count = chips.length + (typed && rules.complete(typed) ? 1 : 0);
   const blocked = sending || over > 0 || (chips.length === 0 && !draft.trim());
 
   useAutoHeight(field, inner, reduced);
@@ -67,60 +70,68 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
   useChipMotion(inner, chips, chipEls, sent, reduced);
 
   const check = (raw: string, taken: string[]): Check => {
-    const email = raw.trim().toLowerCase();
-    if (!email) return { skip: true };
-    if (!isEmail(email)) return { error: text.incomplete(raw.trim()), keep: true };
-    const member = members.find((m) => m.email.toLowerCase() === email);
+    const entry = rules.read(raw);
+    if (!entry) return { skip: true };
+    if (!rules.complete(entry)) return { error: text.incomplete(raw.trim()), keep: true };
+    const same = (other?: string) => other?.toLowerCase() === entry.toLowerCase();
+    const member = members.find((m) => same(m[rules.key]));
     if (member) return { error: text.alreadyMember(member.name), keep: false };
-    if (invites.some((i) => i.email.toLowerCase() === email)) return { error: text.alreadyInvited(email), keep: false };
-    if (taken.includes(email)) return { skip: true };
-    return { email };
+    if (invites.some((i) => same(i.email))) return { error: text.alreadyInvited(entry), keep: false };
+    if (taken.some(same)) return { skip: true };
+    return { entry };
   };
 
-  /** Turns the draft into a chip; returns the chips as they stand after, or null when the draft was refused. */
-  const commit = (raw = draft): string[] | null => {
-    const result = check(raw, chips);
-    if ("error" in result) {
-      setError(result.error);
-      if (!result.keep) setDraft("");
-      return null;
+  /**
+   * Turns typed or pasted text into chips: each entry that can go becomes one, an incomplete one stays in the field
+   * with its error, and a duplicate is dropped with its error. Returns the chips as they stand after, or null when
+   * something was refused.
+   */
+  const take = (raw: string): string[] | null => {
+    const next = [...chips];
+    const rest: string[] = [];
+    let refused: string | null = null;
+    for (const token of raw.split(rules.split)) {
+      const result = check(token, next);
+      if ("entry" in result) next.push(result.entry);
+      else if ("error" in result) {
+        refused ??= result.error;
+        if (result.keep) rest.push(token);
+      }
     }
-    setDraft("");
-    setError(null);
-    if ("skip" in result) return chips;
-    const next = [...chips, result.email];
-    setChips(next);
-    return next;
+    if (next.length !== chips.length) setChips(next);
+    setDraft(rest.join(" "));
+    setError(refused);
+    return refused ? null : next;
   };
 
-  const removeChip = (email: string) => {
-    setChips((list) => list.filter((c) => c !== email));
+  const removeChip = (entry: string) => {
+    setChips((list) => list.filter((c) => c !== entry));
     setError(null);
-    onStatus(text.chipRemoved(email));
+    onStatus(rules.chipRemoved(entry));
   };
 
   const send = async () => {
     if (sending) return;
-    const list = draft.trim() ? commit() : chips;
+    const list = draft.trim() ? take(draft) : chips;
     if (!list || list.length === 0 || (seats && list.length > seats.left)) return;
     setSending(true);
     try {
-      await onInvite(list, role);
+      await onSend(list, role);
     } catch (reason) {
-      // The chips stay, so the same invites can go again.
+      // The chips stay, so the same entries can go again.
       setSending(false);
-      setError(failure(reason, text.inviteFailed));
+      setError(failure(reason, rules.failed));
       return;
     }
     const from = new Map<string, DOMRect>();
-    for (const email of list) {
-      const el = chipEls.current.get(email);
-      if (el?.isConnected) from.set(email, el.getBoundingClientRect());
+    for (const entry of list) {
+      const el = chipEls.current.get(entry);
+      if (el?.isConnected) from.set(entry, el.getBoundingClientRect());
     }
     sent.current = true;
     setChips([]);
     setSending(false);
-    onInvited(list, role, from);
+    onSent(list, role, from);
     input.current?.focus({ preventScroll: true });
   };
 
@@ -131,12 +142,13 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
       return;
     }
     const filled = draft.trim() !== "";
-    if (e.key === "," || e.key === ";" || (e.key === " " && filled)) {
+    // Comma and semicolon end an entry, and so does a space after an address. A name keeps its spaces.
+    if ((e.key === "," || e.key === ";" || (e.key === " " && filled)) && rules.split.test(e.key)) {
       e.preventDefault();
-      if (filled) commit();
+      if (filled) take(draft);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (filled) commit();
+      if (filled) take(draft);
       else if (chips.length) send();
     } else if (e.key === "Backspace" && draft === "" && chips.length) {
       e.preventDefault();
@@ -144,25 +156,12 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
     }
   };
 
-  // A pasted list becomes chips at once; anything that is not an address stays in the field with its error.
+  // A pasted list becomes chips at once; an incomplete address stays in the field with its error.
   const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
     const pasted = e.clipboardData.getData("text");
-    if (!/[\s,;]/.test(pasted.trim())) return;
+    if (!rules.split.test(pasted.trim())) return;
     e.preventDefault();
-    const next = [...chips];
-    const rest: string[] = [];
-    let firstError: string | null = null;
-    for (const token of `${draft} ${pasted}`.split(/[\s,;]+/)) {
-      const result = check(token, next);
-      if ("email" in result) next.push(result.email);
-      else if ("error" in result) {
-        firstError ??= result.error;
-        if (result.keep) rest.push(token);
-      }
-    }
-    setChips(next);
-    setDraft(rest.join(" "));
-    setError(firstError);
+    take(`${draft} ${pasted}`);
   };
 
   return (
@@ -175,7 +174,7 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
       }}
     >
       <label className={styles.inviteLabel} htmlFor={`${id}-invite`}>
-        Invite people
+        {rules.label}
       </label>
       <div className={styles.inviteRow}>
         <div
@@ -189,23 +188,23 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
           }}
         >
           <div ref={inner} className={styles.fieldInner}>
-            {chips.map((email) => (
+            {chips.map((entry) => (
               <span
-                key={email}
-                data-chip={email}
+                key={entry}
+                data-chip={entry}
                 className={styles.chip}
                 ref={(el) => {
-                  if (el) chipEls.current.set(email, el);
+                  if (el) chipEls.current.set(entry, el);
                 }}
               >
-                <span className={styles.chipText}>{email}</span>
+                <span className={styles.chipText}>{entry}</span>
                 <button
                   type="button"
                   className={styles.chipRemove}
-                  aria-label={`Remove ${email}`}
+                  aria-label={`Remove ${entry}`}
                   disabled={sending}
                   onClick={() => {
-                    removeChip(email);
+                    removeChip(entry);
                     input.current?.focus();
                   }}
                 >
@@ -219,11 +218,10 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
               data-draft=""
               className={styles.draft}
               type="text"
-              {...inputHints("email", { enter: "done" })}
+              {...inputHints(rules.keyboard, { enter: "done" })}
               autoComplete="off"
-              autoCapitalize="off"
               spellCheck={false}
-              placeholder={chips.length ? "" : "name@example.com"}
+              placeholder={chips.length ? "" : rules.placeholder}
               aria-describedby={`${id}-message`}
               aria-invalid={error ? true : undefined}
               readOnly={sending}
@@ -235,8 +233,7 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
               onKeyDown={onKeyDown}
               onPaste={onPaste}
               onBlur={() => {
-                const result = check(draft, chips);
-                if ("email" in result) commit();
+                if ("entry" in check(draft, chips)) take(draft);
               }}
             />
           </div>
@@ -244,7 +241,7 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
         <div className={styles.inviteActions}>
           <Select
               rootClassName={styles.inviteRole}
-              label="Invite as"
+              label={rules.roleLabel}
               hideLabel
               size="sm"
               value={role}
@@ -253,7 +250,7 @@ export function InviteForm({ id, members, invites, seats, roles, defaultRole, hi
               options={roles.map((r) => ({ value: r.value, label: r.label, description: r.description }))}
             />
           <Button variant="primary" size="sm" type="submit" loading={sending} disabled={blocked && !sending}>
-            {text.sendLabel(count)}
+            {rules.submit(count)}
           </Button>
         </div>
       </div>
@@ -285,9 +282,9 @@ function useChipMotion(
     const box = inner.current;
     if (!box) return;
     const nodes = new Map<string, HTMLElement>();
-    for (const email of chips) {
-      const el = chipEls.current.get(email);
-      if (el) nodes.set(email, el);
+    for (const entry of chips) {
+      const el = chipEls.current.get(entry);
+      if (el) nodes.set(entry, el);
     }
     const draft = box.querySelector<HTMLElement>("[data-draft]");
     if (draft) nodes.set("", draft);

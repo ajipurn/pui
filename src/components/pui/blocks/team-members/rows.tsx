@@ -3,7 +3,7 @@ import { Button, IconButton } from "../../button/button";
 import { Select } from "../../select/select";
 import { Avatar } from "./avatar";
 import { Check, UserMinus } from "./icons";
-import { initials, roleLabel, type Invite, type Member, type RoleOption } from "./model";
+import { initials, roleLabel, type Invite, type Member, type RoleOption, type TeamMembersMode } from "./model";
 import { EASE_OUT, FLIGHT } from "./motion";
 import { PresenceRow } from "./presence";
 import { TextSwap, useSwap } from "./swap";
@@ -20,7 +20,7 @@ interface Presence {
 }
 
 interface MemberRowProps extends Presence {
-  member: Member;
+  member: Member<TeamMembersMode>;
   /** The role to show: the member's own, or one picked while its change is pending. */
   role: string;
   roles: RoleOption[];
@@ -31,18 +31,22 @@ interface MemberRowProps extends Presence {
   onAskRemove: () => void;
   onCancel: () => void;
   onConfirm: () => void;
+  /** Your app's button for this member. The owner's row holds its place without one. */
+  action?: { label: string; busy: boolean; onRun: () => void };
 }
 
 /**
- * A member: avatar, name and email, last active, role and remove. Remove swaps the row in place for a
- * confirmation (Cancel takes focus); Escape or Cancel swaps back and returns focus to the remove button.
+ * A member: avatar, name and detail (the email by default), last active, role, your action and remove. Remove
+ * swaps the row in place for a confirmation (Cancel takes focus); Escape or Cancel swaps back and returns focus to
+ * the remove button.
  */
-export function MemberRow({ member, role, roles, workspace, confirming, removing, onRoleChange, onAskRemove, onCancel, onConfirm, ...presence }: MemberRowProps) {
+export function MemberRow({ member, role, roles, workspace, confirming, removing, onRoleChange, onAskRemove, onCancel, onConfirm, action, ...presence }: MemberRowProps) {
   const body = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const remove = useRef<HTMLButtonElement>(null);
   const was = useRef(confirming);
   useSwap(body, confirming ? "confirm" : "view", presence.reduced, CONFIRM_SWAP);
+  const detail = member.detail ?? member.email;
 
   useLayoutEffect(() => {
     if (was.current === confirming) return;
@@ -59,6 +63,7 @@ export function MemberRow({ member, role, roles, workspace, confirming, removing
     <PresenceRow
       {...presence}
       className={styles.row}
+      data-member={member.name}
       data-confirming={confirming || undefined}
       onKeyDown={(e) => {
         if (e.key === "Escape" && confirming) {
@@ -87,19 +92,24 @@ export function MemberRow({ member, role, roles, workspace, confirming, removing
                 </div>
               </div>
             ) : (
-              <div key="view" data-swap="" className={styles.view}>
+              <div key="view" data-swap="" className={styles.view} data-action={action ? "" : undefined}>
                 <div className={styles.identity}>
-                  <span className={styles.name}>
+                  <span className={styles.name} data-flight="">
                     {member.name}
                     {member.you && <span className={styles.you}>You</span>}
                   </span>
-                  <span className={styles.detail}>{member.email}</span>
+                  {detail && <span className={styles.detail}>{detail}</span>}
                   <span className={`${styles.detail} ${styles.activeInline}`}>{member.active}</span>
                 </div>
                 <span className={styles.active}>{member.active}</span>
                 {member.owner ? (
                   <>
                     <span className={styles.owner}>Owner</span>
+                    {action && (
+                      <Button variant="ghost" size="sm" className={styles.placeholder} tabIndex={-1} aria-hidden="true">
+                        {action.label}
+                      </Button>
+                    )}
                     <span className={styles.spacer} aria-hidden="true" />
                   </>
                 ) : (
@@ -114,6 +124,18 @@ export function MemberRow({ member, role, roles, workspace, confirming, removing
                       onValueChange={onRoleChange}
                       options={roles.map((r) => ({ value: r.value, label: r.label, description: r.description }))}
                     />
+                    {action && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        loading={action.busy}
+                        aria-label={`${action.label}, ${member.name}`}
+                        data-action={member.id}
+                        onClick={action.onRun}
+                      >
+                        {action.label}
+                      </Button>
+                    )}
                     <IconButton
                       ref={remove}
                       variant="ghost"
@@ -151,20 +173,20 @@ interface PendingRowProps extends Presence {
 }
 
 /**
- * Lands a freshly sent invite: its address flies from where the chip stood into the row, shedding the chip's
- * shell as it arrives, then the dashed initials, details and actions settle in. Call it once every new row has
- * started growing, so the measured start already accounts for the rows opening around it.
+ * Lands a freshly sent invite, or a freshly added member: its address or name flies from where the chip stood into
+ * the row, shedding the chip's shell as it arrives, then the avatar, details and actions settle in. Call it once
+ * every new row has started growing, so the measured start already accounts for the rows opening around it.
  */
 export function launchFlight(li: HTMLElement, flight: Flight) {
-  const email = li.querySelector<HTMLElement>(`.${styles.inviteEmail}`);
-  if (!email) return;
-  const at = email.getBoundingClientRect();
+  const text = li.querySelector<HTMLElement>("[data-flight]");
+  if (!text) return;
+  const at = text.getBoundingClientRect();
   li.dataset.flying = "";
-  email.animate(
+  text.animate(
     [{ transform: `translate(${flight.from.left - at.left}px, ${flight.from.top + 3 - at.top}px)` }, { transform: "none" }],
     FLIGHT,
   );
-  email.animate(
+  text.animate(
     [
       { backgroundColor: "var(--pui-wash)", boxShadow: "inset 0 0 0 1px var(--pui-line)" },
       { backgroundColor: "transparent", boxShadow: "inset 0 0 0 1px transparent" },
@@ -172,11 +194,14 @@ export function launchFlight(li: HTMLElement, flight: Flight) {
     { duration: 400, delay: 250, easing: EASE_OUT, fill: "backwards" },
   );
   const beat = flight.order * 80;
-  const settle = (sel: string, from: Keyframe, delay: number, duration: number) =>
-    li.querySelector(sel)?.animate([from, { opacity: 1, transform: "none" }], { duration, delay: delay + beat, easing: EASE_OUT, fill: "backwards" });
-  settle(`.${styles.pendingAvatar}`, { opacity: 0, transform: "scale(0.7)" }, 200, 320);
+  const settle = (sel: string, from: Keyframe, delay: number, duration: number) => {
+    for (const el of li.querySelectorAll(sel)) {
+      el.animate([from, { opacity: 1, transform: "none" }], { duration, delay: delay + beat, easing: EASE_OUT, fill: "backwards" });
+    }
+  };
+  settle(`.${styles.rowInner} > :first-child`, { opacity: 0, transform: "scale(0.7)" }, 200, 320);
   settle(`.${styles.identity} > .${styles.detail}`, { opacity: 0, transform: "none" }, 250, 220);
-  settle(`.${styles.pendingActions}`, { opacity: 0, transform: "translateY(4px)" }, 245, 220);
+  settle(`.${styles.pendingActions}, .${styles.view} > :not(.${styles.identity})`, { opacity: 0, transform: "translateY(4px)" }, 245, 220);
   window.setTimeout(() => delete li.dataset.flying, FLIGHT.duration + beat);
 }
 
@@ -193,7 +218,9 @@ export function PendingRow({ invite, roles, resend, revoking, onResend, onRevoke
           </span>
           <div className={styles.pendingBody}>
             <div className={styles.identity}>
-              <span className={styles.inviteEmail}>{invite.email}</span>
+              <span className={styles.inviteEmail} data-flight="">
+                {invite.email}
+              </span>
               <span className={styles.detail}>
                 <span className={styles.srOnly}>
                   {role}, {invite.sent}

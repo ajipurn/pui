@@ -31,6 +31,15 @@ export const INVITES: Invite[] = [
   { id: "priya.shah@harborline.studio", email: "priya.shah@harborline.studio", role: "viewer", sent: "Invited Sep 20" },
 ];
 
+/* Examples: the Fieldnote team in an app that adds people by name, each with an access key of their own. */
+
+export const KEY_HOLDERS: Member<"add">[] = [
+  { id: "emma", name: "Emma Collins", detail: "APP_ACCESS_KEY: every permission", role: "admin", owner: true, active: "Active now", online: true, you: true },
+  { id: "ava", name: "Ava Mitchell", detail: "Key made Sep 2", role: "admin", active: "Active now", online: true },
+  { id: "marcus", name: "Marcus Johnson", detail: "Key made Sep 9", role: "member", active: "Active 2 hours ago" },
+  { id: "sofia", name: "Sofia Ramirez", role: "viewer", active: "Active Sep 14" },
+];
+
 /* Examples: a three-seat studio with no photos, no pending invites, and one very long name. */
 
 export const STUDIO_ROLES: RoleOption[] = [

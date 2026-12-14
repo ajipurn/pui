@@ -439,9 +439,15 @@
   min-width: 0;
 }
 
+/* Padded out to the chip's shell, like .inviteEmail, so an added member's name lands without a jump. */
 .name {
+  width: fit-content;
   min-width: 0;
+  max-width: calc(100% + 2 * var(--pui-space-2));
+  margin: -5px calc(-1 * var(--pui-space-2));
+  padding: 5px var(--pui-space-2);
   overflow: hidden;
+  border-radius: var(--pui-radius-pill);
   font-weight: 500;
   line-height: var(--pui-leading-tight);
   text-overflow: ellipsis;
@@ -481,6 +487,15 @@
 
 .spacer {
   display: block;
+}
+
+/* With your member action, each row gets a column for it; the owner's holds its width with an unseen copy. */
+.view[data-action] {
+  grid-template-columns: minmax(0, 1fr) calc(32 * var(--pui-unit)) calc(28 * var(--pui-unit)) auto var(--pui-control-height-sm);
+}
+
+.placeholder {
+  visibility: hidden;
 }
 
 .confirm {
@@ -593,6 +608,10 @@
     grid-template-columns: minmax(0, 1fr) calc(26 * var(--pui-unit)) var(--pui-control-height-sm);
   }
 
+  .view[data-action] {
+    grid-template-columns: minmax(0, 1fr) calc(26 * var(--pui-unit)) auto var(--pui-control-height-sm);
+  }
+
   .view .active {
     display: none;
   }
@@ -699,6 +718,21 @@
   }
 
   .view > :nth-child(4) {
+    grid-area: remove;
+  }
+
+  .view[data-action] {
+    grid-template-areas:
+      "identity identity identity"
+      "role action remove";
+    grid-template-columns: minmax(0, 1fr) auto var(--pui-control-height-sm);
+  }
+
+  .view[data-action] > :nth-child(4) {
+    grid-area: action;
+  }
+
+  .view[data-action] > :nth-child(5) {
     grid-area: remove;
   }
 
