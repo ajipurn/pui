@@ -231,6 +231,10 @@ A `status` event sets the reply's `statusText`: a muted line with a clock under 
 - **Motion.** Labels crossfade (100ms out, 150ms in from 2px) while their chip springs to the new width; reasoning, tool details, the status line and attachments fold open by height; switching chats fades the thread out and back in. Under reduced motion the fades, travel, smooth scrolling and the spinner stop; every state and announcement stays.
 - **Touch and narrow cards.** Message actions show on hover, on keyboard focus and under the latest reply, and always on touch screens. Gutters, bubble width and the source list adapt to the card's own width; below 340px the model chip shows only its mark.
 
+## Changed in v0.5.2
+
+- An empty chat no longer shows a scrollbar for the 4px its opening animation moved.
+
 ## Changed in v0.5.1
 
 - A reply's head shows only with a "Thinking", "Thought for Ns" or "Reasoning" label. Before, a reply whose model was in `models` kept a head with the mark alone above the answer when its provider sent no reasoning.

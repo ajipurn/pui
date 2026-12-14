@@ -299,7 +299,8 @@
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  animation: pane-in var(--pui-duration-fast) var(--pui-ease-enter) both;
+  /* Backwards, not both: a finished animation that still holds its end leaves its travel as scrollable overflow. */
+  animation: pane-in var(--pui-duration-fast) var(--pui-ease-enter) backwards;
   transition: opacity var(--pui-duration-instant) var(--pui-ease-exit);
 }
 .pane[data-leaving] {
