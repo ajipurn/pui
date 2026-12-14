@@ -445,6 +445,10 @@
 .replyHead[hidden] {
   display: none;
 }
+/* With the head hidden and no status line open, the block takes no room, not even the reply's gap. */
+.reasoning:not(:has(> .replyHead:not([hidden]), > .fold[data-open])) {
+  margin-bottom: calc(-1 * var(--pui-space-2-5));
+}
 .replyMark {
   display: grid;
   flex: none;
@@ -501,7 +505,7 @@
 .statusLine > :last-child {
   justify-self: start;
 }
-.replyHead[data-unmarked] + .fold .statusLine {
+.replyHead:is([data-unmarked], [hidden]) + .fold .statusLine {
   grid-template-columns: 13px auto;
   column-gap: var(--pui-space-1-5);
 }

@@ -173,7 +173,7 @@ export function Playground({ conversation, respond }: { conversation: Conversati
 
 ### Model picker
 
-Pass your picker as `modelPicker` and hold its value in `model`. The block then shows no model chip. `respond` gets `model` as a `ChatModel` only when `models` holds that id, so pass `models` too if you want each reply's head to show the mark of the model that wrote it. A reply records `model` whenever the block knows the selected id. A reply whose model is not in `models` shows no mark, and its head lines up with the reply text.
+Pass your picker as `modelPicker` and hold its value in `model`. The block then shows no model chip. `respond` gets `model` as a `ChatModel` only when `models` holds that id, so pass `models` too if you want each reply's head to show the mark of the model that wrote it. A reply records `model` whenever the block knows the selected id. A reply whose model is not in `models` shows no mark, and its head lines up with the reply text. The head shows only with a label ("Thinking", "Thought for Ns" or "Reasoning"), so a reply with no reasoning starts with its tool chips or text, and the mark never stands alone.
 
 ### Attachments
 
@@ -211,7 +211,7 @@ yield { type: "status", text: null };
 yield { type: "tool", tool: { id: "deploy", label: "Deploying web to staging", doneLabel: "Deployed web to staging", status: "running" } };
 ```
 
-A `status` event sets the reply's `statusText`: a muted line with a clock under the reply head, shown while the reply thinks or streams. `null` clears it, and a reply that settles drops it.
+A `status` event sets the reply's `statusText`: a muted line with a clock under the reply head (or at the top of a reply with no head), shown while the reply thinks or streams. `null` clears it, and a reply that settles drops it.
 
 ### Suggestions
 
@@ -230,6 +230,10 @@ A `status` event sets the reply's `statusText`: a muted line with a clock under 
 - **Accessibility.** The card is a section named "AI chat"; each turn is an article, busy while its reply thinks or streams. A polite status line announces a reply starting, finishing, stopping or failing, model and chat changes, copies and ratings, attached, refused and failed files, and tools that need approval. The reasoning line and tool chips are disclosures with `aria-expanded`. Citations are links named "Source 2: title, domain" whose preview opens on hover or keyboard focus. The thumbs expose `aria-pressed`, and the version switcher is a group named "Version 2 of 2".
 - **Motion.** Labels crossfade (100ms out, 150ms in from 2px) while their chip springs to the new width; reasoning, tool details, the status line and attachments fold open by height; switching chats fades the thread out and back in. Under reduced motion the fades, travel, smooth scrolling and the spinner stop; every state and announcement stays.
 - **Touch and narrow cards.** Message actions show on hover, on keyboard focus and under the latest reply, and always on touch screens. Gutters, bubble width and the source list adapt to the card's own width; below 340px the model chip shows only its mark.
+
+## Changed in v0.5.1
+
+- A reply's head shows only with a "Thinking", "Thought for Ns" or "Reasoning" label. Before, a reply whose model was in `models` kept a head with the mark alone above the answer when its provider sent no reasoning.
 
 ## Changed in v0.5.0
 

@@ -303,16 +303,17 @@ function ReplyHead({ reply }: { reply: AiChatMessage }) {
       {thinking ? <TextShimmer display="inline-block">{label}</TextShimmer> : label}
     </Label>
   );
-  // A reply whose model the block doesn't know shows no mark; its label lines up with the text instead.
+  // The head shows only with a label, so a mark never stands alone above the answer. A reply whose model the block
+  // doesn't know shows no mark; its label lines up with the text instead. The model's name stays for screen readers.
   return (
     <div className={s.reasoning}>
-      <div className={s.replyHead} data-unmarked={!model || undefined} hidden={!model && !text}>
+      <span className={s.srOnly}>{model?.name ?? "Assistant"}</span>
+      <div className={s.replyHead} data-unmarked={!model || undefined} hidden={!text}>
         {model && (
           <span className={s.replyMark} aria-hidden>
             {model.mark ?? <span className={s.markDot} />}
           </span>
         )}
-        <span className={s.srOnly}>{model?.name ?? "Assistant"}</span>
         {reply.reasoning ? (
           <button type="button" className={s.thought} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
             {text}
