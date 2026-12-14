@@ -1,3 +1,4 @@
+import { IconCheck } from "@tabler/icons-react";
 import {
   useEffect,
   useLayoutEffect,
@@ -51,26 +52,6 @@ interface Layer {
   key: number;
   status: CelebrateStatus;
   exiting: boolean;
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="var(--pui-icon-stroke, 2)"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={styles.icon}
-      aria-hidden="true"
-    >
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  );
 }
 
 /** Reads the palette tokens as resolved colours, so the confetti follows the accent and the theme. */
@@ -262,7 +243,7 @@ export function CelebrateButton({
     if (s === "success")
       return (
         <>
-          <CheckIcon />
+          <IconCheck size={16} strokeWidth="var(--pui-icon-stroke, 2)" className={styles.icon} aria-hidden="true" />
           <span>{successLabel}</span>
         </>
       );

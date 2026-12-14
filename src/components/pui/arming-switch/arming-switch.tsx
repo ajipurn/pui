@@ -1,3 +1,4 @@
+import { IconAlertTriangle, IconBolt, IconCircleCheck, IconLoader2, IconShieldCheck, IconShieldExclamation, type TablerIcon } from "@tabler/icons-react";
 import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
@@ -56,13 +57,13 @@ const HINTS: Record<ArmingSwitchStatus, string> = {
   failed: "The deploy did not finish. Hold the lamp to retry.",
 };
 
-const ICONS: Record<ArmingSwitchStatus, string> = {
-  safe: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
-  open: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
-  armed: '<path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/>',
-  running: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
-  done: '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
-  failed: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+const ICONS: Record<ArmingSwitchStatus, TablerIcon> = {
+  safe: IconShieldCheck,
+  open: IconShieldExclamation,
+  armed: IconBolt,
+  running: IconLoader2,
+  done: IconCircleCheck,
+  failed: IconAlertTriangle,
 };
 
 const SCREWS = [
@@ -439,22 +440,14 @@ export function ArmingSwitch({
           </div>
           <span className={styles.status} data-status={status}>
             <span className={styles.statusIcons} aria-hidden="true">
-              {STATUSES.map((s) => (
-                <span key={s} className={styles.statusIcon} data-key={s} data-active={s === status ? "" : undefined}>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="var(--pui-icon-stroke, 2)"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    dangerouslySetInnerHTML={{ __html: ICONS[s] }}
-                  />
-                </span>
-              ))}
+              {STATUSES.map((s) => {
+                const Icon = ICONS[s];
+                return (
+                  <span key={s} className={styles.statusIcon} data-key={s} data-active={s === status ? "" : undefined}>
+                    <Icon size={16} strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
+                  </span>
+                );
+              })}
             </span>
             <span className={styles.statusLabels}>
               {STATUSES.map((s) => (

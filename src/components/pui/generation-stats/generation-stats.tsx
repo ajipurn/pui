@@ -1,3 +1,4 @@
+import { IconAlertCircle, IconChevronDown, IconRotate } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { Breakdown, type Timing } from "./breakdown";
@@ -213,26 +214,17 @@ function StatsView({
       >
         <span className={styles.labelPhase}>
           <span className={styles.toggleLabel}>Details</span>
-          <svg className={styles.chevron} width="var(--pui-icon-md)" height="var(--pui-icon-md)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+          <IconChevronDown className={styles.chevron} size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
         </span>
       </button>
       <Reveal open={status === "error"} className={styles.errorClip}>
         <div className={styles.error}>
-          <svg className={styles.errorIcon} width="var(--pui-icon-md)" height="var(--pui-icon-md)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" x2="12" y1="8" y2="12" />
-            <line x1="12" x2="12.01" y1="16" y2="16" />
-          </svg>
+          <IconAlertCircle className={styles.errorIcon} size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
           <p className={styles.errorText}>{error ?? "The request failed."}</p>
           {onRetry && (
             <button type="button" className={`${styles.button} ${styles.secondary} ${styles.retry}`} onClick={onRetry}>
               <span className={styles.labelPhase}>
-                <svg width="var(--pui-icon-xs)" height="var(--pui-icon-xs)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                </svg>
+                <IconRotate size="var(--pui-icon-xs)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />
                 Retry
               </span>
             </button>

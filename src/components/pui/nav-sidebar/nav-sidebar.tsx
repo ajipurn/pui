@@ -1,6 +1,6 @@
 // From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: the CRM company screen's sidebar as a data-driven component: links render through PuiProvider's link, colours come from the
-// --pui-* tokens, views switch on pui's SegmentedControl, unread counts are pui's Badge, icons are lucide-react, ⌘K is opt-in.
+// --pui-* tokens, views switch on pui's SegmentedControl, unread counts are pui's Badge, icons are Tabler's, ⌘K is opt-in.
 "use client";
 
 import { command } from "../lib/keyboard";

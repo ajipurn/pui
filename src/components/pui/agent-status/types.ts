@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode, SVGProps } from "react";
 
 export type AgentRunStatus = "idle" | "working" | "needs-input" | "paused" | "done" | "failed" | "stopped";
 
-/** An icon component, such as a lucide icon. It is drawn at 16px and hidden from assistive technology. */
+/** An icon component, such as a Tabler icon. It is drawn at 16px and hidden from assistive technology. */
 export type AgentIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 export interface AgentActivity {

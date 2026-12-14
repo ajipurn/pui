@@ -1,5 +1,15 @@
-// Model and tool marks drawn as inline SVG copied from the rendered docs page, and the lucide icons the timeline uses.
+// Model and tool marks drawn as inline SVG copied from the rendered docs page, and the Tabler icons the timeline uses.
 // All decorative: hidden from assistive technology.
+import {
+  IconCircleCheck,
+  IconCircleX,
+  IconCornerDownRight,
+  IconCornerUpLeft,
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+  IconRotate,
+  IconRotateClockwise,
+} from "@tabler/icons-react";
 import { useId, type ReactNode, type SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
@@ -93,57 +103,11 @@ export function toolMark(name: string): ReactNode {
   return null;
 }
 
-const Lucide = ({ children, strokeWidth = "var(--pui-icon-stroke, 2)", fill = "none", ...props }: IconProps) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
-    {children}
-  </svg>
-);
-
-export const CircleCheckIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="m16 9-5.5 5.5L8 12" />
-  </Lucide>
-);
-export const CircleXIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="m15 9-6 6" />
-    <path d="m9 9 6 6" />
-  </Lucide>
-);
-export const RotateCwIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-    <path d="M21 3v5h-5" />
-  </Lucide>
-);
-export const RotateCcwIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-    <path d="M3 3v5h5" />
-  </Lucide>
-);
-export const PlayIcon = (p: IconProps) => (
-  <Lucide fill="currentColor" {...p}>
-    <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
-  </Lucide>
-);
-export const PauseIcon = (p: IconProps) => (
-  <Lucide fill="currentColor" {...p}>
-    <rect x="14" y="3" width="5" height="18" rx="1" />
-    <rect x="5" y="3" width="5" height="18" rx="1" />
-  </Lucide>
-);
-export const CornerDownRightIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="m15 10 5 5-5 5" />
-    <path d="M4 4v7a4 4 0 0 0 4 4h12" />
-  </Lucide>
-);
-export const CornerUpLeftIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-    <path d="M9 14 4 9l5-5" />
-  </Lucide>
-);
+export const CircleCheckIcon = (p: IconProps) => <IconCircleCheck strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const CircleXIcon = (p: IconProps) => <IconCircleX strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const RotateCwIcon = (p: IconProps) => <IconRotateClockwise strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const RotateCcwIcon = (p: IconProps) => <IconRotate strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const PlayIcon = (p: IconProps) => <IconPlayerPlayFilled aria-hidden="true" {...p} />;
+export const PauseIcon = (p: IconProps) => <IconPlayerPauseFilled aria-hidden="true" {...p} />;
+export const CornerDownRightIcon = (p: IconProps) => <IconCornerDownRight strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const CornerUpLeftIcon = (p: IconProps) => <IconCornerUpLeft strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;

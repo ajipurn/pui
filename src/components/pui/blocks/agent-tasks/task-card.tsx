@@ -489,7 +489,7 @@ export function TaskCard(props: TaskCardProps) {
               <span className={styles.metaText}>{task.repo}</span>
             </span>
             <span className={styles.metaItem}>
-              <GitBranch className={styles.lucideMark} />
+              <GitBranch className={styles.tablerMark} />
               <span className={styles.metaText}>{task.branch}</span>
             </span>
             {model && (

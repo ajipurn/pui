@@ -1,150 +1,54 @@
-import { useId, type ReactNode } from "react";
+import {
+  IconArchive,
+  IconArrowBackUp,
+  IconArrowUp,
+  IconBan,
+  IconCheck,
+  IconChevronDown,
+  IconCircleCheck,
+  IconCircleX,
+  IconClockHour3,
+  IconFileDiff,
+  IconFileMinus,
+  IconFilePlus,
+  IconGitBranch,
+  IconGitMerge,
+  IconGitPullRequest,
+  IconLoader2,
+  IconRotate,
+  IconShield,
+  IconShieldCheck,
+  IconShieldX,
+  IconSquare,
+} from "@tabler/icons-react";
+import { useId } from "react";
 import type { Provider } from "./model";
 import styles from "./agent-tasks.module.css";
 
-/** Lucide outline icons, drawn as inline SVG at the block's 1.75 stroke. */
-function Lucide({ name, className, children }: { name: string; className?: string; children: ReactNode }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="var(--pui-icon-stroke, 2)"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className ? `lucide lucide-${name} ${className}` : `lucide lucide-${name}`}
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
 type IconProps = { className?: string };
 
-export const ChevronDown = (p: IconProps) => <Lucide name="chevron-down" {...p}><path d="m6 9 6 6 6-6" /></Lucide>;
-export const GitBranch = (p: IconProps) => (
-  <Lucide name="git-branch" {...p}>
-    <path d="M15 6a9 9 0 0 0-9 9V3" />
-    <circle cx="18" cy="6" r="3" />
-    <circle cx="6" cy="18" r="3" />
-  </Lucide>
-);
-export const ArrowUp = (p: IconProps) => (
-  <Lucide name="arrow-up" {...p}>
-    <path d="m5 12 7-7 7 7" />
-    <path d="M12 19V5" />
-  </Lucide>
-);
-export const Spinner = (p: IconProps) => <Lucide name="loader-circle" {...p}><path d="M21 12a9 9 0 1 1-6.219-8.56" /></Lucide>;
-export const Square = (p: IconProps) => <Lucide name="square" {...p}><rect width="18" height="18" x="3" y="3" rx="2" /></Lucide>;
-export const Check = (p: IconProps) => <Lucide name="check" {...p}><path d="M20 6 9 17l-5-5" /></Lucide>;
-export const CircleCheck = (p: IconProps) => (
-  <Lucide name="circle-check" {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="m16 9-5.5 5.5L8 12" />
-  </Lucide>
-);
-export const CircleX = (p: IconProps) => (
-  <Lucide name="circle-x" {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="m15 9-6 6" />
-    <path d="m9 9 6 6" />
-  </Lucide>
-);
-export const CircleSlash = (p: IconProps) => (
-  <Lucide name="circle-slash" {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <line x1="9" x2="15" y1="15" y2="9" />
-  </Lucide>
-);
-export const Clock = (p: IconProps) => (
-  <Lucide name="clock-3" {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 6v6h4.5" />
-  </Lucide>
-);
-export const GitMerge = (p: IconProps) => (
-  <Lucide name="git-merge" {...p}>
-    <circle cx="18" cy="18" r="3" />
-    <circle cx="6" cy="6" r="3" />
-    <path d="M6 21V9a9 9 0 0 0 9 9" />
-  </Lucide>
-);
-export const ShieldCheck = (p: IconProps) => (
-  <Lucide name="shield-check" {...p}>
-    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-    <path d="m9 12 2 2 4-4" />
-  </Lucide>
-);
-export const ShieldX = (p: IconProps) => (
-  <Lucide name="shield-x" {...p}>
-    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-    <path d="m14.5 9.5-5 5" />
-    <path d="m9.5 9.5 5 5" />
-  </Lucide>
-);
-export const Shield = (p: IconProps) => (
-  <Lucide name="shield" {...p}>
-    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-  </Lucide>
-);
-export const PullRequestArrow = (p: IconProps) => (
-  <Lucide name="git-pull-request-arrow" {...p}>
-    <circle cx="5" cy="6" r="3" />
-    <path d="M5 9v12" />
-    <circle cx="19" cy="18" r="3" />
-    <path d="m15 9-3-3 3-3" />
-    <path d="M12 6h5a2 2 0 0 1 2 2v7" />
-  </Lucide>
-);
-export const Archive = (p: IconProps) => (
-  <Lucide name="archive" {...p}>
-    <rect width="20" height="5" x="2" y="3" rx="1" />
-    <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
-    <path d="M10 12h4" />
-  </Lucide>
-);
-export const RotateCcw = (p: IconProps) => (
-  <Lucide name="rotate-ccw" {...p}>
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-    <path d="M3 3v5h5" />
-  </Lucide>
-);
-export const Undo = (p: IconProps) => (
-  <Lucide name="undo-2" {...p}>
-    <path d="M9 14 4 9l5-5" />
-    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
-  </Lucide>
-);
-
-const FILE = "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z";
-export const FilePlus = (p: IconProps) => (
-  <Lucide name="file-plus" {...p}>
-    <path d={FILE} />
-    <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-    <path d="M9 15h6" />
-    <path d="M12 18v-6" />
-  </Lucide>
-);
-export const FileDiff = (p: IconProps) => (
-  <Lucide name="file-diff" {...p}>
-    <path d={FILE} />
-    <path d="M9 10h6" />
-    <path d="M12 13V7" />
-    <path d="M9 17h6" />
-  </Lucide>
-);
-export const FileMinus = (p: IconProps) => (
-  <Lucide name="file-minus" {...p}>
-    <path d={FILE} />
-    <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-    <path d="M9 15h6" />
-  </Lucide>
-);
+/* Tabler outline icons at the theme's icon stroke. */
+export const ChevronDown = (p: IconProps) => <IconChevronDown strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const GitBranch = (p: IconProps) => <IconGitBranch strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const ArrowUp = (p: IconProps) => <IconArrowUp strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const Spinner = (p: IconProps) => <IconLoader2 strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const Square = (p: IconProps) => <IconSquare strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const Check = (p: IconProps) => <IconCheck strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const CircleCheck = (p: IconProps) => <IconCircleCheck strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const CircleX = (p: IconProps) => <IconCircleX strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const CircleSlash = (p: IconProps) => <IconBan strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const Clock = (p: IconProps) => <IconClockHour3 strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const GitMerge = (p: IconProps) => <IconGitMerge strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const ShieldCheck = (p: IconProps) => <IconShieldCheck strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const ShieldX = (p: IconProps) => <IconShieldX strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const Shield = (p: IconProps) => <IconShield strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const PullRequestArrow = (p: IconProps) => <IconGitPullRequest strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const Archive = (p: IconProps) => <IconArchive strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const RotateCcw = (p: IconProps) => <IconRotate strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const Undo = (p: IconProps) => <IconArrowBackUp strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const FilePlus = (p: IconProps) => <IconFilePlus strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const FileDiff = (p: IconProps) => <IconFileDiff strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const FileMinus = (p: IconProps) => <IconFileMinus strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
 
 export function GitHubMark({ className }: IconProps) {
   return (

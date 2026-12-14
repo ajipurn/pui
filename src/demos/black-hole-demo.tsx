@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { IconCheck, IconTrash } from "@tabler/icons-react";
 import { BlackHole, type BlackHoleHandle } from "@/components/pui/black-hole/black-hole";
 import { springEasing } from "@/components/pui/black-hole/motion";
 import { prefersReducedMotion } from "@/components/pui/lib/use-reduced-motion";
@@ -10,26 +11,6 @@ const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).j
 /** Row heights close and reopen on the spring the original uses (critically damped, ω ≈ 15 rad/s); with reduced motion they switch at once. */
 const HEIGHT = springEasing(15);
 const TOAST = springEasing(14.5);
-
-function TrashIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M10 11v6" />
-      <path d="M14 11v6" />
-      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-      <path d="M3 6h18" />
-      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  );
-}
 
 interface RowProps {
   mail: Mail;
@@ -77,7 +58,7 @@ function Row({ mail, on, disabled, appear, leaving, onToggle, onLeft, register }
     >
       <button type="button" role="checkbox" aria-checked={on} className={styles.row} data-on={on || undefined} disabled={disabled} onClick={onToggle}>
         <span className={styles.check} aria-hidden="true">
-          {on && <CheckIcon />}
+          {on && <IconCheck size={12} strokeWidth={2.5} aria-hidden="true" />}
         </span>
         <img className={styles.avatar} src={mail.avatar} alt="" width={32} height={32} draggable={false} />
         <span className={styles.text}>
@@ -125,7 +106,7 @@ function LabelPhase({ count, leaving, appear, onLeft }: { count: number; leaving
   }, [leaving]);
   return (
     <span ref={ref} className={styles.labelPhase} aria-hidden={leaving || undefined}>
-      <TrashIcon />
+      <IconTrash size={16} strokeWidth={1.75} aria-hidden="true" />
       Delete {count}
     </span>
   );

@@ -1,42 +1,17 @@
-import { StrokeIcon, type IconProps } from "../../lib/icons";
+import { IconArrowRight, IconCreditCard, IconMail, IconPlus, IconX, type IconProps as TablerIconProps } from "@tabler/icons-react";
+import type { IconProps } from "../../lib/icons";
 
-/* Lucide-style stroke icons, drawn inline at the size each slot uses. Check, alert and download come from lib/icons. */
+/* Tabler icons at the size each slot uses. Check, alert and download come from lib/icons. */
 
-export const MailIcon = ({ size = 14, ...rest }: IconProps) => (
-  <StrokeIcon size={size} {...rest}>
-    <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
-    <rect x="2" y="4" width="20" height="16" rx="2" />
-  </StrokeIcon>
-);
+export const MailIcon = (props: TablerIconProps) => <IconMail size={14} aria-hidden="true" {...props} />;
 
-export const CloseIcon = ({ size = 14, ...rest }: IconProps) => (
-  <StrokeIcon size={size} {...rest}>
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  </StrokeIcon>
-);
+export const CloseIcon = (props: TablerIconProps) => <IconX size={14} aria-hidden="true" {...props} />;
 
-export const PlusIcon = ({ size = 14, ...rest }: IconProps) => (
-  <StrokeIcon size={size} {...rest}>
-    <path d="M5 12h14" />
-    <path d="M12 5v14" />
-  </StrokeIcon>
-);
+export const PlusIcon = (props: TablerIconProps) => <IconPlus size={14} aria-hidden="true" {...props} />;
 
-export const CardIcon = ({ size = 13, ...rest }: IconProps) => (
-  <StrokeIcon size={size} {...rest}>
-    <rect width="20" height="14" x="2" y="5" rx="2" />
-    <line x1="2" x2="22" y1="10" y2="10" />
-    <path d="M6 14h2" />
-  </StrokeIcon>
-);
+export const CardIcon = (props: TablerIconProps) => <IconCreditCard size={13} aria-hidden="true" {...props} />;
 
-export const ArrowRightIcon = ({ size = 13, ...rest }: IconProps) => (
-  <StrokeIcon size={size} {...rest}>
-    <path d="M5 12h14" />
-    <path d="m12 5 7 7-7 7" />
-  </StrokeIcon>
-);
+export const ArrowRightIcon = (props: TablerIconProps) => <IconArrowRight size={13} aria-hidden="true" {...props} />;
 
 /** Slack's four-colour mark; the off state greys it in CSS. */
 export const SlackIcon = ({ size = 14, ...rest }: IconProps) => (

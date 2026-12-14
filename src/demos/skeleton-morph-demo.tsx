@@ -1,16 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { IconRotateClockwise } from "@tabler/icons-react";
 import { MorphBlock, SkeletonMorph } from "@/components/pui/skeleton-morph/skeleton-morph";
 import styles from "@/components/pui/skeleton-morph/demo.module.css";
 import { LOAD_MS, PAYOUTS, PROFILE } from "./skeleton-morph-data";
-
-function RotateCwIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-      <path d="M21 3v5h-5" />
-    </svg>
-  );
-}
 
 /** The follow state lives in the demo, so it survives a reload of the card. */
 function FollowButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
@@ -103,7 +95,7 @@ export function SkeletonMorphDemo() {
         </SkeletonMorph>
       </div>
       <button type="button" className={styles.reload} disabled={loading} onClick={load}>
-        <RotateCwIcon />
+        <IconRotateClockwise size={16} strokeWidth={1.75} aria-hidden="true" />
         Reload
       </button>
     </div>

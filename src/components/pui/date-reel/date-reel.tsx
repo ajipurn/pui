@@ -1,3 +1,4 @@
+import { IconCheck, IconLoader2 } from "@tabler/icons-react";
 import { isComposing, isRTL, isTypeaheadKey } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
@@ -66,17 +67,9 @@ const DEFAULT_PRESETS: DateReelPreset[] = [
 
 type ConfirmState = "idle" | "pending" | "done" | "error";
 
-const SPINNER = (
-  <svg xmlns="http://www.w3.org/2000/svg" width="var(--pui-icon-md)" height="var(--pui-icon-md)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" className={styles.spin} aria-hidden="true">
-    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-  </svg>
-);
+const SPINNER = <IconLoader2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" className={styles.spin} aria-hidden="true" />;
 
-const CHECK = (
-  <svg xmlns="http://www.w3.org/2000/svg" width="var(--pui-icon-md)" height="var(--pui-icon-md)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
+const CHECK = <IconCheck size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" />;
 
 const SLOTS = Array.from({ length: 11 }, (_, i) => i);
 

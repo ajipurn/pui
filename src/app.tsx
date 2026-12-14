@@ -136,7 +136,7 @@ export function App() {
           <div className="seg" role="group" aria-label="Theme" style={{ "--i": THEMES.findIndex((t) => t.value === theme) } as CSSProperties}>
             {THEMES.map(({ value, label, Icon }) => (
               <button key={value} type="button" aria-label={label} title={label} aria-pressed={theme === value} onClick={() => setTheme(value)}>
-                <Icon size={16} />
+                <Icon size={16} aria-hidden="true" />
               </button>
             ))}
           </div>

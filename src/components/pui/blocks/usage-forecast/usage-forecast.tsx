@@ -1,4 +1,5 @@
 import "../../lib/pui-foundation.css";
+import { IconCheck } from "@tabler/icons-react";
 import { useId, useMemo } from "react";
 import { useControllable } from "../../lib/use-controllable";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
@@ -182,9 +183,7 @@ export function UsageForecast({
                   onClick={() => setRules(ruleList.map((rule, k) => (k === i ? { ...rule, on: !rule.on } : rule)))}
                 >
                   <span className={styles.check} aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 6 9 17l-5-5" />
-                    </svg>
+                    <IconCheck size={14} />
                   </span>
                   <span className={styles.rulePct}>{pct}%</span>
                   <span className={styles.ruleWhen}>

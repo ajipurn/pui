@@ -111,8 +111,9 @@ export async function checkBlocks({ page, go }) {
   await go("ai-workflow");
   await preview.getByRole("button", { name: /^(Test run|Run again)$/ }).first().click();
   const square = await preview.getByRole("button", { name: "Stop" }).evaluate((button) => {
-    const shape = button.querySelector("svg rect").getBBox();
-    return shape.width > 0 && shape.height > 0;
+    // Whatever element draws the square, a rect or a path, it has to have an area.
+    const shape = button.querySelector("svg :is(rect, path)")?.getBBox();
+    return Boolean(shape && shape.width > 0 && shape.height > 0);
   });
   assert.ok(square, "the Stop button draws no square");
 

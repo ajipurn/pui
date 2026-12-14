@@ -1,77 +1,30 @@
-import type { ReactNode, SVGProps } from "react";
+import {
+  IconAlertCircle,
+  IconArrowDown,
+  IconArrowRight,
+  IconArrowUp,
+  IconCheck,
+  IconChevronDown,
+  IconPlayerPlay,
+  IconRotate,
+  IconSquare,
+} from "@tabler/icons-react";
+import type { SVGProps } from "react";
 import type { EvalModel, Outcome } from "./types";
 
-// Lucide outlines and brand marks, copied from the rendered docs page.
+// Tabler outlines at their default 2px stroke, and brand marks copied from the rendered docs page.
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-function Lucide({ children, ...rest }: IconProps & { children: ReactNode }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>
-      {children}
-    </svg>
-  );
-}
-
-export const PlayIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
-  </Lucide>
-);
-
-export const SquareIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <rect width="18" height="18" x="3" y="3" rx="2" />
-  </Lucide>
-);
-
-export const RotateIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-    <path d="M3 3v5h5" />
-  </Lucide>
-);
-
-export const ArrowUpIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="m5 12 7-7 7 7" />
-    <path d="M12 19V5" />
-  </Lucide>
-);
-
-export const ArrowDownIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M12 5v14" />
-    <path d="m19 12-7 7-7-7" />
-  </Lucide>
-);
-
-export const ArrowRightIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M5 12h14" />
-    <path d="m12 5 7 7-7 7" />
-  </Lucide>
-);
-
-export const ChevronDownIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="m6 9 6 6 6-6" />
-  </Lucide>
-);
-
-export const CheckIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M20 6 9 17l-5-5" />
-  </Lucide>
-);
-
-export const AlertIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <line x1="12" x2="12" y1="8" y2="12" />
-    <line x1="12" x2="12.01" y1="16" y2="16" />
-  </Lucide>
-);
+export const PlayIcon = (p: IconProps) => <IconPlayerPlay aria-hidden="true" {...p} />;
+export const SquareIcon = (p: IconProps) => <IconSquare aria-hidden="true" {...p} />;
+export const RotateIcon = (p: IconProps) => <IconRotate aria-hidden="true" {...p} />;
+export const ArrowUpIcon = (p: IconProps) => <IconArrowUp aria-hidden="true" {...p} />;
+export const ArrowDownIcon = (p: IconProps) => <IconArrowDown aria-hidden="true" {...p} />;
+export const ArrowRightIcon = (p: IconProps) => <IconArrowRight aria-hidden="true" {...p} />;
+export const ChevronDownIcon = (p: IconProps) => <IconChevronDown aria-hidden="true" {...p} />;
+export const CheckIcon = (p: IconProps) => <IconCheck aria-hidden="true" {...p} />;
+export const AlertIcon = (p: IconProps) => <IconAlertCircle aria-hidden="true" {...p} />;
 
 const GLYPHS: Record<Outcome, string> = {
   pass: "M3.4 6.3 5.2 8.1 8.7 4.2",

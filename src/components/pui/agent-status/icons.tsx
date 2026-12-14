@@ -1,5 +1,25 @@
-// Brand marks drawn as inline SVG copied from the rendered docs page, and the lucide icons the run uses.
+// Brand marks drawn as inline SVG copied from the rendered docs page, and the Tabler icons the run uses.
 // All decorative: hidden from assistive technology.
+import {
+  IconArrowUpRight,
+  IconBook,
+  IconCheck,
+  IconFilePencil,
+  IconFileSearch,
+  IconFiles,
+  IconFlask,
+  IconListCheck,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconRotate,
+  IconScale,
+  IconSearch,
+  IconSquare,
+  IconTerminal2,
+  IconWorld,
+  IconWriting,
+  IconX,
+} from "@tabler/icons-react";
 import { useId, type SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
@@ -22,131 +42,21 @@ export function GeminiMark(props: IconProps) {
   );
 }
 
-const Lucide = ({ children, ...props }: IconProps) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="var(--pui-icon-md)" height="var(--pui-icon-md)" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="var(--pui-icon-stroke, 2)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
-    {children}
-  </svg>
-);
-
-export const FileSearchIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-    <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-    <circle cx="11.5" cy="14.5" r="2.5" />
-    <path d="M13.3 16.3 15 18" />
-  </Lucide>
-);
-export const SearchIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="m21 21-4.34-4.34" />
-    <circle cx="11" cy="11" r="8" />
-  </Lucide>
-);
-export const FilePenIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34" />
-    <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-    <path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z" />
-  </Lucide>
-);
-export const FilesIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
-    <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" />
-    <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />
-  </Lucide>
-);
-export const FlaskConicalIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
-    <path d="M6.453 15h11.094" />
-    <path d="M8.5 2h7" />
-  </Lucide>
-);
-export const SquareTerminalIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="m7 11 2-2-2-2" />
-    <path d="M11 13h4" />
-    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-  </Lucide>
-);
-export const ListChecksIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M13 5h8" />
-    <path d="M13 12h8" />
-    <path d="M13 19h8" />
-    <path d="m3 17 2 2 4-4" />
-    <path d="m3 7 2 2 4-4" />
-  </Lucide>
-);
-export const GlobeIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-    <path d="M2 12h20" />
-  </Lucide>
-);
-export const BookOpenIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M12 5v16" />
-    <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" />
-  </Lucide>
-);
-export const ScaleIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M12 3v18" />
-    <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" />
-    <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" />
-    <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" />
-    <path d="M7 21h10" />
-  </Lucide>
-);
-export const NotebookPenIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
-    <path d="M2 6h4" />
-    <path d="M2 10h4" />
-    <path d="M2 14h4" />
-    <path d="M2 18h4" />
-    <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />
-  </Lucide>
-);
-export const PauseIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <rect x="14" y="3" width="5" height="18" rx="1" />
-    <rect x="5" y="3" width="5" height="18" rx="1" />
-  </Lucide>
-);
-export const PlayIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
-  </Lucide>
-);
-export const SquareIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <rect width="18" height="18" x="3" y="3" rx="2" />
-  </Lucide>
-);
-export const CheckIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M20 6 9 17l-5-5" />
-  </Lucide>
-);
-export const XIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  </Lucide>
-);
-export const RotateCcwIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-    <path d="M3 3v5h5" />
-  </Lucide>
-);
-export const ArrowUpRightIcon = (p: IconProps) => (
-  <Lucide {...p}>
-    <path d="M7 7h10v10" />
-    <path d="M7 17 17 7" />
-  </Lucide>
-);
+export const FileSearchIcon = (p: IconProps) => <IconFileSearch size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const SearchIcon = (p: IconProps) => <IconSearch size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const FilePenIcon = (p: IconProps) => <IconFilePencil size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const FilesIcon = (p: IconProps) => <IconFiles size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const FlaskConicalIcon = (p: IconProps) => <IconFlask size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const SquareTerminalIcon = (p: IconProps) => <IconTerminal2 size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const ListChecksIcon = (p: IconProps) => <IconListCheck size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const GlobeIcon = (p: IconProps) => <IconWorld size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const BookOpenIcon = (p: IconProps) => <IconBook size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const ScaleIcon = (p: IconProps) => <IconScale size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const NotebookPenIcon = (p: IconProps) => <IconWriting size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const PauseIcon = (p: IconProps) => <IconPlayerPause size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const PlayIcon = (p: IconProps) => <IconPlayerPlay size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const SquareIcon = (p: IconProps) => <IconSquare size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const CheckIcon = (p: IconProps) => <IconCheck size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const XIcon = (p: IconProps) => <IconX size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const RotateCcwIcon = (p: IconProps) => <IconRotate size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;
+export const ArrowUpRightIcon = (p: IconProps) => <IconArrowUpRight size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden="true" {...p} />;

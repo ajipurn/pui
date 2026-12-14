@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { IconRotate } from "@tabler/icons-react";
 import { DotMatrixLoader, type DotMatrixLoaderState, type DotMatrixLoaderVariant } from "@/components/pui/dot-matrix-loader/dot-matrix-loader";
 import { Button } from "@/components/pui/button/button";
 import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
@@ -96,10 +97,7 @@ export function DotMatrixLoaderDemo() {
         <div className={styles.bar}>
           <SegmentedControl label="Loader state" options={MODES} value={mode} onValueChange={choose} />
           <Button variant="secondary" onClick={() => play(RUNS[mode])}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-            </svg>
+            <IconRotate size={16} strokeWidth={1.75} aria-hidden="true" />
             Replay
           </Button>
         </div>

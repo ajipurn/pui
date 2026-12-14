@@ -1,145 +1,42 @@
-import type { ReactNode, SVGProps } from "react";
+import {
+  IconAdjustmentsHorizontal,
+  IconAlertCircle,
+  IconArrowDown,
+  IconArrowUp,
+  IconCheck,
+  IconChevronDown,
+  IconCopy,
+  IconCornerDownLeft,
+  IconFile,
+  IconFileText,
+  IconPlus,
+  IconSearch,
+  IconUpload,
+  IconWorld,
+  IconX,
+} from "@tabler/icons-react";
+import type { SVGProps } from "react";
 import type { SourceKind } from "./model";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-/** A stroked 24px icon, drawn as the original's rendered markup draws it. */
-function stroke(paths: ReactNode, strokeWidth = 2) {
-  return function StrokeIcon(props: IconProps) {
-    return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        {...props}
-      >
-        {paths}
-      </svg>
-    );
-  };
-}
+// Tabler outlines at 24px, and the Notion and Drive brand marks.
 
-const FILE_BODY = "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z";
-
-export const SlidersIcon = stroke(
-  <>
-    <path d="M10 5H3" />
-    <path d="M12 19H3" />
-    <path d="M14 3v4" />
-    <path d="M16 17v4" />
-    <path d="M21 12h-9" />
-    <path d="M21 19h-5" />
-    <path d="M21 5h-7" />
-    <path d="M8 10v4" />
-    <path d="M8 12H3" />
-  </>,
-);
-
-export const PlusIcon = stroke(
-  <>
-    <path d="M5 12h14" />
-    <path d="M12 5v14" />
-  </>,
-  1.75,
-);
-
-export const ChevronDownIcon = stroke(<path d="m6 9 6 6 6-6" />, 1.8);
-
-export const FileTextIcon = stroke(
-  <>
-    <path d={FILE_BODY} />
-    <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-    <path d="M10 9H8" />
-    <path d="M16 13H8" />
-    <path d="M16 17H8" />
-  </>,
-  1.75,
-);
-
-export const FileIcon = stroke(
-  <>
-    <path d={FILE_BODY} />
-    <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-  </>,
-  1.75,
-);
-
-export const GlobeIcon = stroke(
-  <>
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-    <path d="M2 12h20" />
-  </>,
-  1.75,
-);
-
-export const CheckIcon = stroke(<path d="M20 6 9 17l-5-5" />);
-
-export const AlertIcon = stroke(
-  <>
-    <circle cx="12" cy="12" r="10" />
-    <line x1="12" x2="12" y1="8" y2="12" />
-    <line x1="12" x2="12.01" y1="16" y2="16" />
-  </>,
-);
-
-export const UploadIcon = stroke(
-  <>
-    <path d="M12 3v12" />
-    <path d="m17 8-5-5-5 5" />
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-  </>,
-);
-
-export const SearchIcon = stroke(
-  <>
-    <path d="m21 21-4.34-4.34" />
-    <circle cx="11" cy="11" r="8" />
-  </>,
-);
-
-export const XIcon = stroke(
-  <>
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  </>,
-);
-
-export const CornerDownLeftIcon = stroke(
-  <>
-    <path d="M20 4v7a4 4 0 0 1-4 4H4" />
-    <path d="m9 10-5 5 5 5" />
-  </>,
-);
-
-export const ArrowUpIcon = stroke(
-  <>
-    <path d="m5 12 7-7 7 7" />
-    <path d="M12 19V5" />
-  </>,
-);
-
-export const ArrowDownIcon = stroke(
-  <>
-    <path d="M12 5v14" />
-    <path d="m19 12-7 7-7-7" />
-  </>,
-);
-
-export const CopyIcon = stroke(
-  <>
-    <rect x="9" y="9" width="12" height="12" rx="2.5" />
-    <path d="M5 15c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2" />
-  </>,
-  1.75,
-);
+export const SlidersIcon = (p: IconProps) => <IconAdjustmentsHorizontal aria-hidden="true" {...p} />;
+export const PlusIcon = (p: IconProps) => <IconPlus strokeWidth={1.75} aria-hidden="true" {...p} />;
+export const ChevronDownIcon = (p: IconProps) => <IconChevronDown strokeWidth={1.8} aria-hidden="true" {...p} />;
+export const FileTextIcon = (p: IconProps) => <IconFileText strokeWidth={1.75} aria-hidden="true" {...p} />;
+export const FileIcon = (p: IconProps) => <IconFile strokeWidth={1.75} aria-hidden="true" {...p} />;
+export const GlobeIcon = (p: IconProps) => <IconWorld strokeWidth={1.75} aria-hidden="true" {...p} />;
+export const CheckIcon = (p: IconProps) => <IconCheck aria-hidden="true" {...p} />;
+export const AlertIcon = (p: IconProps) => <IconAlertCircle aria-hidden="true" {...p} />;
+export const UploadIcon = (p: IconProps) => <IconUpload aria-hidden="true" {...p} />;
+export const SearchIcon = (p: IconProps) => <IconSearch aria-hidden="true" {...p} />;
+export const XIcon = (p: IconProps) => <IconX aria-hidden="true" {...p} />;
+export const CornerDownLeftIcon = (p: IconProps) => <IconCornerDownLeft aria-hidden="true" {...p} />;
+export const ArrowUpIcon = (p: IconProps) => <IconArrowUp aria-hidden="true" {...p} />;
+export const ArrowDownIcon = (p: IconProps) => <IconArrowDown aria-hidden="true" {...p} />;
+export const CopyIcon = (p: IconProps) => <IconCopy strokeWidth={1.75} aria-hidden="true" {...p} />;
 
 export function NotionIcon(props: IconProps) {
   return (

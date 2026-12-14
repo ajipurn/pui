@@ -346,7 +346,7 @@ export function TablePerson({ name }: { name: string }) {
 }
 
 /** A company or project: its glyph on a tile tinted like a `Badge` of the same colour, then its name. Neutral without a colour.
- *  A lucide icon fits the glyph. */
+ *  A Tabler icon fits the glyph. */
 export function TableEntity({ name, icon, color }: { name: string; icon: ReactNode; color?: BadgeColor }) {
   return (
     <span className={s.inline}>

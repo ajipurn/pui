@@ -20,8 +20,8 @@ export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<typeof Box.
 }
 
 type Mark = "unchecked" | "checked" | "indeterminate";
-// Lucide's Check and Minus drawn through three points each, so the check folds flat into the dash and back.
-const shapes = { checked: "M4 12L9 17L20 6", indeterminate: "M5 12L12 12L19 12" };
+// Tabler's check and minus drawn through three points each, so the check folds flat into the dash and back.
+const shapes = { checked: "M5 12L10 17L20 7", indeterminate: "M5 12L12 12L19 12" };
 const markOf = (state: Box.CheckedState | undefined): Mark =>
   state === "indeterminate" ? state : state === true ? "checked" : "unchecked";
 

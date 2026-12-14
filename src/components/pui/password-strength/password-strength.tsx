@@ -350,7 +350,7 @@ function RollingNumber({
   );
 }
 
-/** One eye that a slash draws across, cutting the outline beneath it, instead of swapping two icons. */
+/** Tabler's eye that its eye-off slash draws across, cutting the outline beneath it, instead of swapping two icons. */
 function EyeMorph({
   slashed,
   reduced,
@@ -400,8 +400,8 @@ function EyeMorph({
         />
       </mask>
       <g mask={`url(#${maskId})`}>
-        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-        <circle cx="12" cy="12" r="3" />
+        <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+        <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
       </g>
       <motion.path
         d="M3 3l18 18"

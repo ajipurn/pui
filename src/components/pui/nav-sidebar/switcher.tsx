@@ -1,6 +1,6 @@
 // From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.
 // pui: the CRM company screen's workspace switcher with the workspaces as props, an optional line above them ("Signed in as …"),
-// an optional "New workspace" action and the app's own actions below it; lucide-react icons; classes from nav-sidebar.module.css.
+// an optional "New workspace" action and the app's own actions below it; Tabler icons; classes from nav-sidebar.module.css.
 "use client";
 
 import type { ReactNode } from "react";
