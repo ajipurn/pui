@@ -27,6 +27,10 @@ A full AI chat in one card. A slim header holds the chat menu, a model chip and 
 | `onNewChat` | `() => void` | – | The New chat button or menu item was used. The block opens an empty chat itself. |
 | `onApprove` | `(tool: ChatTool, message: AiChatMessage) => void` | – | A tool in `"approval"` was approved. `message` is the reply that holds the tool. |
 | `onDeny` | `(tool: ChatTool, message: AiChatMessage) => void` | – | A tool in `"approval"` was denied. Pass `onApprove` and `onDeny` together to show the buttons. |
+| `composer` | `boolean` | `true` | Draws the composer. With `false`, the app sends through `ref`, and the empty state shows the greeting without suggestions. See [One composer for several chats](#one-composer-for-several-chats). |
+| `onBusyChange` | `(busy: boolean) => void` | – | A reply started, or settled once its text is all on screen. A reply stopped, a new `chatId` and unmounting also end it. |
+| `ref` | `Ref<AiChatHandle>` | – | `send(text, attachments?)` sends in the open chat as the composer does, stopping a reply still on its way. `stop()` stops it. |
+| `label` | `string` | `"AI chat"` | Accessible name of the card. Name each card when a page holds several. |
 | `fill` | `boolean` | `false` | The root takes `height: 100%` instead of `var(--chat-height, 100dvh)`. See [Size](#size). |
 | `className` | `string` | – | Added to the root. |
 
@@ -105,6 +109,20 @@ interface ChatSuggestion {
   onSelect?: () => void;       // runs right before the prompt is sent
 }
 type ChatFeedback = "up" | "down" | null;
+
+interface AiChatHandle {
+  send: (text: string, attachments?: ChatAttachment[]) => void;
+  stop: () => void;
+}
+interface ChatComposerProps {
+  busy: boolean;               // a reply is on its way: the send button stops it
+  onSend: (text: string, attachments: ChatAttachment[]) => void;
+  onStop: () => void;
+  placeholder?: string;        // defaults to "Ask anything"
+  onAttach?: (files: File[]) => Promise<ChatAttachment[]>;
+  accept?: string;
+  className?: string;
+}
 ```
 
 ## Usage
@@ -217,6 +235,42 @@ A `status` event sets the reply's `statusText`: a muted line with a clock under 
 
 `onSelect` runs right before the suggestion's prompt is sent. State it sets, such as the selected model, applies to that prompt.
 
+### One composer for several chats
+
+A compare view sends one message to two chats, each with its own model and `respond`. Draw the chats with `composer={false}` and one `ChatComposer` under them. `ChatComposer` is the block's composer on its own: the same field, attachments, drop zone and Send/Stop button, at its parent's width. It announces refused and failed files itself; each chat announces its own replies.
+
+```tsx
+import { AiChat, ChatComposer, type AiChatHandle } from "pui/ai-chat";
+
+function Compare({ models, respondA, respondB }: CompareProps) {
+  const a = useRef<AiChatHandle>(null);
+  const b = useRef<AiChatHandle>(null);
+  const [busyA, setBusyA] = useState(false);
+  const [busyB, setBusyB] = useState(false);
+  return (
+    <div className="compare">
+      <div className="pair">
+        <AiChat ref={a} label="Chat A" composer={false} fill respond={respondA} models={models} onBusyChange={setBusyA} />
+        <AiChat ref={b} label="Chat B" composer={false} fill respond={respondB} models={models} onBusyChange={setBusyB} />
+      </div>
+      <ChatComposer
+        busy={busyA || busyB}
+        onSend={(text, attachments) => {
+          a.current?.send(text, attachments);
+          b.current?.send(text, attachments);
+        }}
+        onStop={() => {
+          a.current?.stop();
+          b.current?.stop();
+        }}
+      />
+    </div>
+  );
+}
+```
+
+`onSend` gets the attachments after their uploads finish, so both chats share the same stored files. Give each card its own `label`, so screen readers tell the two regions apart.
+
 ## Behavior
 
 - **Versions.** The conversation is a tree. An edit (new text) or a Retry (same text, new reply) adds a version of that turn and makes it active, with nothing after it yet. Later turns belong to the version they followed, so Previous brings them back. `respond` receives the visible branch only.
@@ -233,6 +287,8 @@ A `status` event sets the reply's `statusText`: a muted line with a clock under 
 
 ## Changed in v0.5.2
 
+- `composer={false}`, a `ref` with `send` and `stop`, and `onBusyChange` let the app send from outside the block. `ChatComposer` draws the block's composer on its own, so one composer can send to two chats side by side.
+- `label` names the card. It defaults to "AI chat", as before.
 - An empty chat no longer shows a scrollbar for the 4px its opening animation moved.
 
 ## Changed in v0.5.1

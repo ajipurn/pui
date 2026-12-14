@@ -1,13 +1,21 @@
 /* AI chat. The header spans the card; the thread and the composer share one centred column. */
 
-.root {
+/* The card, and a ChatComposer drawn outside one, share these tokens, the type and the control resets below. */
+.root,
+.composerRoot {
   color-scheme: var(--_pui-scheme, inherit);
-  --_column: var(--chat-column, 760px);
-  --_gutter: calc(7 * var(--pui-unit));
   --_ghost: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
   --_ghost-press: color-mix(in oklab, var(--pui-foreground) 9%, transparent);
-  --_bubble: var(--pui-radius-panel);
   --_composer: var(--pui-radius-surface);
+  color: var(--pui-foreground);
+  font: 400 var(--pui-text-md) / var(--pui-leading-body) var(--pui-font-body);
+  letter-spacing: var(--pui-tracking-body);
+}
+
+.root {
+  --_column: var(--chat-column, 760px);
+  --_gutter: calc(7 * var(--pui-unit));
+  --_bubble: var(--pui-radius-panel);
 
   position: relative;
   display: flex;
@@ -21,9 +29,6 @@
   border: 1px solid var(--pui-border);
   border-radius: var(--pui-radius-surface);
   background: var(--pui-surface);
-  color: var(--pui-foreground);
-  font: 400 var(--pui-text-md) / var(--pui-leading-body) var(--pui-font-body);
-  letter-spacing: var(--pui-tracking-body);
 }
 
 /* Fill mode: the block takes its parent's height, such as a flex column panel. */
@@ -31,7 +36,7 @@
   height: 100%;
 }
 
-.root button {
+:is(.root, .composerRoot) button {
   font: inherit;
   letter-spacing: inherit;
 }
@@ -107,11 +112,11 @@
 .toolChip:is(button):active {
   background: var(--_ghost-press);
 }
-.root :is(button, a, pre, textarea):focus-visible {
+:is(.root, .composerRoot) :is(button, a, pre, textarea):focus-visible {
   outline: var(--pui-focus-outline-width) solid var(--pui-focus-outline);
   outline-offset: var(--pui-focus-outline-offset);
 }
-.root :is(button, a, pre):focus:not(:focus-visible) {
+:is(.root, .composerRoot) :is(button, a, pre):focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -1233,7 +1238,7 @@ a.cite[data-state="instant-open"] {
   background: transparent;
   color: var(--pui-foreground);
 }
-.root .input:focus-visible {
+:is(.root, .composerRoot) .input:focus-visible {
   outline: none;
 }
 .input::placeholder {

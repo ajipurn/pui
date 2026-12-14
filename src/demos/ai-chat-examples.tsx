@@ -1,16 +1,18 @@
 import { IconBug, IconRocket, IconScript } from "@tabler/icons-react";
 import { createElement, isValidElement, useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { AiChat, type AiChatMessage, type ChatModel, type ChatSuggestion } from "@/components/pui/blocks/ai-chat/ai-chat";
+import { AiChat, ChatComposer, type AiChatHandle, type AiChatMessage, type ChatModel, type ChatSuggestion } from "@/components/pui/blocks/ai-chat/ai-chat";
 import { ModelPicker } from "@/components/pui/blocks/model-picker/model-picker";
 import { Button } from "@/components/pui/button/button";
 import { GenerationStats, type GenerationProvider } from "@/components/pui/generation-stats/generation-stats";
 import { featured, models as pickerModels, providers } from "./data/model-picker";
-import { createWorkbench, simulateUpload, type ReplyStats } from "./ai-chat-simulation";
+import { createWorkbench, simulateRespond, simulateUpload, type ReplyStats } from "./ai-chat-simulation";
 
 const STORE = "pui-ai-chat-workbench";
 const ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
 
 const panel: CSSProperties = { display: "flex", flexDirection: "column", gap: 8, width: "min(864px, 100%)", height: 640 };
+const stack: CSSProperties = { display: "flex", flexDirection: "column", gap: 40, width: "min(864px, 100%)" };
+const pair: CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 8, flex: "1 1 auto", minHeight: 0 };
 const bar: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, color: "var(--pui-text-secondary)", fontSize: "var(--pui-text-sm)" };
 
 interface Saved {
@@ -51,6 +53,15 @@ const chatModels: ChatModel[] = pickerModels.map((model) => {
  * for approval and waits in the queue, and the conversation saved in this browser until Clear.
  */
 export function Examples() {
+  return (
+    <div style={stack}>
+      <Workbench />
+      <Compare />
+    </div>
+  );
+}
+
+function Workbench() {
   const [chat, setChat] = useState(() => ({ id: 0, saved: load() }));
   const stats = useRef(new Map(Object.entries(chat.saved.stats)));
   const [modelId, setModelId] = useState("claude-sonnet-5-5");
@@ -135,6 +146,54 @@ export function Examples() {
         renderMeta={renderMeta}
         onApprove={(tool) => workbench.decide(tool.id, "approve")}
         onDeny={(tool) => workbench.decide(tool.id, "deny")}
+      />
+    </div>
+  );
+}
+
+const SIDES = [
+  { label: "Chat A", model: "claude-opus-5-5" },
+  { label: "Chat B", model: "gpt-6.1-sol" },
+];
+
+/**
+ * A compare view: two chats side by side, each with its own model, and one ChatComposer under them. The chats draw
+ * no composer; the page sends each message to both through their refs, and shows Stop while either still replies.
+ */
+function Compare() {
+  const chats = useRef<(AiChatHandle | null)[]>([]);
+  const [busy, setBusy] = useState(() => SIDES.map(() => false));
+  const [modelIds, setModelIds] = useState(() => SIDES.map((side) => side.model));
+
+  return (
+    <div style={panel}>
+      <div style={bar}>
+        <span>Compare two models</span>
+      </div>
+      <div style={pair}>
+        {SIDES.map((side, i) => (
+          <AiChat
+            key={side.label}
+            ref={(handle) => {
+              chats.current[i] = handle;
+            }}
+            label={side.label}
+            fill
+            composer={false}
+            respond={simulateRespond}
+            models={chatModels}
+            model={modelIds[i]}
+            onModelChange={(model) => setModelIds((ids) => ids.map((id, j) => (j === i ? model.id : id)))}
+            greeting={chatModels.find((model) => model.id === modelIds[i])?.name}
+            onBusyChange={(value) => setBusy((all) => all.map((was, j) => (j === i ? value : was)))}
+          />
+        ))}
+      </div>
+      <ChatComposer
+        placeholder="Ask both models"
+        busy={busy.some(Boolean)}
+        onSend={(text, attachments) => chats.current.forEach((chat) => chat?.send(text, attachments))}
+        onStop={() => chats.current.forEach((chat) => chat?.stop())}
       />
     </div>
   );

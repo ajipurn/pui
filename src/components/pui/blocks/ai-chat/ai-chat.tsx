@@ -1,11 +1,11 @@
 import * as Hint from "@radix-ui/react-tooltip";
 import { IconArrowDown } from "@tabler/icons-react";
 import "../../lib/pui-foundation.css";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { flushSync } from "react-dom";
 import { overlayScrollbars } from "../../lib/overlay-scrollbars";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
-import { Composer } from "./composer";
+import { Composer, type ComposerProps } from "./composer";
 import { useFollow } from "./follow";
 import { Header, type ChatListing } from "./header";
 import { ChatContext, cx, type ChatApi } from "./parts";
@@ -75,9 +75,28 @@ export interface AiChatProps {
   onApprove?: (tool: ChatTool, message: AiChatMessage) => void;
   /** A tool waiting in "approval" was denied. */
   onDeny?: (tool: ChatTool, message: AiChatMessage) => void;
+  /**
+   * Draws the composer. Pass false to send from outside through `ref`, such as one ChatComposer under two chats side
+   * by side; the empty state then shows the greeting without suggestions.
+   */
+  composer?: boolean;
+  /** A reply started, or settled once its text is all on screen. An outside composer switches Send and Stop on it. */
+  onBusyChange?: (busy: boolean) => void;
+  /** Sends and stops from outside the block. */
+  ref?: Ref<AiChatHandle>;
+  /** Accessible name of the card. Name each one when a page holds several, such as two chats compared side by side. */
+  label?: string;
   /** Fills a flex column or sized parent (`height: 100%`) instead of `var(--chat-height, 100dvh)`. */
   fill?: boolean;
   className?: string;
+}
+
+/** What `ref` gets: the composer's two commands. */
+export interface AiChatHandle {
+  /** Sends a message in the open chat, as the composer does. A reply still on its way stops first. */
+  send: (text: string, attachments?: ChatAttachment[]) => void;
+  /** Stops the reply on its way, keeping what is on screen. */
+  stop: () => void;
 }
 
 interface Chat {
@@ -150,6 +169,10 @@ function ChatBlock({
   onNewChat,
   onApprove,
   onDeny,
+  composer = true,
+  onBusyChange,
+  ref,
+  label = "AI chat",
   fill,
   className,
 }: AiChatProps) {
@@ -364,6 +387,7 @@ function ChatBlock({
       onFeedback?.(reply, value);
       announce(value === "up" ? "Marked as a good response" : value === "down" ? "Marked as a bad response" : "Rating cleared");
     },
+    busyChange: (busy: boolean) => onBusyChange?.(busy),
     approve: (tool: ChatTool, reply: AiChatMessage) => onApprove?.(tool, reply),
     deny: (tool: ChatTool, reply: AiChatMessage) => onDeny?.(tool, reply),
     send,
@@ -431,7 +455,25 @@ function ChatBlock({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => () => run.current?.controller.abort(), []);
+  useImperativeHandle(ref, () => ({ send: (text, attachments = []) => api.send(text, attachments), stop: api.stop }), [api]);
+
+  // Busy covers the reveal too, so an outside composer turns back to Send when the reply is all on screen.
+  const busy = live != null;
+  const told = useRef(false);
+  useEffect(() => {
+    if (busy === told.current) return;
+    told.current = busy;
+    latest.current.busyChange(busy);
+  }, [busy]);
+
+  useEffect(
+    () => () => {
+      run.current?.controller.abort();
+      // A new chatId or an unmount ends the reply, so an outside composer must not stay on Stop.
+      if (told.current) latest.current.busyChange(false);
+    },
+    [],
+  );
 
   const listing = useMemo<ChatListing[]>(
     () => chats.filter((chat) => chat.thread).map((chat) => ({ id: chat.id, title: titleOf(chat), group: chat.group })),
@@ -445,7 +487,7 @@ function ChatBlock({
   return (
     <ChatContext value={api}>
       <Hint.Provider delayDuration={180} skipDelayDuration={300}>
-        <section ref={root} aria-label="AI chat" className={cx(s.root, className)} data-fill={fill || undefined}>
+        <section ref={root} aria-label={label} className={cx(s.root, className)} data-fill={fill || undefined}>
           <Header
             title={titleOf(openChat)}
             chats={history ? listing : null}
@@ -484,7 +526,7 @@ function ChatBlock({
                   ) : (
                     <div className={s.empty}>
                       <h2 className={s.greeting}>{greeting}</h2>
-                      {suggestions?.length ? (
+                      {composer && suggestions?.length ? (
                         <div className={s.suggestions}>
                           {suggestions.slice(0, 3).map((suggestion) => (
                             <button
@@ -519,18 +561,20 @@ function ChatBlock({
               <IconArrowDown size="var(--pui-icon-md)" strokeWidth="var(--pui-icon-stroke, 2)" aria-hidden />
             </button>
           </div>
-          <div className={s.dock}>
-            <Composer
-              placeholder={placeholder}
-              busy={live != null}
-              onSend={api.send}
-              onStop={api.stop}
-              onAttach={onAttach}
-              accept={accept}
-              announce={announce}
-              fieldRef={field}
-            />
-          </div>
+          {composer && (
+            <div className={s.dock}>
+              <Composer
+                placeholder={placeholder}
+                busy={busy}
+                onSend={api.send}
+                onStop={api.stop}
+                onAttach={onAttach}
+                accept={accept}
+                announce={announce}
+                fieldRef={field}
+              />
+            </div>
+          )}
           <p role="status" className={s.srOnly}>
             {status}
           </p>
@@ -540,3 +584,26 @@ function ChatBlock({
   );
 }
 
+export interface ChatComposerProps extends Pick<ComposerProps, "busy" | "onSend" | "onStop" | "onAttach" | "accept"> {
+  /** Defaults to "Ask anything". */
+  placeholder?: string;
+  className?: string;
+}
+
+/**
+ * AiChat's composer on its own, for chats drawn with `composer={false}`: one composer that sends the same message to
+ * each chat's `ref`. It takes its parent's width and announces refused or failed files itself.
+ */
+export function ChatComposer({ placeholder = "Ask anything", className, ...props }: ChatComposerProps) {
+  const [status, announce] = useAnnouncer();
+  return (
+    <Hint.Provider delayDuration={180} skipDelayDuration={300}>
+      <div className={cx(s.composerRoot, className)}>
+        <Composer placeholder={placeholder} announce={announce} {...props} />
+        <p role="status" className={s.srOnly}>
+          {status}
+        </p>
+      </div>
+    </Hint.Provider>
+  );
+}

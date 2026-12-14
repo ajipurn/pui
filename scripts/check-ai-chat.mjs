@@ -99,6 +99,7 @@ export async function checkAiChat({ page, go, role, checkAccessibility }) {
   console.log("ok    ai chat history menu, new chat empty state, accessibility");
 
   await checkWorkbench({ page, go, checkAccessibility });
+  await checkCompare({ checkAccessibility, page });
 }
 
 // The workbench example: fill, a ModelPicker slot, no chat menu, image uploads, a saved conversation, meta under each
@@ -262,6 +263,44 @@ async function checkWorkbench({ page, go, checkAccessibility }) {
   });
   await checkAccessibility(scope);
   console.log("ok    ai chat workbench deny, clear, accessibility");
+}
+
+// The compare example: two chats with composer={false} and one ChatComposer that sends to both through their refs.
+async function checkCompare({ page, checkAccessibility }) {
+  const cards = ["Chat A", "Chat B"].map((label) => page.locator(`#examples section[aria-label="${label}"]`));
+  const composer = page.locator('#examples form:has(textarea[placeholder="Ask both models"])');
+  const field = composer.getByRole("textbox", { name: "Message" });
+  const button = (name) => composer.getByRole("button", { name, exact: true });
+  const busy = () => Promise.all(cards.map((card) => card.locator('article[aria-busy="true"]').count()));
+
+  await cards[0].scrollIntoViewIfNeeded();
+  for (const [card, model] of [[cards[0], "Claude Opus 5.5"], [cards[1], "GPT-6.1 Sol"]]) {
+    // No composer and no sending suggestions inside: the greeting is all the empty state shows.
+    assert.equal(await card.locator("form").count(), 0);
+    await card.getByRole("heading", { name: model }).waitFor();
+  }
+
+  await field.fill("Why is the replica lagging?");
+  await field.press("Enter");
+  await button("Stop reply").waitFor();
+  assert.deepEqual(await busy(), [1, 1]);
+  // The shared composer stays on Stop until both replies are all on screen.
+  await button("Send message").waitFor({ timeout: 20000 });
+  assert.deepEqual(await busy(), [0, 0]);
+  for (const [card, model] of [[cards[0], "Claude Opus 5.5"], [cards[1], "GPT-6.1 Sol"]]) {
+    assert.equal(await card.locator("article").count(), 1);
+    await card.locator("article").getByText("Why is the replica lagging?").waitFor();
+    await card.locator("article").getByText(model, { exact: true }).waitFor({ state: "attached" });
+  }
+
+  // Stop stops both, keeping what each had shown.
+  await field.fill("And the primary?");
+  await field.press("Enter");
+  await button("Stop reply").click();
+  await button("Send message").waitFor();
+  for (const card of cards) await card.locator("article").last().getByText("Stopped", { exact: true }).waitFor();
+  for (const label of ["Chat A", "Chat B"]) await checkAccessibility(`#examples section[aria-label="${label}"]`);
+  console.log("ok    ai chat compare: one composer sends to and stops both chats, busy until both settle");
 }
 
 const CSS_ESCAPE = (id) => id.replace(/[^\w-]/g, (c) => `\\${c}`);
