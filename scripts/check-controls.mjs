@@ -36,6 +36,43 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
   assert.ok(await find("radio", "Never").isChecked());
   console.log("ok    search, password, textarea validation and radio navigation");
 
+  // Number field: steps from the preview, then the examples' settings rows, whose fields hide their labels and may be empty.
+  await open("number-field");
+  const seats = find("spinbutton", "Seats");
+  await find("button", "Increase Seats").click();
+  assert.equal(await seats.getAttribute("aria-valuenow"), "9");
+  const settings = page.locator("#examples");
+  const temperature = settings.getByRole("spinbutton", { name: "Temperature", exact: true });
+  const request = settings.locator("pre");
+  await temperature.scrollIntoViewIfNeeded();
+  // hideLabel: the field is named "Temperature", yet no label row sits above its control.
+  const labelRow = await temperature.evaluate((input) => {
+    const top = (part) => input.closest(`[class*="_${part}_"]`).getBoundingClientRect().top;
+    return Math.round(top("control") - top("field"));
+  });
+  assert.equal(labelRow, 0);
+  assert.equal(await temperature.getAttribute("aria-valuenow"), null);
+  assert.equal(await temperature.getAttribute("aria-valuetext"), "Default");
+  assert.equal(await request.innerText(), '{"retries":2}');
+  // The first step on an empty field sets emptyStart; the next one steps from it.
+  await settings.getByRole("button", { name: "Increase Temperature" }).click();
+  assert.equal(await temperature.inputValue(), "1.0");
+  await settings.getByRole("button", { name: "Increase Temperature" }).click();
+  assert.equal(await request.innerText(), '{"temperature":1.1,"retries":2}');
+  // Clearing the text unsets it, and a controlled null empties it again.
+  await temperature.fill("");
+  assert.equal(await request.innerText(), '{"retries":2}');
+  assert.equal(await temperature.getAttribute("aria-valuetext"), "Default");
+  await temperature.press("ArrowDown");
+  await settings.getByRole("button", { name: "Increase Max tokens" }).click();
+  assert.equal(await request.innerText(), '{"temperature":1,"max_tokens":4096,"retries":2}');
+  await settings.getByRole("button", { name: "Use defaults", exact: true }).click();
+  assert.equal(await request.innerText(), '{"retries":2}');
+  assert.equal(await temperature.inputValue(), "");
+  await checkAccessibility("#examples");
+  console.log("ok    number field steps, hidden labels, empty values and emptyStart");
+
+
   await open("badge");
   await find("button", "Approve review").click();
   await preview.getByText("Approved", { exact: true }).waitFor();

@@ -280,6 +280,7 @@ PUI uses its own visual specifications and example workflows. Each guide describ
 | [Badge](docs/components/badge.md), [Breadcrumb](docs/components/breadcrumb.md) | Status labels and router-aware paths |
 | [Checkbox](docs/components/checkbox.md) | `indeterminate`; `onCheckedChange(checked: boolean)`; ReactNode `label` and `description` |
 | [Input](docs/components/input.md), [Textarea](docs/components/textarea.md), [Select](docs/components/select.md), [Search field](docs/components/search-field.md), [Password field](docs/components/password-field.md) | Sizes, accessible labels, descriptions and errors |
+| [Number field](docs/components/number-field.md) | Steps, scrubbing, limits, `hideLabel` and an empty value (`allowEmpty`) for unset settings |
 | [Select](docs/components/select.md) | a `description` line per option |
 | [Morph Select](docs/components/morph-select.md) | Grouped options, typeahead, search and animated selection |
 | [Multi Select](docs/components/multi-select.md) | Multiple selections, keyboard navigation and virtualized options |

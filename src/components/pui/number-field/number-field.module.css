@@ -93,6 +93,8 @@
 .display { display: inline-flex; grid-area: 1 / 1; }
 .display[data-hidden] { position: absolute; top: 0; left: 0; visibility: hidden; }
 .mirror { grid-area: 1 / 1; white-space: pre; }
+/* pui: an empty field (allowEmpty, value null) shows its placeholder where the number would be. */
+.placeholder { color: var(--pui-text-muted); white-space: pre; }
 .input { position: absolute; z-index: 1; top: 0; left: 0; width: calc(100% + 1em); height: 100%; margin: 0; border: 0; padding: 0; background: transparent; color: transparent; caret-color: var(--pui-foreground); font: inherit; font-variant-numeric: inherit; letter-spacing: inherit; line-height: inherit; text-align: left; outline: none; }
 .input:focus-visible { outline: none; }
 .input::selection { background: color-mix(in oklab, var(--pui-foreground) 16%, transparent); color: transparent; }

@@ -1,5 +1,5 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: tokens carry the --pui- prefix and dark rules also match .dark and a dark system setting; the stylesheet gives the stepper buttons their surroundings' type and a keyboard focus outline.
+// pui: tokens carry the --pui- prefix and dark rules also match .dark and a dark system setting; the stylesheet gives the stepper buttons their surroundings' type and a keyboard focus outline. `allowEmpty` lets the value be null (unset), and `hideLabel` keeps the label for assistive tech only.
 "use client";
 
 import { inputHints, isComposing } from "@ui-sdk/core";
@@ -33,11 +33,10 @@ import styles from "./number-field.module.css";
 /** Text shown beside the number. A function receives the value, so a unit can follow it: `n => n === 1 ? " seat" : " seats"`. */
 export type NumberFieldAffix = string | ((value: number) => string);
 
-export interface NumberFieldProps {
+interface NumberFieldBaseProps {
   label: string;
-  value?: number;
-  defaultValue?: number;
-  onValueChange?: (value: number) => void;
+  /** Hides the label row from view; the label still names the field for assistive tech. Scrubbing needs the label shown. */
+  hideLabel?: boolean;
   min?: number;
   max?: number;
   step?: number;
@@ -65,6 +64,33 @@ export interface NumberFieldProps {
   /** A short note beside the label when a press meets a limit or a typed value passes one. `false` hides it; a function writes the copy. */
   limitHint?: boolean | ((edge: "min" | "max", limit: number) => string);
 }
+
+/** A field that always holds a number. */
+interface NumberFieldFilledProps {
+  allowEmpty?: false;
+  value?: number;
+  /** Defaults to 0. */
+  defaultValue?: number;
+  onValueChange?: (value: number) => void;
+  placeholder?: never;
+  emptyStart?: never;
+}
+
+/** A field that may be empty: `null` means unset, such as a setting left to its default. */
+interface NumberFieldEmptyProps {
+  allowEmpty: true;
+  value?: number | null;
+  /** Defaults to null. */
+  defaultValue?: number | null;
+  /** Gets null when the text is cleared. */
+  onValueChange?: (value: number | null) => void;
+  /** Shown in place of the number while the value is null, such as "Default". */
+  placeholder?: string;
+  /** The value the first step, arrow key or scrub sets on an empty field. Defaults to `min`, or 0 without a finite `min`. */
+  emptyStart?: number;
+}
+
+export type NumberFieldProps = NumberFieldBaseProps & (NumberFieldFilledProps | NumberFieldEmptyProps);
 
 export type NumberFieldSize = "sm" | "md" | "lg";
 
@@ -113,8 +139,8 @@ const kick = (() => {
 const decimalsOf = (value: number) =>
   (String(value).split(".")[1] ?? "").length;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
-const affixText = (affix: NumberFieldAffix | undefined, value: number) =>
-  typeof affix === "function" ? affix(value) : (affix ?? "");
+const affixText = (affix: NumberFieldAffix | undefined, value: number | null) =>
+  value === null ? "" : typeof affix === "function" ? affix(value) : (affix ?? "");
 /** iOS style resistance: travel past a limit gives less and less, and never more than `limit` pixels. */
 const rubber = (distance: number, limit = 10) =>
   Math.sign(distance) *
@@ -668,34 +694,41 @@ function StepButton({
  * large steps, Home and End jump to the limits, and `scrub` lets the label be dragged. Typing edits a plain draft that
  * applies live while valid; the rolling digits return once it commits on Enter, blur, or the next step.
  */
-export function NumberField({
-  label,
-  value,
-  defaultValue = 0,
-  onValueChange,
-  min = 0,
-  max = Number.MAX_SAFE_INTEGER,
-  step: stepProp = 1,
-  largeStep,
-  description,
-  disabled,
-  id,
-  prefix,
-  suffix,
-  scrub = false,
-  locale = "en-US",
-  formatOptions,
-  size = "md",
-  limitHint = true,
-}: NumberFieldProps) {
+export function NumberField(props: NumberFieldProps) {
+  const {
+    label,
+    hideLabel,
+    allowEmpty = false,
+    value,
+    placeholder,
+    emptyStart,
+    min = 0,
+    max = Number.MAX_SAFE_INTEGER,
+    step: stepProp = 1,
+    largeStep,
+    description,
+    disabled,
+    id,
+    prefix,
+    suffix,
+    scrub = false,
+    locale = "en-US",
+    formatOptions,
+    size = "md",
+    limitHint = true,
+  } = props;
+  const defaultValue = props.defaultValue !== undefined ? props.defaultValue : allowEmpty ? null : 0;
+  // The union keeps null away from a field without allowEmpty, so only an empty field's handler ever gets null.
+  const onValueChange = props.onValueChange as ((value: number | null) => void) | undefined;
   const reduced = useReducedMotion();
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const hintId = description ? `${inputId}-description` : undefined;
   const limitId = `${inputId}-limit`;
   const step = stepProp > 0 ? stepProp : 1;
-  const [internal, setInternal] = useState(defaultValue);
-  const current = value ?? internal;
+  const [internal, setInternal] = useState<number | null>(defaultValue);
+  // A controlled null is a value, not "uncontrolled".
+  const current = value !== undefined ? value : internal;
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
   const [pressed, setPressed] = useState(0);
@@ -786,11 +819,14 @@ export function NumberField({
   }
   const typed = editing ? parse(draft) : null;
   const shown = typed ?? current;
+  /** An empty field counts as below every number, so a first value rolls up into place. */
+  const rises = (to: number | null, from: number | null) =>
+    from === null || (to !== null && to > from) ? 1 : -1;
   const [trail, setTrail] = useState({ value: shown, direction: 1 as 1 | -1 });
   if (trail.value !== shown)
-    setTrail({ value: shown, direction: shown > trail.value ? 1 : -1 });
+    setTrail({ value: shown, direction: rises(shown, trail.value) });
   const direction =
-    trail.value === shown ? trail.direction : shown > trail.value ? 1 : -1;
+    trail.value === shown ? trail.direction : rises(shown, trail.value);
 
   useEffect(
     () => () => {
@@ -846,7 +882,14 @@ export function NumberField({
     }
   }
   /** Every change lands here. A value past a limit clamps, strains toward it, and says which limit it met. */
-  function commitValue(next: number, source: Source) {
+  function commitValue(next: number | null, source: Source) {
+    if (next === null) {
+      if (!allowEmpty || latest.current === null) return false;
+      latest.current = null;
+      if (value === undefined) setInternal(null);
+      onValueChange?.(null);
+      return true;
+    }
     if (!Number.isFinite(next)) return false;
     const clamped = clamp(next);
     const limit = Math.sign(next - clamped);
@@ -863,8 +906,10 @@ export function NumberField({
     onValueChange?.(clamped);
     return true;
   }
+  /** Where an empty field starts: the first step sets this value, and the next ones move from it. */
+  const start = clamp(emptyStart ?? base);
   const nudge = (toward: 1 | -1, steps: number, source: Source) =>
-    commitValue(stepFrom(latest.current, toward * steps), source);
+    commitValue(latest.current === null ? start : stepFrom(latest.current, toward * steps), source);
   useLayoutEffect(() => {
     latest.current = current;
     live.current = nudge;
@@ -989,7 +1034,9 @@ export function NumberField({
     captureShift();
     setDraft(next);
     setEditing(true);
-    // Valid drafts apply as they are typed, so anything that depends on the value follows along.
+    // Valid drafts apply as they are typed, so anything that depends on the value follows along. Clearing the text of a
+    // field that may be empty unsets it.
+    if (next === "") commitValue(null, "type");
     const parsed = parse(next);
     if (
       parsed !== null &&
@@ -1014,7 +1061,7 @@ export function NumberField({
     drag.current = {
       pointer: event.pointerId,
       x: event.clientX,
-      from: latest.current,
+      from: latest.current ?? start,
       active: false,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -1049,7 +1096,7 @@ export function NumberField({
     suppressClick.current = true;
     setScrubbing(false);
     animate(scrubX, 0, reduced ? { duration: 0 } : spring.snappy);
-    setAnnouncement(spoken(latest.current));
+    if (latest.current !== null) setAnnouncement(spoken(latest.current));
   }
 
   const stepper = (toward: 1 | -1) => ({
@@ -1057,7 +1104,7 @@ export function NumberField({
     label,
     disabled,
     controls: inputId,
-    limit: toward > 0 ? shown >= max : shown <= min,
+    limit: shown !== null && (toward > 0 ? shown >= max : shown <= min),
     pressed: pressed === toward,
   });
   /** A typed value past a limit holds a calm warning until it commits and springs back. */
@@ -1070,6 +1117,8 @@ export function NumberField({
     : typeof limitHint === "function"
       ? limitHint(noteEdge > 0 ? "max" : "min", noteLimit)
       : `${noteEdge > 0 ? "Max" : "Min"} ${spoken(noteLimit)}`;
+  /** An empty field with nothing typed shows its placeholder, even while it has focus. */
+  const blank = shown === null && !(editing && draft);
   const describedBy =
     [hintId, outside && limitHint ? limitId : undefined]
       .filter(Boolean)
@@ -1077,7 +1126,7 @@ export function NumberField({
 
   return (
     <div className={styles.field} data-size={size}>
-      <div className={styles.head}>
+      <div className={hideLabel ? styles.srOnly : styles.head}>
         <label
           htmlFor={inputId}
           className={styles.label}
@@ -1139,15 +1188,19 @@ export function NumberField({
             <span className={styles.number}>
               <span
                 className={styles.display}
-                data-hidden={editing || undefined}
+                data-hidden={(editing && !blank) || undefined}
                 aria-hidden="true"
               >
-                <Digits
-                  value={shown}
-                  format={format}
-                  direction={direction}
-                  instant={editing}
-                />
+                {shown === null ? (
+                  <span className={styles.placeholder}>{placeholder}</span>
+                ) : (
+                  <Digits
+                    value={shown}
+                    format={format}
+                    direction={direction}
+                    instant={editing}
+                  />
+                )}
               </span>
               {editing && (
                 <span className={styles.mirror} aria-hidden="true">
@@ -1164,12 +1217,12 @@ export function NumberField({
                   ? { inputMode: "text" as const, autoComplete: "off" }
                   : inputHints(decimals || maxFraction ? "decimal" : "numeric", { enter: "done" }))}
                 spellCheck={false}
-                value={editing ? draft : format.format(current)}
+                value={editing ? draft : current === null ? "" : format.format(current)}
                 disabled={disabled}
                 aria-describedby={describedBy}
                 aria-invalid={outside ? true : undefined}
-                aria-valuenow={current}
-                aria-valuetext={spoken(current)}
+                aria-valuenow={current ?? undefined}
+                aria-valuetext={current === null ? placeholder || "Empty" : spoken(current)}
                 aria-valuemin={Number.isFinite(min) ? min : undefined}
                 aria-valuemax={max < Number.MAX_SAFE_INTEGER ? max : undefined}
                 onChange={(event) => onChange(event.currentTarget.value)}
