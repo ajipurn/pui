@@ -57,7 +57,7 @@ function AppNav({ unread, section, onNavigate }: { unread: number; section: stri
 }
 ```
 
-## Changed in v0.4.12
+## Changed in v0.5.0
 
 - `size` sets the bar's height to a control height, so a `size="sm"` bar sits in a row of `sm` buttons. Every metric follows the theme's `--pui-scale` and `--pui-row-adjust`; before, the bar was a fixed 48px.
 - The default, `lg`, draws the same 48px bar as before at scale 1 with no row adjustment. Under another scale or density it now grows or shrinks with the rest of the controls.

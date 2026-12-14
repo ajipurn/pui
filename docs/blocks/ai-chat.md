@@ -230,3 +230,7 @@ A `status` event sets the reply's `statusText`: a muted line with a clock under 
 - **Accessibility.** The card is a section named "AI chat"; each turn is an article, busy while its reply thinks or streams. A polite status line announces a reply starting, finishing, stopping or failing, model and chat changes, copies and ratings, attached, refused and failed files, and tools that need approval. The reasoning line and tool chips are disclosures with `aria-expanded`. Citations are links named "Source 2: title, domain" whose preview opens on hover or keyboard focus. The thumbs expose `aria-pressed`, and the version switcher is a group named "Version 2 of 2".
 - **Motion.** Labels crossfade (100ms out, 150ms in from 2px) while their chip springs to the new width; reasoning, tool details, the status line and attachments fold open by height; switching chats fades the thread out and back in. Under reduced motion the fades, travel, smooth scrolling and the spinner stop; every state and announcement stays.
 - **Touch and narrow cards.** Message actions show on hover, on keyboard focus and under the latest reply, and always on touch screens. Gutters, bubble width and the source list adapt to the card's own width; below 340px the model chip shows only its mark.
+
+## Changed in v0.5.0
+
+- The header's chat menu, model chip and New chat button are `--pui-control-height-sm` tall with `--pui-radius-sm` corners, so a `modelPicker` sized `sm` lines up with them. They are pills only when the theme's radius is full.
