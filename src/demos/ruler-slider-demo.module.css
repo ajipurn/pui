@@ -4,3 +4,6 @@
 .section { display: grid; gap: var(--pui-space-2); }
 .result { margin: 0; color: var(--pui-text-muted); font-size: var(--pui-text-xs); letter-spacing: var(--pui-tracking-body); line-height: var(--pui-leading-body); text-align: center; }
 .value { color: var(--pui-text-secondary); font-variant-numeric: tabular-nums; }
+
+/* The examples' compact ruler: a settings row's height, with the readout off. */
+.compact { --ruler-height: calc(14 * var(--pui-unit)); }

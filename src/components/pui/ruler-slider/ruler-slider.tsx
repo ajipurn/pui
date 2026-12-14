@@ -1,5 +1,5 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: Arc tokens carry the --pui- prefix, and the stylesheet draws the keyboard focus outline that Arc's pages add globally.
+// pui: Arc tokens carry the --pui- prefix, and the stylesheet draws the keyboard focus outline that Arc's pages add globally. `hideLabel` and `showValue` let a settings row show the name and leave the value to the needle.
 "use client";
 
 import { rangeTarget } from "../lib/keyboard";
@@ -29,6 +29,10 @@ import styles from "./ruler-slider.module.css";
 export interface RulerSliderProps {
   /** Visible label; it also names the control. */
   label: string;
+  /** Hides the label from view; it still names the tape. For a row that shows the name itself. */
+  hideLabel?: boolean;
+  /** Shows the large readout above the tape. Turn it off for a compact ruler whose needle and tick labels show the value. */
+  showValue?: boolean;
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
@@ -150,6 +154,8 @@ function Rolling({ text, reduced }: { text: string; reduced: boolean }) {
  */
 export function RulerSlider({
   label,
+  hideLabel,
+  showValue = true,
   value,
   defaultValue,
   onValueChange,
@@ -408,13 +414,15 @@ export function RulerSlider({
       data-disabled={disabled || undefined}
       data-dragging={dragging || undefined}
     >
-      <span id={labelId} className={styles.label}>
+      <span id={labelId} className={hideLabel ? styles.srOnly : styles.label}>
         {label}
       </span>
-      <div className={styles.readout} aria-hidden="true">
-        <Rolling text={text} reduced={reduced} />
-        {unit && <span className={styles.unit}>{unit}</span>}
-      </div>
+      {showValue && (
+        <div className={styles.readout} aria-hidden="true">
+          <Rolling text={text} reduced={reduced} />
+          {unit && <span className={styles.unit}>{unit}</span>}
+        </div>
+      )}
       <div
         ref={viewportRef}
         className={styles.viewport}

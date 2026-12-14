@@ -72,6 +72,25 @@ export async function checkControls({ page, go, role, checkAccessibility }) {
   await checkAccessibility("#examples");
   console.log("ok    number field steps, hidden labels, empty values and emptyStart");
 
+  // Elastic and ruler sliders in settings rows: hideLabel keeps the name for the control but nothing sits above it, and
+  // the compact ruler draws no readout.
+  for (const [key, name, from, to] of [["elastic-slider", "Corners", "Medium", "Large"], ["ruler-slider", "Scale", "100 %", "105 %"]]) {
+    await open(key);
+    const slider = page.locator("#examples").getByRole("slider", { name, exact: true });
+    await slider.scrollIntoViewIfNeeded();
+    const above = await slider.evaluate((el) => {
+      const root = el.closest('[class*="_root_"]');
+      const top = (node) => node.getBoundingClientRect().top;
+      return Math.round(top(el.closest('[class*="_body_"], [class*="_viewport_"]')) - top(root));
+    });
+    assert.equal(above, 0, `${name}: nothing above the control`);
+    assert.equal(await slider.getAttribute("aria-valuetext"), from);
+    await slider.press("ArrowRight");
+    await page.waitForFunction(([el, text]) => el.getAttribute("aria-valuetext") === text, [await slider.elementHandle(), to]);
+  }
+  assert.equal(await page.locator('#examples [class*="_readout_"]').count(), 0);
+  await checkAccessibility("#examples");
+  console.log("ok    elastic and ruler sliders with hidden labels in settings rows, ruler without readout");
 
   await open("badge");
   await find("button", "Approve review").click();

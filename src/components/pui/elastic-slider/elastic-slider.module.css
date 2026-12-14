@@ -4,6 +4,8 @@
 .root { --elastic-thumb: 24px; --elastic-track: 8px; display: grid; width: 100%; min-width: 0; gap: var(--pui-space-2); color: var(--pui-foreground); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); user-select: none; -webkit-user-select: none; }
 .header { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: var(--pui-space-4); }
 .label { min-width: 0; font-weight: 500; }
+/* pui: hideLabel keeps the header for assistive tech only, out of the grid's flow so it takes no row and no gap. */
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .readout {
   flex: none;
   color: var(--pui-detail);

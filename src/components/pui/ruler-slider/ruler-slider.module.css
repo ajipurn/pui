@@ -3,6 +3,8 @@
 /* Set --ruler-height to resize. Tick spacing and label rhythm come from the `spacing` and `majorEvery` props. */
 .root { --ruler-height: calc(18 * var(--pui-unit)); --tick: color-mix(in oklab, var(--pui-foreground) 20%, transparent); --tick-major: color-mix(in oklab, var(--pui-foreground) 48%, transparent); display: grid; width: 100%; min-width: 0; justify-items: center; gap: var(--pui-space-1); color: var(--pui-foreground); font-size: var(--pui-text-sm); line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); user-select: none; -webkit-user-select: none; }
 .label { color: var(--pui-text-secondary); font-weight: 500; }
+/* pui: hideLabel keeps the label for assistive tech only, out of the grid's flow so it takes no row and no gap. */
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .readout { display: inline-flex; align-items: baseline; gap: var(--pui-space-2); margin-bottom: var(--pui-space-3); font-size: var(--pui-text-2xl); font-weight: 500; line-height: 1.1; letter-spacing: var(--pui-tracking-display); font-variant-numeric: tabular-nums; }
 .unit { color: var(--pui-detail); font-size: var(--pui-text-base); letter-spacing: var(--pui-tracking-body); }
 /* The tape is the whole control: drag, flick, or tap it. Vertical pans still scroll the page on touch. */

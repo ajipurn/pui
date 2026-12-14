@@ -1,5 +1,5 @@
 // From Arc UI (https://uiarc.dev), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: Arc tokens carry the --pui- prefix, and the stylesheet draws the keyboard focus outline that Arc's pages add globally.
+// pui: Arc tokens carry the --pui- prefix, and the stylesheet draws the keyboard focus outline that Arc's pages add globally. `hideLabel` keeps the header for assistive tech only.
 "use client";
 
 import { rangeTarget } from "../lib/keyboard";
@@ -36,6 +36,8 @@ export interface ElasticSliderMark {
 export interface ElasticSliderProps {
   /** Visible label; it also names the thumb. */
   label: string;
+  /** Hides the header, label and readout, from view; the label still names the thumb. For a row that shows the name itself. */
+  hideLabel?: boolean;
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
@@ -147,6 +149,7 @@ const bubbleEnter = {
  */
 export function ElasticSlider({
   label,
+  hideLabel,
   value,
   defaultValue,
   onValueChange,
@@ -429,7 +432,7 @@ export function ElasticSlider({
       data-tag={bubble || undefined}
       data-marks={labelled.length > 0 || undefined}
     >
-      <div className={styles.header}>
+      <div className={hideLabel ? styles.srOnly : styles.header}>
         <span id={labelId} className={styles.label}>
           {label}
         </span>
