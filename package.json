@@ -25,6 +25,7 @@
     "prepack": "bun run build",
     "verify:package": "node scripts/verify-package.mjs",
     "check:reusable": "node scripts/check-reusable.mjs",
+    "check:icons": "node scripts/check-icons.mjs",
     "check:ui": "node scripts/check-ui.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "measure:docs": "node scripts/measure-docs.mjs",
