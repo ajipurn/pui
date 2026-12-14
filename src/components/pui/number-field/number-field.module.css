@@ -16,7 +16,7 @@
 .field[data-size="sm"] { --nf-height: var(--pui-control-height-sm); --nf-radius: var(--pui-radius-sm); --nf-step: var(--pui-control-height-xs); --nf-text: max(var(--pui-text-sm), var(--pui-text-field-floor)); --nf-width: var(--number-field-width, calc(41 * var(--pui-unit))); }
 .field[data-size="lg"] { --nf-height: var(--pui-control-height-lg); --nf-radius: var(--pui-radius-lg); --nf-step: var(--pui-control-height-md); --nf-text: max(var(--pui-text-lg), var(--pui-text-field-floor)); --nf-width: var(--number-field-width, calc(57 * var(--pui-unit))); }
 /* The label row matches the control's width, so the limit note sits over the stepper it answers. */
-.head { display: flex; width: min(100%, var(--nf-width)); align-items: baseline; justify-content: space-between; gap: var(--pui-space-3); margin-bottom: var(--pui-field-gap); }
+.head { display: flex; width: var(--nf-width); max-width: 100%; align-items: baseline; justify-content: space-between; gap: var(--pui-space-3); margin-bottom: var(--pui-field-gap); }
 .label { min-width: 0; color: var(--pui-foreground); font-size: var(--pui-text-sm); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); }
 .limit { flex: none; color: var(--nf-limit); font-size: var(--pui-text-xs); font-weight: 500; line-height: var(--pui-leading-body); letter-spacing: var(--pui-tracking-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* A scrubbable label says so with its cursor. Vertical pans still scroll the page on touch. */
@@ -26,7 +26,9 @@
 .control {
   display: flex;
   align-items: center;
-  width: min(100%, var(--nf-width));
+  /* pui: a width with a percentage cap, not min(100%, …), so a field in a flex row still asks for its full width. */
+  width: var(--nf-width);
+  max-width: 100%;
   min-height: var(--nf-height);
   gap: 2px;
   border: 1px solid var(--pui-border-strong);
