@@ -520,7 +520,17 @@
   color: var(--pui-text-muted);
   font-size: var(--pui-text-sm);
   line-height: var(--pui-leading-prose);
-  white-space: pre-wrap;
+}
+/* Reasoning is markdown too, such as the bold part titles a reasoning summary opens with. They and headings read as
+ * titles at the text's own size. */
+.reasoningText .markdown {
+  gap: var(--pui-space-2);
+}
+.reasoningText .heading {
+  font-size: inherit;
+}
+.reasoningText :is(.strong, .heading) {
+  color: var(--pui-text-secondary);
 }
 
 /* Folds open by height on a spring with no bounce. */

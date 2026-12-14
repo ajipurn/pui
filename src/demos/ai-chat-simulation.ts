@@ -60,7 +60,7 @@ function scriptFor(question: string): Script {
   asked.set(q, times);
   if (/backfill/.test(q) && /5,?000|batch/.test(q))
     return {
-      reasoning: "40,213,880 rows at 5,000 per batch is 8,043 batches. Each batch is a short indexed UPDATE plus a pause for the replicas, about 170 ms in all.",
+      reasoning: "**Counting the batches**\n\n40,213,880 rows at 5,000 per batch is 8,043 batches. Each batch is a short indexed UPDATE plus a pause for the replicas, about 170 ms in all.",
       seconds: 2,
       tool: queryTool,
       toolMs: 900,

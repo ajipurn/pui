@@ -122,8 +122,9 @@ export const sampleMessages: AiChatMessage[] = [
     role: "assistant",
     model: "claude-opus-5-5",
     status: "done",
+    // Markdown, the way reasoning summaries arrive: each part opens with a bold title.
     reasoning:
-      "Adding a column with a volatile default rewrites the table, so add it bare. SET NOT NULL normally scans every row under an ACCESS EXCLUSIVE lock, but Postgres 12 and later skip that scan when a validated CHECK already proves no nulls exist. So: add nullable, backfill in batches, add the check NOT VALID, validate it under a weaker lock, then set NOT NULL.",
+      "**Avoiding a table rewrite**\n\nAdding a column with a volatile default rewrites the table, so add it bare.\n\n**Skipping the NOT NULL scan**\n\n`SET NOT NULL` normally scans every row under an `ACCESS EXCLUSIVE` lock, but Postgres 12 and later skip that scan when a validated CHECK already proves no nulls exist. So: add nullable, backfill in batches, add the check `NOT VALID`, validate it under a weaker lock, then set NOT NULL.",
     thoughtFor: 4,
     tools: [searchTool],
     sources: migrationSources,

@@ -57,6 +57,7 @@ export interface AiChatMessage {
   content: string;
   /** Assistant: id of the model that wrote it. */
   model?: string;
+  /** Markdown, like `content`. */
   reasoning?: string;
   /** Seconds the model thought for. */
   thoughtFor?: number;

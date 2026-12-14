@@ -326,7 +326,9 @@ function ReplyHead({ reply }: { reply: AiChatMessage }) {
       {isActive(reply) && <StatusLine text={reply.statusText} />}
       {reply.reasoning && (
         <Fold open={open} id={id}>
-          <p className={s.reasoningText}>{reply.reasoning}</p>
+          <div className={s.reasoningText}>
+            <Markdown text={reply.reasoning} cuts={null} open={thinking} />
+          </div>
         </Fold>
       )}
     </div>

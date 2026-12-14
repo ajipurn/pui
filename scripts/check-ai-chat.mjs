@@ -29,7 +29,11 @@ export async function checkAiChat({ page, go, role, checkAccessibility }) {
   assert.equal(await thought.getAttribute("aria-expanded"), "false");
   await thought.click();
   assert.equal(await thought.getAttribute("aria-expanded"), "true");
-  await turns.first().locator(`#${CSS_ESCAPE(await thought.getAttribute("aria-controls"))}`).getByText("validated CHECK", { exact: false }).waitFor();
+  const reasoning = turns.first().locator(`#${CSS_ESCAPE(await thought.getAttribute("aria-controls"))}`);
+  await reasoning.getByText("validated CHECK", { exact: false }).waitFor();
+  // Reasoning is markdown: a summary's bold part titles render bold, with no literal asterisks.
+  await reasoning.locator("strong", { hasText: "Skipping the NOT NULL scan" }).waitFor();
+  assert.ok(!(await reasoning.innerText()).includes("**"));
   await thought.click();
 
   // The model menu changes the chip; the next reply is written by that model.
@@ -37,7 +41,7 @@ export async function checkAiChat({ page, go, role, checkAccessibility }) {
   await page.getByRole("menuitemradio", { name: /^Claude Sonnet 5\.5/ }).click();
   await find("Model: Claude Sonnet 5.5").waitFor();
   await announced("Model: Claude Sonnet 5.5");
-  console.log("ok    ai chat answers on view, reasoning disclosure, model menu");
+  console.log("ok    ai chat answers on view, markdown reasoning disclosure, model menu");
 
   // Sending streams a reply; Stop ends it and says so.
   const composer = find("Message", "textbox");

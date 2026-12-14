@@ -71,7 +71,7 @@ interface AiChatMessage {
   role: ChatRole;
   content: string;
   model?: string;              // assistant: id of the model that wrote it
-  reasoning?: string;
+  reasoning?: string;          // markdown, like content
   thoughtFor?: number;         // seconds
   tools?: ChatTool[];
   sources?: ChatSource[];      // 1-based targets for [n] citations
@@ -223,7 +223,7 @@ A `status` event sets the reply's `statusText`: a muted line with a clock under 
 - **Streaming.** Each reply moves `thinking` → `streaming` → `done`, `stopped` or `error`. `reasoning` deltas append, `reasoning-end` sets "Thought for Ns" (measured when `seconds` is absent), `tool` upserts by id, `sources` replaces, `text` appends. Text that arrives faster than the reveal clock waits in a buffer.
 - **Reveal.** A requestAnimationFrame clock shows three or four whole words every 34ms while a reply streams. Each chunk is its own span that fades in once over 150ms; list markers, code fences and inline code never show before their first word. The reply settles into plain text 240ms after its last chunk.
 - **Stop.** The composer's send button becomes Stop while a reply streams; Escape in the composer stops it too. A stopped reply keeps the text that was on screen and ends with "Stopped". Sending a new message stops the reply on its way.
-- **Markdown.** Paragraphs, ordered and bulleted lists, short headings, `**bold**`, `` `inline code` ``, fenced code blocks (with light colouring for SQL, JavaScript and TypeScript) and `[n]` citations into the reply's `sources`. A citation with no matching source shows as a plain number. Send sources before the text that cites them.
+- **Markdown.** Paragraphs, ordered and bulleted lists, short headings, `**bold**`, `` `inline code` ``, fenced code blocks (with light colouring for SQL, JavaScript and TypeScript) and `[n]` citations into the reply's `sources`. A citation with no matching source shows as a plain number. Send sources before the text that cites them. The opened reasoning renders the same markdown in its muted style; bold part titles and headings stand out at the text's size.
 - **Scroll.** The thread scrolls inside the card and follows new text on a soft glide while it is at the bottom. Scrolling up releases it and shows Jump to latest. The last turn fills the view, so a new question starts at the top and its reply streams below it.
 - **Chats.** The open chat and `history` are listed in the title menu under their groups; the open chat joins the first history group. Switching restores each chat's tree and scroll position and never replays a finished reply. New chat opens the empty state with the greeting and suggestions.
 - **Keyboard.** Enter sends, Shift+Enter adds a line, Escape stops a reply or cancels an edit. The menus follow the pui dropdown menu: arrows move, Enter picks, Escape closes and returns focus to the chip.
@@ -234,6 +234,7 @@ A `status` event sets the reply's `statusText`: a muted line with a clock under 
 ## Changed in v0.5.1
 
 - A reply's head shows only with a "Thinking", "Thought for Ns" or "Reasoning" label. Before, a reply whose model was in `models` kept a head with the mark alone above the answer when its provider sent no reasoning.
+- A reply's reasoning renders as markdown, like its content. Reasoning summaries that open each part with a bold title no longer show the asterisks.
 
 ## Changed in v0.5.0
 

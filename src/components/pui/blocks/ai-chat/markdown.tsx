@@ -289,10 +289,12 @@ export interface MarkdownProps {
   sources?: ChatSource[];
   /** Chunk boundaries while the text streams; null once it settled into plain text. */
   cuts: number[] | null;
+  /** The text is still arriving, so an unclosed ** is bold to its end. Defaults to whether there are cuts. */
+  open?: boolean;
 }
 
-export const Markdown = memo(function Markdown({ text, sources, cuts }: MarkdownProps) {
-  const blocks = useMemo(() => parseMarkdown(text, cuts != null), [text, cuts != null]);
+export const Markdown = memo(function Markdown({ text, sources, cuts, open = cuts != null }: MarkdownProps) {
+  const blocks = useMemo(() => parseMarkdown(text, open), [text, open]);
   return (
     <div className={s.markdown}>
       {blocks.map((block) => {
