@@ -1,0 +1,13 @@
+import { type IconProps } from "@tabler/icons-react";
+export declare const ChevronDown: (p: IconProps) => import("react").JSX.Element;
+export declare const Play: (p: IconProps) => import("react").JSX.Element;
+export declare const Square: (p: IconProps) => import("react").JSX.Element;
+export declare const Check: (p: IconProps) => import("react").JSX.Element;
+export declare const CircleAlert: (p: IconProps) => import("react").JSX.Element;
+export declare const CompareArrows: (p: IconProps) => import("react").JSX.Element;
+export declare const ArrowUpFromLine: (p: IconProps) => import("react").JSX.Element;
+export declare const Plus: (p: IconProps) => import("react").JSX.Element;
+export declare const FileOpen: (p: IconProps) => import("react").JSX.Element;
+export declare const Trash: (p: IconProps) => import("react").JSX.Element;
+export declare const Pencil: (p: IconProps) => import("react").JSX.Element;
+export declare const Copy: (p: IconProps) => import("react").JSX.Element;
