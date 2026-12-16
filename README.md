@@ -8,7 +8,8 @@
     <img src="https://img.shields.io/badge/Vite-7-646cff?logo=vite&logoColor=white" alt="Vite 7" />
     <img src="https://img.shields.io/badge/motion-15-000000?logo=framer&logoColor=white" alt="motion 15" />
     <img src="https://img.shields.io/badge/Bun-1-000000?logo=bun&logoColor=white" alt="Bun" />
-    <img src="https://img.shields.io/badge/license-private-lightgrey" alt="Private" />
+    <img src="https://img.shields.io/npm/v/pui" alt="npm version" />
+    <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
   </p>
 </div>
 
@@ -17,7 +18,7 @@
   <img src=".github/assets/gallery-light.png" alt="PUI Theme Studio with a live project form and adjustable design tokens" />
 </picture>
 
-PUI is an independent React design system in private development. Components ship through `pui/<name>` with their own CSS. Applications supply routing, data and actions. The gallery includes a live Theme Studio and examples for every component, block and screen.
+PUI is an independent React design system. Components ship through `pui/<name>` with their own CSS. Applications supply routing, data and actions. The gallery includes a live Theme Studio and examples for every component, block and screen.
 
 ## Contents
 
@@ -44,10 +45,10 @@ PUI is an independent React design system in private development. Components shi
 
 ## Quick start
 
-1. Install a release from GitHub. The machine needs SSH access to the repo:
+1. Install pui from npm:
 
    ```sh
-   bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.5.5"
+   bun add pui
    ```
 
 2. Import the base styles once, in your app's entry file:
@@ -83,17 +84,23 @@ PUI is an independent React design system in private development. Components shi
 
 The application supplies React 19, React DOM 19 and Motion 14 or 15 as peer dependencies. The package declares its own primitive, icon and scrollbar dependencies. Combobox, Select, DropdownMenu and MultiSelect draw their list scrollbars with OverlayScrollbars.
 
+### From npm
+
+```sh
+bun add pui
+```
+
+To update an app, run `bun update pui`, or `bun add pui@<version>` for a specific release.
+
 ### From a GitHub release
 
-pui lives in the private repo `ajipurn/pui`. Each release is a tag such as `v0.5.5`, whose commit holds the built `dist`. Install a release over SSH:
+Each release is also a tag such as `v0.5.5` in the private repo `ajipurn/pui`, whose commit holds the built `dist`. With an SSH key that can read the repo, install a tag over SSH:
 
 ```sh
 bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.5.5"
 ```
 
-The machine needs an SSH key that can read the repo. `ssh -T git@github.com` should greet you. An `https://` or `github:` URL does not work for a private repo, because Bun fetches those through GitHub's tarball API without credentials and gets a 404.
-
-To update an app, install the new tag the same way.
+An `https://` or `github:` URL does not work for a private repo, because Bun fetches those through GitHub's tarball API without credentials and gets a 404.
 
 ### From a local checkout
 
@@ -360,14 +367,15 @@ pui/
 
 ## Releasing
 
-1. Bump `version` in `package.json` and commit it.
-2. Run `bun run release`.
+1. Log in to npm once with `npm login`.
+2. Bump `version` in `package.json` and commit it.
+3. Run `bun run release`.
 
-The script builds pui, commits `dist` on top of `HEAD` without moving `main`, tags that commit `v<version>`, and pushes the tag. It refuses to run with uncommitted changes or when the tag exists.
+The script builds pui, commits `dist` on top of `HEAD` without moving `main`, tags that commit `v<version>`, publishes the build to npm, and pushes the tag. It refuses to run with uncommitted changes, when the tag exists, when you are not logged in to npm, or when npm already has the version. If `npm publish` fails, it deletes the local tag and pushes nothing.
 
 ## Credits and license
 
-PUI remains private and has no license of its own. See [third-party notices](THIRD_PARTY_NOTICES.md) for retained code and historical credits.
+PUI is released under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for retained code and historical credits.
 
 - Files that start with a `From Arc UI` comment come from [Arc UI](https://uiarc.dev) under the MIT License. [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) lists every such path and ships with the package.
 - Some components are built on [Radix](https://www.radix-ui.com): `@radix-ui/react-select` (`select`), `@radix-ui/react-dropdown-menu` (`dropdown-menu`, `swipe-actions`), `@radix-ui/react-checkbox` (`checkbox`), `@radix-ui/react-switch` (`switch`), `@radix-ui/react-dialog` (`dialog`, `drawer`), `@radix-ui/react-tooltip` (`tooltip`), `@radix-ui/react-tabs` (`tabs`), and `@radix-ui/react-accordion` (`accordion`).

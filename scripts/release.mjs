@@ -1,5 +1,5 @@
-// Builds pui and pushes a `v<version>` tag whose commit adds the built dist/ on
-// top of HEAD, so apps can install it straight from git. main never carries dist/.
+// Builds pui, tags a commit that adds the built dist/ on top of HEAD as `v<version>`,
+// publishes that build to npm, then pushes the tag. main never carries dist/.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,16 +7,21 @@ import { join } from "node:path";
 
 const repo = join(import.meta.dirname, "..");
 
-function run(cmd, args, env) {
+function attempt(cmd, args, env) {
   const result = spawnSync(cmd, args, { cwd: repo, encoding: "utf8", env: { ...process.env, ...env } });
-  if (result.status !== 0) {
-    console.error(`${cmd} ${args.join(" ")} failed\n${result.stdout ?? ""}${result.stderr ?? ""}`);
-    process.exit(1);
-  }
-  return result.stdout.trim();
+  return { ok: result.status === 0, stdout: (result.stdout ?? "").trim(), stderr: result.stderr ?? "" };
 }
 
-const { version } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+function run(cmd, args, env) {
+  const result = attempt(cmd, args, env);
+  if (!result.ok) {
+    console.error(`${cmd} ${args.join(" ")} failed\n${result.stdout}${result.stderr}`);
+    process.exit(1);
+  }
+  return result.stdout;
+}
+
+const { name, version } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
 const tag = `v${version}`;
 
 if (run("git", ["status", "--porcelain"])) {
@@ -25,6 +30,14 @@ if (run("git", ["status", "--porcelain"])) {
 }
 if (run("git", ["tag", "--list", tag]) || run("git", ["ls-remote", "--tags", "origin", `refs/tags/${tag}`])) {
   console.error(`${tag} already exists. Bump "version" in package.json first.`);
+  process.exit(1);
+}
+if (!attempt("npm", ["whoami"]).ok) {
+  console.error("Log in to npm first: npm login");
+  process.exit(1);
+}
+if (attempt("npm", ["view", `${name}@${version}`, "version"]).stdout === version) {
+  console.error(`${name}@${version} is already on npm. Bump "version" in package.json first.`);
   process.exit(1);
 }
 
@@ -40,10 +53,19 @@ rmSync(indexDir, { recursive: true, force: true });
 
 const commit = run("git", ["commit-tree", tree, "-p", "HEAD", "-m", `Release ${tag}`]);
 run("git", ["tag", tag, commit]);
-run("git", ["push", "origin", `refs/tags/${tag}`]);
 
-// The repo is private, so apps install over SSH: Bun fetches https and github: URLs without credentials.
-const remote = run("git", ["remote", "get-url", "origin"]);
-const path = remote.replace(/^(https:\/\/github\.com\/|git@github\.com:)/, "").replace(/\.git$/, "");
-const url = `git+ssh://git@github.com/${path}.git`;
-console.log(`Released ${tag}. Install it in an app with:\n  bun add "pui@${url}#${tag}"`);
+// The tree is clean and dist/ was just built, so skip prepack's second build. stdio is
+// inherited so npm's two-factor prompt or browser link reaches the terminal.
+const publish = spawnSync("npm", ["publish", "--ignore-scripts"], { cwd: repo, stdio: "inherit" });
+if (publish.status !== 0) {
+  run("git", ["tag", "-d", tag]);
+  console.error(`npm publish failed. Deleted the local ${tag} tag; nothing was pushed.`);
+  process.exit(1);
+}
+
+if (!attempt("git", ["push", "origin", `refs/tags/${tag}`]).ok) {
+  console.error(`Published ${name}@${version} to npm, but pushing ${tag} failed. Push it with:\n  git push origin refs/tags/${tag}`);
+  process.exit(1);
+}
+
+console.log(`Released ${tag}. Install it in an app with:\n  bun add ${name}@${version}`);

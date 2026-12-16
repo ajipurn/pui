@@ -1,7 +1,17 @@
 {
   "name": "pui",
-  "private": true,
   "version": "0.5.5",
+  "description": "A themeable React 19 design system for application interfaces.",
+  "keywords": [
+    "react",
+    "design-system",
+    "components",
+    "ui",
+    "theme",
+    "motion"
+  ],
+  "license": "MIT",
+  "author": "Aji Purnomo",
   "type": "module",
   "sideEffects": [
     "**/*.css"
