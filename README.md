@@ -94,10 +94,10 @@ To update an app, run `bun update pui`, or `bun add pui@<version>` for a specifi
 
 ### From a GitHub release
 
-Each release is also a tag such as `v0.5.5` in the private repo `ajipurn/pui`, whose commit holds the built `dist`. With an SSH key that can read the repo, install a tag over SSH:
+Each release is also a tag such as `v0.5.6` in the private repo `ajipurn/pui`, whose commit holds the built `dist`. With an SSH key that can read the repo, install a tag over SSH:
 
 ```sh
-bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.5.5"
+bun add "pui@git+ssh://git@github.com/ajipurn/pui.git#v0.5.6"
 ```
 
 An `https://` or `github:` URL does not work for a private repo, because Bun fetches those through GitHub's tarball API without credentials and gets a 404.
