@@ -8,7 +8,7 @@ import { DEMOS, ENTRIES, GROUPS, ThemeStudio, type DemoKey } from "./catalog";
 import DocPage from "./doc-page";
 import { Sidebar } from "./sidebar";
 import { BrandDuck } from "./brand-duck";
-import { SCROLLBARS } from "./scrollbars";
+import { PAGE_SCROLLBARS } from "./scrollbars";
 import { studioDefaults } from "./studio-settings";
 
 type Theme = "system" | "light" | "dark";
@@ -74,7 +74,7 @@ export function App() {
   const [navOpen, setNavOpen] = useState(false);
   const closeNav = useCallback(() => setNavOpen(false), []);
   const searchRef = useRef<HTMLInputElement>(null);
-  const [initBodyScrollbars] = useOverlayScrollbars({ options: SCROLLBARS });
+  const [initBodyScrollbars] = useOverlayScrollbars({ options: PAGE_SCROLLBARS });
 
   // On the body, window.scrollTo and the sticky top bar keep working as with native scrolling.
   useEffect(() => {

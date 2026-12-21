@@ -167,11 +167,15 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
   }
   .brand span { margin: 2px 0 0 2px; }
   /* The outline is ink on a light bar and light on a dark one, so the duck and its water read in both. */
-  .duck { flex: none; width: 30px; height: 25px; color: light-dark(#171a21, oklch(92% .004 264)); }
-  /* The water slides one wavelength (230 units) per loop: a steady current, not a bounce. */
-  .duck-water { animation: water 2.4s linear infinite; }
+  .duck { position: relative; flex: none; width: 30px; height: 25px; color: light-dark(#171a21, oklch(92% .004 264)); }
+  .duck svg { display: block; width: 100%; height: 100%; }
+  /* The water runs 1280 units wide in a window 1050 wide. Whole pixels (18 and 7 of 25) keep its line where the drawing puts it. */
+  .duck-sea { position: absolute; inset: 18px 0 0; overflow: hidden; }
+  /* The water slides one wavelength (230 of its 1280 units) per loop: a steady current, not a bounce. */
+  .duck .duck-water { width: 121.905%; animation: water 2.4s linear infinite; }
   /* The duck faces left, so the water runs from its beak to its tail (rightwards) and the duck reads as swimming forward. */
-  @keyframes water { from { translate: -230px 0; } to { translate: 0 0; } }
+  /* `transform`, not `translate`: Chrome keeps the single properties of an <svg> on the main thread. */
+  @keyframes water { from { transform: translateX(-17.969%); } to { transform: none; } }
   .topnav { align-self: stretch; gap: 4px; margin-left: calc(var(--g-gutter) - 10px); }
   .topnav a {
     position: relative;
@@ -731,6 +735,6 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     @keyframes fade { from { opacity: .4; } }
   }
   @media (prefers-reduced-motion: reduce) {
-    .loading, .duck-water { animation: none; }
+    .loading, .duck .duck-water { animation: none; }
   }
 }
