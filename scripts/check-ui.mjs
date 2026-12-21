@@ -39,7 +39,7 @@ try {
   const scale = role("slider", "Scale");
   const go = async (key) => {
     await page.goto(url + "#" + key);
-    await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "pui/" + key, key);
+    await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "pui-kit/" + key, key);
     await page.locator("#preview .stage-frame > *").first().waitFor();
   };
   // Wait for finite entrances to settle before measuring bounds or checking contrast.
@@ -459,7 +459,7 @@ try {
         const root = kind === "component" ? "" : kind + "s/";
         const entry = await import(`/src/components/pui/${root}${key}/${key}.tsx`);
         const names = Object.keys(entry).filter((name) => /^[A-Z][a-z]/.test(name));
-        return `import { ${names.join(", ")} } from "pui/${key}";`;
+        return `import { ${names.join(", ")} } from "pui-kit/${key}";`;
       }, key);
       assert.equal(await page.locator("#import pre code").textContent(), expected, hash);
       assert.deepEqual(errors, [], hash);

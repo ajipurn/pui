@@ -1,7 +1,7 @@
 # Calendar
 
 ```tsx
-import { Calendar, useToday } from "pui/calendar";
+import { Calendar, useToday } from "pui-kit/calendar";
 
 const today = useToday();
 <Calendar value={day} onChange={setDay} minDate={today} showToday

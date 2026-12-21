@@ -1,8 +1,8 @@
 # Dropdown menu
 
 ```tsx
-import { DropdownMenu, type DropdownEntry } from "pui/dropdown-menu";
-import { IconButton } from "pui/button";
+import { DropdownMenu, type DropdownEntry } from "pui-kit/dropdown-menu";
+import { IconButton } from "pui-kit/button";
 
 const items: DropdownEntry[] = [
   { label: "Rename", onSelect: startRename },

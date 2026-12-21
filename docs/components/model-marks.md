@@ -1,7 +1,7 @@
 # Model marks
 
 ```tsx
-import { BedrockMark, ClaudeMark, MODEL_MARKS, modelMark, modelVendor } from "pui/model-marks";
+import { BedrockMark, ClaudeMark, MODEL_MARKS, modelMark, modelVendor } from "pui-kit/model-marks";
 ```
 
 Logos for model makers and the platforms that serve their models. Use them as ModelPicker marks or anywhere a model or provider needs its logo. Each mark is a `PickerMark`: a component that takes `className` and `style` and draws a 24 × 24 SVG. Give it a size through `className` or `style`.

@@ -130,5 +130,5 @@ const compound: Partial<Record<DemoKey, string>> = {
 
 export function importFor(key: DemoKey) {
   const names = compound[key] ?? key.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase());
-  return `import { ${names} } from "pui/${key}";`;
+  return `import { ${names} } from "pui-kit/${key}";`;
 }

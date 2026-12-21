@@ -1,7 +1,7 @@
 # Date picker
 
 ```tsx
-import { DatePicker } from "pui/date-picker";
+import { DatePicker } from "pui-kit/date-picker";
 
 const [review, setReview] = useState<Date>();
 <DatePicker label="Review date" value={review} onChange={setReview}

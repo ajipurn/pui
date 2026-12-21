@@ -66,7 +66,7 @@ interface AgentTimelineRun {
 ## Usage
 
 ```tsx
-import { AgentTimeline, type AgentTimelineRun, type AgentTimelineSpan } from "pui/agent-timeline";
+import { AgentTimeline, type AgentTimelineRun, type AgentTimelineSpan } from "pui-kit/agent-timeline";
 
 function RunReplay({ run, inProgress }: { run: AgentTimelineRun; inProgress: boolean }) {
   const [selected, setSelected] = useState<AgentTimelineSpan | null>(null);

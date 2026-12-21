@@ -1,7 +1,7 @@
 # Badge
 
 ```tsx
-import { Badge } from "pui/badge";
+import { Badge } from "pui-kit/badge";
 
 <Badge size="sm" outline>Draft</Badge>
 <Badge tone="success" dot pill>Published</Badge>

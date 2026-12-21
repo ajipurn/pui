@@ -83,7 +83,7 @@ interface IssueTracker { name: string; mark?: ReactNode }
 ## Usage
 
 ```tsx
-import { EvalSuite, type EvalRun, type EvalTriage } from "pui/eval-suite";
+import { EvalSuite, type EvalRun, type EvalTriage } from "pui-kit/eval-suite";
 
 function SuitePage({ suite, history }: { suite: EvalSuiteData; history: EvalRunRecord[] }) {
   const run = useEvalRun(suite.id);       // your store, fed by the run's event stream

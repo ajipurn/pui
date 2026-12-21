@@ -64,7 +64,7 @@ interface AgentTask {
 ## Usage
 
 ```tsx
-import { AgentTasks, type AgentModel, type Repository } from "pui/agent-tasks";
+import { AgentTasks, type AgentModel, type Repository } from "pui-kit/agent-tasks";
 
 function Agents({ repositories, models }: { repositories: Repository[]; models: AgentModel[] }) {
   const tasks = useTasks(); // your store, updated from the server as runs progress

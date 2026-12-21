@@ -3,7 +3,7 @@
 The trigger expands into a list. A highlight follows the pointer, and the selected label moves into the trigger when the list closes.
 
 ```tsx
-import { MorphSelect, type MorphSelectItem } from "pui/morph-select";
+import { MorphSelect, type MorphSelectItem } from "pui-kit/morph-select";
 
 const destinations: MorphSelectItem[] = [
   { value: "auto", label: "Automatic" },

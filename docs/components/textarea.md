@@ -1,7 +1,7 @@
 # Textarea
 
 ```tsx
-import { Textarea } from "pui/textarea";
+import { Textarea } from "pui-kit/textarea";
 
 <Textarea label="Release notes" rows={5} maxLength={240} size="sm"
   description={notes.length + " / 240 characters"}

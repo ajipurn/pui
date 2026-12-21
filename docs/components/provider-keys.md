@@ -57,7 +57,7 @@ type KeyTestResult = { ok: true; detail?: string } | { ok: false; error: string 
 ## Usage
 
 ```tsx
-import { ProviderKeys } from "pui/provider-keys";
+import { ProviderKeys } from "pui-kit/provider-keys";
 
 function Keys({ workspaceId }: { workspaceId: string }) {
 	const { data: keys = [], refetch } = useProviderKeys(workspaceId); // your data layer

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "pui",
+      "name": "pui-kit",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@floating-ui/react-dom": "^2.1.9",

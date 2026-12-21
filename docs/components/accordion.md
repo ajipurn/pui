@@ -1,7 +1,7 @@
 # Accordion and Disclosure
 
 ```tsx
-import { Accordion, Disclosure } from "pui/accordion";
+import { Accordion, Disclosure } from "pui-kit/accordion";
 
 <Accordion defaultOpen={-1} items={[
   { title: "Who has access?", content: "Invited members." },

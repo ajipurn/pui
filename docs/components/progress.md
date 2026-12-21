@@ -1,7 +1,7 @@
 # Progress
 
 ```tsx
-import { Progress } from "pui/progress";
+import { Progress } from "pui-kit/progress";
 
 <Progress label="Importing" value={done} max={total} valueLabel={done + " of " + total} showValue />
 <Progress aria-label="Waiting for the server" value={null} />

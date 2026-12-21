@@ -786,7 +786,7 @@
   background-color: var(--pui-surface);
 }
 
-/* ---------- Menus and the account (the sidebar itself is pui/nav-sidebar) ---------- */
+/* ---------- Menus and the account (the sidebar itself is pui-kit/nav-sidebar) ---------- */
 
 .menuSeparator {
   margin: var(--pui-space-1) calc(-1 * var(--pui-space-1));

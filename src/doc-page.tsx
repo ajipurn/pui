@@ -62,7 +62,7 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
           <div>
             <div className="doc-title-row">
               <h1 className="doc-title">{entry.label}</h1>
-              <span className="doc-lead"><code>pui/{entry.key}</code></span>
+              <span className="doc-lead"><code>pui-kit/{entry.key}</code></span>
             </div>
             <p className="doc-lead">{summaries[entry.key]}</p>
           </div>

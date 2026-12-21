@@ -18,7 +18,7 @@
   <img src=".github/assets/gallery-light.png" alt="PUI Theme Studio with a live project form and adjustable design tokens" />
 </picture>
 
-PUI is an independent React design system. Components ship through `pui/<name>` with their own CSS. Applications supply routing, data and actions. The gallery includes a live Theme Studio and examples for every component, block and screen.
+PUI is an independent React design system. Components ship through `pui-kit/<name>` with their own CSS. Applications supply routing, data and actions. The gallery includes a live Theme Studio and examples for every component, block and screen.
 
 ## Contents
 
@@ -36,7 +36,7 @@ PUI is an independent React design system. Components ship through `pui/<name>` 
 
 ## Highlights
 
-- **One import path per component.** `import { Button } from "pui/button"` loads the button, its CSS, and the tokens it reads. No global stylesheet is required.
+- **One import path per component.** `import { Button } from "pui-kit/button"` loads the button, its CSS, and the tokens it reads. No global stylesheet is required.
 - **Motion with a reduced-motion path.** Components animate with [`motion`](https://motion.dev) and check `prefers-reduced-motion`.
 - **Light and dark themes.** Components follow the system setting, or a `dark` or `light` class on `<html>`.
 - **Tokens you can override.** Colours, radii, spacing, and timing are `--pui-*` custom properties with zero specificity, so a plain `:root` rule in your app wins.
@@ -48,13 +48,13 @@ PUI is an independent React design system. Components ship through `pui/<name>` 
 1. Install pui from npm:
 
    ```sh
-   bun add pui
+   bun add pui-kit
    ```
 
 2. Import the base styles once, in your app's entry file:
 
    ```tsx
-   import "pui/base.css";
+   import "pui-kit/base.css";
    ```
 
 3. Load Inter and Geist, for example from Google Fonts in `index.html`:
@@ -66,7 +66,7 @@ PUI is an independent React design system. Components ship through `pui/<name>` 
 4. Use a component:
 
    ```tsx
-   import { SelectionToolbar } from "pui/selection-toolbar";
+   import { SelectionToolbar } from "pui-kit/selection-toolbar";
 
    export function ProjectsBar({ selected, onDelete, clear }: { selected: string[]; onDelete: () => void; clear: () => void }) {
      return (
@@ -87,10 +87,12 @@ The application supplies React 19, React DOM 19 and Motion 14 or 15 as peer depe
 ### From npm
 
 ```sh
-bun add pui
+bun add pui-kit
 ```
 
-To update an app, run `bun update pui`, or `bun add pui@<version>` for a specific release.
+To update an app, run `bun update pui-kit`, or `bun add pui-kit@<version>` for a specific release.
+
+Releases up to 0.5.5 were named `pui`. An app that still imports from `pui/<name>` can keep doing so through an alias: `bun add pui@npm:pui-kit`.
 
 ### From a GitHub release
 
@@ -104,9 +106,9 @@ bun add "github:ajipurn/pui#v0.5.6"
 
 Build pui first, then pick one of these:
 
-- **Tarball.** Run `npm pack` in pui. It builds and writes `pui-<version>.tgz`. Run `bun add <path-to-tgz>` in the app. The archive includes the compiled files and third-party notices.
+- **Tarball.** Run `npm pack` in pui. It builds and writes `pui-kit-<version>.tgz`. Run `bun add <path-to-tgz>` in the app. The archive includes the compiled files and third-party notices.
 - **Folder.** Run `bun add <path-to-pui>` in the app. Bun copies the whole checkout into `node_modules` and installs pui's dev tools into the app as well.
-- **Link, for live edits.** Run `bun link` in pui, then `bun link pui` in the app. The link points at the pui checkout, which has its own copy of React. In a Vite app, add `resolve: { dedupe: ["react", "react-dom"] }` to `vite.config.ts` so the app bundles one React.
+- **Link, for live edits.** Run `bun link` in pui, then `bun link pui-kit` in the app. The link points at the pui checkout, which has its own copy of React. In a Vite app, add `resolve: { dedupe: ["react", "react-dom"] }` to `vite.config.ts` so the app bundles one React.
 
 ## Usage
 
@@ -115,15 +117,15 @@ Build pui first, then pick one of these:
 Every component folder is an import path. A folder counts when it holds `<folder>/<folder>.tsx`, and folders under `blocks/` and `screens/` count too:
 
 ```tsx
-import { AgentTimeline } from "pui/agent-timeline";
-import { MetricExplorer } from "pui/metric-explorer";
+import { AgentTimeline } from "pui-kit/agent-timeline";
+import { MetricExplorer } from "pui-kit/metric-explorer";
 ```
 
 Each entry loads its own CSS, so you import nothing else.
 
 ### Base styles
 
-`pui/base.css` is optional. It sets `color-scheme: light dark`, the Geist font stack with an Inter fallback, and `box-sizing: border-box` on every element.
+`pui-kit/base.css` is optional. It sets `color-scheme: light dark`, the Geist font stack with an Inter fallback, and `box-sizing: border-box` on every element.
 
 ### Fonts
 
@@ -131,10 +133,10 @@ Components prefer Geist and fall back to Inter and system fonts. The gallery ser
 
 ### Router links
 
-Components that render links, such as `breadcrumb`, draw a plain `<a>` by default. To use your router's link instead, wrap the app in `PuiProvider` from `pui/pui-provider`:
+Components that render links, such as `breadcrumb`, draw a plain `<a>` by default. To use your router's link instead, wrap the app in `PuiProvider` from `pui-kit/pui-provider`:
 
 ```tsx
-import { PuiProvider } from "pui/pui-provider";
+import { PuiProvider } from "pui-kit/pui-provider";
 import { Link } from "your-router";
 
 <PuiProvider link={Link}>{app}</PuiProvider>;
@@ -147,8 +149,8 @@ The default accent is **Graphite**. Primary actions use `#333333` in light mode 
 Open `/#theme` in the gallery. Choose Project, Workspace or Usage to try the same theme in three layouts. Reset restores Graphite. Changes apply to previews as you navigate the catalog in the same session. Copy the generated JSX into a local build of your app.
 
 ```tsx
-import { PuiTheme } from "pui/theme";
-import { Button } from "pui/button";
+import { PuiTheme } from "pui-kit/theme";
+import { Button } from "pui-kit/button";
 
 <PuiTheme appearance="system" accent="graphite" scale={1} radius="medium">
   <Button>Create project</Button>
@@ -212,8 +214,8 @@ Every entry below has a page in the gallery and an import path named after its f
 PUI has 26 rebuilt entries. Theme Studio combines 23 of them in three previews. Project covers forms, validation and confirmation. Workspace adds file search, navigation, menus and a drawer. Usage combines filters, sortable daily traffic and pagination. The [theme guide](docs/theme.md#migration-inventory) lists each component and its public API.
 
 ```tsx
-import { Button, IconButton } from "pui/button";
-import { SegmentedControl } from "pui/segmented-control";
+import { Button, IconButton } from "pui-kit/button";
+import { SegmentedControl } from "pui-kit/segmented-control";
 ```
 
 ### Button
@@ -349,7 +351,7 @@ pui/
 │   ├── catalog.ts            demo registry and categories
 │   ├── doc-page.tsx          previews, examples and code
 │   ├── reference.ts          usage notes and compound imports
-│   └── base.css              optional base styles, shipped as pui/base.css
+│   └── base.css              optional base styles, shipped as pui-kit/base.css
 ├── scripts/                  release, package check, and README catalog
 ├── vite.config.ts            gallery build
 ├── vite.lib.config.ts        library build, one entry per component folder

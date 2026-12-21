@@ -1,8 +1,8 @@
 # Date range picker
 
 ```tsx
-import { DateRangePicker, useToday, type DateRange } from "pui/date-range-picker";
-import { addDays } from "pui/calendar";
+import { DateRangePicker, useToday, type DateRange } from "pui-kit/date-range-picker";
+import { addDays } from "pui-kit/calendar";
 
 const today = useToday();
 const [period, setPeriod] = useState<DateRange | null>(null);

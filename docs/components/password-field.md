@@ -1,7 +1,7 @@
 # Password field
 
 ```tsx
-import { PasswordField } from "pui/password-field";
+import { PasswordField } from "pui-kit/password-field";
 
 <PasswordField label="Kata sandi" name="password"
   messages={{ showPassword: "Tampilkan kata sandi", hidePassword: "Sembunyikan kata sandi" }} />

@@ -1,7 +1,7 @@
 # Data Grid
 
 ```tsx
-import { DataGrid, type DataGridColumn } from "pui/data-grid";
+import { DataGrid, type DataGridColumn } from "pui-kit/data-grid";
 
 const columns: DataGridColumn[] = [
   { key: "account", label: "Account", pinned: true },
@@ -47,7 +47,7 @@ The root carries `data-cell-selection="false"`, and the active row carries `data
 Pass a stable `dataSource` for a read-only grid backed by a server. The grid requests blocks of 100 rows by default.
 
 ```tsx
-import type { DataGridDataSource } from "pui/data-grid";
+import type { DataGridDataSource } from "pui-kit/data-grid";
 
 const source: DataGridDataSource = {
   async getRows({ start, end, sort, filters, search, signal }) {

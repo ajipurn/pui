@@ -59,7 +59,7 @@ interface AgentStep {
 ## Usage
 
 ```tsx
-import { AgentStatus } from "pui/agent-status";
+import { AgentStatus } from "pui-kit/agent-status";
 
 function RunPill({ runId }: { runId: string }) {
 	const run = useAgentRun(runId); // your store, updated from the agent's events

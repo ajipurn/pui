@@ -1,7 +1,7 @@
 # Select
 
 ```tsx
-import { Select } from "pui/select";
+import { Select } from "pui-kit/select";
 
 <Select label="Access" name="access" defaultValue="team" options={[
   { value: "team", label: "Team", description: "Everyone in the workspace" },

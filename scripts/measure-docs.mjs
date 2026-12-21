@@ -35,7 +35,7 @@ const browser = await chromium.launch({ args: ["--use-angle=metal", "--enable-gp
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 
 async function waitForDemo(page, key) {
-  await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "pui/" + key
+  await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "pui-kit/" + key
     || (key === "theme" && document.querySelector('[aria-label="Live preview"]')), key);
   await page.locator(key === "theme" ? '[aria-label="Live preview"]' : "#preview .stage-frame > *").first().waitFor();
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));

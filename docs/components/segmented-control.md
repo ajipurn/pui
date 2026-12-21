@@ -1,7 +1,7 @@
 # Segmented control
 
 ```tsx
-import { SegmentedControl } from "pui/segmented-control";
+import { SegmentedControl } from "pui-kit/segmented-control";
 
 const options = [
   { value: "open", label: "Open" },

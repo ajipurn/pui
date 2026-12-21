@@ -1,6 +1,6 @@
 # UI SDK in PUI
 
-PUI uses `@ui-sdk/core` internally. Keep importing from `pui/<name>`. There is no extra provider, stylesheet or setup step. The package pins the SDK to `0.1.0-beta.25`. Run the interaction and consumer tests below before updating it.
+PUI uses `@ui-sdk/core` internally. Keep importing from `pui-kit/<name>`. There is no extra provider, stylesheet or setup step. The package pins the SDK to `0.1.0-beta.25`. Run the interaction and consumer tests below before updating it.
 
 ## Which behavior belongs where?
 

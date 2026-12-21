@@ -1,11 +1,11 @@
 # Sortable tables
 
-`pui/sortable-data-table` provides a native table and a keyboard-navigable grid. Both use PUI checkboxes, common sorting rules and the same theme tokens.
+`pui-kit/sortable-data-table` provides a native table and a keyboard-navigable grid. Both use PUI checkboxes, common sorting rules and the same theme tokens.
 
 ## SortableDataTable
 
 ```tsx
-import { SortableDataTable } from "pui/sortable-data-table";
+import { SortableDataTable } from "pui-kit/sortable-data-table";
 
 <SortableDataTable
   caption="Storage by folder"
@@ -31,7 +31,7 @@ Use `DataTable` for row actions, keyboard navigation, asynchronous data and serv
 ### Imports
 
 ```ts
-import { DataTable, type DataTableColumn, type DataTableProps, type SortState, type SortValue } from "pui/sortable-data-table";
+import { DataTable, type DataTableColumn, type DataTableProps, type SortState, type SortValue } from "pui-kit/sortable-data-table";
 ```
 
 `SortState` is `{ key: string; direction: "asc" | "desc" }` (shared with `SortableDataTable`). `SortValue` is `string | number | boolean | Date | null | undefined`.

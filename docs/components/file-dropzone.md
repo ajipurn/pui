@@ -1,7 +1,7 @@
 # File dropzone
 
 ```tsx
-import { FileDropzone, FileButton } from "pui/file-dropzone";
+import { FileDropzone, FileButton } from "pui-kit/file-dropzone";
 
 <FileDropzone label="Attach documents" accept=".txt,.pdf" maxFiles={4}
   maxSize={5 * 1024 ** 2} onFilesChange={setAttachments} />

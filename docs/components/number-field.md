@@ -1,7 +1,7 @@
 # Number field
 
 ```tsx
-import { NumberField } from "pui/number-field";
+import { NumberField } from "pui-kit/number-field";
 
 <NumberField label="Seats" value={seats} onValueChange={setSeats} min={1} max={10}
   suffix={(n) => (n === 1 ? " seat" : " seats")} scrub description="$12 per seat each month" />

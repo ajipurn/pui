@@ -1,7 +1,7 @@
 # Search field
 
 ```tsx
-import { SearchField } from "pui/search-field";
+import { SearchField } from "pui-kit/search-field";
 
 <SearchField label="Find files" hideLabel size="sm" placeholder="Find files"
   value={query} onValueChange={setQuery} />

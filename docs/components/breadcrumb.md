@@ -1,7 +1,7 @@
 # Breadcrumb
 
 ```tsx
-import { Breadcrumb } from "pui/breadcrumb";
+import { Breadcrumb } from "pui-kit/breadcrumb";
 
 <Breadcrumb ariaLabel="Project path" items={[
   { label: "Workspace", href: "/projects" },

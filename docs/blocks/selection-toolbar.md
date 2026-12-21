@@ -34,7 +34,7 @@ export interface SelectionAction {
 ## Usage
 
 ```tsx
-import { SelectionToolbar } from "pui/selection-toolbar";
+import { SelectionToolbar } from "pui-kit/selection-toolbar";
 
 const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -59,6 +59,6 @@ const [selected, setSelected] = useState<Set<string>>(new Set());
 
 ## Breaking changes from v0.3.0
 
-- `blocks/selection-toolbar/checkbox.tsx` is gone. Use pui's `Checkbox` (`pui/checkbox`) for the rows.
+- `blocks/selection-toolbar/checkbox.tsx` is gone. Use pui's `Checkbox` (`pui-kit/checkbox`) for the rows.
 - `blocks/selection-toolbar/demo.module.css` moved to the gallery (`src/demos/selection-toolbar-demo.module.css`). It was never part of the block.
 - The action and clear buttons are pui `Button` / `IconButton` (ghost, `sm`), so they take pui's size, radius, and secondary text color. A destructive action is pui's `ghost-danger` Button (v0.4.0): the danger color with a danger tint on hover and press.

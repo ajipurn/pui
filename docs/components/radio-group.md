@@ -1,7 +1,7 @@
 # Radio group
 
 ```tsx
-import { RadioGroup } from "pui/radio-group";
+import { RadioGroup } from "pui-kit/radio-group";
 
 <RadioGroup label="Notifications" name="updates" value={updates} onValueChange={setUpdates}
   options={[

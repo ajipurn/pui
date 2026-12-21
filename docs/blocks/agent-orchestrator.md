@@ -73,7 +73,7 @@ interface OrchestratorLaneResult {
 ## Usage
 
 ```tsx
-import { AgentOrchestrator, type OrchestratorEvent, type OrchestratorRun, type OrchestratorWorker } from "pui/agent-orchestrator";
+import { AgentOrchestrator, type OrchestratorEvent, type OrchestratorRun, type OrchestratorWorker } from "pui-kit/agent-orchestrator";
 
 // Streams the runtime's server-sent events until the run ends or Stop aborts the request.
 const run: OrchestratorRun = async function* ({ goal, workers, concurrency, signal }) {

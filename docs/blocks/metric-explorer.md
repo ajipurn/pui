@@ -63,7 +63,7 @@ A card's name is what it shows, such as "Spend $65.10 up 13.0% over 7 days", and
 ## Usage
 
 ```tsx
-import { MetricExplorer, type Metric } from "pui/metric-explorer";
+import { MetricExplorer, type Metric } from "pui-kit/metric-explorer";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact" });
 const metrics: Metric[] = [

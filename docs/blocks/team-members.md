@@ -55,7 +55,7 @@ interface MemberAction<Mode extends TeamMembersMode = "invite"> {
 ## Usage
 
 ```tsx
-import { TeamMembers } from "pui/team-members";
+import { TeamMembers } from "pui-kit/team-members";
 
 <TeamMembers
   workspace={workspace.name}
@@ -80,7 +80,7 @@ import { TeamMembers } from "pui/team-members";
 Use `mode="add"` when people join without an invitation to accept, for example when your app gives each person a key and knows them only by name and role. The owner types names, picks a role, and adds them. Each name becomes a member at once.
 
 ```tsx
-import { TeamMembers, type Member } from "pui/team-members";
+import { TeamMembers, type Member } from "pui-kit/team-members";
 
 const [members, setMembers] = useState<Member<"add">[]>(initial);
 

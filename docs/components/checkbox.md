@@ -1,7 +1,7 @@
 # Checkbox
 
 ```tsx
-import { Checkbox } from "pui/checkbox";
+import { Checkbox } from "pui-kit/checkbox";
 
 <Checkbox label="Select all files" description={summary} checked={all}
   indeterminate={!all && some} onCheckedChange={selectAll} />

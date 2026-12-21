@@ -78,7 +78,7 @@ Placeholders are `{{name}}`, with optional spaces inside the braces (`{{ name }}
 ## Usage
 
 ```tsx
-import { PromptStudio, type PromptRunHandler } from "pui/prompt-studio";
+import { PromptStudio, type PromptRunHandler } from "pui-kit/prompt-studio";
 
 function PromptDetail({ promptKey }: { promptKey: string }) {
   const prompt = usePrompt(promptKey); // your store

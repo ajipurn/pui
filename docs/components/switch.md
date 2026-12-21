@@ -1,7 +1,7 @@
 # Switch
 
 ```tsx
-import { Switch } from "pui/switch";
+import { Switch } from "pui-kit/switch";
 
 <Switch label="Email updates" checked={updates} onCheckedChange={setUpdates} />
 <label htmlFor="sync">Sync changes</label>

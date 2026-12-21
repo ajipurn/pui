@@ -1,7 +1,7 @@
 # Input
 
 ```tsx
-import { Input } from "pui/input";
+import { Input } from "pui-kit/input";
 
 <Input label="Workspace" name="workspace" size="sm" required
   description="Use the name shown to teammates." error={error} />

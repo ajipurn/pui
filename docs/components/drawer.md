@@ -1,8 +1,8 @@
 # Drawer
 
 ```tsx
-import { Drawer, DrawerTrigger, DrawerContent, DrawerClose } from "pui/drawer";
-import { Button } from "pui/button";
+import { Drawer, DrawerTrigger, DrawerContent, DrawerClose } from "pui-kit/drawer";
+import { Button } from "pui-kit/button";
 
 <Drawer>
   <DrawerTrigger asChild><Button>Export options</Button></DrawerTrigger>
