@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Menu } from "@base-ui/react/menu";
 import {
@@ -582,7 +584,7 @@ function SortMenu<Row>({
           <Menu.GroupLabel className={s.groupLabel}>Sort by</Menu.GroupLabel>
           <Menu.RadioGroup
             value={sort?.columnId ?? null}
-            onValueChange={(columnId: string) => onChange({ columnId, direction: sort?.direction ?? "asc" })}
+            onValueChange={(columnId: string | null) => columnId && onChange({ columnId, direction: sort?.direction ?? "asc" })}
           >
             {columns
               .filter((column) => column.sortable !== false)
@@ -599,7 +601,7 @@ function SortMenu<Row>({
           <Menu.GroupLabel className={s.groupLabel}>Order</Menu.GroupLabel>
           <Menu.RadioGroup
             value={sort?.direction ?? null}
-            onValueChange={(direction: TableSort["direction"]) => sort && onChange({ ...sort, direction })}
+            onValueChange={(direction: TableSort["direction"] | null) => sort && direction && onChange({ ...sort, direction })}
           >
             {(["asc", "desc"] as const).map((direction) => {
               const Icon = direction === "asc" ? IconArrowUp : IconArrowDown;

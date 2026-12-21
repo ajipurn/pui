@@ -1,3 +1,5 @@
+"use client";
+
 // pui: the Metrics dashboard screen's "Online now" card as a component: a label and a value on a resting card,
 // with an optional bar history. Colours come from the --pui-* tokens; the app supplies every value.
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";

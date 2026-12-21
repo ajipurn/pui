@@ -72,7 +72,9 @@ class Track {
   v = 0;
   target: number;
   run: Run | null = null;
-  constructor(public x: number) {
+  x: number;
+  constructor(x: number) {
+    this.x = x;
     this.target = x;
   }
 
@@ -161,10 +163,12 @@ export type Values<K extends string> = Record<K, number>;
 /** A group of values that render together onto one element. */
 export class Animator<K extends string> {
   private tracks: Record<K, Track>;
+  private readonly render: (v: Values<K>) => void;
   constructor(
     initial: Values<K>,
-    private readonly render: (v: Values<K>) => void,
+    render: (v: Values<K>) => void,
   ) {
+    this.render = render;
     this.tracks = Object.fromEntries(Object.entries(initial).map(([k, x]) => [k, new Track(x as number)])) as Record<K, Track>;
   }
 

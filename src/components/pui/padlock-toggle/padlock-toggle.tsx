@@ -1,3 +1,5 @@
+"use client";
+
 import { isComposing } from "@ui-sdk/core";
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";

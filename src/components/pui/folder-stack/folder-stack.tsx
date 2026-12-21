@@ -1,3 +1,5 @@
+"use client";
+
 import { isComposing } from "@ui-sdk/core";
 import { groupIndex } from "../lib/keyboard";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";

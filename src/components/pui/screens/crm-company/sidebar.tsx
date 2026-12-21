@@ -1,5 +1,5 @@
 // From Panelo UI (https://www.paneloui.com), MIT License. See THIRD_PARTY_NOTICES.md.
-// pui: the sidebar is pui-kit/nav-sidebar fed with the screen's `nav` prop (the screen's root sets the --pui-* tokens it reads); the
+// pui: the sidebar is pui/nav-sidebar fed with the screen's `nav` prop (the screen's root sets the --pui-* tokens it reads); the
 // account footer stays here, on nav-sidebar's menu, classes from crm-company.module.css; the dark mode switch reads and pins the
 // screen's theme (`.dark` or `.light` on <html>).
 

@@ -1,3 +1,5 @@
+"use client";
+
 import "../lib/pui-foundation.css";
 import {
   useEffect,

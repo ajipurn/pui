@@ -1,3 +1,5 @@
+"use client";
+
 import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { Spring } from "../lib/spring";
 import { prefersReducedMotion } from "../lib/use-reduced-motion";

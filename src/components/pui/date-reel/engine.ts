@@ -69,7 +69,10 @@ export class ReelEngine {
   instant = false;
   speed = 1;
 
-  constructor(private hooks: EngineHooks) {}
+  private hooks: EngineHooks;
+  constructor(hooks: EngineHooks) {
+    this.hooks = hooks;
+  }
 
   setHooks(hooks: EngineHooks) {
     this.hooks = hooks;

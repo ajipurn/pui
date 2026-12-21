@@ -1,3 +1,5 @@
+"use client";
+
 import { isComposing } from "@ui-sdk/core";
 import "../../lib/pui-foundation.css";
 import { useCallback, useEffect, useId, useRef, useState } from "react";

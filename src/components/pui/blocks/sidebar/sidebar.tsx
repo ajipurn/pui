@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Sidebar: four app and docs sidebars that share avatars, counters, tooltips and motion helpers.
  * Each variant takes its records through props and reports what the reader does through callbacks.

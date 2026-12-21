@@ -1,3 +1,5 @@
+"use client";
+
 import "../lib/pui-foundation.css";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";

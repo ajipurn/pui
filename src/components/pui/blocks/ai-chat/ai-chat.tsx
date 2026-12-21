@@ -1,3 +1,5 @@
+"use client";
+
 import * as Hint from "@radix-ui/react-tooltip";
 import { IconArrowDown } from "@tabler/icons-react";
 import "../../lib/pui-foundation.css";

@@ -26,10 +26,12 @@ export class Spring {
   private c: number;
   private readonly eps: number;
   private readonly restSpeed: number;
+  x: number;
   constructor(
-    public x: number,
+    x: number,
     options: SpringOptions,
   ) {
+    this.x = x;
     this.target = x;
     [this.k, this.c] = coefficients(options);
     this.eps = options.eps ?? 0.001;
@@ -61,7 +63,10 @@ export class Spring {
 export class Ticker {
   private raf = 0;
   private last = 0;
-  constructor(private readonly frame: (dt: number, now: number) => boolean) {}
+  private readonly frame: (dt: number, now: number) => boolean;
+  constructor(frame: (dt: number, now: number) => boolean) {
+    this.frame = frame;
+  }
   get running() {
     return this.raf !== 0;
   }
@@ -118,10 +123,14 @@ export class ExactSpring {
   v = 0;
   target: number;
   private rest = restFor(0);
+  x: number;
+  config: SpringConfig;
   constructor(
-    public x: number,
-    public config: SpringConfig,
+    x: number,
+    config: SpringConfig,
   ) {
+    this.x = x;
+    this.config = config;
     this.target = x;
   }
   /** Sends the spring to `target`, switching to `config` when one is given. */

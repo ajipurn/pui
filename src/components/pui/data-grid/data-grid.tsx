@@ -1,3 +1,5 @@
+"use client";
+
 import { command, focusGroup } from "../lib/keyboard";
 import { useOptionWindow } from "../lib/use-option-window";
 import { useDrag } from "../lib/use-drag";

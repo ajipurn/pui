@@ -1,3 +1,5 @@
+"use client";
+
 import { IconAlertTriangle, IconBolt, IconCircleCheck, IconLoader2, IconShieldCheck, IconShieldExclamation, type TablerIcon } from "@tabler/icons-react";
 import { isComposing } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";

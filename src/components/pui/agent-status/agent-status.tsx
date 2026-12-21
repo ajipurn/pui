@@ -1,3 +1,5 @@
+"use client";
+
 import { useDismissLayer } from "../lib/use-dismiss-layer";
 import "../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";

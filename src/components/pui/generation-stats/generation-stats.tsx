@@ -1,3 +1,5 @@
+"use client";
+
 import { IconAlertCircle, IconChevronDown, IconRotate } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";

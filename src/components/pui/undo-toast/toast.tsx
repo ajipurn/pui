@@ -51,11 +51,15 @@ class Countdown {
   readonly value: Animator<"v">;
   private active = false;
   private paused = false;
+  private readonly duration: number;
+  private readonly expire: () => void;
   constructor(
-    private readonly duration: number,
+    duration: number,
     render: (v: number) => void,
-    private readonly expire: () => void,
+    expire: () => void,
   ) {
+    this.duration = duration;
+    this.expire = expire;
     this.value = new Animator({ v: 1 }, ({ v }) => render(v));
   }
 

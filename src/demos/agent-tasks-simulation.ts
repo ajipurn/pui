@@ -13,7 +13,11 @@ const secondsOf = (ms: number) => Math.max(1, Math.round(ms / 1000));
 class DemoRunner {
   private timers = new Map<string, number>();
 
-  constructor(private readonly update: Update) {}
+  private readonly update: Update;
+
+  constructor(update: Update) {
+    this.update = update;
+  }
 
   later(key: string, ms: number, fn: () => void) {
     clearTimeout(this.timers.get(key));

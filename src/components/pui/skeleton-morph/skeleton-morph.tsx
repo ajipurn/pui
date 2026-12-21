@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ElementType, type ReactNode, type RefObject } from "react";
 import type { SpringConfig } from "../lib/spring";
 import { useReducedMotion } from "../lib/use-reduced-motion";

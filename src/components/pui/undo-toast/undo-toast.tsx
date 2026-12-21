@@ -1,3 +1,5 @@
+"use client";
+
 import { command } from "../lib/keyboard";
 import {
   memo,

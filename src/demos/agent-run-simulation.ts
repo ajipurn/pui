@@ -41,8 +41,10 @@ class Run {
   private summary: string;
   private reason = "";
   private approved: ProposedChange | null = null;
+  private readonly script: RunScript;
 
-  constructor(private readonly script: RunScript) {
+  constructor(script: RunScript) {
+    this.script = script;
     this.summary = script.result.summary;
   }
 

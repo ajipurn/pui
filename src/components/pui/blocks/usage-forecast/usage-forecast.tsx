@@ -1,3 +1,5 @@
+"use client";
+
 import "../../lib/pui-foundation.css";
 import { IconCheck } from "@tabler/icons-react";
 import { useId, useMemo } from "react";

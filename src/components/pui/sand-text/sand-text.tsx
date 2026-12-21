@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { createSand, type Sand } from "./sand-sim";

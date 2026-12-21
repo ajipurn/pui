@@ -6,12 +6,18 @@ export class SpringSet {
   v: number[];
   target: number[];
   private readonly ticker = new Ticker((dt) => this.frame(Math.min(0.064, dt)));
+  private readonly config: SpringConfig;
+  private readonly write: (x: readonly number[], done: boolean) => void;
+  private readonly rest: number;
   constructor(
     initial: number[],
-    private readonly config: SpringConfig,
-    private readonly write: (x: readonly number[], done: boolean) => void,
-    private readonly rest = 0.01,
+    config: SpringConfig,
+    write: (x: readonly number[], done: boolean) => void,
+    rest = 0.01,
   ) {
+    this.config = config;
+    this.write = write;
+    this.rest = rest;
     this.x = [...initial];
     this.v = initial.map(() => 0);
     this.target = [...initial];

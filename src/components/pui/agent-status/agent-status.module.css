@@ -758,7 +758,7 @@
   .spinner,
   .body[data-open="true"],
   .step[data-new],
-  [data-phase] {
+  .root [data-phase] {
     animation: none;
   }
 

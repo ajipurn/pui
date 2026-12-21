@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useImperativeHandle, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
 import { paint } from "./painter";
 import { Renderer } from "./renderer";

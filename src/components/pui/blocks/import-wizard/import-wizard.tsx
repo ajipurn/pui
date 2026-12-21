@@ -1,3 +1,5 @@
+"use client";
+
 import "../../lib/pui-foundation.css";
 import { useCallback, useReducer, useRef } from "react";
 import { ImportStep } from "./import-step";

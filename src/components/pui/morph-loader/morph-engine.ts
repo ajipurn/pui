@@ -50,10 +50,14 @@ class ScheduledSpring {
   /** A target that takes over at `pending.at` (seconds on the engine clock), for staggered strokes. */
   pending: { at: number; target: number; config: SpringConfig } | null = null;
   /** How close counts as there: the spring then lands exactly on its goal. */
+  x: number;
+  private readonly restDelta: number;
   constructor(
-    public x: number,
-    private readonly restDelta = 0.001,
+    x: number,
+    restDelta = 0.001,
   ) {
+    this.x = x;
+    this.restDelta = restDelta;
     this.target = x;
   }
   snap(to: number) {

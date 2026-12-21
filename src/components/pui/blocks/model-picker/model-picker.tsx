@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { buttonClass } from "../../button/button";
 import { DropdownMenu, type DropdownEntry } from "../../dropdown-menu/dropdown-menu";

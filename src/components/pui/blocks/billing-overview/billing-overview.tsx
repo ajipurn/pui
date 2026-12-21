@@ -1,3 +1,5 @@
+"use client";
+
 import { groupIndex } from "../../lib/keyboard";
 import "../../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement, type RefObject } from "react";

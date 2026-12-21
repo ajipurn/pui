@@ -1,3 +1,5 @@
+"use client";
+
 import { command } from "../lib/keyboard";
 import "../lib/pui-foundation.css";
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";

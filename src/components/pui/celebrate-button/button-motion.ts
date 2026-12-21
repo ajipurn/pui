@@ -36,10 +36,15 @@ export class ButtonMotion {
   private press = { from: 1, to: 1, start: 0, ms: 0, ease: EASE_OUT, value: 1, active: false };
   private ticker = new Ticker((_, now) => this.frame(now));
 
+  private readonly buttonRef: { current: HTMLButtonElement | null };
+  private readonly popRef: { current: HTMLElement | null };
   constructor(
-    private readonly buttonRef: { current: HTMLButtonElement | null },
-    private readonly popRef: { current: HTMLElement | null },
-  ) {}
+    buttonRef: { current: HTMLButtonElement | null },
+    popRef: { current: HTMLElement | null },
+  ) {
+    this.buttonRef = buttonRef;
+    this.popRef = popRef;
+  }
 
   get button() {
     return this.buttonRef.current;

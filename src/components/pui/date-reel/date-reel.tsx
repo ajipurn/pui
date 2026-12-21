@@ -1,3 +1,5 @@
+"use client";
+
 import { IconCheck, IconLoader2 } from "@tabler/icons-react";
 import { isComposing, isRTL, isTypeaheadKey } from "@ui-sdk/core";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";

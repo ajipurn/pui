@@ -1,3 +1,5 @@
+"use client";
+
 import "../../lib/pui-foundation.css";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../button/button";

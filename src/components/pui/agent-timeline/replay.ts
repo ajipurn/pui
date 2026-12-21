@@ -33,11 +33,13 @@ export class Replay {
   private lastSync = -Infinity;
   private readonly ticker = new Ticker((dt) => this.step(dt));
 
+  private readonly hooks: Hooks;
   constructor(
-    private readonly hooks: Hooks,
+    hooks: Hooks,
     initial: ClockState,
     duration: number,
   ) {
+    this.hooks = hooks;
     this.t = initial.t;
     this.phase = initial.phase;
     this.duration = duration;

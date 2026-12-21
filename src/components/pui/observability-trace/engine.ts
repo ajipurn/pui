@@ -73,7 +73,10 @@ export class Engine {
   visible = false;
   reduced = false;
 
-  constructor(private readonly parts: Parts) {}
+  private readonly parts: Parts;
+  constructor(parts: Parts) {
+    this.parts = parts;
+  }
 
   setScene(scene: Scene | null) {
     this.scene = scene;

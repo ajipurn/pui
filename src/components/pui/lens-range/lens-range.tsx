@@ -1,3 +1,5 @@
+"use client";
+
 import { rangeTarget } from "../lib/keyboard";
 import { useDrag } from "../lib/use-drag";
 import {

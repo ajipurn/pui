@@ -1,3 +1,5 @@
+"use client";
+
 import { isComposing, isTypeaheadKey } from "@ui-sdk/core";
 import { useTypeahead } from "../lib/use-typeahead";
 import { useDismissLayer } from "../lib/use-dismiss-layer";

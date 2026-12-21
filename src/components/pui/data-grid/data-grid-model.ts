@@ -181,7 +181,7 @@ function spanFilter<T extends number | string>(
     const high = from[1] > to[1] ? from[1] : to[1];
     return value => value >= low && value <= high;
   }
-  const [, operator = "=", operand] = /^(>=|<=|!=|>|<|=)?(.*)$/s.exec(text)!;
+  const [, operator = "=", operand] = /^(>=|<=|!=|>|<|=)?([^]*)$/.exec(text)!;
   const span = read(operand);
   if (!span) return "invalid";
   const [low, high] = span;

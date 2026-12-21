@@ -1,3 +1,5 @@
+"use client";
+
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "../lib/use-reduced-motion";
 import { MorphEngine, staticPaths, type MorphStatus, type MorphVariant } from "./morph-engine";

@@ -1,3 +1,5 @@
+"use client";
+
 import { command } from "../../lib/keyboard";
 import { isComposing } from "@ui-sdk/core";
 import "../../lib/pui-foundation.css";

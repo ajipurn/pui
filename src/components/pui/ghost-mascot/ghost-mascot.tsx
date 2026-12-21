@@ -1,3 +1,5 @@
+"use client";
+
 import "../lib/pui-foundation.css";
 import { MascotLight } from "../lib/mascot-light";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";

@@ -1,3 +1,5 @@
+"use client";
+
 import { command } from "../../lib/keyboard";
 import { isComposing } from "@ui-sdk/core";
 import { ScrollArea } from "@base-ui/react/scroll-area";

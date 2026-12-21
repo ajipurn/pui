@@ -1,3 +1,5 @@
+"use client";
+
 import { isComposing } from "@ui-sdk/core";
 import {
   useId,

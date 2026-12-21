@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Checkbox } from "../../checkbox/checkbox";
 import { useReducedMotion } from "../../lib/use-reduced-motion";
