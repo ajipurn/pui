@@ -51,7 +51,7 @@ type StudioProps = {
 export function ThemeStudio({ settings, appearance, onChange }: StudioProps) {
   const [preview, setPreview] = useState("project");
   const percent = Math.round(settings.scale * 100);
-  const snippet = `import { PuiTheme } from "pui-kit/theme";
+  const snippet = `import { PuiTheme } from "@/components/pui/theme/theme";
 
 <PuiTheme
   appearance="${appearance}" accent="${settings.accent}"

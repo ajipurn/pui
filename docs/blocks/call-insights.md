@@ -76,7 +76,7 @@ interface CallNextStep {
 ## Usage
 
 ```tsx
-import { CallInsights } from "pui-kit/call-insights";
+import { CallInsights } from "@/components/pui/blocks/call-insights/call-insights";
 
 function CallPage({ call, recording }: { call: CallRecord; recording: Recording }) {
   const [done, setDone] = useState(call.steps.filter((s) => s.done).map((s) => s.id));

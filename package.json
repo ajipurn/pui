@@ -1,6 +1,7 @@
 {
-  "name": "pui-kit",
+  "name": "pui",
   "version": "0.5.6",
+  "private": true,
   "description": "A themeable React 19 design system for application interfaces.",
   "keywords": [
     "react",
@@ -39,6 +40,8 @@
     "build:site": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "prepack": "bun run build",
+    "registry": "node scripts/registry.mjs",
+    "verify:registry": "node scripts/verify-registry.mjs",
     "verify:package": "node scripts/verify-package.mjs",
     "check:reusable": "node scripts/check-reusable.mjs",
     "check:icons": "node scripts/check-icons.mjs",

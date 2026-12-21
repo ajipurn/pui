@@ -103,7 +103,7 @@ Bounce rate and visit duration are averages, so `total` for those two metrics is
 ```tsx
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { MetricsDashboard, type Filter, type MetricsData, type MetricsUser, type Range, type Site } from "pui-kit/metrics-dashboard";
+import { MetricsDashboard, type Filter, type MetricsData, type MetricsUser, type Range, type Site } from "@/components/pui/screens/metrics-dashboard/metrics-dashboard";
 
 function Analytics({ sites, user }: { sites: Site[]; user: MetricsUser }) {
   const [site, setSite] = useState(sites[0].id);

@@ -8,7 +8,7 @@
     <img src="https://img.shields.io/badge/Vite-7-646cff?logo=vite&logoColor=white" alt="Vite 7" />
     <img src="https://img.shields.io/badge/motion-15-000000?logo=framer&logoColor=white" alt="motion 15" />
     <img src="https://img.shields.io/badge/Bun-1-000000?logo=bun&logoColor=white" alt="Bun" />
-    <img src="https://img.shields.io/npm/v/pui" alt="npm version" />
+    <img src="https://img.shields.io/badge/shadcn-registry-000000?logo=shadcnui&logoColor=white" alt="shadcn registry" />
     <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
   </p>
 </div>
@@ -18,7 +18,7 @@
   <img src=".github/assets/gallery-light.png" alt="PUI Theme Studio with a live project form and adjustable design tokens" />
 </picture>
 
-PUI is an independent React design system. Components ship through `pui-kit/<name>` with their own CSS. Applications supply routing, data and actions. The gallery includes a live Theme Studio and examples for every component, block and screen.
+PUI is an independent React design system. The shadcn CLI copies each component, with its own CSS, into your app. Applications supply routing, data and actions. The gallery includes a live Theme Studio and examples for every component, block and screen.
 
 ## Contents
 
@@ -36,37 +36,39 @@ PUI is an independent React design system. Components ship through `pui-kit/<nam
 
 ## Highlights
 
-- **One import path per component.** `import { Button } from "pui-kit/button"` loads the button, its CSS, and the tokens it reads. No global stylesheet is required.
+- **Source you own.** `npx shadcn@latest add ajipurn/pui/button` copies the button, its CSS and the tokens it reads into your app. No global stylesheet or Tailwind setup is required.
 - **Motion with a reduced-motion path.** Components animate with [`motion`](https://motion.dev) and check `prefers-reduced-motion`.
 - **Light and dark themes.** Components follow the system setting, or a `dark` or `light` class on `<html>`.
 - **Tokens you can override.** Colours, radii, spacing, and timing are `--pui-*` custom properties with zero specificity, so a plain `:root` rule in your app wins.
-- **Typed entries.** Every entry ships a `.d.ts` file next to its JavaScript.
-- **A gallery for every entry.** `bun run dev` opens a page per component, block, and screen, with a preview, the source, and the import line.
+- **TypeScript source.** Every entry typechecks under `strict` in a new Vite or Next.js app.
+- **A gallery for every entry.** `bun run dev` opens a page per component, block, and screen, with a preview, the source, and the install command.
 
 ## Quick start
 
-1. Install pui from npm:
+1. Check that your app has a `components.json` file. If it does not, see [Set up the shadcn CLI](#set-up-the-shadcn-cli).
+
+2. Add the base styles and a component:
 
    ```sh
-   bun add pui-kit
+   npx shadcn@latest add ajipurn/pui/base ajipurn/pui/selection-toolbar
    ```
 
-2. Import the base styles once, in your app's entry file:
+3. Import the base styles once, in your app's entry file:
 
    ```tsx
-   import "pui-kit/base.css";
+   import "@/components/pui/base.css";
    ```
 
-3. Load Inter and Geist, for example from Google Fonts in `index.html`:
+4. Load Inter and Geist, for example from Google Fonts in `index.html`:
 
    ```html
    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&display=swap" />
    ```
 
-4. Use a component:
+5. Use the component:
 
    ```tsx
-   import { SelectionToolbar } from "pui-kit/selection-toolbar";
+   import { SelectionToolbar } from "@/components/pui/blocks/selection-toolbar/selection-toolbar";
 
    export function ProjectsBar({ selected, onDelete, clear }: { selected: string[]; onDelete: () => void; clear: () => void }) {
      return (
@@ -82,50 +84,89 @@ PUI is an independent React design system. Components ship through `pui-kit/<nam
 
 ## Installation
 
-The application supplies React 19, React DOM 19 and Motion 14 or 15 as peer dependencies. The package declares its own primitive, icon and scrollbar dependencies. Combobox, Select, DropdownMenu and MultiSelect draw their list scrollbars with OverlayScrollbars.
+This repository is a [shadcn registry](https://ui.shadcn.com/docs/registry/github). Every entry in the [catalog](#catalog) is an item named after its folder.
 
-### From npm
+### Add an entry
 
 ```sh
-bun add pui-kit
+npx shadcn@latest add ajipurn/pui/<name>
 ```
 
-To update an app, run `bun update pui-kit`, or `bun add pui-kit@<version>` for a specific release.
+The CLI copies the files into `components/pui/` and installs the npm packages they use. An item brings every shared file it needs, and entries reuse the shared files that are already there. The CLI also copies `THIRD_PARTY_NOTICES.md` with code that pui borrows. Keep that file.
 
-Releases up to 0.5.5 were named `pui`. An app that still imports from `pui/<name>` can keep doing so through an alias: `bun add pui@npm:pui-kit`.
+To list all entries, run `npx shadcn@latest list ajipurn/pui --limit 200`.
 
-### From a GitHub release
+### Set up the shadcn CLI
 
-Each release is also a tag such as `v0.5.6` in `ajipurn/pui`, whose commit holds the built `dist`. To install a tag:
+The CLI reads `components.json` in the root of your app, and the files it copies need the `@/` import alias.
+
+- **With Tailwind CSS.** Run `npx shadcn@latest init`.
+- **Without Tailwind CSS.** `init` stops, so write `components.json` yourself. Set `rsc` to `true` for Next.js, and point `css` at your global stylesheet:
+
+  ```json
+  {
+    "$schema": "https://ui.shadcn.com/schema.json",
+    "style": "new-york",
+    "rsc": false,
+    "tsx": true,
+    "tailwind": { "config": "", "css": "src/index.css", "baseColor": "neutral", "cssVariables": true },
+    "aliases": {
+      "components": "@/components",
+      "ui": "@/components/ui",
+      "lib": "@/lib",
+      "utils": "@/lib/utils",
+      "hooks": "@/hooks"
+    }
+  }
+  ```
+
+  In a Vite app, also map `@/*` to `./src/*` in `tsconfig.json` (`paths`) and in `vite.config.ts` (`resolve.alias`).
+
+### Update or pin an entry
+
+Preview an update with `--diff`, then replace your copy with `--overwrite`. This discards your own edits to those files:
+
+```sh
+npx shadcn@latest add ajipurn/pui/button --diff
+npx shadcn@latest add ajipurn/pui/button --overwrite
+```
+
+An address without a version reads `main`. To pin a release, add its tag, such as `ajipurn/pui/button#v0.5.6`.
+
+### As a package
+
+To keep pui out of your source, install the built package from a release tag:
 
 ```sh
 bun add "github:ajipurn/pui#v0.5.6"
 ```
 
+The app then supplies React 19, React DOM 19 and Motion 14 or 15, and imports `pui/<name>` and `pui/base.css` in place of the `@/components/pui/` paths in these docs.
+
 ### From a local checkout
 
-Build pui first, then pick one of these:
+To install the package from a checkout, build pui first, then pick one of these:
 
-- **Tarball.** Run `npm pack` in pui. It builds and writes `pui-kit-<version>.tgz`. Run `bun add <path-to-tgz>` in the app. The archive includes the compiled files and third-party notices.
+- **Tarball.** Run `npm pack` in pui. It builds and writes `pui-<version>.tgz`. Run `bun add <path-to-tgz>` in the app. The archive includes the compiled files and third-party notices.
 - **Folder.** Run `bun add <path-to-pui>` in the app. Bun copies the whole checkout into `node_modules` and installs pui's dev tools into the app as well.
-- **Link, for live edits.** Run `bun link` in pui, then `bun link pui-kit` in the app. The link points at the pui checkout, which has its own copy of React. In a Vite app, add `resolve: { dedupe: ["react", "react-dom"] }` to `vite.config.ts` so the app bundles one React.
+- **Link, for live edits.** Run `bun link` in pui, then `bun link pui` in the app. The link points at the pui checkout, which has its own copy of React. In a Vite app, add `resolve: { dedupe: ["react", "react-dom"] }` to `vite.config.ts` so the app bundles one React.
 
 ## Usage
 
 ### Import a component
 
-Every component folder is an import path. A folder counts when it holds `<folder>/<folder>.tsx`, and folders under `blocks/` and `screens/` count too:
+The CLI keeps pui's folder layout under `components/pui/`. Blocks and screens have their own folders:
 
 ```tsx
-import { AgentTimeline } from "pui-kit/agent-timeline";
-import { MetricExplorer } from "pui-kit/metric-explorer";
+import { AgentTimeline } from "@/components/pui/agent-timeline/agent-timeline";
+import { MetricExplorer } from "@/components/pui/blocks/metric-explorer/metric-explorer";
 ```
 
 Each entry loads its own CSS, so you import nothing else.
 
 ### Base styles
 
-`pui-kit/base.css` is optional. It sets `color-scheme: light dark`, the Geist font stack with an Inter fallback, and `box-sizing: border-box` on every element.
+The `base` item is optional. It sets `color-scheme: light dark`, the Geist font stack with an Inter fallback, and `box-sizing: border-box` on every element.
 
 ### Fonts
 
@@ -133,10 +174,10 @@ Components prefer Geist and fall back to Inter and system fonts. The gallery ser
 
 ### Router links
 
-Components that render links, such as `breadcrumb`, draw a plain `<a>` by default. To use your router's link instead, wrap the app in `PuiProvider` from `pui-kit/pui-provider`:
+Components that render links, such as `breadcrumb`, draw a plain `<a>` by default. To use your router's link instead, wrap the app in `PuiProvider` from the `pui-provider` item:
 
 ```tsx
-import { PuiProvider } from "pui-kit/pui-provider";
+import { PuiProvider } from "@/components/pui/pui-provider/pui-provider";
 import { Link } from "your-router";
 
 <PuiProvider link={Link}>{app}</PuiProvider>;
@@ -149,8 +190,8 @@ The default accent is **Graphite**. Primary actions use `#333333` in light mode 
 Open `/#theme` in the gallery. Choose Project, Workspace or Usage to try the same theme in three layouts. Reset restores Graphite. Changes apply to previews as you navigate the catalog in the same session. Copy the generated JSX into a local build of your app.
 
 ```tsx
-import { PuiTheme } from "pui-kit/theme";
-import { Button } from "pui-kit/button";
+import { PuiTheme } from "@/components/pui/theme/theme";
+import { Button } from "@/components/pui/button/button";
 
 <PuiTheme appearance="system" accent="graphite" scale={1} radius="medium">
   <Button>Create project</Button>
@@ -173,7 +214,7 @@ Every entry below has a page in the gallery and an import path named after its f
 
 - [Theme studio](src/components/pui/theme)
 
-### Components (75)
+### Components (76)
 
 | Category | Included |
 | --- | --- |
@@ -189,7 +230,7 @@ Every entry below has a page in the gallery and an import path named after its f
 | Disclosure | [Accordion](src/components/pui/accordion) · [Tabs](src/components/pui/tabs) |
 | Feedback | [Progress](src/components/pui/progress) · [Badge](src/components/pui/badge) · [Undo toast](src/components/pui/undo-toast) · [Morph loader](src/components/pui/morph-loader) · [Dot matrix loader](src/components/pui/dot-matrix-loader) · [Skeleton morph](src/components/pui/skeleton-morph) |
 | Data and charts | [Sunburst](src/components/pui/sunburst) · [Data grid](src/components/pui/data-grid) · [Sortable data table](src/components/pui/sortable-data-table) · [Table](src/components/pui/table) · [Stat card](src/components/pui/stat-card) |
-| AI | [AI workflow](src/components/pui/ai-workflow) · [Agent status](src/components/pui/agent-status) · [Agent timeline](src/components/pui/agent-timeline) · [Generation stats](src/components/pui/generation-stats) · [Provider keys](src/components/pui/provider-keys) · [PII redaction](src/components/pui/pii-redaction) · [Observability trace](src/components/pui/observability-trace) |
+| AI | [AI workflow](src/components/pui/ai-workflow) · [Agent status](src/components/pui/agent-status) · [Agent timeline](src/components/pui/agent-timeline) · [Generation stats](src/components/pui/generation-stats) · [Provider keys](src/components/pui/provider-keys) · [Model marks](src/components/pui/model-marks) · [PII redaction](src/components/pui/pii-redaction) · [Observability trace](src/components/pui/observability-trace) |
 | Characters and effects | [AI mascot](src/components/pui/ai-mascot) · [Ghost mascot](src/components/pui/ghost-mascot) · [Voice orb](src/components/pui/voice-orb) · [Sand text](src/components/pui/sand-text) · [Text morph](src/components/pui/text-morph) · [Black hole](src/components/pui/black-hole) · [Folder stack](src/components/pui/folder-stack) |
 
 ### Blocks (21)
@@ -214,8 +255,8 @@ Every entry below has a page in the gallery and an import path named after its f
 PUI has 26 rebuilt entries. Theme Studio combines 23 of them in three previews. Project covers forms, validation and confirmation. Workspace adds file search, navigation, menus and a drawer. Usage combines filters, sortable daily traffic and pagination. The [theme guide](docs/theme.md#migration-inventory) lists each component and its public API.
 
 ```tsx
-import { Button, IconButton } from "pui-kit/button";
-import { SegmentedControl } from "pui-kit/segmented-control";
+import { Button, IconButton } from "@/components/pui/button/button";
+import { SegmentedControl } from "@/components/pui/segmented-control/segmented-control";
 ```
 
 ### Button
@@ -316,7 +357,7 @@ bun install
 bun run dev
 ```
 
-`bun run dev` serves the gallery at http://localhost:5173. The gallery groups the entries the same way as the [catalog](#catalog), and each page shows a live preview, the source, and the import line.
+`bun run dev` serves the gallery at http://localhost:5173. The gallery groups the entries the same way as the [catalog](#catalog), and each page shows a live preview, the source, and the install command.
 
 ### Scripts
 
@@ -328,9 +369,11 @@ bun run dev
 | `bun run typecheck` | Typechecks the source and the Vite configs. |
 | `bun run check:reusable` | Checks for demo imports, sample files and private copies of components. |
 | `bun run check:ui` | Checks the core controls and Theme Studio in Chromium. Install the browser once with `bunx playwright-core install chromium`. Add `--catalog` for all previews and `--screenshots` to refresh the README images. |
+| `bun run registry` | Rewrites `registry.json` from the component folders. Add `-- --check` to only report whether it is out of date. |
+| `bun run verify:registry` | Installs every registry item into a throwaway React app with the shadcn CLI, then typechecks and builds the app. |
 | `bun run verify:package` | Packs pui, installs the tarball into a throwaway React app, and checks that every entry typechecks, builds, and brings its CSS into the app's bundle. |
 | `bun run readme:catalog` | Rewrites the [catalog](#catalog) in this README from the gallery's lists. Add `-- --check` to only report whether it is out of date. |
-| `bun run release` | Tags and pushes a release that apps install from GitHub. |
+| `bun run release` | Tags and pushes a release that apps can pin. |
 
 ### Build output
 
@@ -351,8 +394,9 @@ pui/
 │   ├── catalog.ts            demo registry and categories
 │   ├── doc-page.tsx          previews, examples and code
 │   ├── reference.ts          usage notes and compound imports
-│   └── base.css              optional base styles, shipped as pui-kit/base.css
-├── scripts/                  release, package check, and README catalog
+│   └── base.css              optional base styles, shipped as pui/base.css
+├── registry.json             items for the shadcn CLI, written by `bun run registry`
+├── scripts/                  release, registry, package check, and README catalog
 ├── vite.config.ts            gallery build
 ├── vite.lib.config.ts        library build, one entry per component folder
 └── THIRD_PARTY_NOTICES.md    licences for code that pui copies
@@ -363,15 +407,16 @@ pui/
 1. Create `src/components/pui/<name>/<name>.tsx`, with styles in `<name>.module.css`. Put a block under `blocks/` and a screen under `screens/`.
 2. Add a demo at `src/demos/<name>-demo.tsx`.
 3. Register the demo in `DEMOS` in `src/catalog.ts`, and file it under a category in `CATEGORIES`. An entry with no category shows up under **More**. Add its summary in `src/reference.ts` and list the named imports there if they differ from the PascalCase module name.
-4. Run `bun run readme:catalog` to update this README.
+4. Run `bun run readme:catalog` to update this README and `bun run registry` to update `registry.json`.
 
 ## Releasing
 
-1. Log in to npm once with `npm login`.
-2. Bump `version` in `package.json` and commit it.
-3. Run `bun run release`.
+1. Bump `version` in `package.json` and commit it.
+2. Run `bun run release`.
 
-The script builds pui, commits `dist` on top of `HEAD` without moving `main`, tags that commit `v<version>`, publishes the build to npm, and pushes the tag. It refuses to run with uncommitted changes, when the tag exists, when you are not logged in to npm, or when npm already has the version. If `npm publish` fails, it deletes the local tag and pushes nothing.
+The script builds pui, commits `dist` on top of `HEAD` without moving `main`, tags that commit `v<version>` and pushes the tag. It refuses to run with uncommitted changes, when the tag exists, or when `registry.json` is out of date.
+
+Apps that add entries without a version get whatever is on `main`, so push only commits that pass the checks.
 
 ## Credits and license
 

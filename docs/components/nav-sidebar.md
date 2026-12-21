@@ -1,4 +1,4 @@
-# Nav sidebar (`pui-kit/nav-sidebar`)
+# Nav sidebar
 
 An app's navigation sidebar, drawn from data: links, folders that fold open on a hairline trunk, titled groups that fold, counts and unread marks, an optional search and view switch, and slots for a header and a footer. It is the sidebar of the CRM company screen (from Panelo UI), made reusable. Links render through `PuiProvider`'s link, so a router link set once reaches every row. Colours come from the `--pui-*` tokens, so the sidebar follows pui's light and dark rules and any `:root` override.
 
@@ -108,7 +108,7 @@ The app owns the breakpoint and both open states. At wide widths, render the sid
 
 ```tsx
 import { useEffect, useRef, useState } from "react";
-import { NavSidebar, NavSidebarSheet } from "pui-kit/nav-sidebar";
+import { NavSidebar, NavSidebarSheet } from "@/components/pui/nav-sidebar/nav-sidebar";
 
 const wideQuery = "(min-width: 1024px)";
 
@@ -167,8 +167,8 @@ Nothing beyond pui. The sidebar uses `@base-ui/react` and `@tabler/icons-react`,
 
 ```tsx
 import { IconHome, IconRocket, IconServer, IconSettings, IconStack2 } from "@tabler/icons-react";
-import { Badge } from "pui-kit/badge";
-import { NavSidebar, type NavSidebarGroup } from "pui-kit/nav-sidebar";
+import { Badge } from "@/components/pui/badge/badge";
+import { NavSidebar, type NavSidebarGroup } from "@/components/pui/nav-sidebar/nav-sidebar";
 
 const GROUPS: NavSidebarGroup[] = [
 	{

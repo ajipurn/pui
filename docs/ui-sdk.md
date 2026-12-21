@@ -1,6 +1,6 @@
 # UI SDK in PUI
 
-PUI uses `@ui-sdk/core` internally. Keep importing from `pui-kit/<name>`. There is no extra provider, stylesheet or setup step. The package pins the SDK to `0.1.0-beta.25`. Run the interaction and consumer tests below before updating it.
+PUI uses `@ui-sdk/core` internally. There is no extra provider, stylesheet or setup step. The package and the registry items pin the SDK to `0.1.0-beta.25`. Run the interaction and consumer tests below before updating it.
 
 ## Which behavior belongs where?
 
@@ -30,4 +30,5 @@ Native inputs and existing Radix or Base UI primitives keep their focus, form, m
 
 - `bun run check:ui --catalog` exercises the gallery in Chromium. [Interaction tests](../scripts/check-sdk.mjs) cover IME keys, RTL navigation, prefix search, cancellation, long lists and undo/redo. [Windowing tests](../scripts/check-virtualization.mjs) cover filtering, disabled options and offscreen focus.
 - `bun run build:site` checks TypeScript and builds the gallery.
+- `bun run verify:registry` installs every registry item into a temporary React app with the shadcn CLI, then typechecks and builds it.
 - `bun run verify:package` packs the library, installs it into a temporary React app and verifies every public entry.

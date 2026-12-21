@@ -32,7 +32,7 @@ type GhostTone = "accent" | "sheet" | "ink";
 ## Usage
 
 ```tsx
-import { GhostMascot } from "pui-kit/ghost-mascot";
+import { GhostMascot } from "@/components/pui/ghost-mascot/ghost-mascot";
 
 function DraftStatus({ draft }: { draft: { saving: boolean; error?: string } }) {
 	return <GhostMascot size={32} name="Draft helper" status={draft.error ? "error" : draft.saving ? "writing" : "idle"} />;

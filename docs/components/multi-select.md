@@ -1,7 +1,7 @@
 # Multi Select
 
 ```tsx
-import { MultiSelect } from "pui-kit/multi-select";
+import { MultiSelect } from "@/components/pui/multi-select/multi-select";
 
 const projects = [
   { value: "atlas", label: "Atlas" },

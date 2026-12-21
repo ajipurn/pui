@@ -1,4 +1,4 @@
-# Stat card (`pui-kit/stat-card`)
+# Stat card
 
 A label and a value in one row under a hairline rule, with an optional bar history below the row. The component is the Metrics dashboard screen's "Online now" card. Exports: `StatCard` and the `StatCardProps` type.
 
@@ -29,7 +29,7 @@ Without `bars` and `axis`, the card is the single row.
 
 ```tsx
 import { IconActivity } from "@tabler/icons-react";
-import { StatCard } from "pui-kit/stat-card";
+import { StatCard } from "@/components/pui/stat-card/stat-card";
 
 function Realtime({ online, perMinute }: { online: number; perMinute: number[] }) {
   const peak = Math.max(1, ...perMinute);
@@ -51,8 +51,8 @@ function Realtime({ online, perMinute }: { online: number; perMinute: number[] }
 The fstack sidebar footer shows the API and worker status as one `StatCard` row in `NavSidebar`'s `footer` slot. pui does not ship a status dot. Draw an 8px dot in `--pui-success`, `--pui-warning`, or `--pui-danger`, and pass it as `icon`.
 
 ```tsx
-import { NavSidebar } from "pui-kit/nav-sidebar";
-import { StatCard } from "pui-kit/stat-card";
+import { NavSidebar } from "@/components/pui/nav-sidebar/nav-sidebar";
+import { StatCard } from "@/components/pui/stat-card/stat-card";
 
 type Tone = "success" | "warning" | "danger";
 

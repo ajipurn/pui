@@ -78,7 +78,7 @@ type AddSourceRequest = { kind: "pdf" | "notion" | "drive" | "web" } | { kind: "
 ## Usage
 
 ```tsx
-import { KnowledgeBase, type RetrievalSettings } from "pui-kit/knowledge-base";
+import { KnowledgeBase, type RetrievalSettings } from "@/components/pui/blocks/knowledge-base/knowledge-base";
 
 function SupportKnowledge({ baseId }: { baseId: string }) {
   const sources = useSources(baseId); // your store, updated from the ingestion pipeline's events

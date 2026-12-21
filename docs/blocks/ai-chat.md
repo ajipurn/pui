@@ -129,7 +129,7 @@ interface ChatComposerProps {
 
 ```tsx
 import type { CSSProperties } from "react";
-import { AiChat, type ChatModel, type ChatRespond } from "pui-kit/ai-chat";
+import { AiChat, type ChatModel, type ChatRespond } from "@/components/pui/blocks/ai-chat/ai-chat";
 
 // Map your API's stream onto chat events. Text can arrive in any chunk size; the block paces it.
 const respond: ChatRespond = async function* (messages, { signal, model }) {
@@ -161,9 +161,9 @@ A playground or an agent page embeds the block in a panel of its own. The workbe
 
 ```tsx
 import { useState } from "react";
-import { AiChat, type ChatRespond } from "pui-kit/ai-chat";
-import { GenerationStats } from "pui-kit/generation-stats";
-import { ModelPicker } from "pui-kit/model-picker";
+import { AiChat, type ChatRespond } from "@/components/pui/blocks/ai-chat/ai-chat";
+import { GenerationStats } from "@/components/pui/generation-stats/generation-stats";
+import { ModelPicker } from "@/components/pui/blocks/model-picker/model-picker";
 
 export function Playground({ conversation, respond }: { conversation: Conversation; respond: ChatRespond }) {
   const [model, setModel] = useState(conversation.model);
@@ -240,7 +240,7 @@ A `status` event sets the reply's `statusText`: a muted line with a clock under 
 A compare view sends one message to two chats, each with its own model and `respond`. Draw the chats with `composer={false}` and one `ChatComposer` under them. `ChatComposer` is the block's composer on its own: the same field, attachments, drop zone and Send/Stop button, at its parent's width. It announces refused and failed files itself; each chat announces its own replies.
 
 ```tsx
-import { AiChat, ChatComposer, type AiChatHandle } from "pui-kit/ai-chat";
+import { AiChat, ChatComposer, type AiChatHandle } from "@/components/pui/blocks/ai-chat/ai-chat";
 
 function Compare({ models, respondA, respondB }: CompareProps) {
   const a = useRef<AiChatHandle>(null);

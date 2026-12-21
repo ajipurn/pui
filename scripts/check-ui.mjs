@@ -39,7 +39,7 @@ try {
   const scale = role("slider", "Scale");
   const go = async (key) => {
     await page.goto(url + "#" + key);
-    await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "pui-kit/" + key, key);
+    await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "ajipurn/pui/" + key, key);
     await page.locator("#preview .stage-frame > *").first().waitFor();
   };
   // Wait for finite entrances to settle before measuring bounds or checking contrast.
@@ -458,10 +458,13 @@ try {
         const kind = document.querySelector(".doc").dataset.kind;
         const root = kind === "component" ? "" : kind + "s/";
         const entry = await import(`/src/components/pui/${root}${key}/${key}.tsx`);
-        const names = Object.keys(entry).filter((name) => /^[A-Z][a-z]/.test(name));
-        return `import { ${names.join(", ")} } from "pui-kit/${key}";`;
+        // Model marks exports a logo per vendor, so its import shows two of them and the lookup helpers.
+        const names = key === "model-marks"
+          ? ["ClaudeMark", "MODEL_MARKS", "modelMark", "OpenAIMark"].filter((name) => name in entry)
+          : Object.keys(entry).filter((name) => /^[A-Z][a-z]/.test(name));
+        return `import { ${names.join(", ")} } from "@/components/pui/${root}${key}/${key}";`;
       }, key);
-      assert.equal(await page.locator("#import pre code").textContent(), expected, hash);
+      assert.deepEqual(await page.locator("#install pre code").allTextContents(), [`npx shadcn@latest add ajipurn/pui/${key}`, expected], hash);
       assert.deepEqual(errors, [], hash);
     }
     await page.reload();

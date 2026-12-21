@@ -67,7 +67,7 @@ interface Lead {
 ## Usage
 
 ```tsx
-import { LeadScoring, type LeadCrm } from "pui-kit/lead-scoring";
+import { LeadScoring, type LeadCrm } from "@/components/pui/blocks/lead-scoring/lead-scoring";
 
 const crms: LeadCrm[] = [
   { id: "hubspot", name: "HubSpot", logo: <HubSpotLogo /> },

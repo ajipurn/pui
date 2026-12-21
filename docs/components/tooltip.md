@@ -1,8 +1,8 @@
 # Tooltip
 
 ```tsx
-import { Tooltip } from "pui-kit/tooltip";
-import { IconButton } from "pui-kit/button";
+import { Tooltip } from "@/components/pui/tooltip/tooltip";
+import { IconButton } from "@/components/pui/button/button";
 
 <Tooltip content={copied ? "Copied" : "Copy key"} closeOnClick={false}>
   <IconButton aria-label="Copy key" variant="ghost" onClick={copy}><Copy /></IconButton>

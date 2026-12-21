@@ -1,4 +1,4 @@
-import type { DemoKey } from "./catalog";
+import { DEMOS, type DemoKey } from "./catalog";
 
 // Usage notes shared by the catalog pages.
 export const summaries: Record<DemoKey, string> = {
@@ -108,6 +108,7 @@ export const summaries: Record<DemoKey, string> = {
 // so copying an import never needs to load or inspect the implementation at runtime.
 const compound: Partial<Record<DemoKey, string>> = {
   accordion: "Accordion, Disclosure",
+  "ai-chat": "AiChat, ChatComposer",
   button: "Button, ButtonLink, IconButton",
   "crm-company": "CrmCompany, CrmFace",
   dialog: "ConfirmDialog, Dialog, DialogClose, DialogContent, DialogTrigger",
@@ -115,6 +116,7 @@ const compound: Partial<Record<DemoKey, string>> = {
   "file-dropzone": "FileButton, FileDropzone",
   "model-marks": "ClaudeMark, MODEL_MARKS, modelMark, OpenAIMark",
   "nav-sidebar": "NavSidebar, NavSidebarSheet, NavSidebarSwitcher",
+  "provider-connection": "ProviderConnection, ProviderConnectionDialog",
   sidebar: "DocsSidebar, InboxSidebar, SidebarRail, WorkspaceSidebar",
   "skeleton-morph": "MorphBlock, SkeletonMorph",
   "sortable-data-table": "DataTable, SortableDataTable",
@@ -130,5 +132,11 @@ const compound: Partial<Record<DemoKey, string>> = {
 
 export function importFor(key: DemoKey) {
   const names = compound[key] ?? key.replace(/(^|-)(\w)/g, (_, __, letter: string) => letter.toUpperCase());
-  return `import { ${names} } from "pui-kit/${key}";`;
+  const { kind } = DEMOS[key];
+  const folder = kind === "block" || kind === "screen" ? `${kind}s/` : "";
+  return `import { ${names} } from "@/components/pui/${folder}${key}/${key}";`;
+}
+
+export function installFor(key: DemoKey) {
+  return `npx shadcn@latest add ajipurn/pui/${key}`;
 }

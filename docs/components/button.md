@@ -1,7 +1,7 @@
 # Button
 
 ```tsx
-import { Button, ButtonLink, IconButton, buttonClass } from "pui-kit/button";
+import { Button, ButtonLink, IconButton, buttonClass } from "@/components/pui/button/button";
 
 <Button type="submit" loading={saving}>Save changes</Button>
 <IconButton aria-label="Add project" variant="secondary"><Plus /></IconButton>

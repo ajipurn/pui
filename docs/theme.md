@@ -1,11 +1,11 @@
 # PUI themes
 
-The studio at `/#theme` previews the running checkout. A theme is optional. Each component imports its own styles, and you can load `pui-kit/base.css` separately for the page reset.
+The studio at `/#theme` previews the running checkout. A theme is optional. Each component imports its own styles, and you can install the `base` item separately for the page reset.
 
 ```tsx
-import { PuiTheme, type PuiThemeOptions } from "pui-kit/theme";
-import { PuiProvider } from "pui-kit/pui-provider";
-import { Button } from "pui-kit/button";
+import { PuiTheme, type PuiThemeOptions } from "@/components/pui/theme/theme";
+import { PuiProvider } from "@/components/pui/pui-provider/pui-provider";
+import { Button } from "@/components/pui/button/button";
 
 const workspace = {
   appearance: "system",
@@ -154,7 +154,7 @@ The workspace preview keeps filenames in React state and sends no files to a ser
 
 Reset restores the default theme settings while leaving the selected appearance in place.
 
-- The provider now exports `PuiLink`, `PuiImage`, `PuiAnchor`, `PuiImg`, `usePuiLink`, `usePuiImage`, `PuiLinkComponent` and `PuiImageComponent`. Legacy `Arc*` aliases remain available at `pui-kit/pui-provider` for existing clients.
+- The provider now exports `PuiLink`, `PuiImage`, `PuiAnchor`, `PuiImg`, `usePuiLink`, `usePuiImage`, `PuiLinkComponent` and `PuiImageComponent`. Legacy `Arc*` aliases remain available in `pui-provider` for existing clients.
 - Graphite is the default. Select `accent="iris"` to opt in to the purple preset. Existing applications may keep their root token overrides. Check spacing, typography, focus and radii before upgrading.
 - The [third-party inventory](../THIRD_PARTY_NOTICES.md) still identifies 20 component directories and a shared presence helper with Arc UI source, plus Nav Sidebar, Resource Sidebar and CRM Company with Panelo UI source. App Sidebar uses PUI tokens now. Its composition and Table still reflect design references documented in the README. The inventory records marked source files. Review other gallery assets and design references separately before distribution.
 

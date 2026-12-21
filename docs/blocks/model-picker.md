@@ -72,12 +72,12 @@ The description line keeps one height across models only when some model has a d
 
 A mark draws in `currentColor`, so `color` tints it. Marks that carry their own colours ignore it. A model with no mark of its own and no provider mark, such as a typed id, shows a plain box.
 
-[`pui-kit/model-marks`](../components/model-marks.md) has logos for the common model makers and platforms, and `modelMark(id)` picks a model's maker from its id.
+[`model-marks`](../components/model-marks.md) has logos for the common model makers and platforms, and `modelMark(id)` picks a model's maker from its id.
 
 ## Usage
 
 ```tsx
-import { ModelPicker, type PickerModel, type PickerProvider } from "pui-kit/model-picker";
+import { ModelPicker, type PickerModel, type PickerProvider } from "@/components/pui/blocks/model-picker/model-picker";
 
 const providers: PickerProvider[] = [{ id: "acme", name: "Acme AI", mark: AcmeMark }];
 

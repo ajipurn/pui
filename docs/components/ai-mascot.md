@@ -34,7 +34,7 @@ type MascotTone = "accent" | "ink" | "soft";
 ## Usage
 
 ```tsx
-import { AiMascot, type MascotStatus } from "pui-kit/ai-mascot";
+import { AiMascot, type MascotStatus } from "@/components/pui/ai-mascot/ai-mascot";
 
 function AssistantHeader({ run }: { run: { phase: "waiting" | "streaming" | "complete" | "failed" } }) {
 	const status: MascotStatus = { waiting: "thinking", streaming: "writing", complete: "done", failed: "error" }[run.phase];

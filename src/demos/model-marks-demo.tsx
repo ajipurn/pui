@@ -25,7 +25,7 @@ const name: CSSProperties = { fontSize: "var(--pui-text-sm)", fontWeight: 500 };
 const key: CSSProperties = { fontFamily: "var(--pui-font-mono)", fontSize: "var(--pui-text-xs)", color: "var(--pui-text-secondary)" };
 const heading: CSSProperties = { margin: "0 0 8px", fontSize: "var(--pui-text-sm)", fontWeight: 500, color: "var(--pui-text-secondary)" };
 
-/** Every mark pui-kit/model-marks draws, then a model id read to its maker's mark. */
+/** Every mark pui/model-marks draws, then a model id read to its maker's mark. */
 export function ModelMarksDemo() {
   const [id, setId] = useState("us.anthropic.claude-sonnet-5-5");
   const Found = modelMark(id);

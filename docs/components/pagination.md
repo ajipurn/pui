@@ -1,7 +1,7 @@
 # Pagination
 
 ```tsx
-import { Pagination } from "pui-kit/pagination";
+import { Pagination } from "@/components/pui/pagination/pagination";
 
 <Pagination label="Project pages" page={page} pageCount={Math.ceil(total / pageSize)}
   size="sm" onPageChange={setPage} total={total}

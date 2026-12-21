@@ -1,7 +1,7 @@
 # Tabs
 
 ```tsx
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "pui-kit/tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/pui/tabs/tabs";
 
 <Tabs defaultValue="draft" size="sm">
   <TabsList aria-label="Release">

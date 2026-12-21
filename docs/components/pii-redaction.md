@@ -50,7 +50,7 @@ interface PiiRedactionHandle {
 ## Usage
 
 ```tsx
-import { PiiRedaction } from "pui-kit/pii-redaction";
+import { PiiRedaction } from "@/components/pui/pii-redaction/pii-redaction";
 
 function SupportDraft({ draft, agent, customer }: { draft: string; agent: Agent; customer: Customer }) {
   const [message, setMessage] = useState(draft);

@@ -7,7 +7,7 @@ import {
 import { PuiTheme, type PuiThemeOptions } from "./components/pui/theme/theme";
 import { ENTRIES, type Entry } from "./catalog";
 import { CodeBlock, CopyButton } from "./code-block";
-import { importFor, summaries } from "./reference";
+import { importFor, installFor, summaries } from "./reference";
 
 type Section = { id: string; label: string };
 
@@ -20,7 +20,7 @@ const EXAMPLE_DEMOS: Record<string, ComponentType> = Object.fromEntries(
 );
 
 function sectionsFor(hasExamples: boolean): Section[] {
-  return [{ id: "preview", label: "Preview" }, ...(hasExamples ? [{ id: "examples", label: "Examples" }] : []), { id: "import", label: "Import" }];
+  return [{ id: "preview", label: "Preview" }, ...(hasExamples ? [{ id: "examples", label: "Examples" }] : []), { id: "install", label: "Install" }];
 }
 
 const TABS = [
@@ -38,7 +38,7 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
   const measureRef = useRef<HTMLSpanElement>(null);
   useSpecimenSize(frameRef, measureRef, tab === "preview");
   const Source = useMemo(() => lazy(async () => (await import("./demo-source")).loadSource(entry.key)), [entry.key]);
-  const importLine = importFor(entry.key);
+  const installLine = installFor(entry.key);
   const folder = entry.kind === "component" ? "" : entry.kind + "s/";
   const index = ENTRIES.indexOf(entry);
   const prev = ENTRIES[index - 1];
@@ -62,11 +62,11 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
           <div>
             <div className="doc-title-row">
               <h1 className="doc-title">{entry.label}</h1>
-              <span className="doc-lead"><code>pui-kit/{entry.key}</code></span>
+              <span className="doc-lead"><code>ajipurn/pui/{entry.key}</code></span>
             </div>
             <p className="doc-lead">{summaries[entry.key]}</p>
           </div>
-          <CopyButton text={importLine} label="Copy import" />
+          <CopyButton text={installLine} label="Copy command" />
         </div>
 
         <section id="preview" className="doc-section specimen" aria-label="Preview">
@@ -146,9 +146,10 @@ export default function DocPage({ entry, Demo, settings }: { entry: Entry; Demo:
           </section>
         )}
 
-        <section id="import" className="doc-section">
-          <h2>Import</h2>
-          <CodeBlock title="app.tsx" code={importLine} />
+        <section id="install" className="doc-section">
+          <h2>Install</h2>
+          <CodeBlock title="Terminal" code={installLine} />
+          <CodeBlock title="app.tsx" code={importFor(entry.key)} />
           <p className="source-path">Source <code>src/components/pui/{folder}{entry.key}/{entry.key}.tsx</code></p>
         </section>
 

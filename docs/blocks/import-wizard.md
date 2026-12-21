@@ -39,7 +39,7 @@ interface SkippedRows { fileName: string; headers: string[]; rows: string[][]; c
 ## Usage
 
 ```tsx
-import { ImportWizard, type ImportTarget } from "pui-kit/import-wizard";
+import { ImportWizard, type ImportTarget } from "@/components/pui/blocks/import-wizard/import-wizard";
 
 const targets: ImportTarget[] = [
   { key: "name", label: "Full name", required: true, exact: ["name", "full name"] },

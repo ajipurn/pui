@@ -51,7 +51,7 @@ interface TraceLabels { slow?: string; error?: string; spans?: string; services?
 ## Usage
 
 ```tsx
-import { ObservabilityTrace, type TraceService, type TraceSpan } from "pui-kit/observability-trace";
+import { ObservabilityTrace, type TraceService, type TraceSpan } from "@/components/pui/observability-trace/observability-trace";
 
 const services: TraceService[] = [
   { id: "api", label: "API" },

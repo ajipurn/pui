@@ -1,7 +1,7 @@
 # Combobox
 
 ```tsx
-import { Combobox, type ComboboxOption } from "pui-kit/combobox";
+import { Combobox, type ComboboxOption } from "@/components/pui/combobox/combobox";
 
 const options = [
   { value: "jkt", label: "Jakarta", keywords: ["Indonesia"] },
@@ -23,6 +23,6 @@ Supply options with unique string values. Use `value` and `onValueChange` or an 
 
 Up to 60 matches render directly. Above that threshold, the Combobox uses [UI SDK’s virtualizer](https://ui-sdk.dev/docs/core/behaviors/create-virtualizer) to render the visible rows plus five extra rows on either side. The active option stays mounted when you scroll away so the input’s `aria-activedescendant` still points to a real option. The next arrow key brings keyboard navigation back into view.
 
-The SDK is an internal dependency pinned to a beta release. Combobox, [Multi Select](multi-select.md) and [Morph Select](morph-select.md) share [option layout](../../src/components/pui/lib/use-option-window.ts). The [virtual row hook](../../src/components/pui/lib/use-virtual-rows.ts) manages the SDK subscription and cleanup for these menus and [Data Grid](data-grid.md). Search, selection, focus and popup motion remain in PUI. Consumers keep importing from `pui-kit/combobox`.
+The SDK is an internal dependency pinned to a beta release. Combobox, [Multi Select](multi-select.md) and [Morph Select](morph-select.md) share [option layout](../../src/components/pui/lib/use-option-window.ts). The [virtual row hook](../../src/components/pui/lib/use-virtual-rows.ts) manages the SDK subscription and cleanup for these menus and [Data Grid](data-grid.md). Search, selection, focus and popup motion remain in PUI.
 
 Try the Model field under Examples in the gallery. It contains 5,000 options. `bun run check:ui` checks filtering across the virtualization threshold, keyboard wrapping, offscreen focus, disabled options, form submission and focus inside a dialog.

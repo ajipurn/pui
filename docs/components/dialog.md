@@ -1,4 +1,4 @@
-# Dialog (`pui-kit/dialog`)
+# Dialog
 
 PUI composes Radix Dialog with a labelled header, scrollable body and action footer. The panel and overlay inherit the nearest PUI theme.
 
@@ -46,8 +46,8 @@ An `alertdialog`. Focus starts on Cancel. Escape, Cancel and the close button di
 ## Usage
 
 ```tsx
-import { Button } from "pui-kit/button";
-import { ConfirmDialog, Dialog, DialogContent } from "pui-kit/dialog";
+import { Button } from "@/components/pui/button/button";
+import { ConfirmDialog, Dialog, DialogContent } from "@/components/pui/dialog/dialog";
 
 <Dialog open={open} onOpenChange={setOpen}>
   <DialogContent

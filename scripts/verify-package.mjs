@@ -75,7 +75,7 @@ console.log(`consumer app installs ${motion}`);
 mustRun("npm install", "npm", ["install", "--no-audit", "--no-fund", tarball, "react@19", "react-dom@19", motion, ...toolSpecs], app);
 
 // 3. Import a named export from each entry and check any default export as well.
-const dist = join(app, "node_modules", "pui-kit", "dist");
+const dist = join(app, "node_modules", "pui", "dist");
 const entries = readdirSync(dist)
   .filter((file) => file.endsWith(".js"))
   .map((file) => {
@@ -91,10 +91,10 @@ const imports = entries
   .filter((entry) => entry.binding)
   .flatMap(({ name, binding, hasDefault }) => [binding, ...(hasDefault && binding !== "default" ? ["default"] : [])]
     .map((symbol) => ({ name, symbol })))
-  .map(({ name, symbol }, i) => `import { ${symbol} as e${i} } from "pui-kit/${name}";`);
+  .map(({ name, symbol }, i) => `import { ${symbol} as e${i} } from "pui/${name}";`);
 writeFileSync(
   join(app, "src", "main.tsx"),
-  `import "pui-kit/base.css";\n${imports.join("\n")}\n\nconsole.log([${imports.map((_, i) => `e${i}`).join(", ")}]);\n`,
+  `import "pui/base.css";\n${imports.join("\n")}\n\nconsole.log([${imports.map((_, i) => `e${i}`).join(", ")}]);\n`,
 );
 writeFileSync(
   join(app, "tsconfig.json"),

@@ -60,7 +60,7 @@ interface WorkflowRun { status: RunStatus; steps: Record<string, StepRun> }
 ## Usage
 
 ```tsx
-import { AiWorkflow, type WorkflowRun } from "pui-kit/ai-workflow";
+import { AiWorkflow, type WorkflowRun } from "@/components/pui/ai-workflow/ai-workflow";
 
 function WorkflowEditor({ workflow }: { workflow: Workflow }) {
 	const [steps, setSteps] = useState(workflow.steps);

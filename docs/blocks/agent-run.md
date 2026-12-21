@@ -67,7 +67,7 @@ interface PullRequest { number: number; url: string }
 ## Usage
 
 ```tsx
-import { AgentRun, type AgentRunState } from "pui-kit/agent-run";
+import { AgentRun, type AgentRunState } from "@/components/pui/blocks/agent-run/agent-run";
 
 function TaskRun({ taskId }: { taskId: string }) {
   const run: AgentRunState = useAgentRun(taskId); // your store, updated from the runtime's events

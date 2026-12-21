@@ -30,7 +30,7 @@ type DotMatrixLoaderState = "loading" | "success" | "error";
 ## Usage
 
 ```tsx
-import { DotMatrixLoader } from "pui-kit/dot-matrix-loader";
+import { DotMatrixLoader } from "@/components/pui/dot-matrix-loader/dot-matrix-loader";
 
 function UploadStatus({ upload }: { upload: { name: string; status: "uploading" | "done" | "failed"; fraction?: number } }) {
 	return (

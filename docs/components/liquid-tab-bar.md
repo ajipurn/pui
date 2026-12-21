@@ -38,7 +38,7 @@ interface LiquidTab {
 
 ```tsx
 import { useId } from "react";
-import { LiquidTabBar, liquidPanelId, liquidTabId, type LiquidTab } from "pui-kit/liquid-tab-bar";
+import { LiquidTabBar, liquidPanelId, liquidTabId, type LiquidTab } from "@/components/pui/liquid-tab-bar/liquid-tab-bar";
 
 function AppNav({ unread, section, onNavigate }: { unread: number; section: string; onNavigate: (section: string) => void }) {
 	const id = useId();

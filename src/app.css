@@ -464,7 +464,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
      pixel that centres it instead. */
   .specimen-bar [role="tab"] { justify-content: flex-start; padding-left: 10px; }
   .specimen-bar [role="tab"]:last-child { padding-left: 18px; }
-  .doc-head .btn { width: 120px; }
+  .doc-head .btn { width: 140px; }
   .doc-tools { gap: 10px; }
   /* A fixed, contained box: a demo that animates its size rewrites this text every frame without relaying the bar. */
   .measure {
@@ -547,6 +547,7 @@ body > .os-scrollbar.os-scrollbar-vertical.os-theme-pui {
     background: var(--g-code);
     box-shadow: 0 0 0 1px var(--g-line-2);
   }
+  .doc-section > .code + .code { margin-top: 12px; }
   .code figcaption {
     display: flex;
     align-items: center;

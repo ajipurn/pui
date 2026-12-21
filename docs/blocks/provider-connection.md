@@ -79,9 +79,9 @@ interface TestResult { ok: boolean; message: string; models?: readonly string[] 
 ## Usage
 
 ```tsx
-import { ProviderConnectionDialog, type ConnectionKind } from "pui-kit/provider-connection";
-import { DialogTrigger } from "pui-kit/dialog";
-import { Button } from "pui-kit/button";
+import { ProviderConnectionDialog, type ConnectionKind } from "@/components/pui/blocks/provider-connection/provider-connection";
+import { DialogTrigger } from "@/components/pui/dialog/dialog";
+import { Button } from "@/components/pui/button/button";
 
 const kinds: ConnectionKind[] = [
   {
