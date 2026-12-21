@@ -27,7 +27,7 @@
 .primary {
   --_pui-fill: var(--pui-accent);
   --_pui-ink: var(--pui-accent-foreground);
-  --_pui-hover: var(--pui-accent-strong);
+  --_pui-hover: var(--pui-accent-hover);
 }
 .danger {
   --_pui-fill: var(--pui-danger);

@@ -529,6 +529,7 @@
   color: var(--pui-danger);
   font-size: var(--pui-text-xs);
   font-weight: 500;
+  line-height: var(--pui-leading-tight);
   letter-spacing: normal;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

@@ -63,7 +63,7 @@
 .track:disabled, .track:disabled + label { opacity: .5; cursor: not-allowed; }
 @media (hover: hover) and (pointer: fine) {
   .track:enabled[data-state="unchecked"]:hover { background: var(--pui-control-track-hover); }
-  .track:enabled[data-state="checked"]:hover { background: var(--pui-accent-strong); }
+  .track:enabled[data-state="checked"]:hover { background: var(--pui-accent-hover); }
 }
 @media (forced-colors: active) {
   .track { outline: 1px solid ButtonText; forced-color-adjust: none; background: Canvas; }

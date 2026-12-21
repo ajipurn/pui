@@ -147,6 +147,7 @@
   flex: none;
   color: var(--pui-text-muted);
   font-size: var(--pui-text-xs);
+  line-height: var(--pui-leading-tight);
   white-space: nowrap;
 }
 
@@ -622,14 +623,11 @@
   gap: var(--pui-space-2);
 }
 
-/* Run is a flat dark button, as tall and as round as the cases beside it. */
+/* Run is as tall and as round as the cases beside it. */
 .runRow .run {
   --pui-button-radius: var(--pui-radius-md);
   height: calc(9 * var(--pui-unit));
   padding: 0 var(--pui-space-3-5);
-  background-image: none;
-  box-shadow: none;
-  font-weight: 500;
 }
 
 .runIcon,

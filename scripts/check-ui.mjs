@@ -126,14 +126,15 @@ try {
     }
     const label = input.locator('xpath=ancestor::*[@data-slot="field"][1]').locator('[data-slot="label"]');
     for (const [element, size, weight, leading] of [
-      [label, 13, 500, 1.5], [input, 14, 400, 1.25], [select, 14, 400, 1.25], [review, 14, 600, 1.25],
+      [label, 13, 500, 1.5], [input, 14, 400, "normal"], [select, 14, 400, "normal"], [review, 14, 600, "normal"],
     ]) {
-      const actual = await element.evaluate((el) => {
+      const [fontSize, fontWeight, lineHeight] = await element.evaluate((el) => {
         const style = getComputedStyle(el);
-        return [style.fontSize, style.fontWeight, style.lineHeight].map(parseFloat);
+        return [style.fontSize, style.fontWeight, style.lineHeight];
       });
-      const expected = [size * factor, weight, size * factor * leading];
-      assert.ok(actual.every((n, i) => Math.abs(n - expected[i]) < .05), density + " " + element + " typography " + actual);
+      const near = (value, expected) => Math.abs(parseFloat(value) - expected) < .05;
+      const lineHeightMatches = leading === "normal" ? lineHeight === leading : near(lineHeight, size * factor * leading);
+      assert.ok(near(fontSize, size * factor) && near(fontWeight, weight) && lineHeightMatches, density + " " + element + " typography " + [fontSize, fontWeight, lineHeight]);
     }
     const spacing = await input.evaluate((el) => {
       const field = el.closest('[data-slot="field"]');

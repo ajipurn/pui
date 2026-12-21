@@ -176,12 +176,21 @@ export function Swap({
  * itself again.
  */
 function useWidthMorph(slot: RefObject<HTMLElement | null> | null, id: number, reduced: boolean, options: SpringOptions | undefined) {
-  const state = useRef<{ id: number; width: number; el?: HTMLElement; spring?: Spring; ticker?: Ticker }>({ id, width: 0 });
+  const state = useRef<{ id: number; width: number; el?: HTMLElement; observer?: ResizeObserver; spring?: Spring; ticker?: Ticker }>({ id, width: 0 });
   useLayoutEffect(() => {
     const el = slot?.current;
     const s = state.current;
     if (!el || !options) return;
-    s.el = el;
+    if (s.el !== el) {
+      s.el = el;
+      s.width = el.getBoundingClientRect().width;
+      // Observed, not measured on every render: a streaming parent renders many times a second.
+      s.observer?.disconnect();
+      s.observer = new ResizeObserver(([entry]) => {
+        if (!s.ticker?.running) s.width = entry.borderBoxSize[0].inlineSize;
+      });
+      s.observer.observe(el);
+    }
     if (!s.spring) {
       const spring = new Spring(0, options);
       s.spring = spring;
@@ -193,10 +202,7 @@ function useWidthMorph(slot: RefObject<HTMLElement | null> | null, id: number, r
       });
     }
     const { spring, ticker } = s as Required<typeof s>;
-    if (s.id === id) {
-      if (!ticker.running) s.width = el.getBoundingClientRect().width;
-      return;
-    }
+    if (s.id === id) return;
     s.id = id;
     const from = s.width;
     el.style.width = "";
@@ -214,7 +220,15 @@ function useWidthMorph(slot: RefObject<HTMLElement | null> | null, id: number, r
     el.style.width = `${spring.x}px`;
     ticker.kick();
   });
-  useLayoutEffect(() => () => state.current.ticker?.stop(), []);
+  useLayoutEffect(
+    () => () => {
+      const s = state.current;
+      s.ticker?.stop();
+      s.observer?.disconnect();
+      s.el = undefined;
+    },
+    [],
+  );
 }
 
 export interface GhostSwapMotion {

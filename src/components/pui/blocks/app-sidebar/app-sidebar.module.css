@@ -595,7 +595,7 @@
   }
 
   .upgrade:hover {
-    background-color: var(--pui-accent-strong);
+    background-color: var(--pui-accent-hover);
   }
 }
 

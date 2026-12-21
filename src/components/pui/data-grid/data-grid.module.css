@@ -47,6 +47,7 @@
   position: relative;
   display: grid;
   height: calc(var(--pui-control-height-sm) + 20px);
+  line-height: var(--pui-leading-tight);
   padding: 0 var(--pui-space-2) 0 calc(2.5 * var(--pui-unit));
   overflow: hidden;
   border-bottom: 1px solid var(--pui-border);
@@ -267,6 +268,7 @@
   display: flex;
   flex: none;
   align-items: stretch;
+  line-height: var(--pui-leading-tight);
   background: var(--pui-surface);
   box-shadow: inset -1px 0 0 var(--pui-border-subtle);
   transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
@@ -510,6 +512,7 @@
   place-items: center;
   width: var(--gutter-w);
   height: var(--row-h);
+  line-height: var(--pui-leading-tight);
   border-bottom: 1px solid var(--pui-border-subtle);
   background: var(--pui-surface);
   box-shadow: inset -1px 0 0 var(--pui-border);
@@ -589,7 +592,7 @@
   height: 16px;
   border-radius: min(var(--pui-radius-sm), 32%);
   background: var(--pui-surface);
-  box-shadow: inset 0 0 0 1px var(--pui-border-strong);
+  box-shadow: inset 0 0 0 1px var(--pui-text-muted);
   color: var(--pui-accent-foreground);
   transition:
     background-color var(--pui-duration-fast) var(--pui-ease-enter),
@@ -617,6 +620,18 @@
   transform: none;
 }
 
+/* Hover rings an empty mark and deepens a filled one, as pui's Checkbox does. */
+@media (hover: hover) and (pointer: fine) {
+  .checkbox[data-state="off"]:hover .checkboxMark {
+    box-shadow: inset 0 0 0 1px var(--pui-accent), 0 0 0 3px var(--pui-accent-subtle);
+  }
+
+  .checkbox:not([data-state="off"]):hover .checkboxMark {
+    background: var(--pui-accent-hover);
+    box-shadow: inset 0 0 0 1px var(--pui-accent-hover);
+  }
+}
+
 .checkbox:active .checkboxMark {
   transform: scale(0.9);
 }
@@ -628,6 +643,7 @@
   min-width: 0;
   align-items: center;
   height: var(--row-h);
+  line-height: var(--pui-leading-tight);
   padding: 0 var(--pui-space-3);
   border-bottom: 1px solid var(--pui-border-subtle);
   background: var(--pui-surface);
@@ -931,6 +947,7 @@
   justify-content: space-between;
   gap: var(--pui-space-2);
   height: 39px; /* size-ok: grid totals row */
+  line-height: var(--pui-leading-tight);
   padding: 0 var(--pui-space-3);
   background: var(--pui-surface);
   box-shadow: inset -1px 0 0 var(--pui-border-subtle);
@@ -1284,7 +1301,7 @@
   width: 16px;
   height: 16px;
   border-radius: min(var(--pui-radius-sm), 32%);
-  box-shadow: inset 0 0 0 1px var(--pui-border-strong);
+  box-shadow: inset 0 0 0 1px var(--pui-text-muted);
   color: var(--pui-accent-foreground);
   transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
 }

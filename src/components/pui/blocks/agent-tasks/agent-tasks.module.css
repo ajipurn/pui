@@ -50,14 +50,15 @@
 /* Composer */
 .composer {
   padding: var(--pui-space-2) var(--pui-space-2) 0;
+  border-radius: calc(var(--pui-radius-surface) - 1px) calc(var(--pui-radius-surface) - 1px) 0 0;
   background-image: var(--pui-panel-sheen);
 }
 
 .field {
   display: grid;
   border: 1px solid var(--pui-border);
-  /* Concentric with the panel: its corner less the composer's 8px inset. */
-  border-radius: calc(var(--pui-radius-surface) - var(--pui-space-2));
+  /* Concentric with the panel: its corner less its 1px border and the composer's 8px inset. */
+  border-radius: calc(var(--pui-radius-surface) - 1px - var(--pui-space-2));
   background: var(--pui-surface);
   transition: border-color var(--pui-duration-fast) var(--pui-ease-enter);
 }
@@ -182,6 +183,7 @@
 .chipText {
   max-width: 148px;
   overflow: hidden;
+  line-height: var(--pui-leading-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

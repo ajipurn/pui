@@ -373,7 +373,7 @@ export function DateReel({
       role="group"
       aria-label={label}
       className={className ? `${styles.root} ${className}` : styles.root}
-      style={accent ? { ...style, ["--dr-accent" as string]: accent } : style}
+      style={accent ? { ...style, ["--dr-accent" as string]: accent, ["--dr-accent-hover" as string]: `color-mix(in oklab, ${accent} 84%, var(--pui-foreground))` } : style}
       data-mode={mode}
       data-intro={introPending && intro && !reduced && !paused ? "" : undefined}
     >

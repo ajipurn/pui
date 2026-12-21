@@ -126,9 +126,6 @@
   height: calc(9 * var(--pui-unit));
   padding: 0 var(--pui-space-3-5);
   gap: var(--pui-space-2);
-  background-image: none;
-  box-shadow: none;
-  font-weight: 500;
 }
 
 .run svg {
@@ -176,6 +173,7 @@
   gap: var(--pui-space-1-5);
   min-width: 0;
   height: 24px;
+  line-height: var(--pui-leading-tight);
   padding: 0 var(--pui-space-2);
   border-radius: var(--pui-radius-pill);
   background: var(--pui-surface-muted);

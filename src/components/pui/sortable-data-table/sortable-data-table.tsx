@@ -47,7 +47,7 @@ const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true })
 
 function SortGlyph({ active, descending }: { active: boolean; descending: boolean }) {
   const Glyph = !active ? IconSelector : descending ? IconArrowDown : IconArrowUp;
-  return <Glyph aria-hidden size="1.1em" className={styles.arrow} />;
+  return <Glyph aria-hidden size="var(--pui-icon-xs)" className={styles.arrow} />;
 }
 
 function asSortValue(value: unknown): SortValue {

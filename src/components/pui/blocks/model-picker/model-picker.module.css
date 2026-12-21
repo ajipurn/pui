@@ -50,6 +50,7 @@
   color: inherit;
   font: inherit;
   font-size: var(--_pui-type);
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-body);
   text-align: center;
   cursor: pointer;

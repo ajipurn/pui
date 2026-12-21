@@ -319,7 +319,7 @@
   padding-inline: var(--pui-space-2);
   border-radius: var(--row-radius);
   color: var(--pui-text-secondary);
-  line-height: calc(5 * var(--pui-unit));
+  line-height: var(--pui-leading-tight);
   text-align: start;
 }
 

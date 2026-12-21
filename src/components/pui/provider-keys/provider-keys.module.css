@@ -166,8 +166,16 @@
 
 /* Wide: one line of columns, mark, name over key, status over last used, actions. */
 @container (min-width: 560px) {
-  .row {
+  /* The rows share the list's columns, so the widest set of actions places the status in all of them. */
+  .list {
+    display: grid;
     grid-template-columns: 20px minmax(0, 1fr) 136px auto;
+    column-gap: var(--pui-space-3);
+  }
+
+  .row {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
 
   .mark {
@@ -492,7 +500,7 @@
 
 @keyframes pk-spin {
   to {
-    rotate: 360deg;
+    transform: rotate(360deg);
   }
 }
 

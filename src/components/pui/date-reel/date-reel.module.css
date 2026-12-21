@@ -2,6 +2,7 @@
   color-scheme: var(--_pui-scheme, inherit);
   /* Colours follow the inherited color-scheme. --dr-accent (the accent prop) tints the focused reel's lens entry, the chosen pick and the confirm button. */
   --dr-accent: var(--pui-accent);
+  --dr-accent-hover: var(--pui-accent-hover);
   --dr-row: 40px;
 
   position: relative;
@@ -243,7 +244,7 @@
   }
 
   .confirm:not([aria-disabled="true"]):hover {
-    background: color-mix(in oklab, var(--dr-accent) 84%, var(--pui-foreground));
+    background-color: var(--dr-accent-hover);
   }
 }
 
@@ -258,9 +259,10 @@
   margin-left: auto;
   padding: 0 var(--pui-space-4);
   border: 0;
-  background: var(--dr-accent);
+  background: var(--pui-glaze), var(--dr-accent);
+  box-shadow: var(--pui-bevel), var(--pui-shadow-resting);
   color: var(--pui-accent-foreground);
-  font-weight: 500;
+  font-weight: 600;
   transition:
     background-color var(--pui-duration-fast) var(--pui-ease-enter),
     scale var(--pui-duration-press) var(--pui-ease-standard);
@@ -304,7 +306,7 @@
 
 @keyframes spin {
   to {
-    rotate: 360deg;
+    transform: rotate(360deg);
   }
 }
 

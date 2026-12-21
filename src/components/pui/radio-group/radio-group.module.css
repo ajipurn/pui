@@ -70,7 +70,7 @@
   .option:hover:not(:has(:disabled)) { border-color: var(--pui-border-strong); }
   .option:has(:checked):hover:not(:has(:disabled)) { border-color: color-mix(in oklab, var(--pui-detail) 45%, var(--pui-border)); }
   .option:hover .radio:enabled:not(:checked) { border-color: var(--pui-accent); box-shadow: 0 0 0 3px var(--pui-accent-subtle), var(--pui-shadow-control); }
-  .option:hover .radio:enabled:checked { background-color: var(--pui-accent-strong); border-color: var(--pui-accent-strong); }
+  .option:hover .radio:enabled:checked { background-color: var(--pui-accent-hover); border-color: var(--pui-accent-hover); }
 }
 @media (resolution >= 2dppx) { .radio { --_edge: .25px; } }
 @media (resolution >= 3dppx) { .radio { --_edge: .17px; } }

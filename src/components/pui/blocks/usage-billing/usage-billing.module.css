@@ -140,10 +140,11 @@
   margin-bottom: var(--pui-space-3);
 }
 
-/* The hero and the KPIs share one 28px line box, so labels and figures both line up across the row. */
+/* The hero and the KPIs share one 28px line box and one baseline. The larger hero sits 1px lower in its box, so its
+   label comes 1px closer to stay level with theirs. */
 .big {
   display: block;
-  margin-top: var(--pui-space-1);
+  margin-top: calc(var(--pui-space-1) - 1px);
   font-size: var(--pui-text-2xl);
   font-weight: 600;
   line-height: calc(7 * var(--pui-unit));
@@ -542,6 +543,7 @@
   align-items: center;
   gap: calc(var(--pui-unit) / 2);
   height: var(--pui-control-height-sm);
+  line-height: var(--pui-leading-tight);
   padding-inline: var(--pui-space-2);
   border: 1px solid var(--pui-border-strong);
   border-radius: var(--pui-radius-md);
@@ -654,6 +656,7 @@
   color: var(--pui-text-secondary);
   font: inherit;
   font-weight: 500;
+  line-height: var(--pui-leading-tight);
   letter-spacing: inherit;
   cursor: pointer;
   transition:
@@ -762,6 +765,7 @@
   color: var(--tone);
   font-size: var(--pui-text-xs);
   font-weight: 500;
+  line-height: var(--pui-leading-tight);
   white-space: nowrap;
 }
 

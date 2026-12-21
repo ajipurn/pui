@@ -276,6 +276,7 @@
   background-color: var(--pui-surface);
   padding-inline: calc(1.5 * var(--pui-unit));
   font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-tight);
   color: var(--pui-text-secondary);
   box-shadow: inset 0 0 0 1px var(--pui-border);
   transition: background-color var(--pui-duration-fast) var(--pui-ease-standard), color var(--pui-duration-fast) var(--pui-ease-standard);

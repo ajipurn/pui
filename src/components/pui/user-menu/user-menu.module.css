@@ -10,7 +10,7 @@
 }
 .trigger[data-state="open"] { --presence-surface: var(--pui-surface-muted); background: var(--pui-surface-muted); }
 .trigger:active { --presence-surface: color-mix(in oklab, var(--pui-surface-muted), var(--pui-foreground) 8%); background: color-mix(in oklab, var(--pui-surface-muted), var(--pui-foreground) 8%); }
-.triggerName { max-width: 11rem; overflow: hidden; font-weight: 500; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+.triggerName { max-width: 11rem; overflow: hidden; font-weight: 500; line-height: var(--pui-leading-tight); text-overflow: ellipsis; white-space: nowrap; }
 .chevron { flex: none; margin-inline-start: -2px; color: var(--pui-text-muted); transition: transform var(--pui-duration-spring) var(--pui-ease-spring), color var(--pui-duration-fast) var(--pui-ease-standard); }
 .trigger[data-state="open"] .chevron { color: var(--pui-foreground); }
 .trigger[data-state="open"] .chevron { transform: rotate(180deg); }

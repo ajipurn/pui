@@ -224,6 +224,7 @@
   color: var(--pui-foreground);
   font: inherit;
   font-size: var(--pui-text-sm);
+  line-height: var(--pui-leading-tight);
   letter-spacing: inherit;
   cursor: pointer;
   transition:
@@ -238,7 +239,7 @@
   }
 
   .follow:hover:not([data-on]) {
-    background-color: var(--pui-accent-strong);
+    background-color: var(--pui-accent-hover);
   }
 }
 

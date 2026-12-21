@@ -45,8 +45,8 @@
   gap: var(--pui-space-1);
   min-width: 0;
   min-height: 0;
-  /* The icon button on the end carries its own inset, so the end padding is 4px shorter. */
-  padding: var(--pui-space-4) var(--pui-space-4) var(--pui-space-4) var(--pui-space-5);
+  /* The icon button on the end carries its own 8px inset, so its glyph ends on the 20px inset the steps keep. */
+  padding: var(--pui-space-4) var(--pui-space-3) var(--pui-space-4) var(--pui-space-5);
   border-bottom: 1px solid var(--pui-border-subtle);
   background-image: var(--pui-panel-sheen);
 }
@@ -112,8 +112,9 @@
 }
 
 .status {
-  display: block;
+  display: flex;
   color: var(--pui-text-secondary);
+  line-height: var(--pui-leading-tight);
 }
 
 .status[data-status="waiting"] {
@@ -149,6 +150,7 @@
   color: var(--pui-text-muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  line-height: var(--pui-leading-tight);
 }
 
 .spin {
@@ -246,6 +248,7 @@
   background: transparent;
   color: var(--pui-foreground);
   font: inherit;
+  line-height: var(--pui-leading-tight);
   letter-spacing: inherit;
   text-align: left;
   transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);

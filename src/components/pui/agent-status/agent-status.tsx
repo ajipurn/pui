@@ -275,7 +275,7 @@ function StatusPill({
       const shared = {
         variant: a.accent ? ("primary" as const) : ("secondary" as const),
         size: "sm" as const,
-        className: a.accent ? `${styles.action} ${styles.accentButton}` : styles.action,
+        className: styles.action,
         tabIndex: ghostCopy ? -1 : undefined,
         onClick: ghostCopy ? undefined : () => a.run(),
       };

@@ -443,7 +443,7 @@
   min-height: var(--pui-space-8);
   color: var(--pui-text-secondary);
   font-size: var(--pui-text-sm);
-  line-height: var(--pui-leading-compact);
+  line-height: var(--pui-leading-tight);
 }
 .replyHead[data-unmarked] {
   margin-left: -6px;
@@ -477,6 +477,7 @@
   align-items: center;
   gap: 2px;
   height: calc(7 * var(--pui-unit));
+  line-height: var(--pui-leading-tight);
   padding: 0 var(--pui-space-1-5);
   border-radius: var(--pui-radius-pill);
 }
@@ -637,7 +638,7 @@ button.toolChip[aria-expanded="true"] {
 }
 @keyframes spin {
   to {
-    rotate: 360deg;
+    transform: rotate(360deg);
   }
 }
 .toolDetail {
@@ -1268,7 +1269,7 @@ a.cite[data-state="instant-open"] {
 @media (hover: hover) and (pointer: fine) {
   .send[data-state="ready"]:hover,
   .send[data-state="stop"]:hover {
-    background: var(--pui-accent-strong);
+    background: var(--pui-accent-hover);
   }
 }
 

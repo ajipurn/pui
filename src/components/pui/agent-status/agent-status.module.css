@@ -437,12 +437,6 @@
 }
 .surface .open { --pui-button-color: var(--pui-text-secondary); }
 
-.surface .accentButton {
-  border-color: var(--pui-detail);
-  background: var(--pui-detail);
-  color: var(--pui-accent-foreground);
-}
-
 /* The panel */
 .body {
   box-sizing: border-box;

@@ -13,7 +13,7 @@ export const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 export const EASE_IN = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 /**
- * One 10 Hz clock for every elapsed time and countdown on the card. Subscribers write their own
+ * One clock, read 20 times a second, for every elapsed time and countdown on the card. Subscribers write their own
  * text, so ticking never re-renders React.
  */
 const clockSubscribers = new Set<(now: number) => void>();

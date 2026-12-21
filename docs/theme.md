@@ -44,15 +44,15 @@ export function Workspace() {
 
 ### Typography
 
-At scale 1 with a 16px root, use these defaults. Type scales independently of density. The line-height tokens are unitless so wrapped lines follow the local font size.
+At scale 1 with a 16px root, use these defaults. Type scales independently of density. The line-height tokens carry no unit so wrapped lines follow the local font size. `--pui-leading-tight` is `normal`, the font's own line box, which keeps a label in the middle of its control. Don't use it in `calc()`.
 
 | Role | Size | Weight | Line height |
 | --- | --- | ---: | --- |
 | Caption | `--pui-text-xs` (12px) | 400 | `--pui-leading-compact` (1.4) |
 | Field label and hint | `--pui-text-sm` (13px) | 500 and 400 | `--pui-leading-body` (1.5) |
-| Single-line control, xs to lg | xs, sm, base, lg (12, 13, 14, 16px) | 400 for values, 600 for buttons | `--pui-leading-tight` (1.25) |
+| Single-line control, xs to lg | xs, sm, base, lg (12, 13, 14, 16px) | 400 for values, 600 for buttons | `--pui-leading-tight` (`normal`) |
 | Body copy | `--pui-text-base` (14px) | 400 | `--pui-leading-body` (1.5) |
-| Panel title | `--pui-text-md` (15px) | 600 | `--pui-leading-tight` (1.25) |
+| Panel title | `--pui-text-md` (15px) | 600 | `--pui-leading-tight` (`normal`) |
 
 Use `--pui-leading-prose` (1.6) for longer passages and `--pui-leading-display` (1.15) for large display text. Keep fixed line boxes only when they match animation or chart geometry.
 
@@ -113,7 +113,7 @@ The closest PuiTheme with an explicit appearance takes precedence over the page 
 
 All foundation selectors have zero specificity. Use a plain `:root` rule for application defaults. For scoped overrides, use the typed `tokens` prop. Pair custom accent backgrounds with a foreground that has sufficient contrast in both schemes.
 
-All presets use the accent for primary actions, focused fields, calendar selections and chart highlights. The detail color (`--pui-detail`) follows `--pui-accent` unless explicitly overridden. The theme derives the pale surface (`--pui-wash`), edge (`--pui-line`) and focus ring from the detail color.
+All presets use the accent for primary actions, focused fields, calendar selections and chart highlights. The detail color (`--pui-detail`) follows `--pui-accent` unless explicitly overridden. The theme derives the pale surface (`--pui-wash`), edge (`--pui-line`) and focus ring from the detail color, and the hovered fill of solid buttons, checkboxes and switches (`--pui-accent-hover`) from the accent.
 
 ```tsx
 <PuiTheme tokens={{

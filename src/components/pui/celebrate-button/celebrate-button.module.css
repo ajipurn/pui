@@ -22,7 +22,7 @@
   font: inherit;
   font-size: var(--pui-text-base);
   font-weight: 600;
-  line-height: var(--pui-leading-compact);
+  line-height: var(--pui-leading-tight);
   letter-spacing: var(--pui-tracking-body);
   white-space: nowrap;
 }
@@ -65,7 +65,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover:where(:not(:disabled, [data-status="pending"], [data-status="success"])) {
-    background-color: color-mix(in oklab, var(--cb-accent) 84%, var(--pui-foreground));
+    background-color: var(--pui-accent-hover);
   }
 }
 

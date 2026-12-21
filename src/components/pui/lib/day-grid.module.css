@@ -56,6 +56,7 @@
   border: 0;
   border-radius: min(var(--pui-radius-md), 50%);
   font: inherit;
+  line-height: var(--pui-leading-tight);
   cursor: pointer;
   color: inherit;
   background: transparent;

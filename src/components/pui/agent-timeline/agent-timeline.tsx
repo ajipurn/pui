@@ -240,12 +240,13 @@ export function AgentTimeline({
   latest.current = { axis, summary, onComplete, phase: clock.phase };
   const userScrollAt = useRef(-Infinity);
   const autoScroll = useRef<number | null>(null);
+  const overflows = useRef(false);
 
   const follow = (t: number) => {
     const sc = scrollerRef.current;
     const plot = plotRef.current;
     const labels = labelsRef.current;
-    if (!sc || !plot || !labels || sc.scrollWidth <= sc.clientWidth + 1) return;
+    if (!sc || !plot || !labels || !overflows.current) return;
     if (performance.now() - userScrollAt.current < SCROLL_HOLD) return;
     const p = plot.getBoundingClientRect();
     const x = p.left - sc.getBoundingClientRect().left + sc.scrollLeft + (t / latest.current.axis) * p.width;
@@ -264,8 +265,9 @@ export function AgentTimeline({
     engine.current = new Replay(
       {
         frame: (t) => {
-          plotRef.current?.style.setProperty("--now", t.toFixed(3));
+          // Follow reads the layout, so it runs before the write below.
           if (latest.current.phase !== "paused") follow(t);
+          plotRef.current?.style.setProperty("--now", t.toFixed(3));
         },
         sync: setClock,
         ended: () => {
@@ -316,12 +318,17 @@ export function AgentTimeline({
     wasLive.current = live;
   }, [live, replay, run.startedAt, duration]);
 
-  // Re-anchor the span card when the frame resizes.
+  // Re-anchor the span card when the frame resizes, and note whether the plot scrolls: the clock asks on every frame.
   useEffect(() => {
     const sc = scrollerRef.current;
-    if (!sc) return;
-    const ro = new ResizeObserver(() => setLayoutKey((k) => k + 1));
+    const plot = plotRef.current;
+    if (!sc || !plot) return;
+    const ro = new ResizeObserver(() => {
+      overflows.current = sc.scrollWidth > sc.clientWidth + 1;
+      setLayoutKey((k) => k + 1);
+    });
     ro.observe(sc);
+    ro.observe(plot);
     return () => ro.disconnect();
   }, []);
 

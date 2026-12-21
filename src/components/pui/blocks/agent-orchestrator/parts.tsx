@@ -228,6 +228,11 @@ export function OutputLine({ text, streaming, settled }: { text: string; streami
   );
 }
 
+/** Writes text only when it changed: setting `textContent` replaces the node even when the text is the same. */
+const setText = (el: HTMLElement, text: string) => {
+  if (el.textContent !== text) el.textContent = text;
+};
+
 /** A number that counts to each new value with tabular digits; it writes its own text. */
 export function Counter({ value, format, className }: { value: number; format: (n: number) => string; className?: string }) {
   const reduced = useReduced();
@@ -245,7 +250,7 @@ export function Counter({ value, format, className }: { value: number; format: (
       cancelAnimationFrame(a.raf);
       a.raf = 0;
       a.shown = value;
-      el.textContent = fmt.current(value);
+      setText(el, fmt.current(value));
       return;
     }
     if (a.raf) return;
@@ -255,14 +260,14 @@ export function Counter({ value, format, className }: { value: number; format: (
       a.last = now;
       a.shown += (a.target - a.shown) * (1 - Math.exp(-dt / 75));
       if (Math.abs(a.target - a.shown) <= Math.max(Math.abs(a.target) * 2e-4, 1e-7)) a.shown = a.target;
-      el.textContent = fmt.current(a.shown);
+      setText(el, fmt.current(a.shown));
       a.raf = a.shown === a.target ? 0 : requestAnimationFrame(tick);
     };
     a.raf = requestAnimationFrame(tick);
   }, [value, reduced]);
 
   useLayoutEffect(() => {
-    if (ref.current) ref.current.textContent = fmt.current(anim.current.shown);
+    if (ref.current) setText(ref.current, fmt.current(anim.current.shown));
     const a = anim.current;
     return () => cancelAnimationFrame(a.raf);
   }, []);
@@ -277,7 +282,7 @@ export function Elapsed({ from, to, className }: { from: number | null; to: numb
     const el = ref.current;
     if (!el) return;
     const write = (now: number) => {
-      el.textContent = formatSeconds(from === null ? 0 : (to ?? now) - from);
+      setText(el, formatSeconds(from === null ? 0 : (to ?? now) - from));
     };
     if (from === null || to !== null) return write(performance.now());
     return onClock(write);
@@ -292,7 +297,7 @@ export function Countdown({ at, className }: { at: number; className?: string })
     const el = ref.current;
     if (!el) return;
     return onClock((now) => {
-      el.textContent = `${Math.max(1, Math.ceil((at - now) / 1000))}s`;
+      setText(el, `${Math.max(1, Math.ceil((at - now) / 1000))}s`);
     });
   }, [at]);
   return <span ref={ref} className={className} />;

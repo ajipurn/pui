@@ -753,6 +753,10 @@
     background: var(--pui-surface-muted);
   }
 
+  .outlineToggle:hover :is(.togglePrefix, .toggleChevron) {
+    color: var(--pui-foreground);
+  }
+
   .railToggle:hover {
     background: color-mix(in oklab, var(--pui-foreground) 5%, transparent);
     color: var(--pui-foreground);

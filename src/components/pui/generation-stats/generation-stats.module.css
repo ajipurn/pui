@@ -173,7 +173,7 @@
   font-size: var(--pui-text-sm);
   font-weight: 500;
   letter-spacing: inherit;
-  line-height: var(--pui-leading-compact);
+  line-height: var(--pui-leading-tight);
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;

@@ -51,6 +51,7 @@
   min-width: 0;
   padding: var(--pui-space-4) var(--pui-panel-padding);
   border-bottom: 1px solid var(--pui-border-subtle);
+  border-radius: calc(var(--pui-radius-surface) - 1px) calc(var(--pui-radius-surface) - 1px) 0 0;
   background-image: var(--pui-panel-sheen);
 }
 

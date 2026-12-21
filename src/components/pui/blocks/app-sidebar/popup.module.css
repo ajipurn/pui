@@ -308,7 +308,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .tourCta:hover {
-    background-color: var(--pui-accent-strong);
+    background-color: var(--pui-accent-hover);
   }
 }
 

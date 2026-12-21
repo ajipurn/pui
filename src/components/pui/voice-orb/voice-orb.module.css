@@ -125,6 +125,7 @@
   font-size: var(--pui-text-sm);
   letter-spacing: inherit;
   font-weight: 500;
+  line-height: var(--pui-leading-tight);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;

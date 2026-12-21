@@ -160,6 +160,14 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   box-shadow: var(--pui-bevel);
+  transition: background-color var(--pui-duration-fast) var(--pui-ease-enter);
+}
+
+/* The colour sits on the blob under the filter, so hover veils it from here and the filter does not repaint. */
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    background-color: color-mix(in oklab, var(--goo-ink) 10%, transparent);
+  }
 }
 
 .trigger:focus-visible {

@@ -70,7 +70,7 @@
 /* Hover rings an empty box and deepens a filled one, as a Switch track does. */
 @media (hover: hover) and (pointer: fine) {
   .box[data-state="unchecked"]:hover:enabled { border-color: var(--pui-accent); box-shadow: 0 0 0 3px var(--pui-accent-subtle), var(--pui-shadow-control); }
-  .box:not([data-state="unchecked"], [data-filling]):hover:enabled { background-color: var(--pui-accent-strong); border-color: var(--pui-accent-strong); }
+  .box:not([data-state="unchecked"], [data-filling]):hover:enabled { background-color: var(--pui-accent-hover); border-color: var(--pui-accent-hover); }
 }
 @media (forced-colors: active) {
   .box[aria-checked]:not([aria-checked="false"]) { background: Highlight; color: HighlightText; forced-color-adjust: none; }

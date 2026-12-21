@@ -185,7 +185,7 @@
   border-radius: var(--pui-radius-pill);
   background: color-mix(in oklab, var(--tone) 10%, transparent);
   font-size: var(--pui-text-xs);
-  line-height: var(--pui-leading-compact);
+  line-height: var(--pui-leading-tight);
   white-space: nowrap;
   transition:
     background-color var(--pui-duration-standard) var(--pui-ease-enter),
@@ -394,7 +394,7 @@
   }
 
   .play:hover {
-    background: var(--pui-accent-strong);
+    background: var(--pui-accent-hover);
   }
 }
 

@@ -281,6 +281,7 @@
   background: transparent;
   color: var(--pui-text-secondary);
   font: inherit;
+  line-height: var(--pui-leading-tight);
   letter-spacing: inherit;
   text-align: start;
   text-decoration: none;
@@ -530,6 +531,7 @@
   background: transparent;
   color: var(--pui-foreground);
   font: inherit;
+  line-height: var(--pui-leading-tight);
   letter-spacing: inherit;
   cursor: pointer;
   outline: none;

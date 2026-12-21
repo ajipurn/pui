@@ -112,7 +112,7 @@ export function Panel({ id, open, name, steps, activity, live, working, at, maxS
           (a, i) =>
             a && (
               <span key={i ? "secondary" : "primary"} className={styles.slot}>
-                <Button variant={a.variant} size="sm" className={a.variant === "primary" ? `${styles.action} ${styles.accentButton}` : styles.action} onClick={() => a.run()}>
+                <Button variant={a.variant} size="sm" className={styles.action} onClick={() => a.run()}>
                   {a.icon}
                   {a.label}
                 </Button>

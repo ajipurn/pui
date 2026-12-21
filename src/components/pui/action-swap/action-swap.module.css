@@ -56,7 +56,7 @@
     border-color: var(--_lift);
     background-color: var(--_lift);
   }
-  .accent:hover:not(:disabled, [aria-busy="true"]) { border-color: var(--pui-accent-strong); background-color: var(--pui-accent-strong); }
+  .accent:hover:not(:disabled, [aria-busy="true"]) { border-color: var(--pui-accent-hover); background-color: var(--pui-accent-hover); }
   .quiet:hover:not(:disabled, [aria-busy="true"]) { border-color: var(--pui-border-strong); background: var(--pui-surface-muted); }
   .success:hover:not(:disabled) { border-color: color-mix(in oklab, var(--pui-success) 42%, var(--pui-border)); }
   .warning:hover:not(:disabled) { border-color: color-mix(in oklab, var(--pui-warning) 48%, var(--pui-border)); }
