@@ -12,6 +12,12 @@
   ],
   "license": "MIT",
   "author": "Aji Purnomo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajipurn/pui.git"
+  },
+  "homepage": "https://github.com/ajipurn/pui#readme",
+  "bugs": "https://github.com/ajipurn/pui/issues",
   "type": "module",
   "sideEffects": [
     "**/*.css"
