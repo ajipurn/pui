@@ -2,6 +2,7 @@
   <img src=".github/assets/logo.svg" width="88" alt="" />
   <h1>pui</h1>
   <p>A themeable React 19 design system for application interfaces.</p>
+  <p><a href="https://pui-kit.pages.dev"><strong>Open the gallery</strong></a></p>
   <p>
     <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -41,7 +42,7 @@ PUI is an independent React design system. The shadcn CLI copies each component,
 - **Light and dark themes.** Components follow the system setting, or a `dark` or `light` class on `<html>`.
 - **Tokens you can override.** Colours, radii, spacing, and timing are `--pui-*` custom properties with zero specificity, so a plain `:root` rule in your app wins.
 - **TypeScript source.** Every entry typechecks under `strict` in a new Vite or Next.js app.
-- **A gallery for every entry.** `bun run dev` opens a page per component, block, and screen, with a preview, the source, and the install command.
+- **A gallery for every entry.** The [gallery](https://pui-kit.pages.dev) has a page per component, block, and screen, with a preview, the source, and the install command.
 
 ## Quick start
 
@@ -358,6 +359,8 @@ bun run dev
 ```
 
 `bun run dev` serves the gallery at http://localhost:5173. The gallery groups the entries the same way as the [catalog](#catalog), and each page shows a live preview, the source, and the install command.
+
+Cloudflare Pages builds the gallery from `main` on every push and serves it at https://pui-kit.pages.dev. Other branches get their own preview address.
 
 ### Scripts
 
