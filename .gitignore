@@ -5,6 +5,7 @@ node_modules/
 dist/
 dist-site/
 *.tsbuildinfo
+.wrangler/
 
 # Scratch screenshots / reference captures
 .re/

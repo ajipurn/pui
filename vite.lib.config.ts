@@ -79,6 +79,8 @@ export default defineConfig({
       fileName: (_format, name) => `${name}.js`,
     },
     cssCodeSplit: true,
+    // public/ holds the gallery's files.
+    copyPublicDir: false,
     rollupOptions: {
       // React and every runtime dependency stay imports, so the app installs them once.
       external: (id) => externals.some((name) => id === name || id.startsWith(`${name}/`)),
