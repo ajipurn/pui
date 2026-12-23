@@ -1,0 +1,815 @@
+import "./generation-stats.css";
+import "./pui-foundation.css";
+import { jsxs as c, Fragment as z, jsx as e } from "react/jsx-runtime";
+import { IconChevronDown as ve, IconAlertCircle as ye, IconRotate as xe } from "@tabler/icons-react";
+import { useState as M, useEffect as $, useRef as w, useLayoutEffect as ce, useId as V, useCallback as P } from "react";
+import { u as W } from "./chunks/use-reduced-motion-D6botKIT.js";
+import { S as de, T as ue } from "./chunks/spring-COn8k6aB.js";
+import { T as be } from "./chunks/text-shimmer-2YCom34d.js";
+/* empty css                               */
+const Ce = "_root_1gnws_1", Ne = "_srOnly_1gnws_17", Te = "_num_1gnws_26", $e = "_card_1gnws_32", Se = "_head_1gnws_47", Ie = "_mark_1gnws_57", Fe = "_model_1gnws_63", Le = "_status_1gnws_73", Oe = "_statusInner_1gnws_83", Ge = "_statusIcon_1gnws_115", ze = "_statusLabel_1gnws_136", Ee = "_spinner_1gnws_140", De = "_check_1gnws_151", Be = "_button_1gnws_162", Ae = "_ghost_1gnws_189", Pe = "_secondary_1gnws_195", Re = "_copy_1gnws_204", He = "_labelPhase_1gnws_239", Ue = "_toggle_1gnws_257", Ve = "_chevron_1gnws_264", We = "_stats_1gnws_274", je = "_cell_1gnws_282", qe = "_label_1gnws_239", Xe = "_value_1gnws_309", Je = "_unit_1gnws_326", Ke = "_unitInline_1gnws_331", Qe = "_spark_1gnws_335", Ze = "_sparkBase_1gnws_342", Ye = "_sparkLine_1gnws_347", e1 = "_sparkDot_1gnws_354", t1 = "_errorClip_1gnws_367", n1 = "_error_1gnws_367", o1 = "_errorIcon_1gnws_384", s1 = "_errorText_1gnws_389", r1 = "_retry_1gnws_397", a1 = "_panelClip_1gnws_404", l1 = "_panel_1gnws_404", i1 = "_latency_1gnws_417", c1 = "_bar_1gnws_421", d1 = "_segTtft_1gnws_427", u1 = "_segGen_1gnws_428", p1 = "_swatchTtft_1gnws_435", h1 = "_swatchGen_1gnws_440", f1 = "_legend_1gnws_444", m1 = "_legendItem_1gnws_453", g1 = "_table_1gnws_480", _1 = "_rateCol_1gnws_516", k1 = "_foot_1gnws_526", w1 = "_note_1gnws_534", M1 = "_glyph_1gnws_572", v1 = "_glyphLayer_1gnws_586", y1 = "_copyTick_1gnws_606", x1 = "_inline_1gnws_617", b1 = "_toggleLabel_1gnws_687", a = {
+  root: Ce,
+  srOnly: Ne,
+  num: Te,
+  card: $e,
+  head: Se,
+  mark: Ie,
+  model: Fe,
+  status: Le,
+  statusInner: Oe,
+  statusIcon: Ge,
+  statusLabel: ze,
+  spinner: Ee,
+  check: De,
+  button: Be,
+  ghost: Ae,
+  secondary: Pe,
+  copy: Re,
+  labelPhase: He,
+  toggle: Ue,
+  chevron: Ve,
+  stats: We,
+  cell: je,
+  label: qe,
+  value: Xe,
+  unit: Je,
+  unitInline: Ke,
+  spark: Qe,
+  sparkBase: Ze,
+  sparkLine: Ye,
+  sparkDot: e1,
+  errorClip: t1,
+  error: n1,
+  errorIcon: o1,
+  errorText: s1,
+  retry: r1,
+  panelClip: a1,
+  panel: l1,
+  latency: i1,
+  bar: c1,
+  segTtft: d1,
+  segGen: u1,
+  swatchTtft: p1,
+  swatchGen: h1,
+  legend: f1,
+  legendItem: m1,
+  table: g1,
+  rateCol: _1,
+  foot: k1,
+  note: w1,
+  glyph: M1,
+  glyphLayer: v1,
+  copyTick: y1,
+  inline: x1,
+  toggleLabel: b1
+}, C1 = 1800;
+function N1({ text: t, label: s, onCopy: o }) {
+  const [n, l] = M(!1);
+  $(() => {
+    if (!n) return;
+    const r = setTimeout(() => l(!1), C1);
+    return () => clearTimeout(r);
+  }, [n]);
+  const d = () => {
+    o?.(), navigator.clipboard?.writeText(t).then(
+      () => l(!0),
+      () => {
+      }
+    );
+  }, h = n ? "copied" : "idle";
+  return /* @__PURE__ */ c(z, { children: [
+    /* @__PURE__ */ e("button", { type: "button", className: a.copy, "aria-label": s, "data-copy-state": h, onClick: d, children: /* @__PURE__ */ c("span", { className: a.glyph, "data-state": h, "aria-hidden": "true", children: [
+      /* @__PURE__ */ e("span", { className: a.glyphLayer, "data-layer": "copy", children: /* @__PURE__ */ c("svg", { width: "var(--pui-icon-md)", height: "var(--pui-icon-md)", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "var(--pui-icon-stroke, 2)", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
+        /* @__PURE__ */ e("rect", { x: "9", y: "9", width: "12", height: "12", rx: "2.5" }),
+        /* @__PURE__ */ e("path", { d: "M5 15c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2" })
+      ] }) }),
+      /* @__PURE__ */ e("span", { className: a.glyphLayer, "data-layer": "done", children: /* @__PURE__ */ e("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ e("path", { className: a.copyTick, d: "M5 12.5l4.5 4.5L19 7.5", pathLength: "1" }) }) })
+    ] }) }),
+    /* @__PURE__ */ e("span", { className: a.srOnly, role: "status", "aria-live": "polite", children: n ? `${s}: Copied` : "" })
+  ] });
+}
+const Z = "–", E = (t) => {
+  const s = Math.max(0, Math.round(t));
+  return s < 1e3 ? `${s}ms` : `${(s / 1e3).toFixed(2)}s`;
+}, U = (t) => Math.round(t).toLocaleString("en-US"), pe = (t) => String(Math.round(t)), te = 1e-12;
+function Y(t) {
+  const s = Math.abs(t);
+  if (s === 0) return "$0.00";
+  if (s < te) return `<$${te.toFixed(12)}`;
+  if (Number(s.toFixed(4)) >= 1) return `$${t.toFixed(2)}`;
+  if (s >= 0.01) return `$${t.toFixed(4)}`;
+  const o = Math.min(12, Math.max(4, 1 - Math.floor(Math.log10(s))));
+  return `$${t.toFixed(o).replace(/(\.\d{4}\d*?)0+$/, "$1")}`;
+}
+const T1 = (t) => `$${t.toFixed(2)}/M`, $1 = 250;
+function S1(t, s) {
+  return t > 0 && s >= $1 ? t / (s / 1e3) : null;
+}
+function I1(t, s) {
+  if (t.tokensPerSecond != null) return t.tokensPerSecond;
+  const { durationMs: o, ttftMs: n, outputTokens: l = 0 } = t;
+  return o != null && n != null && o > n && l > 0 ? l / ((o - n) / 1e3) : s;
+}
+function F1(t, s) {
+  const o = t.cachedTokens, n = (h, r, u, f) => ({
+    key: h,
+    label: r,
+    tokens: u,
+    rate: f,
+    cost: f == null ? void 0 : u * f / 1e6
+  }), l = [n("input", "Input", Math.max(0, (t.inputTokens ?? 0) - (o ?? 0)), s?.input)];
+  o != null && l.push(n("cached", "Cached input", o, s ? s.cachedInput ?? s.input : void 0)), l.push(n("output", "Output", t.outputTokens ?? 0, s?.output)), t.reasoningTokens != null && l.push(n("reasoning", "Reasoning", t.reasoningTokens, s?.output));
+  const d = l.reduce((h, r) => h + (r.cost ?? 0), 0);
+  return {
+    rows: l,
+    totalTokens: l.reduce((h, r) => h + r.tokens, 0),
+    totalCost: t.costUsd ?? (s ? d : void 0)
+  };
+}
+function L1(t, s) {
+  switch (t) {
+    case "idle":
+      return "Idle";
+    case "waiting":
+      return "Waiting";
+    case "streaming":
+      return "Streaming";
+    case "done":
+      return s == null ? "Done" : `Done in ${E(s)}`;
+    case "stopped":
+      return s == null ? "Stopped" : `Stopped at ${E(s)}`;
+    case "error":
+      return "Failed";
+  }
+}
+function O1({ status: t, name: s, usage: o, speed: n, cost: l, error: d }) {
+  const h = `${U(o.outputTokens ?? 0)} output tokens`, r = n == null ? "" : ` at ${pe(n)} tokens per second`, u = l == null ? "" : `, ${Y(l)}`, f = (p) => o.durationMs == null ? "" : ` ${p} ${E(o.durationMs)}`;
+  switch (t) {
+    case "waiting":
+      return `Request sent to ${s}.`;
+    case "done":
+      return `${s} done${f("in")}, ${h}${r}${u}.`;
+    case "stopped":
+      return `${s} stopped${f("at")}, ${h}${u}.`;
+    case "error":
+      return d ? `${s} failed. ${d}` : `${s} failed.`;
+    default:
+      return "";
+  }
+}
+function G1(t, s, o, n, l) {
+  const d = (h, r) => h == null ? void 0 : Number(h.toFixed(r));
+  return JSON.stringify(
+    {
+      model: t?.id ?? t?.name,
+      status: s,
+      ttftMs: d(o.ttftMs, 0),
+      durationMs: d(o.durationMs, 0),
+      tokensPerSecond: d(n, 1),
+      inputTokens: o.inputTokens,
+      cachedTokens: o.cachedTokens,
+      outputTokens: o.outputTokens,
+      reasoningTokens: o.reasoningTokens,
+      costUsd: d(l, 10)
+    },
+    null,
+    2
+  );
+}
+const z1 = 14;
+function G({ value: t, clock: s = null, format: o, step: n = 1, className: l }) {
+  const d = w(null), h = W(), r = w({ clock: s, format: o, reduced: h });
+  r.current = { clock: s, format: o, reduced: h };
+  const u = w(null);
+  if (!u.current) {
+    const p = new de(0, { omega: z1, eps: n * 0.3 }), m = new ue((g) => {
+      const { clock: _, format: i, reduced: k } = r.current;
+      return _ != null && (p.target = Date.now() - _), k ? p.snap() : p.step(g), f(i(p.x)), _ != null || !p.resting;
+    });
+    u.current = { spring: p, ticker: m, shown: !1 };
+  }
+  const f = (p) => {
+    d.current && d.current.textContent !== p && (d.current.textContent = p);
+  };
+  return ce(() => {
+    const p = u.current, m = s != null ? Math.max(0, Date.now() - s) : t;
+    if (m == null) {
+      p.ticker.stop(), p.shown = !1, f(Z);
+      return;
+    }
+    const g = !p.shown || h || m < p.spring.x - n / 2;
+    if (p.shown = !0, g) {
+      if (p.spring.snap(m), f(o(m)), s == null) {
+        p.ticker.stop();
+        return;
+      }
+    } else p.spring.target = m;
+    p.ticker.kick();
+  }), $(() => () => u.current?.ticker.stop(), []), /* @__PURE__ */ e("span", { ref: d, className: l });
+}
+const R = ({ children: t }) => /* @__PURE__ */ e("span", { className: a.num, children: t }), ne = (t) => t == null ? Z : Y(t);
+function E1({ ttft: t, generation: s, total: o, bar: n, costs: l, note: d, copyText: h, onCopy: r }) {
+  const u = n.ttft + n.generation, f = l.rows.some((m) => m.rate != null), p = (m) => /* @__PURE__ */ e(G, { className: a.num, value: m.value, clock: m.clock, format: E });
+  return /* @__PURE__ */ c("div", { className: a.panel, children: [
+    /* @__PURE__ */ c("section", { className: a.latency, "aria-label": "Latency", children: [
+      /* @__PURE__ */ c("div", { className: a.bar, "aria-hidden": "true", children: [
+        /* @__PURE__ */ e("span", { className: a.segTtft, style: { flexGrow: u ? n.ttft / u : 0 } }),
+        /* @__PURE__ */ e("span", { className: a.segGen, style: { flexGrow: u ? n.generation / u : 0 } })
+      ] }),
+      /* @__PURE__ */ c("dl", { className: a.legend, children: [
+        /* @__PURE__ */ c("div", { className: a.legendItem, children: [
+          /* @__PURE__ */ c("dt", { children: [
+            /* @__PURE__ */ e("span", { className: a.swatchTtft, "aria-hidden": "true" }),
+            "First token"
+          ] }),
+          /* @__PURE__ */ e("dd", { children: p(t) })
+        ] }),
+        /* @__PURE__ */ c("div", { className: a.legendItem, children: [
+          /* @__PURE__ */ c("dt", { children: [
+            /* @__PURE__ */ e("span", { className: a.swatchGen, "aria-hidden": "true" }),
+            "Generation"
+          ] }),
+          /* @__PURE__ */ e("dd", { children: p(s) })
+        ] }),
+        /* @__PURE__ */ c("div", { className: a.legendItem, children: [
+          /* @__PURE__ */ e("dt", { children: "Total" }),
+          /* @__PURE__ */ e("dd", { children: p(o) })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ c("table", { className: a.table, "data-rates": f, "data-cost": l.totalCost != null, children: [
+      /* @__PURE__ */ e("caption", { className: a.srOnly, children: "Token usage and cost" }),
+      /* @__PURE__ */ e("thead", { children: /* @__PURE__ */ c("tr", { children: [
+        /* @__PURE__ */ e("th", { scope: "col", children: "Type" }),
+        /* @__PURE__ */ e("th", { scope: "col", children: "Tokens" }),
+        f && /* @__PURE__ */ e("th", { scope: "col", className: a.rateCol, children: "Rate" }),
+        /* @__PURE__ */ e("th", { scope: "col", children: "Cost" })
+      ] }) }),
+      /* @__PURE__ */ e("tbody", { children: l.rows.map((m) => /* @__PURE__ */ c("tr", { children: [
+        /* @__PURE__ */ e("th", { scope: "row", children: m.label }),
+        /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e(R, { children: U(m.tokens) }) }),
+        f && /* @__PURE__ */ e("td", { className: a.rateCol, children: m.rate == null ? Z : T1(m.rate) }),
+        /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e(R, { children: ne(m.cost) }) })
+      ] }, m.key)) }),
+      /* @__PURE__ */ e("tfoot", { children: /* @__PURE__ */ c("tr", { children: [
+        /* @__PURE__ */ e("th", { scope: "row", children: "Total" }),
+        /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e(R, { children: U(l.totalTokens) }) }),
+        f && /* @__PURE__ */ e("td", { className: a.rateCol }),
+        /* @__PURE__ */ e("td", { children: /* @__PURE__ */ e(R, { children: ne(l.totalCost) }) })
+      ] }) })
+    ] }),
+    /* @__PURE__ */ c("div", { className: a.foot, children: [
+      d != null && /* @__PURE__ */ e("p", { className: a.note, children: d }),
+      /* @__PURE__ */ e(N1, { text: h, label: "Copy stats as JSON", onCopy: r })
+    ] })
+  ] });
+}
+function D1({ className: t, style: s, size: o = 16 }) {
+  return /* @__PURE__ */ e("svg", { viewBox: "0 0 24 24", fill: "currentColor", role: "img", "aria-label": "Claude", width: o, height: o, className: t, style: s, "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ e("path", { d: "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" }) });
+}
+function B1({ className: t, style: s, size: o = 16 }) {
+  return /* @__PURE__ */ e("svg", { viewBox: "0 0 24 24", fill: "currentColor", role: "img", "aria-label": "OpenAI", width: o, height: o, className: t, style: s, "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ e("path", { d: "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z" }) });
+}
+function A1({ className: t, style: s, size: o = 16 }) {
+  const n = V();
+  return /* @__PURE__ */ c("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "Gemini", width: o, height: o, className: t, style: s, "aria-hidden": "true", focusable: "false", children: [
+    /* @__PURE__ */ e("path", { d: "M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z", fill: "#3186FF" }),
+    /* @__PURE__ */ e("path", { d: "M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z", fill: `url(#lobe-icons-gemini-0-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z", fill: `url(#lobe-icons-gemini-1-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z", fill: `url(#lobe-icons-gemini-2-${n})` }),
+    /* @__PURE__ */ c("defs", { children: [
+      /* @__PURE__ */ c("linearGradient", { gradientUnits: "userSpaceOnUse", id: `lobe-icons-gemini-0-${n}`, x1: "7", x2: "11", y1: "15.5", y2: "12", children: [
+        /* @__PURE__ */ e("stop", { stopColor: "#08B962" }),
+        /* @__PURE__ */ e("stop", { offset: "1", stopColor: "#08B962", stopOpacity: "0" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { gradientUnits: "userSpaceOnUse", id: `lobe-icons-gemini-1-${n}`, x1: "8", x2: "11.5", y1: "5.5", y2: "11", children: [
+        /* @__PURE__ */ e("stop", { stopColor: "#F94543" }),
+        /* @__PURE__ */ e("stop", { offset: "1", stopColor: "#F94543", stopOpacity: "0" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { gradientUnits: "userSpaceOnUse", id: `lobe-icons-gemini-2-${n}`, x1: "3.5", x2: "17.5", y1: "13.5", y2: "12", children: [
+        /* @__PURE__ */ e("stop", { stopColor: "#FABC12" }),
+        /* @__PURE__ */ e("stop", { offset: ".46", stopColor: "#FABC12", stopOpacity: "0" })
+      ] })
+    ] })
+  ] });
+}
+function P1({ className: t, style: s, size: o = 16 }) {
+  return /* @__PURE__ */ e("svg", { viewBox: "0 0 24 24", fill: "currentColor", fillRule: "evenodd", role: "img", "aria-label": "Grok", width: o, height: o, className: t, style: s, "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ e("path", { d: "M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815" }) });
+}
+function R1({ className: t, style: s, size: o = 16 }) {
+  return /* @__PURE__ */ c("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "Mistral AI", width: o, height: o, className: t, style: s, "aria-hidden": "true", focusable: "false", children: [
+    /* @__PURE__ */ e("path", { d: "M3.428 3.4h3.429v3.428H3.428V3.4zm13.714 0h3.43v3.428h-3.43V3.4z", fill: "gold" }),
+    /* @__PURE__ */ e("path", { d: "M3.428 6.828h6.857v3.429H3.429V6.828zm10.286 0h6.857v3.429h-6.857V6.828z", fill: "#FFAF00" }),
+    /* @__PURE__ */ e("path", { d: "M3.428 10.258h17.144v3.428H3.428v-3.428z", fill: "#FF8205" }),
+    /* @__PURE__ */ e("path", { d: "M3.428 13.686h3.429v3.428H3.428v-3.428zm6.858 0h3.429v3.428h-3.429v-3.428zm6.856 0h3.43v3.428h-3.43v-3.428z", fill: "#FA500F" }),
+    /* @__PURE__ */ e("path", { d: "M0 17.114h10.286v3.429H0v-3.429zm13.714 0H24v3.429H13.714v-3.429z", fill: "#E10500" })
+  ] });
+}
+function H1({ className: t, style: s, size: o = 16 }) {
+  return /* @__PURE__ */ e("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "DeepSeek", width: o, height: o, className: t, style: s, "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ e("path", { d: "M23.748 4.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526 5.526 0 01-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365 11.365 0 00-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055 3.055 0 01-.465.137 9.597 9.597 0 00-2.883-.102c-1.885.21-3.39 1.102-4.497 2.623C.082 8.606-.231 10.684.152 12.85c.403 2.284 1.569 4.175 3.36 5.653 1.858 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.133-.284 4.994-1.86.47.234.962.327 1.78.397.63.059 1.236-.03 1.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926 1.096-1.296 2.746-2.642 3.392-7.003.05-.347.007-.565 0-.845-.004-.17.035-.237.23-.256a4.173 4.173 0 001.545-.475c1.396-.763 1.96-2.015 2.093-3.517.02-.23-.004-.467-.247-.588zM11.581 18c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696 4.696 0 011.529-.039c2.132.312 3.946 1.265 5.468 2.774.868.86 1.525 1.887 2.202 2.891.72 1.066 1.494 2.082 2.48 2.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306 0 01.415-.287.302.302 0 01.2.288.306.306 0 01-.31.307.303.303 0 01-.304-.308zm3.11 1.596c-.2.081-.399.151-.59.16a1.245 1.245 0 01-.798-.254c-.274-.23-.47-.358-.552-.758a1.73 1.73 0 01.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559 0 01-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z", fill: "#4D6BFE" }) });
+}
+function U1({ className: t, style: s, size: o = 16 }) {
+  const n = V();
+  return /* @__PURE__ */ c("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "Meta", width: o, height: o, className: t, style: s, "aria-hidden": "true", focusable: "false", children: [
+    /* @__PURE__ */ e("path", { d: "M6.897 4h-.024l-.031 2.615h.022c1.715 0 3.046 1.357 5.94 6.246l.175.297.012.02 1.62-2.438-.012-.019a48.763 48.763 0 00-1.098-1.716 28.01 28.01 0 00-1.175-1.629C10.413 4.932 8.812 4 6.896 4z", fill: `url(#lobe-icons-meta-0-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M6.873 4C4.95 4.01 3.247 5.258 2.02 7.17a4.352 4.352 0 00-.01.017l2.254 1.231.011-.017c.718-1.083 1.61-1.774 2.568-1.785h.021L6.896 4h-.023z", fill: `url(#lobe-icons-meta-1-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M2.019 7.17l-.011.017C1.2 8.447.598 9.995.274 11.664l-.005.022 2.534.6.004-.022c.27-1.467.786-2.828 1.456-3.845l.011-.017L2.02 7.17z", fill: `url(#lobe-icons-meta-2-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M2.807 12.264l-2.533-.6-.005.022c-.177.918-.267 1.851-.269 2.786v.023l2.598.233v-.023a12.591 12.591 0 01.21-2.44z", fill: `url(#lobe-icons-meta-3-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M2.677 15.537a5.462 5.462 0 01-.079-.813v-.022L0 14.468v.024a8.89 8.89 0 00.146 1.652l2.535-.585a4.106 4.106 0 01-.004-.022z", fill: `url(#lobe-icons-meta-4-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M3.27 16.89c-.284-.31-.484-.756-.589-1.328l-.004-.021-2.535.585.004.021c.192 1.01.568 1.85 1.106 2.487l.014.017 2.018-1.745a2.106 2.106 0 01-.015-.016z", fill: `url(#lobe-icons-meta-5-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M10.78 9.654c-1.528 2.35-2.454 3.825-2.454 3.825-2.035 3.2-2.739 3.917-3.871 3.917a1.545 1.545 0 01-1.186-.508l-2.017 1.744.014.017C2.01 19.518 3.058 20 4.356 20c1.963 0 3.374-.928 5.884-5.33l1.766-3.13a41.283 41.283 0 00-1.227-1.886z", fill: "#0082FB" }),
+    /* @__PURE__ */ e("path", { d: "M13.502 5.946l-.016.016c-.4.43-.786.908-1.16 1.416.378.483.768 1.024 1.175 1.63.48-.743.928-1.345 1.367-1.807l.016-.016-1.382-1.24z", fill: `url(#lobe-icons-meta-6-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M20.918 5.713C19.853 4.633 18.583 4 17.225 4c-1.432 0-2.637.787-3.723 1.944l-.016.016 1.382 1.24.016-.017c.715-.747 1.408-1.12 2.176-1.12.826 0 1.6.39 2.27 1.075l.015.016 1.589-1.425-.016-.016z", fill: "#0082FB" }),
+    /* @__PURE__ */ e("path", { d: "M23.998 14.125c-.06-3.467-1.27-6.566-3.064-8.396l-.016-.016-1.588 1.424.015.016c1.35 1.392 2.277 3.98 2.361 6.971v.023h2.292v-.022z", fill: `url(#lobe-icons-meta-7-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M23.998 14.15v-.023h-2.292v.022c.004.14.006.282.006.424 0 .815-.121 1.474-.368 1.95l-.011.022 1.708 1.782.013-.02c.62-.96.946-2.293.946-3.91 0-.083 0-.165-.002-.247z", fill: `url(#lobe-icons-meta-8-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M21.344 16.52l-.011.02c-.214.402-.519.67-.917.787l.778 2.462a3.493 3.493 0 00.438-.182 3.558 3.558 0 001.366-1.218l.044-.065.012-.02-1.71-1.784z", fill: `url(#lobe-icons-meta-9-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M19.92 17.393c-.262 0-.492-.039-.718-.14l-.798 2.522c.449.153.927.222 1.46.222.492 0 .943-.073 1.352-.215l-.78-2.462c-.167.05-.341.075-.517.073z", fill: `url(#lobe-icons-meta-10-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M18.323 16.534l-.014-.017-1.836 1.914.016.017c.637.682 1.246 1.105 1.937 1.337l.797-2.52c-.291-.125-.573-.353-.9-.731z", fill: `url(#lobe-icons-meta-11-${n})` }),
+    /* @__PURE__ */ e("path", { d: "M18.309 16.515c-.55-.642-1.232-1.712-2.303-3.44l-1.396-2.336-.011-.02-1.62 2.438.012.02.989 1.668c.959 1.61 1.74 2.774 2.493 3.585l.016.016 1.834-1.914a2.353 2.353 0 01-.014-.017z", fill: `url(#lobe-icons-meta-12-${n})` }),
+    /* @__PURE__ */ c("defs", { children: [
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-0-${n}`, x1: "75.897%", x2: "26.312%", y1: "89.199%", y2: "12.194%", children: [
+        /* @__PURE__ */ e("stop", { offset: ".06%", stopColor: "#0867DF" }),
+        /* @__PURE__ */ e("stop", { offset: "45.39%", stopColor: "#0668E1" }),
+        /* @__PURE__ */ e("stop", { offset: "85.91%", stopColor: "#0064E0" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-1-${n}`, x1: "21.67%", x2: "97.068%", y1: "75.874%", y2: "23.985%", children: [
+        /* @__PURE__ */ e("stop", { offset: "13.23%", stopColor: "#0064DF" }),
+        /* @__PURE__ */ e("stop", { offset: "99.88%", stopColor: "#0064E0" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-2-${n}`, x1: "38.263%", x2: "60.895%", y1: "89.127%", y2: "16.131%", children: [
+        /* @__PURE__ */ e("stop", { offset: "1.47%", stopColor: "#0072EC" }),
+        /* @__PURE__ */ e("stop", { offset: "68.81%", stopColor: "#0064DF" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-3-${n}`, x1: "47.032%", x2: "52.15%", y1: "90.19%", y2: "15.745%", children: [
+        /* @__PURE__ */ e("stop", { offset: "7.31%", stopColor: "#007CF6" }),
+        /* @__PURE__ */ e("stop", { offset: "99.43%", stopColor: "#0072EC" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-4-${n}`, x1: "52.155%", x2: "47.591%", y1: "58.301%", y2: "37.004%", children: [
+        /* @__PURE__ */ e("stop", { offset: "7.31%", stopColor: "#007FF9" }),
+        /* @__PURE__ */ e("stop", { offset: "100%", stopColor: "#007CF6" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-5-${n}`, x1: "37.689%", x2: "61.961%", y1: "12.502%", y2: "63.624%", children: [
+        /* @__PURE__ */ e("stop", { offset: "7.31%", stopColor: "#007FF9" }),
+        /* @__PURE__ */ e("stop", { offset: "100%", stopColor: "#0082FB" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-6-${n}`, x1: "34.808%", x2: "62.313%", y1: "68.859%", y2: "23.174%", children: [
+        /* @__PURE__ */ e("stop", { offset: "27.99%", stopColor: "#007FF8" }),
+        /* @__PURE__ */ e("stop", { offset: "91.41%", stopColor: "#0082FB" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-7-${n}`, x1: "43.762%", x2: "57.602%", y1: "6.235%", y2: "98.514%", children: [
+        /* @__PURE__ */ e("stop", { offset: "0%", stopColor: "#0082FB" }),
+        /* @__PURE__ */ e("stop", { offset: "99.95%", stopColor: "#0081FA" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-8-${n}`, x1: "60.055%", x2: "39.88%", y1: "4.661%", y2: "69.077%", children: [
+        /* @__PURE__ */ e("stop", { offset: "6.19%", stopColor: "#0081FA" }),
+        /* @__PURE__ */ e("stop", { offset: "100%", stopColor: "#0080F9" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-9-${n}`, x1: "30.282%", x2: "61.081%", y1: "59.32%", y2: "33.244%", children: [
+        /* @__PURE__ */ e("stop", { offset: "0%", stopColor: "#027AF3" }),
+        /* @__PURE__ */ e("stop", { offset: "100%", stopColor: "#0080F9" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-10-${n}`, x1: "20.433%", x2: "82.112%", y1: "50.001%", y2: "50.001%", children: [
+        /* @__PURE__ */ e("stop", { offset: "0%", stopColor: "#0377EF" }),
+        /* @__PURE__ */ e("stop", { offset: "99.94%", stopColor: "#0279F1" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-11-${n}`, x1: "40.303%", x2: "72.394%", y1: "35.298%", y2: "57.811%", children: [
+        /* @__PURE__ */ e("stop", { offset: ".19%", stopColor: "#0471E9" }),
+        /* @__PURE__ */ e("stop", { offset: "100%", stopColor: "#0377EF" })
+      ] }),
+      /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-meta-12-${n}`, x1: "32.254%", x2: "68.003%", y1: "19.719%", y2: "84.908%", children: [
+        /* @__PURE__ */ e("stop", { offset: "27.65%", stopColor: "#0867DF" }),
+        /* @__PURE__ */ e("stop", { offset: "100%", stopColor: "#0471E9" })
+      ] })
+    ] })
+  ] });
+}
+function V1({ className: t, style: s, size: o = 16 }) {
+  const n = V();
+  return /* @__PURE__ */ c("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "Qwen", width: o, height: o, className: t, style: s, "aria-hidden": "true", focusable: "false", children: [
+    /* @__PURE__ */ e("path", { d: "M12.604 1.34c.393.69.784 1.382 1.174 2.075a.18.18 0 00.157.091h5.552c.174 0 .322.11.446.327l1.454 2.57c.19.337.24.478.024.837-.26.43-.513.864-.76 1.3l-.367.658c-.106.196-.223.28-.04.512l2.652 4.637c.172.301.111.494-.043.77-.437.785-.882 1.564-1.335 2.34-.159.272-.352.375-.68.37-.777-.016-1.552-.01-2.327.016a.099.099 0 00-.081.05 575.097 575.097 0 01-2.705 4.74c-.169.293-.38.363-.725.364-.997.003-2.002.004-3.017.002a.537.537 0 01-.465-.271l-1.335-2.323a.09.09 0 00-.083-.049H4.982c-.285.03-.553-.001-.805-.092l-1.603-2.77a.543.543 0 01-.002-.54l1.207-2.12a.198.198 0 000-.197 550.951 550.951 0 01-1.875-3.272l-.79-1.395c-.16-.31-.173-.496.095-.965.465-.813.927-1.625 1.387-2.436.132-.234.304-.334.584-.335a338.3 338.3 0 012.589-.001.124.124 0 00.107-.063l2.806-4.895a.488.488 0 01.422-.246c.524-.001 1.053 0 1.583-.006L11.704 1c.341-.003.724.032.9.34zm-3.432.403a.06.06 0 00-.052.03L6.254 6.788a.157.157 0 01-.135.078H3.253c-.056 0-.07.025-.041.074l5.81 10.156c.025.042.013.062-.034.063l-2.795.015a.218.218 0 00-.2.116l-1.32 2.31c-.044.078-.021.118.068.118l5.716.008c.046 0 .08.02.104.061l1.403 2.454c.046.081.092.082.139 0l5.006-8.76.783-1.382a.055.055 0 01.096 0l1.424 2.53a.122.122 0 00.107.062l2.763-.02a.04.04 0 00.035-.02.041.041 0 000-.04l-2.9-5.086a.108.108 0 010-.113l.293-.507 1.12-1.977c.024-.041.012-.062-.035-.062H9.2c-.059 0-.073-.026-.043-.077l1.434-2.505a.107.107 0 000-.114L9.225 1.774a.06.06 0 00-.053-.031zm6.29 8.02c.046 0 .058.02.034.06l-.832 1.465-2.613 4.585a.056.056 0 01-.05.029.058.058 0 01-.05-.029L8.498 9.841c-.02-.034-.01-.052.028-.054l.216-.012 6.722-.012z", fill: `url(#lobe-icons-qwen-${n})`, fillRule: "nonzero" }),
+    /* @__PURE__ */ e("defs", { children: /* @__PURE__ */ c("linearGradient", { id: `lobe-icons-qwen-${n}`, x1: "0%", x2: "100%", y1: "0%", y2: "0%", children: [
+      /* @__PURE__ */ e("stop", { offset: "0%", stopColor: "#6336E7", stopOpacity: ".84" }),
+      /* @__PURE__ */ e("stop", { offset: "100%", stopColor: "#6F69F7", stopOpacity: ".84" })
+    ] }) })
+  ] });
+}
+const W1 = {
+  anthropic: { Mark: D1, color: "#D97757" },
+  openai: { Mark: B1 },
+  google: { Mark: A1 },
+  xai: { Mark: P1 },
+  mistral: { Mark: R1 },
+  deepseek: { Mark: H1 },
+  meta: { Mark: U1 },
+  qwen: { Mark: V1 }
+}, j1 = 17.4, q1 = "opacity 160ms cubic-bezier(0.22, 1, 0.36, 1)";
+function X1(t, s) {
+  const o = w(null), n = W(), l = w({ open: t, onClosed: s });
+  l.current = { open: t, onClosed: s };
+  const d = w(null);
+  if (!d.current) {
+    const r = new de(0, { omega: j1, eps: 0.5, restSpeed: 2 }), u = new ue((f) => {
+      const p = o.current;
+      return p ? (l.current.open && (r.target = p.scrollHeight), r.step(f), r.resting ? (h(p, l.current.open), !1) : (p.style.height = `${Math.max(0, r.x)}px`, !0)) : !1;
+    });
+    d.current = { spring: r, ticker: u, mounted: !1 };
+  }
+  const h = (r, u) => {
+    r.style.height = u ? "auto" : "0px", u || l.current.onClosed();
+  };
+  return ce(() => {
+    const r = o.current, u = d.current;
+    if (!r) return;
+    const f = !u.mounted;
+    if (u.mounted = !0, n) {
+      u.ticker.stop(), r.style.transition = "", r.style.opacity = t ? "1" : "0", u.spring.snap(t ? r.scrollHeight : 0), h(r, t);
+      return;
+    }
+    u.ticker.running || (u.spring.x = f ? 0 : r.getBoundingClientRect().height), u.spring.target = t ? r.scrollHeight : 0, r.style.height = `${u.spring.x}px`, f && (r.style.opacity = "0", r.offsetHeight), r.style.transition = q1, r.style.opacity = t ? "1" : "0", u.ticker.kick();
+  }, [t, n]), $(() => () => d.current?.ticker.stop(), []), o;
+}
+function J1(t) {
+  const [s, o] = M(!0);
+  return $(() => {
+    const n = t.current;
+    if (!n || typeof IntersectionObserver != "function") return;
+    const l = new IntersectionObserver(([d]) => o(d.isIntersecting));
+    return l.observe(n), () => l.disconnect();
+  }, [t]), s;
+}
+function oe({ open: t, children: s, ...o }) {
+  const [n, l] = M(t), d = w(s);
+  return t && (d.current = s), t && !n && l(!0), n ? /* @__PURE__ */ e(K1, { open: t, onClosed: () => l(!1), ...o, children: d.current }) : null;
+}
+function K1({ open: t, onClosed: s, children: o, ...n }) {
+  const l = X1(t, s);
+  return /* @__PURE__ */ e("div", { ref: l, ...n, children: o });
+}
+const Q1 = [
+  {
+    model: { name: "Claude Sonnet 5.5", provider: "anthropic", id: "claude-sonnet-5-5" },
+    pricing: { input: 3, cachedInput: 0.3, output: 15 },
+    inputTokens: 6214,
+    cachedTokens: 5632,
+    outputTokens: 284,
+    ttftMs: 420,
+    tokensPerSecond: 100.9,
+    settled: {
+      durationMs: 3640,
+      speedSamples: [67.45, 74.95, 77.61, 80.61, 85.66, 87.98, 92.75, 90.16, 87.57, 86.61, 85.66, 90.98, 91.73, 91.52, 89.61, 84.98, 87.43, 88.66, 91.8, 93]
+    }
+  },
+  {
+    model: { name: "GPT-6.1 Sol", provider: "openai", id: "gpt-6.1-sol" },
+    pricing: { input: 2.5, cachedInput: 0.25, output: 12 },
+    inputTokens: 3948,
+    cachedTokens: 2560,
+    reasoningTokens: 224,
+    outputTokens: 318,
+    ttftMs: 690,
+    tokensPerSecond: 115
+  },
+  {
+    model: { name: "Gemini 3.8 Flash", provider: "google", id: "gemini-3.8-flash" },
+    pricing: { input: 0.3, cachedInput: 0.03, output: 2.5 },
+    inputTokens: 8416,
+    cachedTokens: 6144,
+    outputTokens: 642,
+    ttftMs: 260,
+    tokensPerSecond: 252.9
+  },
+  {
+    model: { name: "Mistral Large 4", provider: "mistral", id: "mistral-large-4" },
+    pricing: { input: 2, cachedInput: 0.2, output: 6 },
+    inputTokens: 4120,
+    cachedTokens: 0,
+    outputTokens: 356,
+    ttftMs: 380,
+    tokensPerSecond: 128.3,
+    failAtTokens: 131,
+    error: "Mistral returned 529 overloaded after 131 tokens."
+  }
+], se = 40, Z1 = 1700, Y1 = 1e3, et = 3930, tt = 4400, nt = 2400, ot = 4, re = 0.55, st = 280;
+function ae(t, s) {
+  const o = s[t.index], n = t.phase === "intro", l = t.phase !== "waiting", d = o.settled?.durationMs ?? Math.round(o.ttftMs + o.outputTokens / o.tokensPerSecond * 1e3);
+  return {
+    model: o.model,
+    pricing: o.pricing,
+    status: t.phase === "intro" ? "done" : t.phase,
+    startedAt: t.startedAt,
+    usage: {
+      inputTokens: o.inputTokens,
+      cachedTokens: o.cachedTokens,
+      outputTokens: n ? o.outputTokens : t.tokens,
+      reasoningTokens: l ? o.reasoningTokens : void 0,
+      ttftMs: l ? o.ttftMs : void 0,
+      durationMs: n ? d : t.phase === "done" ? t.durationMs : void 0
+    },
+    error: t.phase === "error" ? o.error : void 0,
+    speedSamples: n ? o.settled?.speedSamples : void 0
+  };
+}
+const H = (t) => t.phase === "done" && t.settled >= Y1 && t.settled < et;
+function rt({ runs: t = Q1, active: s = !0, hold: o = !1, loop: n = !0 } = {}) {
+  const l = w(null);
+  l.current || (l.current = { index: 0, phase: "intro", t: 0, settled: 0, tokens: 0, pending: 0, startedAt: Date.now(), wobble: 0, failed: /* @__PURE__ */ new Set() });
+  const d = w({ runs: t, hold: o, loop: n });
+  d.current = { runs: t, hold: o, loop: n };
+  const [h, r] = M(() => ae(l.current, t)), [u, f] = M(!1), p = P(() => {
+    r(ae(l.current, d.current.runs)), f(H(l.current));
+  }, []), m = P(
+    (i) => {
+      Object.assign(l.current, { index: i, phase: "waiting", t: 0, settled: 0, tokens: 0, pending: 0, durationMs: void 0, startedAt: Date.now(), wobble: Math.random() * Math.PI * 2 }), p();
+    },
+    [p]
+  ), g = P(() => {
+    const i = l.current, k = d.current.runs.length;
+    if (!d.current.loop && i.index === k - 1 && i.phase !== "intro") return;
+    const v = (i.index + 1) % k;
+    i.failed.delete(v), m(v);
+  }, [m]), _ = P(() => {
+    l.current.phase === "error" && m(l.current.index);
+  }, [m]);
+  return $(() => {
+    if (!s) return;
+    const i = l.current;
+    i.startedAt = Date.now() - i.t;
+    let k = performance.now();
+    const v = setInterval(() => {
+      const b = performance.now(), y = Math.min(b - k, 2 * se);
+      k = b;
+      const { runs: S, hold: I, loop: j } = d.current, x = S[i.index], C = H(i);
+      switch (i.phase) {
+        case "intro":
+          i.settled = I ? 0 : i.settled + y, i.settled >= Z1 && g();
+          return;
+        case "done":
+        case "error": {
+          i.settled = I ? 0 : i.settled + y, i.phase === "error" && i.settled >= nt ? _() : i.phase === "done" && i.settled >= tt && (j || i.index < S.length - 1) ? g() : H(i) !== C && f(H(i));
+          return;
+        }
+        case "waiting": {
+          i.t += y, Math.abs(Date.now() - i.startedAt - i.t) > 50 && (i.startedAt = Date.now() - i.t), i.t >= x.ttftMs && (i.phase = "streaming", p());
+          return;
+        }
+        case "streaming": {
+          i.t += y;
+          const N = i.t - x.ttftMs, q = re + (1 - re) * (1 - Math.exp(-N / st)), F = 1 + 0.04 * Math.sin(N / 900 * Math.PI * 2 + i.wobble) + 0.025 * Math.sin(N / 530 * Math.PI * 2 + 2 * i.wobble) + 0.02 * (Math.random() * 2 - 1);
+          i.pending += x.tokensPerSecond * q * F * y / 1e3;
+          const L = x.failAtTokens != null && !i.failed.has(i.index), T = L ? x.failAtTokens : x.outputTokens;
+          if (i.pending < ot && i.tokens + i.pending < T) return;
+          const O = Math.min(Math.floor(i.pending), T - i.tokens);
+          i.tokens += O, i.pending -= O, i.tokens >= T && (i.settled = 0, L ? (i.failed.add(i.index), i.phase = "error") : (i.phase = "done", i.durationMs = Math.round(i.t))), p();
+          return;
+        }
+      }
+    }, se);
+    return () => clearInterval(v);
+  }, [s, g, _, p]), { frame: h, cueOpen: u, retry: _, next: g };
+}
+const at = 160, lt = 48, it = 23, ct = 0.5, K = 2.5, le = 53.5, Q = 17.5, dt = 15;
+function ut(t) {
+  if (t.length <= lt) return t;
+  const s = [];
+  for (let o = 0; o < t.length; o += 2) s.push(o + 1 < t.length ? (t[o] + t[o + 1]) / 2 : t[o]);
+  return s;
+}
+function pt(t, s) {
+  const [o, n] = M([]), l = w(s);
+  return l.current = s, $(() => {
+    if ((t === "waiting" || t === "idle") && n([]), t !== "streaming") return;
+    let d = l.current, h = performance.now(), r = null;
+    const u = setInterval(() => {
+      const f = l.current - d;
+      if (f <= 0) return;
+      const p = performance.now(), m = f / ((p - h) / 1e3);
+      r = r == null ? m : r + ct * (m - r), d = l.current, h = p;
+      const g = r;
+      n((_) => ut([..._, g]));
+    }, at);
+    return () => clearInterval(u);
+  }, [t]), o;
+}
+function ht({ status: t, outputTokens: s, samples: o, className: n, baseClassName: l, lineClassName: d, dotClassName: h }) {
+  const r = pt(t, s), u = o ?? r, f = Math.max(...u, 0) * 1.1, p = (le - K) / Math.max(u.length - 1, it), m = f > 0 ? u.map((_, i) => [K + i * p, Q - dt * _ / f]) : [], g = m.at(-1);
+  return /* @__PURE__ */ c("svg", { className: n, width: "56", height: "20", viewBox: "0 0 56 20", fill: "none", "aria-hidden": "true", children: [
+    /* @__PURE__ */ e("line", { x1: K, x2: le, y1: Q, y2: Q, className: l }),
+    m.length > 1 && g && /* @__PURE__ */ c(z, { children: [
+      /* @__PURE__ */ e("path", { d: m.map(([_, i], k) => `${k ? "L" : "M"}${_.toFixed(2)} ${i.toFixed(2)}`).join(""), className: d }),
+      /* @__PURE__ */ e("circle", { cx: g[0], cy: g[1], r: "2", className: h })
+    ] })
+  ] });
+}
+function ft({ status: t, draw: s }) {
+  switch (t) {
+    case "waiting":
+    case "streaming":
+      return /* @__PURE__ */ c("svg", { className: a.spinner, width: "14", height: "14", viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true", children: [
+        /* @__PURE__ */ e("circle", { cx: "8", cy: "8", r: "6", stroke: "currentColor", strokeOpacity: ".22", strokeWidth: "2" }),
+        /* @__PURE__ */ e("path", { d: "M8 2a6 6 0 0 1 6 6", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" })
+      ] });
+    case "done":
+      return /* @__PURE__ */ e("svg", { width: "14", height: "14", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ e("path", { className: s ? a.check : void 0, d: "M3.25 8.5 6.5 11.75 12.75 4.75", pathLength: "1", strokeDasharray: "1 1", strokeDashoffset: "0" }) });
+    case "error":
+      return /* @__PURE__ */ c("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
+        /* @__PURE__ */ e("circle", { cx: "12", cy: "12", r: "10" }),
+        /* @__PURE__ */ e("line", { x1: "12", x2: "12", y1: "8", y2: "12" }),
+        /* @__PURE__ */ e("line", { x1: "12", x2: "12.01", y1: "16", y2: "16" })
+      ] });
+    case "stopped":
+      return /* @__PURE__ */ e("svg", { width: "14", height: "14", viewBox: "0 0 16 16", fill: "currentColor", "aria-hidden": "true", children: /* @__PURE__ */ e("rect", { x: "4", y: "4", width: "8", height: "8", rx: "1.5" }) });
+    case "idle":
+      return null;
+  }
+}
+function mt({ status: t, label: s }) {
+  const o = W(), [n, l] = M(() => [{ id: 0, status: t, label: s, phase: "rest" }]), d = n[n.length - 1];
+  if (d.status !== t) {
+    const r = { id: d.id + 1, status: t, label: s, phase: o ? "rest" : "enter" };
+    l(o ? [r] : [...n.filter((u) => u.phase !== "exit"), r].map((u) => u === r ? u : { ...u, phase: "exit" }));
+  } else d.label !== s && l(n.map((r) => r === d ? { ...r, label: s } : r));
+  const h = (r) => l((u) => u.filter((f) => f.id !== r));
+  return n.map((r) => /* @__PURE__ */ c(
+    "span",
+    {
+      className: a.statusInner,
+      "data-phase": r.phase,
+      onAnimationEnd: (u) => {
+        u.target === u.currentTarget && r.phase === "exit" && h(r.id);
+      },
+      children: [
+        /* @__PURE__ */ e("span", { className: a.statusIcon, "data-status": r.status, children: /* @__PURE__ */ e(ft, { status: r.status, draw: r.phase === "enter" }) }),
+        r.status === "waiting" || r.status === "streaming" ? /* @__PURE__ */ e(be, { className: a.statusLabel, children: r.label }) : /* @__PURE__ */ e("span", { className: a.statusLabel, children: r.label })
+      ]
+    },
+    r.id
+  ));
+}
+const ie = "Simulated run with sample rates. Nothing was sent.", gt = " Simulated, nothing was sent.";
+function Nt(t) {
+  return t.status === void 0 ? /* @__PURE__ */ e(_t, { ...t }) : /* @__PURE__ */ e(he, { ...t, status: t.status });
+}
+function _t({ expanded: t, defaultExpanded: s = !1, onExpandedChange: o, note: n, variant: l, className: d }) {
+  const h = w(null), r = W(), u = J1(h), [f, p] = M(!1), [m, g] = M(s), i = rt({ active: u && !r, hold: f && (t ?? m) }), { frame: k } = i, v = t ?? (f ? m : m || i.cueOpen);
+  return /* @__PURE__ */ e(
+    he,
+    {
+      ...k,
+      variant: l,
+      className: d,
+      note: n ?? ie,
+      expanded: v,
+      onExpandedChange: (b) => {
+        p(!0), g(b), o?.(b);
+      },
+      onRetry: () => {
+        p(!0), i.retry();
+      },
+      rootRef: h,
+      quiet: f ? void 0 : ie,
+      suffix: gt,
+      onInteract: () => p(!0)
+    }
+  );
+}
+function kt(t, s, o, n) {
+  const [l, d] = M(null), h = w(s);
+  return $(() => {
+    if (t === "waiting" || t === "idle" || s < h.current) d(null);
+    else if (t === "streaming" && s > h.current && o != null && n != null) {
+      const r = S1(s, Date.now() - o - n);
+      r != null && d(r);
+    }
+    h.current = s;
+  }, [t, s, o, n]), l;
+}
+function he({
+  status: t,
+  model: s,
+  startedAt: o,
+  usage: n = {},
+  pricing: l,
+  speedSamples: d,
+  error: h,
+  onRetry: r,
+  variant: u = "card",
+  expanded: f,
+  defaultExpanded: p = !1,
+  onExpandedChange: m,
+  note: g,
+  className: _,
+  rootRef: i,
+  quiet: k,
+  suffix: v = "",
+  onInteract: b
+}) {
+  const y = V(), S = `${y}-label`, I = `${y}-panel`, [j, x] = M(p), C = f ?? j, N = n.outputTokens ?? 0, q = kt(t, N, o, n.ttftMs), F = I1(n, q), L = F1(n, l), T = L.totalCost, O = s?.name ?? "Response", D = s?.provider ? W1[s.provider] : void 0, fe = t === "waiting" || t === "streaming", X = { value: n.ttftMs ?? null, clock: n.ttftMs == null && t === "waiting" && o != null ? o : null }, me = { value: n.durationMs ?? null, clock: n.durationMs == null && t === "streaming" && o != null ? o : null }, J = {
+    value: n.durationMs != null && n.ttftMs != null ? n.durationMs - n.ttftMs : null,
+    clock: n.durationMs == null && t === "streaming" && o != null && n.ttftMs != null ? o + n.ttftMs : null
+  }, ee = fe && o != null ? Date.now() - o : 0, ge = n.ttftMs ?? (t === "waiting" ? ee : 0), _e = J.value ?? (J.clock != null ? Math.max(0, ee - (n.ttftMs ?? 0)) : 0), ke = k ?? (O1({ status: t, name: O, usage: n, speed: F, cost: T, error: h }) + (t === "streaming" || t === "idle" ? "" : v)).trim(), we = () => {
+    const A = !C;
+    f === void 0 && x(A), m?.(A);
+  }, B = (A, Me) => /* @__PURE__ */ c("div", { className: a.cell, children: [
+    /* @__PURE__ */ e("dt", { className: a.label, children: A }),
+    /* @__PURE__ */ e("dd", { className: a.value, children: Me })
+  ] });
+  return /* @__PURE__ */ c(
+    "div",
+    {
+      ref: i,
+      className: [a.root, u === "inline" ? a.inline : a.card, _].filter(Boolean).join(" "),
+      "data-status": t,
+      "data-open": C || void 0,
+      role: "group",
+      "aria-labelledby": S,
+      children: [
+        /* @__PURE__ */ c("div", { className: a.head, children: [
+          D && /* @__PURE__ */ e(D.Mark, { className: a.mark, style: D.color ? { color: D.color } : void 0 }),
+          /* @__PURE__ */ c("span", { id: S, className: a.model, children: [
+            O,
+            /* @__PURE__ */ e("span", { className: a.srOnly, children: " stats" })
+          ] }),
+          /* @__PURE__ */ e("span", { className: a.status, children: /* @__PURE__ */ e(mt, { status: t, label: L1(t, n.durationMs) }) })
+        ] }),
+        /* @__PURE__ */ c("dl", { className: a.stats, children: [
+          B(
+            "First token",
+            /* @__PURE__ */ c(z, { children: [
+              /* @__PURE__ */ e(G, { className: a.num, value: X.value, clock: X.clock, format: E }),
+              /* @__PURE__ */ e("span", { className: a.unitInline, children: "to first token" })
+            ] })
+          ),
+          B(
+            "Speed",
+            /* @__PURE__ */ c(z, { children: [
+              /* @__PURE__ */ e(G, { className: a.num, value: F, format: pe }),
+              /* @__PURE__ */ e("span", { className: a.unit, children: "tok/s" }),
+              /* @__PURE__ */ e(
+                ht,
+                {
+                  status: t,
+                  outputTokens: N,
+                  samples: d,
+                  className: a.spark,
+                  baseClassName: a.sparkBase,
+                  lineClassName: a.sparkLine,
+                  dotClassName: a.sparkDot
+                }
+              )
+            ] })
+          ),
+          B(
+            "Output tokens",
+            /* @__PURE__ */ c(z, { children: [
+              /* @__PURE__ */ e(G, { className: a.num, value: t === "idle" ? null : N, format: U }),
+              /* @__PURE__ */ e("span", { className: a.unitInline, children: "tokens" })
+            ] })
+          ),
+          B("Cost", /* @__PURE__ */ e(G, { className: a.num, value: T ?? null, format: Y, step: 1e-6 }))
+        ] }),
+        /* @__PURE__ */ e(
+          "button",
+          {
+            type: "button",
+            className: `${a.button} ${a.ghost} ${a.toggle}`,
+            "aria-expanded": C,
+            "aria-controls": I,
+            "aria-label": C ? "Hide details" : "Show details",
+            onClick: we,
+            children: /* @__PURE__ */ c("span", { className: a.labelPhase, children: [
+              /* @__PURE__ */ e("span", { className: a.toggleLabel, children: "Details" }),
+              /* @__PURE__ */ e(ve, { className: a.chevron, size: "var(--pui-icon-md)", strokeWidth: "var(--pui-icon-stroke, 2)", "aria-hidden": "true" })
+            ] })
+          }
+        ),
+        /* @__PURE__ */ e(oe, { open: t === "error", className: a.errorClip, children: /* @__PURE__ */ c("div", { className: a.error, children: [
+          /* @__PURE__ */ e(ye, { className: a.errorIcon, size: "var(--pui-icon-md)", strokeWidth: "var(--pui-icon-stroke, 2)", "aria-hidden": "true" }),
+          /* @__PURE__ */ e("p", { className: a.errorText, children: h ?? "The request failed." }),
+          r && /* @__PURE__ */ e("button", { type: "button", className: `${a.button} ${a.secondary} ${a.retry}`, onClick: r, children: /* @__PURE__ */ c("span", { className: a.labelPhase, children: [
+            /* @__PURE__ */ e(xe, { size: "var(--pui-icon-xs)", strokeWidth: "var(--pui-icon-stroke, 2)", "aria-hidden": "true" }),
+            "Retry"
+          ] }) })
+        ] }) }),
+        /* @__PURE__ */ e(oe, { open: C, id: I, className: a.panelClip, children: /* @__PURE__ */ e(
+          E1,
+          {
+            ttft: X,
+            generation: J,
+            total: me,
+            bar: { ttft: ge, generation: _e },
+            costs: L,
+            note: g,
+            copyText: G1(s, t, n, F, T),
+            onCopy: () => b?.()
+          }
+        ) }),
+        /* @__PURE__ */ e("span", { className: a.srOnly, role: "status", "aria-live": "polite", children: ke })
+      ]
+    }
+  );
+}
+export {
+  Nt as GenerationStats,
+  Q1 as generationSampleRuns,
+  rt as useGenerationSimulation
+};
