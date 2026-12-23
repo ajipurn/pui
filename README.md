@@ -378,6 +378,8 @@ Cloudflare Pages builds the gallery from `main` on every push and serves it at h
 | `bun run readme:catalog` | Rewrites the [catalog](#catalog) in this README from the gallery's lists. Add `-- --check` to only report whether it is out of date. |
 | `bun run release` | Tags and pushes a release that apps can pin. |
 
+GitHub Actions runs `typecheck`, `registry -- --check`, `readme:catalog -- --check`, and every `check:` and `verify:` script on each push to `main` and each pull request. `check:ui` runs there with `--catalog`.
+
 ### Build output
 
 `bun run build` writes `dist/<name>.js`, its CSS file, and `dist/<name>.d.ts` for every entry, plus `dist/base.css`. Code that several entries share goes in `dist/chunks/`, and the tokens they share go in `dist/pui-foundation.css`.
