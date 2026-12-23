@@ -185,10 +185,12 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   ]) {
     await open(key);
     await trigger.click();
-    // The browser scrolls a focused item by its scaled size while the popup still grows in.
-    await page.locator(popup).evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+    // Move focus while the popup still opens, then measure at rest: a row on its way in must not end up clipped.
     await page.keyboard.press(last);
     const state = await page.locator(popup).evaluate(async (host) => {
+      // The overlay scrollbar's scroll-driven animations never finish.
+      await Promise.all(host.getAnimations({ subtree: true }).filter((animation) => animation.timeline === document.timeline)
+        .map((animation) => animation.finished.catch(() => {})));
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const view = host.querySelector("[data-overlayscrollbars-viewport]");
       const box = host.getBoundingClientRect();

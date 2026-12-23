@@ -103,6 +103,8 @@
 /* Rows rise in one after another as the menu opens, 35ms apart for the first five. */
 .row {
   min-height: var(--pui-control-height-sm);
+  /* Keeps the list's inset around a focused row, and covers the rise below, which would leave the row clipped. */
+  scroll-margin-block: var(--pui-space-1);
   border-radius: var(--_row);
   cursor: pointer;
   user-select: none;
