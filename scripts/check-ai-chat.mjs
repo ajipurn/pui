@@ -163,10 +163,11 @@ async function checkWorkbench({ page, go, checkAccessibility }) {
     g.fillRect(0, 0, 96, 64);
     return canvas.toDataURL("image/png").split(",")[1];
   });
-  await input.setInputFiles({ name: "sketch.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
   const send = find("Send message");
-  assert.ok(await send.isDisabled());
-  assert.equal(await send.getAttribute("title"), "Wait for the upload to finish");
+  // The demo upload is short, so watch for the held button from inside the page before it starts.
+  const held = page.waitForFunction((scope) =>
+    document.querySelector(`${scope} button[aria-label="Send message"]:disabled`)?.title === "Wait for the upload to finish", scope);
+  await Promise.all([held, input.setInputFiles({ name: "sketch.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") })]);
   await announced("Attached sketch.png");
   const loaded = (img) => img.evaluate((el) => el.complete && el.naturalWidth > 0);
   const draft = chat.locator('form [aria-label="Attachments"] img');

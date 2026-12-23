@@ -24,9 +24,10 @@ page.on("pageerror", (e) => errors.push(e.message));
 let found = 0;
 let icons = 0;
 for (const [i, key] of keys.entries()) {
-  await page.goto(`${url}#${key}`);
+  // Vite bundles every dependency before it answers the first request.
+  await page.goto(`${url}#${key}`, { timeout: 120000 });
   await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === `ajipurn/pui/${key}`
-    || (key === "theme" && document.querySelector('[aria-label="Live preview"]')), key, { timeout: 15000 });
+    || (key === "theme" && document.querySelector('[aria-label="Live preview"]')), key, { timeout: 30000 });
   await page.waitForTimeout(700);
   if (plant && i === 0) await page.evaluate(() => {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

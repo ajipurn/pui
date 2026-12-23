@@ -27,7 +27,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 940 }, colorScheme: "light" });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  page.setDefaultTimeout(6000);
+  // The first visit to a page waits for Vite to transform its modules, which is slow on a CI runner.
+  page.setDefaultTimeout(30000);
   const role = (role, name) => page.getByRole(role, { name, exact: true });
   const press = (key) => page.keyboard.press(key);
   const height = async (locator) => (await locator.boundingBox()).height;
@@ -69,7 +70,8 @@ try {
     assert.deepEqual(issues, [], "Accessibility check failed for " + scope + ": " + JSON.stringify(issues));
   }
 
-  await page.goto(url);
+  // Vite bundles every dependency before it answers the first request.
+  await page.goto(url, { timeout: 120000 });
   await page.addScriptTag({ content: axe.source });
   await input.waitFor();
   // Every token is rem-based: a shell that changes the root size moves the whole library off the 4px grid.

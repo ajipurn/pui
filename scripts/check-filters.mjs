@@ -185,7 +185,8 @@ export async function checkFilters({ page, go, role, checkAccessibility, graphit
   ]) {
     await open(key);
     await trigger.click();
-    await page.locator(popup).waitFor();
+    // The browser scrolls a focused item by its scaled size while the popup still grows in.
+    await page.locator(popup).evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     await page.keyboard.press(last);
     const state = await page.locator(popup).evaluate(async (host) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
