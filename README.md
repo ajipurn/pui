@@ -132,14 +132,14 @@ npx shadcn@latest add ajipurn/pui/button --diff
 npx shadcn@latest add ajipurn/pui/button --overwrite
 ```
 
-An address without a version reads `main`. To pin a release, add its tag, such as `ajipurn/pui/button#v0.5.6`.
+An address without a version reads `main`. To pin a release, add its tag, such as `ajipurn/pui/button#v0.5.7`.
 
 ### As a package
 
 To keep pui out of your source, install the built package from a release tag:
 
 ```sh
-bun add "github:ajipurn/pui#v0.5.6"
+bun add "github:ajipurn/pui#v0.5.7"
 ```
 
 The app then supplies React 19, React DOM 19 and Motion 14 or 15, and imports `pui/<name>` and `pui/base.css` in place of the `@/components/pui/` paths in these docs.

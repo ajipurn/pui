@@ -1,6 +1,6 @@
 {
   "name": "pui",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "private": true,
   "description": "A themeable React 19 design system for application interfaces.",
   "keywords": [
