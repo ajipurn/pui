@@ -17,35 +17,49 @@ const server = await createServer({ cacheDir: "node_modules/.vite-check-icons", 
 await server.listen();
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1366, height: 940 } });
 const errors = [];
-page.on("pageerror", (e) => errors.push(e.message));
+// Most of a visit is waiting for the page to settle, so several tabs share the list. Each takes the next key when free.
+const TABS = 8;
+const queue = [...keys.entries()];
+const results = [];
+
+async function visitPages() {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 940 } });
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (let next = queue.shift(); next; next = queue.shift()) {
+    const [i, key] = next;
+    // Vite bundles every dependency before it answers the first request.
+    await page.goto(`${url}#${key}`, { timeout: 120000 });
+    await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === `ajipurn/pui/${key}`
+      || (key === "theme" && document.querySelector('[aria-label="Live preview"]')), key, { timeout: 30000 });
+    // The preview and its examples load lazily, so a busy machine can reach the timer below before they are on the page.
+    await page.waitForFunction(() => [...document.querySelectorAll(".stage-frame")].every((frame) => frame.childElementCount > 0),
+      null, { timeout: 30000 });
+    await page.waitForTimeout(700);
+    if (plant && i === 0) await page.evaluate(() => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "tabler-icon tabler-icon-planted");
+      document.querySelector("#preview")?.append(svg);
+    });
+    results[i] = await page.evaluate(() => {
+      const all = [...document.querySelectorAll("svg.tabler-icon")];
+      const unnamed = all.filter((svg) => !svg.closest('[aria-hidden="true"]') && !svg.getAttribute("aria-label")
+        && !svg.getAttribute("aria-labelledby") && !svg.querySelector("title"));
+      return { count: all.length, unnamed: unnamed.map((svg) => {
+        const cls = [...svg.classList].find((c) => c.startsWith("tabler-icon-")) ?? "?";
+        const host = svg.closest("[class]")?.parentElement?.closest("[class]");
+        return `${cls} in ${host ? host.className.toString().split(" ")[0] : "?"}`;
+      }) };
+    });
+  }
+}
+await Promise.all(Array.from({ length: Math.min(TABS, keys.length) }, visitPages));
 
 let found = 0;
 let icons = 0;
-for (const [i, key] of keys.entries()) {
-  // Vite bundles every dependency before it answers the first request.
-  await page.goto(`${url}#${key}`, { timeout: 120000 });
-  await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === `ajipurn/pui/${key}`
-    || (key === "theme" && document.querySelector('[aria-label="Live preview"]')), key, { timeout: 30000 });
-  await page.waitForTimeout(700);
-  if (plant && i === 0) await page.evaluate(() => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "tabler-icon tabler-icon-planted");
-    document.querySelector("#preview")?.append(svg);
-  });
-  const result = await page.evaluate(() => {
-    const all = [...document.querySelectorAll("svg.tabler-icon")];
-    const unnamed = all.filter((svg) => !svg.closest('[aria-hidden="true"]') && !svg.getAttribute("aria-label")
-      && !svg.getAttribute("aria-labelledby") && !svg.querySelector("title"));
-    return { count: all.length, unnamed: unnamed.map((svg) => {
-      const cls = [...svg.classList].find((c) => c.startsWith("tabler-icon-")) ?? "?";
-      const host = svg.closest("[class]")?.parentElement?.closest("[class]");
-      return `${cls} in ${host ? host.className.toString().split(" ")[0] : "?"}`;
-    }) };
-  });
+for (const [i, result] of results.entries()) {
   icons += result.count;
-  for (const u of new Set(result.unnamed)) console.log(`${key}: ${u}`);
+  for (const u of new Set(result.unnamed)) console.log(`${keys[i]}: ${u}`);
   found += result.unnamed.length;
 }
 await browser.close();

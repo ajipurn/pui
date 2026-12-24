@@ -1,7 +1,7 @@
 // Packs pui, installs the tarball into a throwaway React app that imports every
 // entry by its subpath, then checks that the app typechecks, builds, and ships
 // every entry's CSS. Prints one line per entry and exits non-zero on any failure.
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,12 +11,21 @@ const work = mkdtempSync(join(tmpdir(), "pui-verify-"));
 const app = join(work, "app");
 
 function run(cmd, args, cwd) {
-  const result = spawnSync(cmd, args, { cwd, encoding: "utf8" });
-  return { ok: result.status === 0, output: `${result.stdout ?? ""}${result.stderr ?? ""}${result.error ?? ""}` };
+  const started = performance.now();
+  return new Promise((resolve) => {
+    let output = "";
+    const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+    for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (text) => { output += text; });
+    child.on("error", (error) => resolve({ ok: false, output: output + error }));
+    child.on("close", (status) => {
+      console.log(`      ${[cmd.split("/").at(-1), args[0]].join(" ")} took ${((performance.now() - started) / 1000).toFixed(1)}s`);
+      resolve({ ok: status === 0, output });
+    });
+  });
 }
 
-function mustRun(step, cmd, args, cwd) {
-  const result = run(cmd, args, cwd);
+async function mustRun(step, cmd, args, cwd) {
+  const result = await run(cmd, args, cwd);
   if (!result.ok) {
     console.error(`FAIL  ${step}\n${result.output}\nwork dir kept at ${work}`);
     process.exit(1);
@@ -56,13 +65,10 @@ function pascalCase(name) {
   return name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
 }
 
-// 1. Pack. prepack runs the library build, so the tarball is always fresh.
+// 1. Pack while the app installs React and the toolchain pui is built with. prepack runs the library build, so the
+// tarball is always fresh.
 const packDir = join(work, "pack");
 mkdirSync(packDir);
-mustRun("npm pack", "npm", ["pack", "--pack-destination", packDir], repo);
-const tarball = join(packDir, readdirSync(packDir).find((file) => file.endsWith(".tgz")));
-
-// 2. Install it next to the toolchain pui is built with.
 const tools = JSON.parse(readFileSync(join(repo, "package.json"), "utf8")).devDependencies;
 const toolSpecs = ["@types/react", "@types/react-dom", "typescript", "vite", "@vitejs/plugin-react"].map(
   (name) => `${name}@${tools[name]}`,
@@ -72,7 +78,15 @@ writeFileSync(join(app, "package.json"), JSON.stringify({ name: "pui-consumer", 
 // motion is a peer (^14 || ^15); PUI_VERIFY_MOTION=14 checks the package against the older major an app may pin.
 const motion = `motion@${process.env.PUI_VERIFY_MOTION ?? "15"}`;
 console.log(`consumer app installs ${motion}`);
-mustRun("npm install", "npm", ["install", "--no-audit", "--no-fund", tarball, "react@19", "react-dom@19", motion, ...toolSpecs], app);
+const npmInstall = ["install", "--no-audit", "--no-fund"];
+await Promise.all([
+  mustRun("npm pack", "npm", ["pack", "--pack-destination", packDir], repo),
+  mustRun("npm install", "npm", [...npmInstall, "react@19", "react-dom@19", motion, ...toolSpecs], app),
+]);
+
+// 2. Add the tarball to the app.
+const tarball = join(packDir, readdirSync(packDir).find((file) => file.endsWith(".tgz")));
+await mustRun("npm install pui", "npm", [...npmInstall, tarball], app);
 
 // 3. Import a named export from each entry and check any default export as well.
 const dist = join(app, "node_modules", "pui", "dist");
@@ -121,17 +135,19 @@ writeFileSync(
   `<!doctype html>\n<html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n`,
 );
 
-// 4. Typecheck and build like a consumer would.
+// 4. Typecheck and build like a consumer would. Neither reads what the other writes, so they run together.
 const bin = (name) => join(app, "node_modules", ".bin", name);
-const tsc = run(bin("tsc"), ["--noEmit", "-p", "."], app);
-mustRun("vite build", bin("vite"), ["build"], app);
+const [tsc] = await Promise.all([
+  run(bin("tsc"), ["--noEmit", "-p", "."], app),
+  mustRun("vite build", bin("vite"), ["build"], app),
+]);
 
 const assets = join(app, "dist", "assets");
 const bundledCss = readdirSync(assets)
   .filter((file) => file.endsWith(".css"))
   .map((file) => readFileSync(join(assets, file), "utf8"))
   .join("\n");
-const inBundle = (cls) => new RegExp(`\\.${cls}(?![\\w-])`).test(bundledCss);
+const bundledClasses = new Set(Array.from(bundledCss.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g), ([, name]) => name));
 const baseClasses = new Set(classSelectors(readFileSync(join(dist, "base.css"), "utf8")));
 
 // 5. Every entry's CSS must reach the consumer's bundle.
@@ -152,7 +168,7 @@ for (const { name, binding } of entries) {
   } catch {
     classes = [];
   }
-  const missing = classes.filter((cls) => !inBundle(cls));
+  const missing = classes.filter((cls) => !bundledClasses.has(cls));
   if (classes.length === 0 && !hasOwnStyles(name)) {
     // A logic-only entry, such as a context provider, ships no stylesheet of its own.
     console.log(`ok    ${label}  no styles of its own`);
