@@ -371,14 +371,14 @@ Cloudflare Pages builds the gallery from `main` on every push and serves it at h
 | `bun run build:site` | Builds the gallery into `dist-site/`. |
 | `bun run typecheck` | Typechecks the source and the Vite configs. |
 | `bun run check:reusable` | Checks for demo imports, sample files and private copies of components. |
-| `bun run check:ui` | Checks the core controls and Theme Studio in Chromium. Install the browser once with `bunx playwright-core install chromium`. Add `--catalog` for all previews and `--screenshots` to refresh the README images. |
+| `bun run check:ui` | Checks the core controls and Theme Studio in Chromium. Install the browser once with `bunx playwright-core install chromium`. Add `--catalog` for all previews, `--shard=1/8` for one of eight equal shares, and `--screenshots` to refresh the README images. |
 | `bun run registry` | Rewrites `registry.json` from the component folders. Add `-- --check` to only report whether it is out of date. |
 | `bun run verify:registry` | Installs every registry item into a throwaway React app with the shadcn CLI, then typechecks and builds the app. |
 | `bun run verify:package` | Packs pui, installs the tarball into a throwaway React app, and checks that every entry typechecks, builds, and brings its CSS into the app's bundle. |
 | `bun run readme:catalog` | Rewrites the [catalog](#catalog) in this README from the gallery's lists. Add `-- --check` to only report whether it is out of date. |
 | `bun run release` | Tags and pushes a release that apps can pin. |
 
-GitHub Actions runs `typecheck`, `registry -- --check`, `readme:catalog -- --check`, and every `check:` and `verify:` script on each push to `main` and each pull request. `check:ui` runs there with `--catalog`.
+GitHub Actions runs `typecheck`, `registry -- --check`, `readme:catalog -- --check`, and every `check:` and `verify:` script on each push to `main` and each pull request. `check:ui` runs there with `--catalog`, split over eight jobs.
 
 ### Build output
 
