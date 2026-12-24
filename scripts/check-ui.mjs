@@ -13,6 +13,50 @@ import { checkTables } from "./check-tables.mjs";
 import { checkAiChat } from "./check-ai-chat.mjs";
 import { checkTeamMembers } from "./check-team-members.mjs";
 
+const option = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const graphite = { Light: "oklch(0.255 0.008 264)", Dark: "oklch(0.93 0.004 264)" };
+const desktop = { width: 1366, height: 940 };
+const phone = { width: 320, height: 720 };
+// Mounting a catalog preview is not timing sensitive, so several tabs share the list.
+const TABS = 4;
+
+// Each part opens its own page and sets the studio up itself, so parts run in any order and on any shard.
+// The seconds are what a part takes on a CI runner. They only balance the shards: a stale one costs time, not coverage.
+const PARTS = [
+  { name: "studio", seconds: 9, run: checkStudio },
+  { name: "filters", seconds: 24, run: async (t) => { await checkRadius(t); await checkFilters(t); } },
+  { name: "data", seconds: 9, run: async (t) => { await checkVirtualization(t); await checkTables(t); } },
+  { name: "blocks", seconds: 9, run: checkBlocks },
+  { name: "motion", seconds: 11, run: checkMotion },
+  { name: "theme", seconds: 9, run: checkTheme },
+  { name: "controls", seconds: 17, run: async (t) => { await customise(t); await checkControls(t); } },
+  { name: "ai-chat", seconds: 29, viewport: phone, run: async (t) => { await customise(t); await checkAiChat(t); } },
+  { name: "team-members", seconds: 4, viewport: phone, run: async (t) => { await customise(t); await checkTeamMembers(t); } },
+  { name: "reduced-motion", seconds: 8, viewport: phone,
+    run: async (t) => { await customise(t); await checkMotion({ ...t, reduced: true }); } },
+  // With the theme on "system", the OS preference alone must hold every sample still.
+  { name: "system-reduced-motion", seconds: 8, viewport: phone, reducedMotion: "reduce",
+    run: async (t) => { await t.role("button", "Dark").click(); await checkMotion({ ...t, reduced: true }); } },
+  { name: "responsive", seconds: 8, reducedMotion: "reduce", run: checkResponsive },
+  ...(process.argv.includes("--catalog")
+    ? [{ name: "catalog", seconds: 20, viewport: { width: 1440, height: 920 }, reducedMotion: "reduce", run: checkCatalog }] : []),
+];
+
+// Longest part first, each to the shard with the least work so far.
+function selectParts(shard) {
+  if (!shard) return PARTS;
+  const [index, total] = shard.split("/").map(Number);
+  assert.ok(index >= 1 && index <= total && total <= PARTS.length, `--shard=${shard}: want i/n with n up to ${PARTS.length}`);
+  const shards = Array.from({ length: total }, () => ({ seconds: 0, parts: [] }));
+  for (const part of PARTS.toSorted((a, b) => b.seconds - a.seconds)) {
+    const lightest = shards.reduce((a, b) => (b.seconds < a.seconds ? b : a));
+    lightest.parts.push(part);
+    lightest.seconds += part.seconds;
+  }
+  return shards[index - 1].parts;
+}
+const parts = selectParts(option("shard"));
+
 // Run against the working tree. Each run gets a private port and an empty browser profile.
 // A separate dependency cache keeps a running `bun run dev` from serving chunks this run optimized.
 const server = await createServer({
@@ -20,11 +64,28 @@ const server = await createServer({
   server: { host: "127.0.0.1", port: 0, open: false },
 });
 let browser;
+let url;
 try {
   await server.listen();
-  const url = server.resolvedUrls.local[0];
+  url = server.resolvedUrls.local[0];
   browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1366, height: 940 }, colorScheme: "light" });
+  for (const { name, run, viewport = desktop, reducedMotion } of parts) {
+    const started = performance.now();
+    const t = await openPage({ viewport, reducedMotion });
+    await run(t);
+    assert.deepEqual(t.errors, []);
+    await t.page.context().close();
+    console.log(`      ${name} took ${((performance.now() - started) / 1000).toFixed(1)}s`);
+  }
+} finally {
+  await browser?.close();
+  await server.close();
+}
+
+/** A page of its own on the Theme Studio, with the locators and helpers the parts share. */
+async function openPage(options) {
+  const context = await browser.newContext({ colorScheme: "light", ...options });
+  const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   // The first visit to a page waits for Vite to transform its modules, which is slow on a CI runner.
@@ -38,6 +99,8 @@ try {
   const select = role("combobox", "Visibility");
   const review = role("button", "Review project");
   const scale = role("slider", "Scale");
+  const report = role("region", "Usage report");
+  const list = page.getByRole("listbox");
   const go = async (key) => {
     await page.goto(url + "#" + key);
     await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === "ajipurn/pui/" + key, key);
@@ -74,11 +137,23 @@ try {
   await page.goto(url, { timeout: 120000 });
   await page.addScriptTag({ content: axe.source });
   await input.waitFor();
+  return { page, options, errors, role, press, height, css, studio, input, select, review, scale, report, list, go, settle, checkAccessibility, graphite };
+}
+
+/** The settings most parts run under: every one off its default, so a control that ignores the theme shows. */
+async function customise({ page, role }) {
+  await page.setViewportSize(desktop);
+  await role("radio", "none").check();
+  await role("radio", "jade").check();
+  await role("switch", "Reduce motion").click();
+  await role("button", "Dark").click();
+}
+
+async function checkStudio({ page, role, css, height, settle, checkAccessibility, studio, input, select, review, scale, report }) {
   // Every token is rem-based: a shell that changes the root size moves the whole library off the 4px grid.
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), "16px");
   assert.equal(await studio.getAttribute("data-pui-accent"), "graphite");
   assert.ok(await role("radio", "graphite").isChecked());
-  const graphite = { Light: "oklch(0.255 0.008 264)", Dark: "oklch(0.93 0.004 264)" };
   assert.equal(await css(review, "background-color"), graphite.Light);
   await checkAccessibility("main");
   await page.evaluate(() => document.fonts.ready);
@@ -151,7 +226,6 @@ try {
   assert.ok(await role("radio", "graphite").isChecked());
   console.log("ok    Graphite defaults in light and dark, accent override and reset");
   await role("button", "Usage").click();
-  const report = role("region", "Usage report");
   await report.waitFor();
   await checkAccessibility("main");
   if (process.argv.includes("--screenshots")) {
@@ -172,14 +246,10 @@ try {
   await role("button", "Apply").click();
   await report.getByText("1–4 of 30 days").waitFor();
   console.log("ok    usage report region, dates, cross-page sorting and pagination");
-  await checkRadius({ page, go });
-  await checkFilters({ page, go, role, checkAccessibility, graphite });
-  await checkVirtualization({ page, go, checkAccessibility });
-  await checkTables({ page, go, checkAccessibility });
-  await checkBlocks({ page, go });
-  await checkMotion({ page, go });
-  await page.goto(url + "#theme");
-  await input.waitFor();
+}
+
+async function checkTheme(t) {
+  const { page, role, press, css, height, settle, go, checkAccessibility, studio, input, select, review, list } = t;
   await settle('[aria-label="Live preview"]');
   for (const item of [input, select, review]) assert.equal(await height(item), 40);
   const projectForm = role("form", "Project preview");
@@ -190,9 +260,7 @@ try {
     for (const item of [input, select, review]) assert.equal(await css(item, "border-top-left-radius"), corner + "px");
     assert.equal(await css(projectForm, "border-top-left-radius"), surface + "px");
   }
-  await role("radio", "jade").check();
-  await role("switch", "Reduce motion").click();
-  await role("button", "Dark").click();
+  await customise(t);
   assert.equal(await css(studio, "color-scheme"), "dark");
   await checkAccessibility("main");
   await input.fill(" ");
@@ -201,7 +269,6 @@ try {
   assert.ok(await review.isDisabled());
   await input.fill("Vega");
   await select.press("Enter");
-  const list = page.getByRole("listbox");
   await list.waitFor();
   await checkAccessibility('[role="listbox"]');
   await role("option", "Team Everyone in this workspace").waitFor();
@@ -303,17 +370,10 @@ try {
   await press("Escape");
   await archive.waitFor({ state: "detached" });
   console.log("ok    mixed state, loading, form submission inside dialog, rejected confirmation, confirm size");
-  await checkControls({ page, go, role, checkAccessibility });
-  await checkAiChat({ page, go, role, checkAccessibility });
-  await checkTeamMembers({ page, go, checkAccessibility });
-  await checkMotion({ page, go, reduced: true });
+}
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(url + "#theme");
-  await role("button", "Reset").click();
-  // With the theme back on "system", the OS preference alone must hold every sample still.
-  await checkMotion({ page, go, reduced: true });
-  await page.goto(url + "#theme");
+async function checkResponsive({ page, role, press, css, height, go, studio, input, scale, report, list }) {
+  await role("button", "Dark").click();
   await scale.press("End");
   for (const width of [320, 375, 768, 920, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -428,57 +488,60 @@ try {
   assert.ok(parseFloat(await css(nested, "font-size")) >= 16);
   console.log("ok    nested themes, clamping, token overrides, router adapter and empty form value");
   console.log("ok    reduced motion, responsive layout from 320px to 1280px");
+}
 
-  if (process.argv.includes("--catalog")) {
-    await page.setViewportSize({ width: 1440, height: 920 });
-    await page.reload();
-    await studio.waitFor();
-    await press("Control+k");
-    const docsSearch = role("searchbox", "Search components");
-    await page.waitForFunction(() => document.activeElement.matches('.sidebar input[type="search"]'));
-    await docsSearch.fill("Date picker");
-    await press("Enter");
-    await role("heading", "Date picker").first().waitFor();
-    await page.locator(".sidebar a[aria-current=page]").waitFor();
-    assert.equal(await docsSearch.inputValue(), "");
-    await role("tab", "Code").click();
-    await page.locator("#doc-panel code").getByText("DatePicker", { exact: true }).first().waitFor();
-    await role("tab", "Code").press("ArrowLeft");
-    await role("button", "Phone width").click();
-    await page.locator('#preview .stage[data-viewport="mobile"]').waitFor();
-    await role("button", "Full width").click();
-    console.log("ok    docs search, active category, source tab, keyboard and preview widths");
-    const links = await page.locator(".sidebar a").evaluateAll((nodes) =>
-      nodes.filter((el) => el.hash && el.hash !== "#theme").map((el) => [el.hash, el.textContent]));
-    assert.ok(links.length >= 96);
-    for (const [hash, label] of links) {
-      await page.goto(url + hash);
-      await role("heading", label).first().waitFor();
-      await page.locator("#preview .stage-frame > *").first().waitFor({ state: "attached" });
-      const key = hash.slice(1);
-      const expected = await page.evaluate(async (key) => {
-        const kind = document.querySelector(".doc").dataset.kind;
-        const root = kind === "component" ? "" : kind + "s/";
-        const entry = await import(`/src/components/pui/${root}${key}/${key}.tsx`);
-        // Model marks exports a logo per vendor, so its import shows two of them and the lookup helpers.
-        const names = key === "model-marks"
-          ? ["ClaudeMark", "MODEL_MARKS", "modelMark", "OpenAIMark"].filter((name) => name in entry)
-          : Object.keys(entry).filter((name) => /^[A-Z][a-z]/.test(name));
-        return `import { ${names.join(", ")} } from "@/components/pui/${root}${key}/${key}";`;
-      }, key);
-      assert.deepEqual(await page.locator("#install pre code").allTextContents(), [`npx shadcn@latest add ajipurn/pui/${key}`, expected], hash);
-      assert.deepEqual(errors, [], hash);
-    }
-    await page.reload();
+// Each tab takes the next page when free.
+async function mountPreviews({ page, role, errors }, queue) {
+  for (let next = queue.shift(); next; next = queue.shift()) {
+    const [hash, label] = next;
+    await page.goto(url + hash);
+    await role("heading", label).first().waitFor();
     await page.locator("#preview .stage-frame > *").first().waitFor({ state: "attached" });
-    await page.waitForFunction(() => {
-      const rect = document.querySelector(".sidebar a[aria-current=page]")?.getBoundingClientRect();
-      return rect && rect.top >= 0 && rect.bottom <= innerHeight;
-    });
-    console.log("ok    mounted " + links.length + " catalog previews, verified imports and direct navigation");
+    const key = hash.slice(1);
+    const expected = await page.evaluate(async (key) => {
+      const kind = document.querySelector(".doc").dataset.kind;
+      const root = kind === "component" ? "" : kind + "s/";
+      const entry = await import(`/src/components/pui/${root}${key}/${key}.tsx`);
+      // Model marks exports a logo per vendor, so its import shows two of them and the lookup helpers.
+      const names = key === "model-marks"
+        ? ["ClaudeMark", "MODEL_MARKS", "modelMark", "OpenAIMark"].filter((name) => name in entry)
+        : Object.keys(entry).filter((name) => /^[A-Z][a-z]/.test(name));
+      return `import { ${names.join(", ")} } from "@/components/pui/${root}${key}/${key}";`;
+    }, key);
+    assert.deepEqual(await page.locator("#install pre code").allTextContents(), [`npx shadcn@latest add ajipurn/pui/${key}`, expected], hash);
+    assert.deepEqual(errors, [], hash);
   }
-  assert.deepEqual(errors, []);
-} finally {
-  await browser?.close();
-  await server.close();
+}
+
+async function checkCatalog(t) {
+  const { page, role, press } = t;
+  await press("Control+k");
+  const docsSearch = role("searchbox", "Search components");
+  await page.waitForFunction(() => document.activeElement.matches('.sidebar input[type="search"]'));
+  await docsSearch.fill("Date picker");
+  await press("Enter");
+  await role("heading", "Date picker").first().waitFor();
+  await page.locator(".sidebar a[aria-current=page]").waitFor();
+  assert.equal(await docsSearch.inputValue(), "");
+  await role("tab", "Code").click();
+  await page.locator("#doc-panel code").getByText("DatePicker", { exact: true }).first().waitFor();
+  await role("tab", "Code").press("ArrowLeft");
+  await role("button", "Phone width").click();
+  await page.locator('#preview .stage[data-viewport="mobile"]').waitFor();
+  await role("button", "Full width").click();
+  console.log("ok    docs search, active category, source tab, keyboard and preview widths");
+  const links = await page.locator(".sidebar a").evaluateAll((nodes) =>
+    nodes.filter((el) => el.hash && el.hash !== "#theme").map((el) => [el.hash, el.textContent]));
+  assert.ok(links.length >= 96);
+  const queue = [...links];
+  const tabs = await Promise.all(Array.from({ length: TABS - 1 }, () => openPage(t.options)));
+  await Promise.all([t, ...tabs].map((tab) => mountPreviews(tab, queue)));
+  await page.goto(url + links.at(-1)[0]);
+  await page.reload();
+  await page.locator("#preview .stage-frame > *").first().waitFor({ state: "attached" });
+  await page.waitForFunction(() => {
+    const rect = document.querySelector(".sidebar a[aria-current=page]")?.getBoundingClientRect();
+    return rect && rect.top >= 0 && rect.bottom <= innerHeight;
+  });
+  console.log("ok    mounted " + links.length + " catalog previews, verified imports and direct navigation");
 }
