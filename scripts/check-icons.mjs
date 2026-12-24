@@ -32,6 +32,9 @@ async function visitPages() {
     await page.goto(`${url}#${key}`, { timeout: 120000 });
     await page.waitForFunction((key) => document.querySelector(".doc-lead code")?.textContent === `ajipurn/pui/${key}`
       || (key === "theme" && document.querySelector('[aria-label="Live preview"]')), key, { timeout: 30000 });
+    // The preview and its examples load lazily, so a busy machine can reach the timer below before they are on the page.
+    await page.waitForFunction(() => [...document.querySelectorAll(".stage-frame")].every((frame) => frame.childElementCount > 0),
+      null, { timeout: 30000 });
     await page.waitForTimeout(700);
     if (plant && i === 0) await page.evaluate(() => {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
