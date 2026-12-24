@@ -65,13 +65,10 @@ function pascalCase(name) {
   return name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
 }
 
-// 1. Pack. prepack runs the library build, so the tarball is always fresh.
+// 1. Pack while the app installs React and the toolchain pui is built with. prepack runs the library build, so the
+// tarball is always fresh.
 const packDir = join(work, "pack");
 mkdirSync(packDir);
-await mustRun("npm pack", "npm", ["pack", "--pack-destination", packDir], repo);
-const tarball = join(packDir, readdirSync(packDir).find((file) => file.endsWith(".tgz")));
-
-// 2. Install it next to the toolchain pui is built with.
 const tools = JSON.parse(readFileSync(join(repo, "package.json"), "utf8")).devDependencies;
 const toolSpecs = ["@types/react", "@types/react-dom", "typescript", "vite", "@vitejs/plugin-react"].map(
   (name) => `${name}@${tools[name]}`,
@@ -81,7 +78,15 @@ writeFileSync(join(app, "package.json"), JSON.stringify({ name: "pui-consumer", 
 // motion is a peer (^14 || ^15); PUI_VERIFY_MOTION=14 checks the package against the older major an app may pin.
 const motion = `motion@${process.env.PUI_VERIFY_MOTION ?? "15"}`;
 console.log(`consumer app installs ${motion}`);
-await mustRun("npm install", "npm", ["install", "--no-audit", "--no-fund", tarball, "react@19", "react-dom@19", motion, ...toolSpecs], app);
+const npmInstall = ["install", "--no-audit", "--no-fund"];
+await Promise.all([
+  mustRun("npm pack", "npm", ["pack", "--pack-destination", packDir], repo),
+  mustRun("npm install", "npm", [...npmInstall, "react@19", "react-dom@19", motion, ...toolSpecs], app),
+]);
+
+// 2. Add the tarball to the app.
+const tarball = join(packDir, readdirSync(packDir).find((file) => file.endsWith(".tgz")));
+await mustRun("npm install pui", "npm", [...npmInstall, tarball], app);
 
 // 3. Import a named export from each entry and check any default export as well.
 const dist = join(app, "node_modules", "pui", "dist");
