@@ -21,11 +21,6 @@ jobs:
       fail-fast: false
       matrix:
         check:
-          - typecheck
-          - check:tokens
-          - check:reusable
-          - registry --check
-          - readme:catalog --check
           - verify:registry
           - verify:package
           - check:icons
@@ -46,6 +41,26 @@ jobs:
         if: matrix.check == 'check:icons'
         run: &chromium bunx playwright-core install --only-shell chromium
       - run: bun run ${{ matrix.check }}
+
+  # Each takes seconds, less than the setup before it, so they share one job. A failure doesn't hide the ones after it.
+  quick:
+    name: quick checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *bun
+      - *install
+      - run: bun run typecheck
+      - run: bun run check:tokens
+        if: ${{ !cancelled() }}
+      - run: bun run check:reusable
+        if: ${{ !cancelled() }}
+      - run: bun run registry --check
+        if: ${{ !cancelled() }}
+      - run: bun run readme:catalog --check
+        if: ${{ !cancelled() }}
 
   # check-ui.mjs splits its parts over however many shards are listed here.
   ui:
