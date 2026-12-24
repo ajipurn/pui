@@ -142,7 +142,7 @@ const bundledCss = readdirSync(assets)
   .filter((file) => file.endsWith(".css"))
   .map((file) => readFileSync(join(assets, file), "utf8"))
   .join("\n");
-const inBundle = (cls) => new RegExp(`\\.${cls}(?![\\w-])`).test(bundledCss);
+const bundledClasses = new Set(Array.from(bundledCss.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g), ([, name]) => name));
 const baseClasses = new Set(classSelectors(readFileSync(join(dist, "base.css"), "utf8")));
 
 // 5. Every entry's CSS must reach the consumer's bundle.
@@ -163,7 +163,7 @@ for (const { name, binding } of entries) {
   } catch {
     classes = [];
   }
-  const missing = classes.filter((cls) => !inBundle(cls));
+  const missing = classes.filter((cls) => !bundledClasses.has(cls));
   if (classes.length === 0 && !hasOwnStyles(name)) {
     // A logic-only entry, such as a context provider, ships no stylesheet of its own.
     console.log(`ok    ${label}  no styles of its own`);
