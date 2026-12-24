@@ -1,8 +1,8 @@
 import { strict as assert } from "node:assert";
 
 // The AI chat preview: the trailing question streams a reply on view; send, stop, retry, edit, version switching,
-// the model and chat menus, and the reasoning toggle all work from the keyboard-visible controls. Then the workbench
-// example below it.
+// the model and chat menus, and the reasoning toggle all work from the keyboard-visible controls. The workbench and
+// compare examples below it have a check of their own.
 export async function checkAiChat({ page, go, role, checkAccessibility }) {
   await go("ai-chat");
   const scope = '#preview section[aria-label="AI chat"]';
@@ -97,9 +97,11 @@ export async function checkAiChat({ page, go, role, checkAccessibility }) {
   assert.equal(await turns.count(), 0);
   await checkAccessibility(scope);
   console.log("ok    ai chat history menu, new chat empty state, accessibility");
+}
 
-  await checkWorkbench({ page, go, checkAccessibility });
-  await checkCompare({ checkAccessibility, page });
+export async function checkAiChatExamples(context) {
+  await checkWorkbench(context);
+  await checkCompare(context);
 }
 
 // The workbench example: fill, a ModelPicker slot, no chat menu, image uploads, a saved conversation, meta under each

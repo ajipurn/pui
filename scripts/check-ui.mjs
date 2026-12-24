@@ -10,7 +10,7 @@ import { checkVirtualization } from "./check-virtualization.mjs";
 import { checkSDK } from "./check-sdk.mjs";
 import { checkFilters } from "./check-filters.mjs";
 import { checkTables } from "./check-tables.mjs";
-import { checkAiChat } from "./check-ai-chat.mjs";
+import { checkAiChat, checkAiChatExamples } from "./check-ai-chat.mjs";
 import { checkTeamMembers } from "./check-team-members.mjs";
 
 const option = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -23,23 +23,26 @@ const TABS = 4;
 // Each part opens its own page and sets the studio up itself, so parts run in any order and on any shard.
 // The seconds are what a part takes on a CI runner. They only balance the shards: a stale one costs time, not coverage.
 const PARTS = [
-  { name: "studio", seconds: 9, run: checkStudio },
-  { name: "filters", seconds: 24, run: async (t) => { await checkRadius(t); await checkFilters(t); } },
-  { name: "data", seconds: 9, run: async (t) => { await checkVirtualization(t); await checkTables(t); } },
-  { name: "blocks", seconds: 9, run: checkBlocks },
-  { name: "motion", seconds: 11, run: checkMotion },
-  { name: "theme", seconds: 9, run: checkTheme },
-  { name: "controls", seconds: 17, run: async (t) => { await customise(t); await checkControls(t); } },
-  { name: "ai-chat", seconds: 29, viewport: phone, run: async (t) => { await customise(t); await checkAiChat(t); } },
-  { name: "team-members", seconds: 4, viewport: phone, run: async (t) => { await customise(t); await checkTeamMembers(t); } },
-  { name: "reduced-motion", seconds: 8, viewport: phone,
+  { name: "studio", seconds: 8, run: checkStudio },
+  { name: "radius", seconds: 4, run: checkRadius },
+  { name: "filters", seconds: 25, run: checkFilters },
+  { name: "data", seconds: 10, run: async (t) => { await checkVirtualization(t); await checkTables(t); } },
+  { name: "blocks", seconds: 11, run: checkBlocks },
+  { name: "motion", seconds: 15, run: checkMotion },
+  { name: "theme", seconds: 10, run: checkTheme },
+  { name: "controls", seconds: 22, run: async (t) => { await customise(t); await checkControls(t); } },
+  { name: "ai-chat", seconds: 16, viewport: phone, run: async (t) => { await customise(t); await checkAiChat(t); } },
+  { name: "ai-chat-examples", seconds: 17, viewport: phone,
+    run: async (t) => { await customise(t); await checkAiChatExamples(t); } },
+  { name: "team-members", seconds: 6, viewport: phone, run: async (t) => { await customise(t); await checkTeamMembers(t); } },
+  { name: "reduced-motion", seconds: 12, viewport: phone,
     run: async (t) => { await customise(t); await checkMotion({ ...t, reduced: true }); } },
   // With the theme on "system", the OS preference alone must hold every sample still.
-  { name: "system-reduced-motion", seconds: 8, viewport: phone, reducedMotion: "reduce",
+  { name: "system-reduced-motion", seconds: 12, viewport: phone, reducedMotion: "reduce",
     run: async (t) => { await t.role("button", "Dark").click(); await checkMotion({ ...t, reduced: true }); } },
   { name: "responsive", seconds: 8, reducedMotion: "reduce", run: checkResponsive },
   ...(process.argv.includes("--catalog")
-    ? [{ name: "catalog", seconds: 20, viewport: { width: 1440, height: 920 }, reducedMotion: "reduce", run: checkCatalog }] : []),
+    ? [{ name: "catalog", seconds: 15, viewport: { width: 1440, height: 920 }, reducedMotion: "reduce", run: checkCatalog }] : []),
 ];
 
 // Longest part first, each to the shard with the least work so far.
